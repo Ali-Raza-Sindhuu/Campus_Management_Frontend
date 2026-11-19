@@ -1,0 +1,12 @@
+export * from "./types";
+export * from "./mockData";
+export { default as PerformanceDashboardPage } from "./pages/PerformanceDashboardPage";
+export { default as PerformanceCyclesPage } from "./pages/PerformanceCyclesPage";
+export { default as CreatePerformanceCyclePage } from "./pages/CreatePerformanceCyclePage";
+export { default as PerformanceReviewsPage } from "./pages/PerformanceReviewsPage";
+export { default as PerformanceReviewDetailsPage } from "./pages/PerformanceReviewDetailsPage";
+export { default as GoalsManagementPage } from "./pages/GoalsManagementPage";
+export { default as CompetenciesPage } from "./pages/CompetenciesPage";
+export { default as Feedback360Page } from "./pages/Feedback360Page";
+export { default as DevelopmentPlansPage } from "./pages/DevelopmentPlansPage";
+export { default as PerformanceReportsPage } from "./pages/PerformanceReportsPage";

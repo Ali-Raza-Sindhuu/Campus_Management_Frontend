@@ -1,0 +1,11 @@
+import { useMemo, useState } from "react";
+import { serviceRecords } from "../mockData";
+import { PageHeader, downloadCsv } from "../ContractsShared";
+
+export default function ServiceHistoryPage(){
+ const [search,setSearch]=useState(""); const [event,setEvent]=useState("All");
+ const rows=useMemo(()=>serviceRecords.filter(r=>(event==="All"||r.event===event)&&(r.employeeName.toLowerCase().includes(search.toLowerCase())||r.employeeId.toLowerCase().includes(search.toLowerCase()))),[search,event]);
+ return <div className="p-4 sm:p-6"><PageHeader title="Service History" description="Review employee service events, appointment changes, and official references." action={<button onClick={()=>downloadCsv("employee-service-history.csv",[["Record","Employee","Employee ID","Event","Effective date","Reference","Details","Recorded by"],...rows.map(r=>[r.id,r.employeeName,r.employeeId,r.event,r.effectiveDate,r.reference,r.details,r.recordedBy])])} className="rounded-lg border px-4 py-2 text-sm">Export CSV</button>}/>
+ <div className="mb-4 flex flex-col gap-3 sm:flex-row"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search employee..." className="w-full rounded-lg border bg-white px-3 py-2 text-sm sm:max-w-sm"/><select value={event} onChange={e=>setEvent(e.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option>All</option>{Array.from(new Set(serviceRecords.map(r=>r.event))).map(x=><option key={x}>{x}</option>)}</select></div>
+ <div className="overflow-hidden rounded-xl border bg-white"><div className="divide-y">{rows.map(r=><article key={r.id} className="grid gap-3 p-4 sm:grid-cols-[150px_1fr_180px]"><div><p className="text-sm font-semibold">{r.effectiveDate}</p><p className="mt-1 text-xs text-slate-400">{r.id}</p></div><div><h3 className="text-sm font-medium">{r.employeeName} · {r.event}</h3><p className="mt-1 text-sm text-slate-600">{r.details}</p><p className="mt-2 text-xs text-slate-400">{r.employeeId} · {r.reference}</p></div><div className="text-xs text-slate-500">Recorded by <span className="font-medium text-slate-700">{r.recordedBy}</span></div></article>)}</div>{rows.length===0&&<p className="p-8 text-center text-sm text-slate-500">No service events found.</p>}</div></div>;
+}

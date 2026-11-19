@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-brand: #249b72; --color-brand-soft: #e7f3ed; --color-ink: #1f2023; --color-page: #f7f8fa;
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px);
+}
+/* Brand tokens above are named "brand" because shadcn already uses "accent" for hover surfaces. */
+:root {
+  --radius: .5rem;
+  --background: #ffffff; --foreground: #1f2023; --card: #ffffff; --card-foreground: #1f2023;
+  --popover: #ffffff; --popover-foreground: #1f2023;
+  --primary: #249b72; --primary-foreground: #ffffff;
+  --secondary: rgb(31 32 35 / 0.05); --secondary-foreground: #1f2023;
+  --muted: rgb(31 32 35 / 0.05); --muted-foreground: rgb(31 32 35 / 0.6);
+  --accent: rgb(31 32 35 / 0.06); --accent-foreground: #1f2023;
+  --destructive: #b45309; --border: rgb(31 32 35 / 0.05); --input: rgb(31 32 35 / 0.14); --ring: #249b72;
+}
+@layer base { * { @apply border-border outline-ring/50; } body { @apply bg-page text-ink font-sans antialiased; } }
+
+.campus-erp-app {
+  --color-brand: #249b72;
+  --color-brand-dark: #187a59;
+  --color-brand-soft: #e7f3ed;
+  --color-ink: #252a31;
+  --color-page: #f7f8fa;
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --background: #f7f8fa;
+  --foreground: #252a31;
+  --card: #ffffff;
+  --card-foreground: #252a31;
+  --popover: #ffffff;
+  --popover-foreground: #252a31;
+  --primary: #249b72;
+  --primary-foreground: #ffffff;
+  --secondary: #e7f3ed;
+  --secondary-foreground: #187a59;
+  --muted: #f1f3f4;
+  --muted-foreground: #7d8791;
+  --accent: #e7f3ed;
+  --accent-foreground: #187a59;
+  --border: #e6e8eb;
+  --input: #d9dee2;
+  --ring: #249b72;
+  color: #252a31;
+  font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.campus-erp-app :where(.rounded-2xl, .rounded-3xl) { border-radius: 10px; }
+.campus-erp-app :where(table) { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.campus-erp-app :where(thead th) { color: #78818b; font-size: 11px; font-weight: 650; letter-spacing: .035em; }
+.campus-erp-app :where(tbody tr:hover) { background: #f8faf9; }
+.campus-erp-app :where(input, select, textarea) { border-radius: 6px; font-family: inherit; font-size: 13px; }
+.campus-erp-app :where(input:focus, select:focus, textarea:focus) { border-color: #249b72; box-shadow: 0 0 0 3px rgb(36 155 114 / 10%); outline: none; }

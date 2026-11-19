@@ -1,0 +1,63 @@
+.public-site {
+  --public-width: 1280px;
+  --public-coral: #e3503f;
+  --public-ink: #1a1a1a;
+  --public-pink: #fdeeec;
+  --public-page: #f5f5f5;
+  color: var(--public-ink);
+}
+
+.public-container {
+  width: min(calc(100% - 2.5rem), var(--public-width));
+  margin-inline: auto;
+}
+
+.public-site :focus-visible {
+  outline: 3px solid var(--public-coral);
+  outline-offset: 3px;
+}
+
+.public-reveal {
+  animation: public-fade-up 650ms both;
+}
+
+.public-lift {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.public-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgb(26 26 26 / 10%);
+}
+
+.public-marquee {
+  animation: public-marquee 24s linear infinite;
+}
+
+.public-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes public-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes public-marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-site *,
+  .public-site *::before,
+  .public-site *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .public-container { width: min(calc(100% - 4rem), var(--public-width)); }
+}

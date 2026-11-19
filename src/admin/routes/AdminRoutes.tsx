@@ -1,0 +1,109 @@
+import { Navigate, type RouteObject } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { store as campusStore } from '@/apps/campus-erp/store';
+import { AuthLayout } from '@/layouts/AuthLayout';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { AdminLayout } from '@/admin/layouts/AdminLayout';
+import { AdminLoginPage } from '@/admin/auth/pages/AdminLoginPage';
+import { AdminDashboardPage } from '@/admin/dashboard/pages/AdminDashboardPage';
+import { AdminProfilePage } from '@/admin/profile/AdminProfilePage';
+import { HRMSDashboardPage } from '@/admin/hrms/HRMSDashboardPage';
+import { HRMSModulePage } from '@/admin/hrms/HRMSModulePage';
+import { SISDashboardPage } from '@/admin/sis/SISDashboardPage';
+import { SISModulePage } from '@/admin/sis/SISModulePage';
+import { SISStudentRecordsPage } from '@/admin/sis/SISStudentRecordsPage';
+import { SISEnrollmentPage } from '@/admin/sis/SISEnrollmentPage';
+import { SISAcademicRecordsPage } from '@/admin/sis/SISAcademicRecordsPage';
+import { SISStudentProgressionPage } from '@/admin/sis/SISStudentProgressionPage';
+import { SISAttendancePage } from '@/admin/sis/SISAttendancePage';
+import { SISDocumentsPage } from '@/admin/sis/SISDocumentsPage';
+import { SISDisciplinePage } from '@/admin/sis/SISDisciplinePage';
+import { SISGraduationPage } from '@/admin/sis/SISGraduationPage';
+import { SISReportsSettingsPage } from '@/admin/sis/SISReportsSettingsPage';
+import { useParams } from 'react-router-dom';
+import { AdminReportsPage } from '@/admin/reports/pages/AdminReportsPage';
+import { AdminAccessControlPage } from '@/admin/access/AdminAccessControlPage';
+import { AdminAccessPagesPage } from '@/admin/access/AdminAccessPagesPage';
+import { AdminAccessAuditLogPage } from '@/admin/access/AdminAccessAuditLogPage';
+import { AdminRouteGuard } from '@/admin/access/AdminRouteGuard';
+import { getActiveAdminRole } from '@/admin/access/adminAccess';
+import { CampusERPWorkspace } from '@/apps/campus-erp/CampusERPWorkspace';
+import { PortalManagementPage } from '@/admin/portals/PortalManagementPage';
+import { FinanceDashboardPage } from '@/admin/finance/FinanceDashboardPage';
+import { FinanceModulePage } from '@/admin/finance/FinanceModulePage';
+import { OperationalWorkspacePage } from '@/admin/operations/OperationalWorkspacePage';
+
+
+function SISRoute({ module }: { module?: boolean }) {
+  const params = useParams();
+  return (
+    <Provider store={campusStore}>
+      <ProtectedRoute role="ADMIN">
+        <AdminRouteGuard role={getActiveAdminRole()}>
+          {module ? (params.module === 'student-records' ? <SISStudentRecordsPage /> : params.module === 'enrollment' ? <SISEnrollmentPage /> : params.module === 'academic-records' ? <SISAcademicRecordsPage /> : params.module === 'student-progression' ? <SISStudentProgressionPage /> : params.module === 'attendance' ? <SISAttendancePage /> : params.module === 'documents' ? <SISDocumentsPage /> : params.module === 'discipline' ? <SISDisciplinePage /> : params.module === 'graduation' ? <SISGraduationPage /> : params.module === 'reports-settings' ? <SISReportsSettingsPage /> : <SISModulePage />) : <SISDashboardPage />}
+        </AdminRouteGuard>
+      </ProtectedRoute>
+    </Provider>
+  );
+}
+
+function CampusERPRoute() {
+  return (
+    <ProtectedRoute role="ADMIN">
+      <AdminRouteGuard role={getActiveAdminRole()}>
+        <CampusERPWorkspace />
+      </AdminRouteGuard>
+    </ProtectedRoute>
+  );
+}
+
+export const adminRoutes: RouteObject[] = [
+  {
+    path: 'admin',
+    children: [
+      { element: <AuthLayout tone="admin" />, children: [{ path: 'login', element: <AdminLoginPage /> }] },
+      {
+        element: (
+          <ProtectedRoute role="ADMIN">
+            <AdminLayout />
+          </ProtectedRoute>
+        ),
+        children: [
+          { index: true, element: <AdminDashboardPage /> },
+          { path: 'dashboard', element: <AdminDashboardPage /> },
+          { path: 'profile', element: <AdminProfilePage /> },
+          { path: 'hrms', element: <HRMSDashboardPage /> },
+          { path: 'finance', element: <Provider store={campusStore}><FinanceDashboardPage /></Provider> },
+          { path: 'finance/:module', element: <Provider store={campusStore}><FinanceModulePage /></Provider> },
+          { path: 'administration', element: <OperationalWorkspacePage workspace="administration" /> },
+          { path: 'administration/:module', element: <OperationalWorkspacePage workspace="administration" /> },
+          { path: 'library', element: <OperationalWorkspacePage workspace="library" /> },
+          { path: 'library/:module', element: <OperationalWorkspacePage workspace="library" /> },
+          { path: 'hostel', element: <OperationalWorkspacePage workspace="hostel" /> },
+          { path: 'hostel/:module', element: <OperationalWorkspacePage workspace="hostel" /> },
+          { path: 'transport', element: <OperationalWorkspacePage workspace="transport" /> },
+          { path: 'transport/:module', element: <OperationalWorkspacePage workspace="transport" />},
+          { path: 'hrms/:module/:page', element: <HRMSModulePage /> },
+          { path: 'hrms/:module/:page/:id', element: <HRMSModulePage /> },
+          { path: 'sis', element: <SISRoute /> },
+          { path: 'sis/:module', element: <SISRoute module /> },
+          { path: 'student-lms', element: <PortalManagementPage kind="student" /> },
+          { path: 'student-lms/:module', element: <PortalManagementPage kind="student" /> },
+          { path: 'teacher-lms', element: <PortalManagementPage kind="teacher" /> },
+          { path: 'teacher-lms/:module', element: <PortalManagementPage kind="teacher" /> },
+          { path: 'campus-erp/fin', element: <Navigate to="/admin/finance" replace /> },
+          { path: 'campus-erp/lib', element: <Navigate to="/admin/library" replace /> },
+          { path: 'campus-erp/facilities-rooms', element: <Navigate to="/admin/administration/rooms" replace /> },
+          { path: 'campus-erp/hr', element: <Navigate to="/admin/hrms" replace /> },
+          { path: 'campus-erp/hr-directory', element: <Navigate to="/admin/hrms/employees/employee-directory" replace /> },
+          { path: 'campus-erp', element: <CampusERPRoute /> },
+          { path: 'campus-erp/:page', element: <CampusERPRoute /> },
+          { path: 'reports', element: <AdminReportsPage /> },
+          { path: 'access-control', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAccessControlPage /></AdminRouteGuard> },
+          { path: 'access-control/pages', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAccessPagesPage /></AdminRouteGuard> },
+          { path: 'access-control/audit-log', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAccessAuditLogPage /></AdminRouteGuard> },
+        ],
+      },
+    ],
+  },
+];

@@ -1,0 +1,10 @@
+export { default as FacultyDirectoryPage } from "./pages/FacultyDirectoryPage";
+export { default as FacultyProfilePage } from "./pages/FacultyProfilePage";
+export { default as FacultyFormPage } from "./pages/FacultyFormPage";
+export { default as AcademicQualificationsPage } from "./pages/AcademicQualificationsPage";
+export { default as ResearchInterestsPage } from "./pages/ResearchInterestsPage";
+export { default as PublicationsResearchPage } from "./pages/PublicationsResearchPage";
+export { default as TeachingAssignmentsPage } from "./pages/TeachingAssignmentsPage";
+export { default as FacultyWorkloadPage } from "./pages/FacultyWorkloadPage";
+export { default as FacultyPromotionsPage } from "./pages/FacultyPromotionsPage";
+export * from "./types";

@@ -1,0 +1,35 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { store } from '@/store';
+import { queryClient } from '@/lib/queryClient';
+import App from './App';
+import './index.css';
+
+const fontPreconnect = document.createElement('link');
+fontPreconnect.rel = 'preconnect';
+fontPreconnect.href = 'https://fonts.googleapis.com';
+document.head.appendChild(fontPreconnect);
+const fontPreconnectStatic = document.createElement('link');
+fontPreconnectStatic.rel = 'preconnect';
+fontPreconnectStatic.href = 'https://fonts.gstatic.com';
+fontPreconnectStatic.crossOrigin = 'anonymous';
+document.head.appendChild(fontPreconnectStatic);
+const fontStylesheet = document.createElement('link');
+fontStylesheet.rel = 'stylesheet';
+fontStylesheet.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap';
+document.head.appendChild(fontStylesheet);
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </Provider>
+  </StrictMode>,
+);

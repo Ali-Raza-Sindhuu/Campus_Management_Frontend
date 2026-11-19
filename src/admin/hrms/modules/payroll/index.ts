@@ -1,0 +1,12 @@
+export * from "./types";
+export * from "./mockData";
+export { default as PayrollDashboardPage } from "./pages/PayrollDashboardPage";
+export { default as PayrollRunsPage } from "./pages/PayrollRunsPage";
+export { default as CreatePayrollRunPage } from "./pages/CreatePayrollRunPage";
+export { default as PayrollRunDetailsPage } from "./pages/PayrollRunDetailsPage";
+export { default as SalaryStructuresPage } from "./pages/SalaryStructuresPage";
+export { default as EmployeeCompensationPage } from "./pages/EmployeeCompensationPage";
+export { default as PayrollComponentsPage } from "./pages/PayrollComponentsPage";
+export { default as PayslipsPage } from "./pages/PayslipsPage";
+export { default as TaxStatutoryPage } from "./pages/TaxStatutoryPage";
+export { default as PayrollReportsPage } from "./pages/PayrollReportsPage";
