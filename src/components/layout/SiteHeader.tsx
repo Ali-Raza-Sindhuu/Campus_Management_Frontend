@@ -101,21 +101,21 @@ export function SiteHeader() {
   return (
     <div ref={rootRef} className="relative z-40">
       {announcementVisible && (
-        <div className="bg-cta text-white">
-          <div className="public-container flex min-h-10 items-center justify-between gap-3 py-1 text-xs sm:text-sm">
+        <div className="bg-slate-900 text-slate-100 border-b border-slate-800">
+          <div className="public-container flex min-h-10 items-center justify-between gap-3 py-1.5 text-xs sm:text-sm">
             <p className="truncate">
-              <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+              <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
               Spring 2027 applications are open <span className="hidden sm:inline">· Priority deadline 15 December 2026</span>
             </p>
             <div className="flex shrink-0 items-center gap-3">
-              <Link to={paths.admissions} className="font-semibold text-white underline decoration-primary underline-offset-4 hover:text-primary-soft">
+              <Link to={paths.admissions} className="font-semibold text-amber-300 underline decoration-amber-400/60 underline-offset-4 hover:text-amber-200">
                 Learn more
               </Link>
               <button
                 type="button"
                 aria-label="Dismiss admissions announcement"
                 onClick={() => setAnnouncementVisible(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/75 hover:bg-white/10 hover:text-white"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -127,7 +127,7 @@ export function SiteHeader() {
       <header className={`sticky top-0 border-b border-line bg-white/95 backdrop-blur-xl transition-shadow ${compact ? 'shadow-md' : 'shadow-sm'}`}>
         <div className={`public-container flex items-center justify-between gap-3 transition-[height] duration-200 ${compact ? 'h-16' : 'h-[76px]'}`}>
           <Link to={paths.home} className="flex min-w-0 items-center gap-2.5" aria-label="NorthBridge University home">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
               <GraduationCap className="h-6 w-6" />
             </span>
             <span className="min-w-0">
@@ -136,7 +136,7 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-0.5 xl:flex">
+          <nav aria-label="Main navigation" className="hidden items-center gap-0.5 min-[980px]:flex">
             {menuGroups.map((group) => (
               <div className="relative" key={group.label}>
                 <button
@@ -186,7 +186,7 @@ export function SiteHeader() {
               <Search className="h-5 w-5" />
             </Button>
 
-            <div className="relative hidden lg:block">
+            <div className="relative hidden min-[980px]:block">
               <Button
                 type="button"
                 variant="secondary"
@@ -218,7 +218,7 @@ export function SiteHeader() {
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="rounded-full xl:hidden"
+              className="rounded-full min-[980px]:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
@@ -226,7 +226,7 @@ export function SiteHeader() {
         </div>
 
         {mobileOpen && (
-          <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-line bg-white px-5 pb-6 pt-3 xl:hidden">
+          <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-line bg-white px-5 pb-6 pt-3 min-[980px]:hidden">
             <div className="mx-auto max-w-[1280px]">
               {menuGroups.map((group) => (
                 <section key={group.label} className="border-b border-line">
@@ -271,7 +271,7 @@ export function SiteHeader() {
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setSearchOpen(false);
           }}
-          className="fixed inset-0 z-[60] flex items-start justify-center bg-cta/70 px-4 pt-[12vh] backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-sm"
         >
           <form onSubmit={submitSearch} role="search" className="w-full max-w-2xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
             <div className="mb-4 flex items-center justify-between">

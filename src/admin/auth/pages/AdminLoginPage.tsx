@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Eye, EyeOff, Globe, Lock, Mail, Shield } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, Shield, Sparkles } from 'lucide-react';
 import { loginAdmin } from '@/services/authService';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { isDemoMode } from '@/lib/dataMode';
@@ -29,98 +29,142 @@ export function AdminLoginPage() {
       await loginAdmin({ email: email.trim(), password });
       navigate(paths.admin.root, { replace: true });
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError, 'Unable to sign in.'));
+      setError(getApiErrorMessage(requestError, 'Unable to sign in with those administrator credentials.'));
     } finally {
       setLoading(false);
     }
   }
 
+  function handleAutofillDemo() {
+    setEmail('admin@northbridge-university.edu');
+    setPassword('AdminDemo2026!');
+    setError('');
+  }
+
+  function handleAutofillLive() {
+    setEmail('admin@gmail.com');
+    setPassword('demo123@R');
+    setError('');
+  }
+
   return (
-    <div className="mx-auto w-full max-w-[440px] px-4">
-      <form onSubmit={submit} noValidate>
-        {/* Brand header */}
-        <div className="mb-8 text-center">
-          <div className="flex items-center justify-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 bg-white/5">
-              <Shield className="h-4 w-4 text-white" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <span className="text-xl font-extrabold tracking-wide text-white">NORTHBRIDGE</span>
-            <span className="h-5 w-px bg-white/30" aria-hidden="true" />
-            <Globe className="h-5 w-5 text-white/85" strokeWidth={1.5} aria-hidden="true" />
+    <div className="mx-auto w-full max-w-[460px] px-4">
+      {/* Top Brand Link */}
+      <div className="mb-6 flex items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 transition hover:text-white"
+        >
+          <ArrowLeft className="size-3.5" />
+          <span>NorthBridge Home</span>
+        </Link>
+        <span className="rounded-full bg-slate-800/80 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400 border border-slate-700/60">
+          Admin Gateway
+        </span>
+      </div>
+
+      {/* Main Glass/Card Container */}
+      <div className="relative overflow-hidden rounded-3xl border border-slate-800/90 bg-slate-900/85 p-7 shadow-2xl backdrop-blur-xl sm:p-9">
+        {/* Subtle Brand Watermark Glow */}
+        <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-primary/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-full bg-amber-500/10 blur-3xl" />
+
+        {/* Header */}
+        <div className="relative text-center">
+          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary text-white shadow-md shadow-primary/25">
+            <Shield className="size-6 text-white" />
           </div>
-          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/60">
-            University Administration Portal
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-400">
+            University Workspace
+          </span>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            Administrator Sign In
+          </h1>
+          <p className="mt-2 text-xs text-slate-400">
+            Sign in with your verified staff credentials to manage campus operations.
           </p>
         </div>
 
-        {/* Heading */}
-        <div className="mb-7 text-center">
-          <h1 className="text-[28px] font-extrabold leading-tight text-white sm:text-[32px]">Welcome Back!</h1>
-          <p className="mt-2 text-sm text-white/70">
-            Please sign in to OneAdmin&trade; with your NorthBridge staff email
-          </p>
-        </div>
-
-        {isDemoMode ? (
-          <div className="mb-5 rounded-lg border border-white/20 bg-white/5 p-3 text-xs text-white/80 backdrop-blur-sm">
-            <p className="font-semibold uppercase tracking-wide text-white/60">Demo credentials</p>
-            <p className="mt-1">admin@northbridge-university.edu</p>
-            <p>AdminDemo2026!</p>
-          </div>
-        ) : (
-          import.meta.env.DEV && (
-            <div className="mb-5 rounded-lg border border-white/20 bg-white/5 p-3 text-xs text-white/80 backdrop-blur-sm">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold uppercase tracking-wide text-white/60">Live Backend API</span>
+        {/* Quick Autofill / Demo Helper */}
+        <div className="relative mt-6">
+          {isDemoMode ? (
+            <div className="flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
+              <div className="min-w-0 pr-2">
+                <span className="inline-block rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300 mb-0.5">
+                  Demo Admin
+                </span>
+                <p className="truncate font-mono text-[11px] text-slate-200">
+                  admin@northbridge-university.edu
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAutofillDemo}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-700/70 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-600"
+              >
+                <Sparkles className="size-3 text-amber-300" />
+                <span>Autofill</span>
+              </button>
+            </div>
+          ) : (
+            import.meta.env.DEV && (
+              <div className="flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
+                <div className="min-w-0 pr-2">
+                  <span className="inline-block rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 mb-0.5">
+                    Live API Mode
+                  </span>
+                  <p className="truncate font-mono text-[11px] text-slate-200">
+                    admin@gmail.com · demo123@R
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setEmail('admin@gmail.com');
-                    setPassword('demo123@R');
-                  }}
-                  className="text-xs font-semibold text-white underline-offset-2 hover:underline"
+                  onClick={handleAutofillLive}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-700/70 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-600"
                 >
-                  Reset to Dev Admin
+                  <Sparkles className="size-3 text-emerald-300" />
+                  <span>Autofill</span>
                 </button>
               </div>
-              <p className="mt-1 font-mono text-[11px] text-white/60">admin@gmail.com · demo123@R</p>
-            </div>
-          )
-        )}
+            )
+          )}
+        </div>
 
+        {/* Error message */}
         {error && (
-          <p role="alert" className="mb-5 rounded-lg border border-red-400/40 bg-red-500/10 p-3 text-xs text-red-100">
+          <p role="alert" className="mt-4 rounded-xl border border-rose-500/30 bg-rose-950/40 p-3 text-xs text-rose-200">
             {error}
           </p>
         )}
 
-        <div className="space-y-4">
-          {/* Email */}
-          <label className="block">
-            <span className="sr-only">Email address</span>
-            <div className="flex items-center gap-3 rounded-md border border-white/35 bg-white/[0.03] px-4 py-3 transition-colors focus-within:border-white/70 focus-within:bg-white/[0.07]">
-              <Mail className="h-4 w-4 shrink-0 text-white/80" strokeWidth={1.75} aria-hidden="true" />
-              <span className="h-5 w-px shrink-0 bg-white/25" aria-hidden="true" />
+        {/* Sign In Form */}
+        <form onSubmit={submit} noValidate className="relative mt-5 space-y-4">
+          <div>
+            <label htmlFor="admin-email" className="block text-xs font-semibold text-slate-300 mb-1.5">
+              Staff Email Address
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
               <input
                 id="admin-email"
                 required
                 type="email"
                 inputMode="email"
                 autoComplete="email"
-                placeholder="Enter your email address"
+                placeholder="admin@northbridge-university.edu"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="w-full bg-transparent text-sm font-semibold text-white placeholder:font-semibold placeholder:text-white/60 focus:outline-none"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950/70 py-3 pl-10 pr-4 text-xs font-medium text-white placeholder:text-slate-500 outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20"
               />
             </div>
-          </label>
+          </div>
 
-          {/* Password */}
-          <label className="block">
-            <span className="sr-only">Password</span>
-            <div className="flex items-center gap-3 rounded-md border border-white/35 bg-white/[0.03] px-4 py-3 transition-colors focus-within:border-white/70 focus-within:bg-white/[0.07]">
-              <Lock className="h-4 w-4 shrink-0 text-white/80" strokeWidth={1.75} aria-hidden="true" />
-              <span className="h-5 w-px shrink-0 bg-white/25" aria-hidden="true" />
+          <div>
+            <label htmlFor="admin-password" className="block text-xs font-semibold text-slate-300 mb-1.5">
+              Account Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
               <input
                 id="admin-password"
                 required
@@ -130,61 +174,64 @@ export function AdminLoginPage() {
                 placeholder="Enter your password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full bg-transparent text-sm font-semibold text-white placeholder:font-semibold placeholder:text-white/60 focus:outline-none"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950/70 py-3 pl-10 pr-10 text-xs font-medium text-white placeholder:text-slate-500 outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                aria-pressed={showPassword}
-                className="shrink-0 text-white/60 transition-colors hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-white"
               >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                ) : (
-                  <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                )}
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
-          </label>
+          </div>
 
-          {/* Stay logged in + forgot password */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
-            <label htmlFor="admin-stay-logged-in" className="flex cursor-pointer items-center gap-2 text-white/85">
+          {/* Remember me & forgot */}
+          <div className="flex items-center justify-between text-xs pt-0.5">
+            <label htmlFor="admin-stay-logged-in" className="flex cursor-pointer items-center gap-2 text-slate-300">
               <input
                 id="admin-stay-logged-in"
                 type="checkbox"
                 checked={stayLoggedIn}
                 onChange={(event) => setStayLoggedIn(event.target.checked)}
-                className="h-4 w-4 cursor-pointer rounded-[3px] border-white/50 bg-transparent text-white accent-white"
+                className="size-3.5 rounded border-slate-700 bg-slate-950 text-primary accent-primary"
               />
-              Stay logged in
+              <span>Remember me</span>
             </label>
             <a
               href={`mailto:${university.contact.generalEmail}?subject=${encodeURIComponent('Admin password reset request')}`}
-              className="font-medium text-white/85 underline-offset-2 hover:underline"
+              className="text-xs font-semibold text-rose-300 hover:text-rose-200 hover:underline"
             >
-              I&apos;ve forgotten my password
+              Forgot password?
             </a>
           </div>
 
-          {/* Submit */}
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-white/70 bg-white/[0.04] py-3 text-sm font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 px-4 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:bg-primary-hover active:translate-y-px disabled:opacity-60"
           >
-            {loading ? (
-              'Signing in…'
-            ) : (
-              <>
-                Sign in
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </>
-            )}
+            <span>{loading ? 'Authenticating…' : 'Sign in to Workspace'}</span>
+            <ArrowRight className="size-4" />
           </button>
+        </form>
+
+        {/* Footer info & Portal Switcher */}
+        <div className="relative mt-6 border-t border-slate-800/80 pt-4 text-center text-[11px] text-slate-400 space-y-2">
+          <p className="text-slate-500">Restricted to authorized university personnel only.</p>
+          <div className="flex items-center justify-center gap-3 pt-1 text-xs">
+            <Link to={paths.student.portalLogin} className="text-slate-400 hover:text-amber-400 transition-colors">
+              Student Portal →
+            </Link>
+            <span className="text-slate-700">·</span>
+            <Link to={paths.teacher.login} className="text-slate-400 hover:text-amber-400 transition-colors">
+              Faculty Gateway →
+            </Link>
+          </div>
         </div>
-      </form>
+      </div>
     </div>
   );
 }

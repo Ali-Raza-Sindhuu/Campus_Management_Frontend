@@ -52,12 +52,12 @@ export function AdmissionsPage() {
             </div>
 
             <aside className="h-fit space-y-4 lg:sticky lg:top-24">
-              <div className="rounded-2xl bg-cta p-6 text-white shadow-lg">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Take the next step</p>
+              <div className="rounded-2xl bg-slate-900 p-6 text-white shadow-lg">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-400">Take the next step</p>
                 <h2 className="mt-3 text-2xl font-semibold">Ready to begin?</h2>
-                <p className="mt-3 text-sm leading-6 text-white/70">Start an application, save your progress, and return when you are ready.</p>
-                <ApplyLink className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover" label="Apply online" withArrow />
-                <Link to={paths.programs} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/25 text-sm font-medium hover:bg-white/10">Browse programmes<ArrowRight className="h-4 w-4" /></Link>
+                <p className="mt-3 text-sm leading-6 text-slate-300">Start an application, save your progress, and return when you are ready.</p>
+                <ApplyLink className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-100" label="Apply online" withArrow />
+                <Link to={paths.programs} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/25 text-sm font-medium text-white hover:bg-white/10">Browse programmes<ArrowRight className="h-4 w-4" /></Link>
               </div>
               <div className="rounded-2xl border border-line bg-white p-5">
                 <h3 className="flex items-center gap-2 font-semibold"><FileCheck2 className="h-4 w-4 text-primary" />Before you apply</h3>

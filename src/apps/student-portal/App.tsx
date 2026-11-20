@@ -100,14 +100,14 @@ export default function App() {
       {mobileOpen && <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" onClick={() => setMobileOpen(false)} />}
       <aside className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-200/80 bg-white transition-all duration-200 ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"} ${collapsed ? "w-[88px]" : "w-[264px]"}`}>
         <div className={`flex h-[60px] items-center border-b border-slate-100 ${collapsed ? "justify-center px-3" : "gap-3 px-6"}`}>
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white shadow-lg shadow-emerald-200"><GraduationCap size={22} /></div>
-          {!collapsed && <div className="min-w-0"><p className="font-display text-[17px] font-extrabold tracking-tight">Campus<span className="text-brand">.</span></p><p className="text-[10px] font-bold uppercase tracking-[.17em] text-slate-400">Student Portal</p></div>}
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-md shadow-rose-900/25"><GraduationCap size={22} /></div>
+          {!collapsed && <div className="min-w-0"><p className="font-display text-[16px] font-extrabold tracking-tight text-slate-900">NorthBridge<span className="text-primary">.</span></p><p className="text-[10px] font-bold uppercase tracking-[.17em] text-slate-400">Student Portal</p></div>}
           <button className="ml-auto rounded-lg p-2 text-slate-400 hover:bg-slate-100 lg:hidden" onClick={() => setMobileOpen(false)}><X size={18} /></button>
         </div>
-        <div className={`border-b border-slate-100 py-5 ${collapsed ? "px-3" : "px-4"}`}>
-          <div className={`flex items-center rounded-xl bg-emerald-50/70 p-3 ${collapsed ? "justify-center" : "gap-3"}`}>
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 text-sm font-bold text-white">AR</div>
-            {!collapsed && <div className="min-w-0"><p className="truncate text-sm font-bold">{studentName}</p><p className="text-[11px] text-slate-500">BS Computer Science</p></div>}
+        <div className={`border-b border-slate-100 py-4 ${collapsed ? "px-3" : "px-4"}`}>
+          <div className={`flex items-center rounded-xl bg-rose-50/60 border border-rose-100/60 p-3 ${collapsed ? "justify-center" : "gap-3"}`}>
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white shadow-xs">AR</div>
+            {!collapsed && <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900">{studentName}</p><p className="text-[11px] text-slate-500">BS Computer Science</p></div>}
           </div>
         </div>
         <nav className="scrollbar-hide flex-1 overflow-y-auto px-3 py-5">
@@ -132,7 +132,7 @@ export default function App() {
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="relative hidden w-52 xl:block"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search your portal..." className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs outline-none transition focus:border-brand focus:bg-white" /></div>
             <button onClick={() => setToast("You are all caught up. No new student updates.")} className="relative rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50"><Bell size={18} /><span className="absolute right-2 top-2 size-1.5 rounded-full bg-rose-500 ring-2 ring-white" /></button>
-            <button onClick={() => navigate("My Profile")} className="flex items-center gap-2 rounded-xl p-1.5 pr-2 hover:bg-slate-50"><div className="flex size-9 items-center justify-center rounded-full bg-emerald-100 text-xs font-extrabold text-emerald-700">AR</div><div className="hidden text-left sm:block"><p className="text-xs font-bold">{studentName}</p><p className="text-[10px] text-slate-400">STU-2024-0186</p></div><ChevronDown size={14} className="hidden text-slate-400 sm:block" /></button>
+            <button onClick={() => navigate("My Profile")} className="flex items-center gap-2 rounded-xl p-1.5 pr-2 hover:bg-slate-50"><div className="flex size-9 items-center justify-center rounded-full bg-rose-100 text-xs font-extrabold text-primary">AR</div><div className="hidden text-left sm:block"><p className="text-xs font-bold">{studentName}</p><p className="text-[10px] text-slate-400">STU-2024-0186</p></div><ChevronDown size={14} className="hidden text-slate-400 sm:block" /></button>
           </div>
         </header>
 
@@ -146,11 +146,11 @@ export default function App() {
           {page === "Fees & Payments" && <FeesPage toast={setToast} />}
           {page === "My Profile" && <ProfilePage name={studentName} setName={setStudentName} editing={profileEditing} setEditing={setProfileEditing} toast={setToast} />}
         </main>
-        <footer className="mx-auto flex max-w-[1600px] flex-col justify-between gap-2 px-4 pb-7 text-[11px] text-slate-400 sm:flex-row sm:px-7 xl:px-10"><span>© 2026 Campus University · Student Portal</span><span>Fall 2026 · Main Campus, Lahore <span className="px-1">·</span> Demo environment</span></footer>
+        <footer className="mx-auto flex max-w-[1600px] flex-col justify-between gap-2 px-4 pb-7 text-[11px] text-slate-400 sm:flex-row sm:px-7 xl:px-10"><span>© 2026 NorthBridge University · Student Portal</span><span>Fall 2026 · Main Campus, Lahore <span className="px-1">·</span> Demo environment</span></footer>
       </div>
 
       {selectedAssignment && <SubmissionModal assignment={selectedAssignment} existing={submissions.find((s) => s.assignmentId === selectedAssignment.id)} onClose={() => setSelectedAssignment(null)} onSubmit={submitAssignment} />}
-      {showHelp && <Modal title="Student support" onClose={() => setShowHelp(false)}><div className="space-y-3 text-sm text-slate-600"><p>For portal access, academic record corrections or LMS assistance, contact the Student Facilitation Office.</p><div className="rounded-xl bg-slate-50 p-4"><p className="font-bold text-slate-800">Student Facilitation Office</p><p className="mt-1">support@campusuniversity.edu.pk</p><p>+92 42 111 222 333</p><p className="mt-2 text-xs text-slate-400">Demo contact details. Replace with verified university contacts.</p></div></div></Modal>}
+      {showHelp && <Modal title="Student support" onClose={() => setShowHelp(false)}><div className="space-y-3 text-sm text-slate-600"><p>For portal access, academic record corrections or LMS assistance, contact the Student Facilitation Office.</p><div className="rounded-xl bg-slate-50 p-4"><p className="font-bold text-slate-800">Student Facilitation Office</p><p className="mt-1">support@northbridge.edu</p><p>+92 42 111 222 333</p><p className="mt-2 text-xs text-slate-400">Demo contact details. Replace with verified university contacts.</p></div></div></Modal>}
       {toast && <div role="status" className="fixed bottom-5 right-5 z-[80] flex max-w-[calc(100vw-40px)] items-start gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white shadow-2xl"><CheckCircle2 className="mt-0.5 shrink-0 text-emerald-400" size={18} /><span>{toast}</span><button onClick={() => setToast("")}><X size={16} /></button></div>}
     </div>
   );
@@ -164,18 +164,151 @@ function StatCard({ title, value, note, icon: Icon, tone, trend }: { title: stri
 }
 function Dashboard({ courses, assignments, navigate }: { courses: Course[]; assignments: Assignment[]; navigate: (page: Page) => void }) {
   const nextAssignments = assignments.filter((a) => a.status === "Pending").slice(0, 3);
-  return <div className="space-y-7">
-    <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-r from-[#2348bd] via-[#315be0] to-[#6684f1] p-6 text-white shadow-xl shadow-emerald-200/50 sm:p-8"><div className="relative z-10 max-w-xl"><div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.14em]"><Sparkles size={13} /> Fall 2026 semester</div><h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">Your learning journey,<br className="hidden sm:block" /> all in one place.</h2><p className="mt-3 max-w-md text-sm leading-6 text-emerald-100">Stay on top of your courses, assignments and academic progress. Your next big achievement starts with today's small steps.</p><button onClick={() => navigate("My Courses")} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-emerald-700 shadow-lg transition hover:-translate-y-0.5">Explore my courses <ArrowRight size={15} /></button></div><div className="absolute -right-10 -top-24 size-80 rounded-full border-[42px] border-white/10" /><div className="absolute -bottom-32 right-28 size-72 rounded-full border-[38px] border-white/10" /><div className="absolute bottom-5 right-8 hidden text-right sm:block"><p className="text-5xl font-extrabold tracking-tight">3.62</p><p className="mt-1 text-[10px] font-bold uppercase tracking-[.18em] text-emerald-100">Current CGPA</p></div></div>
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><StatCard title="Enrolled courses" value="04" note="Across your current semester" icon={BookOpen} tone="bg-emerald-50 text-emerald-700" trend="+1 " /><StatCard title="Attendance rate" value="87.5%" note="Above the 75% requirement" icon={CalendarCheck} tone="bg-emerald-50 text-emerald-600" trend="+2.4% " /><StatCard title="Current semester GPA" value="3.71" note="Fall 2026 · In progress" icon={BarChart3} tone="bg-violet-50 text-violet-600" trend="+0.18 " /><StatCard title="Pending assignments" value={String(assignments.filter((a) => a.status === "Pending").length).padStart(2, "0")} note="Keep an eye on due dates" icon={ClipboardCheck} tone="bg-amber-50 text-amber-600" /> </div>
-    <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h3 className="font-display text-base font-extrabold">My courses</h3><p className="mt-1 text-xs text-slate-400">Your active learning spaces</p></div><button onClick={() => navigate("My Courses")} className="text-xs font-bold text-brand hover:underline">View all</button></div><div className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 4).map((course) => <CourseCard key={course.code} course={course} onClick={() => navigate("My Courses")} compact />)}</div></section>
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h3 className="font-display text-base font-extrabold">Upcoming deadlines</h3><p className="mt-1 text-xs text-slate-400">Don't miss a submission</p></div><button onClick={() => navigate("Assignments")} className="text-xs font-bold text-brand hover:underline">All tasks</button></div><div className="space-y-4">{nextAssignments.map((a) => <div key={a.id} className="flex gap-3"><div className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl bg-amber-50 text-amber-700"><span className="text-[9px] font-bold uppercase">{a.dueLabel.split(" ")[0]}</span><span className="text-sm font-extrabold">{a.dueLabel.split(" ")[1].replace(",", "")}</span></div><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{a.title}</p><p className="mt-1 text-[10px] text-slate-400">{a.course} · {a.points} points</p></div><span className="self-center rounded-full bg-rose-50 px-2 py-1 text-[9px] font-bold text-rose-600">Pending</span></div>)}</div></section>
+  return (
+    <div className="space-y-7 pb-8">
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-[#4c0519] p-6 text-white shadow-xl sm:p-8">
+        <div className="relative z-10 max-w-xl">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-amber-300 backdrop-blur-md">
+            <Sparkles size={13} className="text-amber-400" />
+            <span>Academic Session Fall 2026</span>
+          </div>
+          <h2 className="font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl text-white">
+            Your Academic Workspace, <br className="hidden sm:block" />
+            <span className="text-amber-400">All in One Place.</span>
+          </h2>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300">
+            Monitor coursework, upcoming assignment deadlines, and real-time attendance. Access all student resources with ease.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => navigate("My Courses")}
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-rose-950/30 transition hover:bg-primary-hover active:translate-y-px"
+            >
+              <span>Explore My Courses</span>
+              <ArrowRight size={15} />
+            </button>
+            <button
+              onClick={() => navigate("Timetable")}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-white/20"
+            >
+              <span>Weekly Timetable</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Brand Glows */}
+        <div className="pointer-events-none absolute -right-10 -top-24 size-80 rounded-full border-[42px] border-white/5 bg-primary/20 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-32 right-28 size-72 rounded-full border-[38px] border-white/5 bg-amber-500/10 blur-2xl" />
+
+        {/* CGPA Card */}
+        <div className="absolute bottom-6 right-8 hidden rounded-2xl border border-white/15 bg-slate-900/60 p-4 text-right backdrop-blur-md sm:block">
+          <p className="font-mono text-4xl font-black tracking-tight text-white">3.62</p>
+          <p className="mt-1 text-[10px] font-bold uppercase tracking-[.18em] text-amber-400">Cumulative CGPA</p>
+        </div>
+      </div>
+
+      {/* KPI Stats */}
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard title="Enrolled Courses" value="04" note="Across your current semester" icon={BookOpen} tone="bg-rose-50 text-primary border border-rose-100" trend="+1 " />
+        <StatCard title="Attendance Rate" value="87.5%" note="Above the 75% requirement" icon={CalendarCheck} tone="bg-amber-50 text-amber-800 border border-amber-100" trend="+2.4% " />
+        <StatCard title="Semester GPA" value="3.71" note="Fall 2026 · In progress" icon={BarChart3} tone="bg-blue-50 text-blue-700 border border-blue-100" trend="+0.18 " />
+        <StatCard title="Pending Assignments" value={String(assignments.filter((a) => a.status === "Pending").length).padStart(2, "0")} note="Action required before due date" icon={ClipboardCheck} tone="bg-slate-100 text-slate-800 border border-slate-200" />
+      </div>
+
+      {/* Courses & Deadlines */}
+      <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h3 className="font-display text-base font-extrabold text-slate-900">Enrolled Courses</h3>
+              <p className="mt-0.5 text-xs text-slate-400">Your active semester learning spaces</p>
+            </div>
+            <button onClick={() => navigate("My Courses")} className="text-xs font-bold text-primary hover:underline">
+              View All Courses →
+            </button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {courses.slice(0, 4).map((course) => (
+              <CourseCard key={course.code} course={course} onClick={() => navigate("My Courses")} compact />
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h3 className="font-display text-base font-extrabold text-slate-900">Upcoming Deadlines</h3>
+              <p className="mt-0.5 text-xs text-slate-400">Pending coursework submissions</p>
+            </div>
+            <button onClick={() => navigate("Assignments")} className="text-xs font-bold text-primary hover:underline">
+              All Tasks →
+            </button>
+          </div>
+          <div className="space-y-3.5">
+            {nextAssignments.map((a) => (
+              <div key={a.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-2.5 hover:bg-slate-50 transition">
+                <div className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-amber-50 text-amber-800 border border-amber-100">
+                  <span className="text-[9px] font-bold uppercase">{a.dueLabel.split(" ")[0]}</span>
+                  <span className="text-sm font-extrabold leading-none">{a.dueLabel.split(" ")[1].replace(",", "")}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-bold text-slate-900">{a.title}</p>
+                  <p className="mt-0.5 text-[10px] text-slate-400">{a.course} · {a.points} points</p>
+                </div>
+                <span className="self-center rounded-full bg-rose-50 border border-rose-200/60 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-primary">
+                  Pending
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Schedule & Progress */}
+      <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr]">
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="font-display text-base font-extrabold text-slate-900">Today's Class Schedule</h3>
+              <p className="mt-0.5 text-xs text-slate-400">Monday, November 16, 2026</p>
+            </div>
+            <button onClick={() => navigate("Timetable")} className="text-xs font-bold text-primary hover:underline">
+              Full Timetable →
+            </button>
+          </div>
+          <div className="space-y-3">
+            <ScheduleRow time="09:00 - 10:30" title="Data Structures & Algorithms" meta="Dr. Ayesha Khan · Lab 04" active />
+            <ScheduleRow time="11:00 - 12:30" title="Database Systems" meta="Mr. Hamza Ali · Room 208" />
+            <ScheduleRow time="02:00 - 03:00" title="Independent Study" meta="Learning Resource Center" />
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="font-display text-base font-extrabold text-slate-900">Academic Standing</h3>
+              <p className="mt-0.5 text-xs text-slate-400">Semester milestones at a glance</p>
+            </div>
+            <span className="rounded-full bg-rose-50 border border-rose-200/60 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+              Good Standing
+            </span>
+          </div>
+          <div className="space-y-4">
+            <ProgressRow label="Course syllabus progress" value={70} color="bg-primary" />
+            <ProgressRow label="Class attendance rate" value={87.5} color="bg-amber-500" />
+            <ProgressRow label="Assignment completion" value={75} color="bg-slate-700" />
+          </div>
+          <div className="mt-5 rounded-xl border border-amber-200/60 bg-amber-50/60 p-3.5">
+            <p className="text-xs font-bold text-amber-900">Academic Honors Track</p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-amber-800/80">
+              Your attendance (87.5%) and current GPA (3.71) qualify you for the Dean's Honor Roll this term.
+            </p>
+          </div>
+        </section>
+      </div>
     </div>
-    <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr]">
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="mb-4 flex items-center justify-between"><div><h3 className="font-display text-base font-extrabold">Today's schedule</h3><p className="mt-1 text-xs text-slate-400">Monday, November 16, 2026</p></div><button onClick={() => navigate("Timetable")} className="text-xs font-bold text-brand">Full timetable</button></div><div className="space-y-3"><ScheduleRow time="09:00 - 10:30" title="Data Structures & Algorithms" meta="Dr. Ayesha Khan · Lab 04" active /><ScheduleRow time="11:00 - 12:30" title="Database Systems" meta="Mr. Hamza Ali · Room 208" /><ScheduleRow time="02:00 - 03:00" title="Independent study" meta="Learning Resource Center" /></div></section>
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="mb-4 flex items-center justify-between"><div><h3 className="font-display text-base font-extrabold">Academic progress</h3><p className="mt-1 text-xs text-slate-400">Your semester at a glance</p></div><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">On track</span></div><div className="space-y-4"><ProgressRow label="Course completion" value={70} color="bg-emerald-600" /><ProgressRow label="Attendance" value={87.5} color="bg-emerald-500" /><ProgressRow label="Assignment completion" value={75} color="bg-violet-500" /></div><div className="mt-5 rounded-xl bg-emerald-50 p-3"><p className="text-xs font-bold text-emerald-900">Keep it up!</p><p className="mt-1 text-[11px] leading-5 text-emerald-700">Your attendance is above the university's minimum requirement.</p></div></section>
-    </div>
-  </div>;
+  );
 }
 function CourseCard({ course, onClick, compact = false }: { course: Course; onClick: () => void; compact?: boolean }) {
   const colors: Record<string, string> = { blue: "bg-emerald-50 text-emerald-700", violet: "bg-violet-50 text-violet-700", amber: "bg-amber-50 text-amber-700", emerald: "bg-emerald-50 text-emerald-700" };

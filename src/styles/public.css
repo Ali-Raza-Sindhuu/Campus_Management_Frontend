@@ -1,10 +1,19 @@
 .public-site {
   --public-width: 1280px;
-  --public-coral: #e3503f;
-  --public-ink: #1a1a1a;
-  --public-pink: #fdeeec;
-  --public-page: #f5f5f5;
+  /* Kept in sync with the --nb-coral-* global tokens in src/index.css —
+     update the palette there, not here. */
+  --public-coral: var(--nb-coral-primary);
+  --public-ink: var(--nb-coral-ink);
+  --public-pink: var(--nb-coral-active-nav);
+  --public-page: var(--nb-coral-bg);
   color: var(--public-ink);
+}
+
+.dark .public-site {
+  --public-coral: var(--nb-coral-dark-primary);
+  --public-ink: var(--nb-coral-dark-ink);
+  --public-pink: var(--nb-coral-dark-active-nav);
+  --public-page: var(--nb-coral-dark-bg);
 }
 
 .public-container {

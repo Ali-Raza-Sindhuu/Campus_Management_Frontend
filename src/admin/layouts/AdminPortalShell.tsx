@@ -24,12 +24,14 @@ import {
   BedDouble,
   Bus,
   PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { NavItem, NavSection } from '@/config/sidebarCatalog';
 import { paths } from '@/routes/paths';
 import type { CurrentUser } from '@/services/authService';
 import { type AdminRole } from '@/admin/access/adminAccess';
+import { useTheme } from '@/lib/theme-provider';
 import '@/admin/styles/admin.css';
 import '@/admin/styles/admin-shell.css';
 
@@ -167,7 +169,9 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const [searchOpen, setSearchOpen] = useState(false);
   const [commandSearch, setCommandSearch] = useState('');
   const commandInputRef = useRef<HTMLInputElement>(null);
-  const [darkMode, setDarkMode] = useState(() => { try { return window.localStorage.getItem('northbridge-admin-theme') === 'dark'; } catch { return false; } });
+  const { resolvedTheme, setPreference } = useTheme();
+  const isDark = resolvedTheme === 'dark';
+  const toggleDarkMode = () => setPreference(isDark ? 'light' : 'dark');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   useEffect(() => {
@@ -229,8 +233,8 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const dock = rootItems;
 
   useEffect(() => {
-    try { window.localStorage.setItem('northbridge-admin-theme', darkMode ? 'dark' : 'light'); } catch { /* storage may be unavailable */ }
-  }, [darkMode]);
+    try { window.localStorage.setItem('northbridge-admin-theme', isDark ? 'dark' : 'light'); } catch { /* storage may be unavailable */ }
+  }, [isDark]);
 
   useEffect(() => {
     if (searchOpen) window.requestAnimationFrame(() => commandInputRef.current?.focus());
@@ -303,7 +307,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   );
 
   return (
-    <div className={`admin-theme nb-admin-frame ${darkMode ? 'nb-dark-mode' : ''}`} data-theme={darkMode ? 'dark' : 'light'}>
+    <div className={`admin-theme nb-admin-frame ${isDark ? 'nb-dark-mode' : ''}`} data-theme={isDark ? 'dark' : 'light'}>
       {mobileOpen ? <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="nb-mobile-backdrop lg:hidden" /> : null}
 
       <div className={`nb-navigation ${mobileOpen ? 'is-mobile-open' : ''} ${sidebarCollapsed ? 'is-collapsed' : ''}`}>
@@ -330,7 +334,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
                     className={`nb-rail-item ${isActive ? 'is-active' : ''}`}
                   >
                     <Icon className="size-[19px]" />
-                    <span>{item.label}</span>
+                    <span>{item.shortLabel ?? item.label}</span>
                   </button>
                   {sidebarCollapsed && hoveredDockId === item.id && item.kind === 'group' ? (
                     <div className="nb-rail-flyout" onMouseEnter={() => setHoveredDockId(item.id)}>
@@ -354,18 +358,21 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
         <header className="nb-topbar">
           <button
             type="button"
-            onClick={() => {
-              if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-                setMobileOpen(true);
-              } else {
-                setSidebarCollapsed((val) => !val);
-              }
-            }}
-            className="nb-mobile-menu"
-            aria-label={isMobile ? 'Open navigation' : (sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar')}
-            title={isMobile ? 'Open navigation' : (sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar')}
+            onClick={() => setMobileOpen(true)}
+            className="nb-mobile-menu lg:hidden"
+            aria-label="Open navigation"
+            title="Open navigation"
           >
             <Menu className="size-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((val) => !val)}
+            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors"
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
           <div className="min-w-0 flex-1">
             <div className="nb-breadcrumb"><span>NorthBridge</span><ChevronRight className="size-3" /><span>{activeRootLabel}</span><ChevronRight className="size-3" /><span className="text-slate-700">{title}</span></div>
@@ -383,8 +390,8 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
             <span>{activeRole.replaceAll('_', ' ')}</span>
           </div>
 
-          <button type="button" className="nb-topbar-icon" onClick={() => setDarkMode((value) => !value)} aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={darkMode ? 'Light mode' : 'Dark mode'}>
-            {darkMode ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}
+          <button type="button" className="nb-topbar-icon" onClick={toggleDarkMode} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}>
+            {isDark ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}
           </button>
 
           <div className="relative">

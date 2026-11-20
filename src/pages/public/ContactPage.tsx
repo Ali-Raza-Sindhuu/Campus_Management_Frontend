@@ -26,10 +26,7 @@ export function ContactPage() {
     defaultValues: { name: '', email: '', subject: '', message: '' },
   });
   const mutation = useMutation({
-    mutationFn: (values: ContactSchema) => {
-      void values;
-      return submitContactMessage();
-    },
+    mutationFn: (values: ContactSchema) => submitContactMessage(values),
     onSuccess: () => form.reset(),
   });
   const submitError = mutation.error instanceof ContactUnavailableError
@@ -54,7 +51,7 @@ export function ContactPage() {
               <p className="flex min-h-12 items-center gap-3 rounded-xl bg-portal-paper px-4 text-sm text-ink-muted"><Clock className="h-4 w-4 text-primary" />{university.contact.hours}</p>
             </address>
             <div className="mt-5 overflow-hidden rounded-2xl border border-line">
-              <UniversityImage src={publicImages.campus} alt="NorthBridge University campus visitor entrance" className="aspect-[16/8]" />
+              <UniversityImage src={publicImages.visitorEntrance} alt="NorthBridge University campus visitor entrance" className="aspect-[16/8]" />
               <p className="bg-white px-4 py-3 text-xs text-ink-muted">Visitor information and campus map details can be confirmed with the university before your visit.</p>
             </div>
           </div>

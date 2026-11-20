@@ -26,7 +26,7 @@ export function FaqPage() {
         </div>
         <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-2">
           {categories.map((category) => (
-            <button key={category} type="button" aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)} className={`min-h-11 rounded-full border px-4 text-xs font-semibold transition-colors ${activeCategory === category ? 'border-cta bg-cta text-white' : 'border-line bg-white text-ink hover:border-primary hover:text-primary'}`}>
+            <button key={category} type="button" aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)} className={`min-h-11 rounded-full border px-4 text-xs font-semibold transition-colors ${activeCategory === category ? 'border-primary bg-primary text-white' : 'border-line bg-white text-ink hover:border-primary hover:text-primary'}`}>
               {category}
             </button>
           ))}

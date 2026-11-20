@@ -74,7 +74,7 @@ export function CampusFacilitiesPage() {
         </div>
       </div>
       {lightbox && (
-        <div role="dialog" aria-modal="true" aria-label={lightbox.alt} className="fixed inset-0 z-[70] flex items-center justify-center bg-cta/90 p-4" onClick={() => setLightbox(null)}>
+        <div role="dialog" aria-modal="true" aria-label={lightbox.alt} className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4" onClick={() => setLightbox(null)}>
           <Button type="button" variant="ghost" size="icon" aria-label="Close image" onClick={() => setLightbox(null)} className="absolute right-4 top-4 text-white hover:bg-white/10 hover:text-white"><X className="h-6 w-6" /></Button>
           <UniversityImage src={lightbox.src} alt={lightbox.alt} className="aspect-[16/10] w-full max-w-5xl rounded-2xl" />
         </div>

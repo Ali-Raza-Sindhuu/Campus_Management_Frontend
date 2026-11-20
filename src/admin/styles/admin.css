@@ -1,46 +1,46 @@
 .admin-theme {
-  --color-primary: #249b72;
-  --color-primary-hover: #187a59;
-  --color-primary-soft: #e7f3ed;
-  --color-page: #f7f8fa;
-  --color-line: #e6e8eb;
-  --color-neutral-soft: #f1f3f4;
-  --color-info: #249b72;
-  --color-info-soft: #e7f3ed;
+  --color-primary: #881337;
+  --color-primary-hover: #70102b;
+  --color-primary-soft: #fdf2f4;
+  --color-page: #f8fafc;
+  --color-line: #e2e8f0;
+  --color-neutral-soft: #f1f5f9;
+  --color-info: #881337;
+  --color-info-soft: #fdf2f4;
 }
 .admin-shell {
-  --admin-primary: #249b72;
-  --admin-primary-hover: #187a59;
+  --admin-primary: #881337;
+  --admin-primary-hover: #70102b;
   --admin-surface: #fff;
-  --admin-background: #f7f8fa;
-  --admin-border: #e6e8eb;
-  --admin-text: #252a31;
-  --admin-muted: #7d8791;
-  color: #252a31;
+  --admin-background: #f8fafc;
+  --admin-border: #e2e8f0;
+  --admin-text: #0f172a;
+  --admin-muted: #64748b;
+  color: #0f172a;
   font-family: "Inter Variable", Inter, system-ui, sans-serif;
 }
-.admin-shell :where(h1) { color: #252a31; font-size: 1.375rem; font-weight: 650; letter-spacing: -.035em; line-height: 1.25; }
-.admin-shell :where(h2) { color: #252a31; font-size: 1rem; font-weight: 650; letter-spacing: -.02em; }
-.admin-shell :where(h3) { color: #303840; font-size: .875rem; font-weight: 620; }
+.admin-shell :where(h1) { color: #0f172a; font-size: 1.45rem; font-weight: 700; letter-spacing: -.035em; line-height: 1.25; }
+.admin-shell :where(h2) { color: #0f172a; font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+.admin-shell :where(h3) { color: #1e293b; font-size: .875rem; font-weight: 650; }
 .admin-shell :where(table) { width: 100%; border-collapse: separate; border-spacing: 0; }
-.admin-shell :where(thead th) { background: #fafbfc; border-bottom: 1px solid #e6e8eb; color: #78818b; font-size: .6875rem; font-weight: 650; letter-spacing: .045em; text-transform: uppercase; }
-.admin-shell :where(tbody td) { border-bottom: 1px solid #edf0f2; }
+.admin-shell :where(thead th) { background: #f8fafc; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: .6875rem; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
+.admin-shell :where(tbody td) { border-bottom: 1px solid #f1f5f9; }
 .admin-shell :where(tbody tr:last-child td) { border-bottom: 0; }
 .admin-shell :where(tbody tr) { transition: background-color 140ms ease; }
-.admin-shell :where(tbody tr:hover) { background: #f8faf9; }
-.admin-shell :where(input:not([type=checkbox]):not([type=radio]), select, textarea) { border-color: #e6e8eb; border-radius: 6px; font-size: .8125rem; }
-.admin-shell :where(input, select, textarea):focus { border-color: #249b72; box-shadow: 0 0 0 3px rgb(36 155 114 / 10%); outline: none; }
-.admin-shell :where(.rounded-2xl, .rounded-3xl) { border-radius: 10px; }
-.admin-shell :where(.shadow-lg, .shadow-xl, .shadow-2xl) { box-shadow: 0 8px 24px rgb(20 35 30 / 8%); }
+.admin-shell :where(tbody tr:hover) { background: #fdf2f4/40; }
+.admin-shell :where(input:not([type=checkbox]):not([type=radio]), select, textarea) { border-color: #cbd5e1; border-radius: 8px; font-size: .8125rem; }
+.admin-shell :where(input, select, textarea):focus { border-color: #881337; box-shadow: 0 0 0 3px rgb(136 19 55 / 12%); outline: none; }
+.admin-shell :where(.rounded-2xl, .rounded-3xl) { border-radius: 16px; }
+.admin-shell :where(.shadow-lg, .shadow-xl, .shadow-2xl) { box-shadow: 0 10px 30px rgb(15 23 42 / 6%); }
 @media (max-width: 639px) { .admin-shell :where(h1) { font-size: 1.2rem; } }
 
 .admin-shell .nb-page-header { display: flex; flex-direction: column; gap: 0; }
 .admin-shell .nb-page-header > div { min-width: 0; }
-.admin-shell :where(.border-slate-100, .border-slate-200) { border-color: #e6e8eb; }
-.admin-shell :where(.bg-slate-50) { background-color: #fafbfc; }
-.admin-shell :where(.text-slate-400) { color: #98a1aa; }
-.admin-shell :where(.text-slate-500) { color: #7d8791; }
-.admin-shell :where(.text-slate-900) { color: #252a31; }
-.admin-shell :where(.bg-emerald-50) { background-color: #e7f3ed; }
-.admin-shell :where(.text-emerald-700) { color: #187a59; }
-.admin-shell :where(.border-emerald-300) { border-color: #9bd4bd; }
+.admin-shell :where(.border-slate-100, .border-slate-200) { border-color: #e2e8f0; }
+.admin-shell :where(.bg-slate-50) { background-color: #f8fafc; }
+.admin-shell :where(.text-slate-400) { color: #94a3b8; }
+.admin-shell :where(.text-slate-500) { color: #64748b; }
+.admin-shell :where(.text-slate-900) { color: #0f172a; }
+.admin-shell :where(.bg-emerald-50) { background-color: #fdf2f4; }
+.admin-shell :where(.text-emerald-700) { color: #881337; }
+.admin-shell :where(.border-emerald-300) { border-color: #fda4af; }

@@ -47,23 +47,23 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="bg-cta text-white">
+    <footer className="bg-slate-950 text-slate-100 border-t border-slate-800/80">
       <div className="public-container py-16 md:py-20">
-        <div className="grid gap-12 border-b border-white/15 pb-12 lg:grid-cols-[1.25fr_2fr]">
+        <div className="grid gap-12 border-b border-white/10 pb-12 lg:grid-cols-[1.25fr_2fr]">
           <div>
             <Link to={paths.home} className="inline-flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
-                <span className="text-sm font-bold">NB</span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+                <span className="text-sm font-bold tracking-tight">NB</span>
               </span>
-              <span className="text-lg font-semibold">NorthBridge University</span>
+              <span className="text-lg font-semibold tracking-tight text-white">NorthBridge University</span>
             </Link>
-            <p className="mt-5 max-w-sm text-sm leading-6 text-white/70">
+            <p className="mt-5 max-w-sm text-sm leading-6 text-slate-400">
               A community of learners and thinkers preparing to solve meaningful problems and shape a more thoughtful future.
             </p>
-            <address className="mt-6 space-y-3 text-sm not-italic text-white/75">
-              <p className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{university.address.line1}, {university.address.line2}</span></p>
-              <a href={`tel:${university.contact.phone.replace(/[^\d+]/g, '')}`} className="flex min-h-11 items-center gap-3 hover:text-white"><Phone className="h-4 w-4 shrink-0 text-primary" />{university.contact.phone}</a>
-              <a href={`mailto:${university.contact.generalEmail}`} className="flex min-h-11 items-center gap-3 hover:text-white"><Mail className="h-4 w-4 shrink-0 text-primary" />{university.contact.generalEmail}</a>
+            <address className="mt-6 space-y-3 text-sm not-italic text-slate-300">
+              <p className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" /><span>{university.address.line1}, {university.address.line2}</span></p>
+              <a href={`tel:${university.contact.phone.replace(/[^\d+]/g, '')}`} className="flex min-h-11 items-center gap-3 hover:text-white"><Phone className="h-4 w-4 shrink-0 text-amber-400" />{university.contact.phone}</a>
+              <a href={`mailto:${university.contact.generalEmail}`} className="flex min-h-11 items-center gap-3 hover:text-white"><Mail className="h-4 w-4 shrink-0 text-amber-400" />{university.contact.generalEmail}</a>
             </address>
             <div className="mt-5 flex gap-2">
               {[
@@ -71,7 +71,7 @@ export function SiteFooter() {
                 { label: 'Instagram', short: 'ig' },
                 { label: 'Facebook', short: 'f' },
               ].map(({ label, short }) => (
-                <span key={label} role="img" aria-label={`${label} profile link to be provided`} title={`${label} profile coming soon`} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-xs font-bold text-white/70">
+                <span key={label} role="img" aria-label={`${label} profile link to be provided`} title={`${label} profile coming soon`} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-xs font-bold text-slate-400 hover:text-white transition-colors">
                   {short}
                 </span>
               ))}

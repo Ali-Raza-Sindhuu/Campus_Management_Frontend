@@ -91,6 +91,7 @@ function flatten(items: NavItem[] = [], section: string): AdminPageDescriptor[] 
 }
 
 function moduleForPath(path: string): string {
+  if (path.startsWith('/admin/admission') || path.startsWith('/admin/admissions')) return 'Admissions';
   if (path.startsWith('/admin/campus-erp/adm')) return 'Admissions';
   if (path.startsWith('/admin/campus-erp/stu')) return 'Student Services';
   if (path.startsWith('/admin/finance')) return 'Finance';
@@ -109,6 +110,7 @@ function moduleForPath(path: string): string {
 const extraPages: AdminPageDescriptor[] = [
   { id: 'access-control-pages', label: 'Access Control Pages', path: '/admin/access-control/pages', module: 'System', section: 'SECURITY & GOVERNANCE' },
   { id: 'access-control-audit-log', label: 'Access Control Audit Log', path: '/admin/access-control/audit-log', module: 'System', section: 'SECURITY & GOVERNANCE' },
+  { id: 'access-control-users', label: 'Users & Role Assignment', path: '/admin/access-control/users', module: 'System', section: 'SECURITY & GOVERNANCE' },
   { id: 'campus-dashboard', label: 'Academic Management Dashboard', path: '/admin/campus-erp', module: 'Academic Management', section: 'CAMPUS ERP' },
   { id: 'campus-institution-profile', label: 'Institution Profile', path: '/admin/campus-erp/setup-institution', module: 'Academic Management', section: 'INSTITUTIONAL SETUP' },
   { id: 'campus-faculties-departments', label: 'Faculties & Departments', path: '/admin/campus-erp/setup-org', module: 'Academic Management', section: 'INSTITUTIONAL SETUP' },
@@ -225,7 +227,20 @@ const hrmsPages: AdminPageDescriptor[] = [
   { id: 'hrms-reports-settings-workflow-settings-page', label: 'Workflow Settings', path: '/admin/hrms/reports-settings/workflow-settings', module: 'HRMS', section: 'HRMS' }
 ];
 
-export const ADMIN_PAGE_REGISTRY: AdminPageDescriptor[] = [...basePages, ...extraPages, ...hrmsPages, ...sisPages]
+const admissionPages: AdminPageDescriptor[] = [
+  { id: 'admission-overview', label: 'Admissions Overview', path: '/admin/admission', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-applications', label: 'Applications Queue', path: '/admin/admission/applications', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-manual', label: 'Manual Applications', path: '/admin/admission/manual-applications', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-sessions', label: 'Sessions & Configuration', path: '/admin/admission/sessions', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-offers', label: 'Admission Offers', path: '/admin/admission/offers', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-enrollments', label: 'Student Enrollments', path: '/admin/admission/enrollments', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-payments', label: 'Payment Verification', path: '/admin/admission/payments', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-inquiries', label: 'Admissions Inquiries', path: '/admin/admission/inquiries', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-letters', label: 'Offer Letters', path: '/admin/admission/letters', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-settings', label: 'Settings & Bank Accounts', path: '/admin/admission/settings', module: 'Admissions', section: 'ADMISSIONS' },
+];
+
+export const ADMIN_PAGE_REGISTRY: AdminPageDescriptor[] = [...basePages, ...extraPages, ...hrmsPages, ...sisPages, ...admissionPages]
   .filter((page, index, all) => all.findIndex((candidate) => candidate.path === page.path) === index)
   .sort((a, b) => a.module.localeCompare(b.module) || a.label.localeCompare(b.label));
 
@@ -360,7 +375,7 @@ export function setActiveAdminRole(role: AdminRole): void {
 
 export function canAccessAdminPath(pathname: string, action: PermissionAction = 'view', role = getActiveAdminRole()): boolean {
   if (role === 'SUPER_ADMIN') return true;
-  if (pathname.split('#')[0] === '/admin/access-control' && role !== 'ADMIN') return false;
+  if (pathname.split('#')[0].startsWith('/admin/access-control') && role !== 'ADMIN') return false;
 
   const routePath = pathname.split('#')[0];
   const exact = ADMIN_PAGE_REGISTRY.find((page) => page.path === pathname);

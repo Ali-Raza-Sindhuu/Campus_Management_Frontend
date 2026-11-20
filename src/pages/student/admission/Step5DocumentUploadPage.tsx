@@ -296,7 +296,7 @@ export function Step5DocumentUploadPage({ draftId }: { draftId: number | undefin
         </AdmissionStepCard>
 
         {preview && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-cta/70 p-4" role="dialog" aria-modal="true" aria-label={`Preview ${preview.name}`} onClick={() => setPreview(null)}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label={`Preview ${preview.name}`} onClick={() => setPreview(null)}>
             <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
               <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4"><div className="min-w-0"><h3 className="truncate text-sm font-semibold text-slate-900">{preview.name}</h3><p className="text-xs text-slate-500">Document preview</p></div><button type="button" onClick={() => setPreview(null)} className="rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Close preview"><CloseIcon /></button></div>
               <div className="flex min-h-[55vh] items-center justify-center overflow-auto bg-slate-100 p-4">

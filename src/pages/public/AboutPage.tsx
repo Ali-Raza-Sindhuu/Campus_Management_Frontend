@@ -24,18 +24,20 @@ export function AboutPage() {
             </ol>
           ) : <p className="text-slate-600">{showProfile ? 'An approved university history will be published here.' : 'University history is not currently available from the backend.'}</p>}
         </div>
-        <UniversityImage src={publicImages.campus} alt="NorthBridge University campus and landscaped grounds" className="aspect-[4/3] rounded-2xl" />
+        <UniversityImage src={publicImages.admissionsHero} alt="NorthBridge University campus and students" className="aspect-[4/3] rounded-2xl" />
       </section>
 
-      <section className="bg-cta text-white">
+      <section className="bg-slate-900 text-white">
         <div className="public-container grid gap-12 py-20 md:grid-cols-2 md:py-24">
           <div>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-amber-400">Our purpose</p>
             <h2 className={`${displayFont} text-3xl`}>Mission</h2>
-            <p className="mt-4 leading-relaxed text-white/75">{showProfile ? aboutContent.mission : 'University mission information is not currently available from the backend.'}</p>
+            <p className="mt-4 leading-relaxed text-slate-300">{showProfile ? aboutContent.mission : 'University mission information is not currently available from the backend.'}</p>
           </div>
           <div>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-amber-400">Looking ahead</p>
             <h2 className={`${displayFont} text-3xl`}>Vision</h2>
-            <p className="mt-4 leading-relaxed text-white/75">{showProfile ? aboutContent.vision : 'University vision information is not currently available from the backend.'}</p>
+            <p className="mt-4 leading-relaxed text-slate-300">{showProfile ? aboutContent.vision : 'University vision information is not currently available from the backend.'}</p>
           </div>
         </div>
       </section>

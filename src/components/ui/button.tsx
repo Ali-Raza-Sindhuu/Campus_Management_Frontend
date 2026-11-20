@@ -10,7 +10,7 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         accent: 'bg-warning text-ink hover:bg-warning/90',
-        dark: 'bg-cta text-white hover:bg-cta-hover',
+        dark: 'bg-slate-900 text-white hover:bg-slate-800',
         soft: 'bg-primary-soft text-primary hover:bg-primary-soft/80',
         outline:
           'border-line bg-surface text-ink hover:bg-neutral-soft aria-expanded:bg-neutral-soft',

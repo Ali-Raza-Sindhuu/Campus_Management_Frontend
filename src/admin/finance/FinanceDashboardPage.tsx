@@ -25,9 +25,25 @@ const areas = [
   { title: "Finance Settings", description: "Configure voucher rules, approvals and account defaults.", path: "settings", icon: Wallet, group: "Reports & Control" },
 ];
 
-function Metric({ label, value, note, icon: Icon, tone = "emerald" }: { label: string; value: string; note: string; icon: typeof Wallet; tone?: "emerald" | "amber" | "blue" | "rose" }) {
-  const tones = { emerald: "bg-emerald-50 text-emerald-700", amber: "bg-amber-50 text-amber-700", blue: "bg-emerald-50 text-emerald-700", rose: "bg-lime-50 text-lime-700" };
-  return <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"><div className="flex items-start justify-between gap-3"><p className="text-xs font-medium text-slate-500">{label}</p><span className={`grid size-9 place-items-center rounded-xl ${tones[tone]}`}><Icon className="size-4" /></span></div><p className="mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{value}</p><p className="mt-1 text-[11px] text-slate-400">{note}</p></div>;
+function Metric({ label, value, note, icon: Icon, tone = "rose" }: { label: string; value: string; note: string; icon: typeof Wallet; tone?: "rose" | "amber" | "blue" | "slate" }) {
+  const tones = {
+    rose: "bg-rose-50 text-primary border border-rose-100",
+    amber: "bg-amber-50 text-amber-800 border border-amber-100",
+    blue: "bg-blue-50 text-blue-700 border border-blue-100",
+    slate: "bg-slate-100 text-slate-800 border border-slate-200",
+  };
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5 transition hover:shadow-md">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-xs font-semibold text-slate-500">{label}</p>
+        <span className={`grid size-10 place-items-center rounded-xl ${tones[tone]}`}>
+          <Icon className="size-4" />
+        </span>
+      </div>
+      <p className="mt-3 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">{value}</p>
+      <p className="mt-1 text-[11px] text-slate-400">{note}</p>
+    </div>
+  );
 }
 
 export function FinanceDashboardPage() {
@@ -40,35 +56,141 @@ export function FinanceDashboardPage() {
   const visibleAreas = areas.filter((area) => canAccessAdminPath(`/admin/finance/${area.path}`));
   const groups = ["Revenue", "Expenditure", "Accounting", "Reports & Control"];
 
-  return <div className="space-y-7">
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">NorthBridge University · Finance</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Finance Dashboard</h1><p className="mt-1 max-w-2xl text-sm text-slate-500">Central financial operations for student revenue, university expenditure, payroll disbursement and accounting.</p></div>
-      <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"><span className="size-2 rounded-full bg-emerald-500" />Demo data · Academic year {finance.academicYear}</span>
-    </div>
-
-    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <Metric label="Verified collections" value={money(collected)} note="Posted student payments" icon={ArrowDownRight} />
-      <Metric label="Outstanding student fees" value={money(outstanding)} note="Open voucher balances" icon={CircleAlert} tone="amber" />
-      <Metric label="University expenses paid" value={money(expensesPaid)} note="Recorded expenditure" icon={ArrowUpRight} tone="blue" />
-      <Metric label="Pending payment verification" value={String(pendingPayments)} note={`${pendingExpenses} expense requests also awaiting action`} icon={CreditCard} tone="rose" />
-    </section>
-
-    <section className="grid gap-4 xl:grid-cols-[1.3fr_.7fr]">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-bold text-slate-900">Recent financial transactions</h2><p className="mt-1 text-xs text-slate-400">Latest demo activity across Finance</p></div><Link to="/admin/finance/general-ledger" className="text-xs font-semibold text-emerald-700 hover:text-emerald-800">View ledger</Link></div>
-        <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[560px] text-left"><thead><tr className="border-b border-slate-100 text-[10px] uppercase tracking-wide text-slate-400"><th className="py-3 pr-3">Transaction</th><th className="py-3 pr-3">Reference</th><th className="py-3 pr-3">Date</th><th className="py-3 pr-3 text-right">Amount</th><th className="py-3 text-right">Status</th></tr></thead><tbody className="divide-y divide-slate-100">{finance.transactions.slice(0, 6).map((item) => <tr key={item.id}><td className="py-3 pr-3"><p className="text-xs font-medium text-slate-800">{item.description}</p><p className="mt-0.5 text-[10px] text-slate-400">{item.category}</p></td><td className="py-3 pr-3 font-mono text-[11px] text-slate-500">{item.reference}</td><td className="py-3 pr-3 text-xs text-slate-500">{item.date}</td><td className={`py-3 pr-3 text-right text-xs font-semibold ${item.direction === "Income" ? "text-emerald-700" : "text-slate-800"}`}>{item.direction === "Income" ? "+" : "−"}{money(item.amount)}</td><td className="py-3 text-right"><span className={`rounded-full px-2 py-1 text-[10px] font-medium ${item.status === "Posted" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{item.status}</span></td></tr>)}</tbody></table></div>
-      </div>
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-sm font-bold text-slate-900">Requires attention</h2><p className="mt-1 text-xs text-slate-400">Items waiting for Finance action</p>
-        <div className="mt-4 space-y-3">
-          <Link to="/admin/finance/payments" className="flex items-center justify-between rounded-xl border border-amber-100 bg-amber-50/60 p-3"><div><p className="text-xs font-semibold text-slate-800">Payment verification</p><p className="mt-1 text-[11px] text-slate-500">Review student payment claims</p></div><span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">{pendingPayments}</span></Link>
-          <Link to="/admin/finance/expenses" className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"><div><p className="text-xs font-semibold text-slate-800">Expense approvals</p><p className="mt-1 text-[11px] text-slate-500">Continue hierarchical approvals</p></div><span className="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-emerald-800">{pendingExpenses}</span></Link>
-          <Link to="/admin/finance/payroll" className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3"><div><p className="text-xs font-semibold text-slate-800">Payroll batches</p><p className="mt-1 text-[11px] text-slate-500">Approved batches received from HRMS</p></div><span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-700">{finance.payrollBatches.filter((batch) => batch.status !== "Disbursed").length}</span></Link>
+  return (
+    <div className="space-y-6 pb-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="size-2 rounded-full bg-primary" />
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+              NorthBridge University · Finance
+            </p>
+          </div>
+          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Finance & Treasury Dashboard
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+            Institutional revenue management, fee collection ledgers, expenditure vouchers, and general ledger operations.
+          </p>
         </div>
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-300/60 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 shadow-xs">
+          Academic Year {finance.academicYear} · Live Ledgers
+        </span>
       </div>
-    </section>
 
-    {groups.filter((group) => visibleAreas.some((area) => area.group === group)).map((group) => <section key={group} className="space-y-3"><div className="flex items-center justify-between"><h2 className="text-sm font-bold text-slate-900">{group}</h2><span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{visibleAreas.filter((area) => area.group === group).length} modules</span></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{visibleAreas.filter((area) => area.group === group).map((area) => { const Icon = area.icon; return <Link key={area.path} to={`/admin/finance/${area.path}`} className="group rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"><div className="flex items-start justify-between gap-3"><span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><Icon className="size-5" /></span><ArrowUpRight className="size-4 text-slate-300 group-hover:text-emerald-700" /></div><h3 className="mt-3 text-sm font-semibold text-slate-900">{area.title}</h3><p className="mt-1 text-xs leading-5 text-slate-500">{area.description}</p></Link>; })}</div></section>)}
-    <p className="text-[11px] text-slate-400">All figures are illustrative frontend demo data. Verified transactions update this Finance workspace's local state; no bank, payment gateway or university database is connected.</p>
-  </div>;
+      <section className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric label="Verified Collections" value={money(collected)} note="Posted student payments" icon={ArrowDownRight} tone="rose" />
+        <Metric label="Outstanding Student Fees" value={money(outstanding)} note="Open voucher balances" icon={CircleAlert} tone="amber" />
+        <Metric label="University Expenses Paid" value={money(expensesPaid)} note="Recorded expenditure" icon={ArrowUpRight} tone="blue" />
+        <Metric label="Pending Payment Verification" value={String(pendingPayments)} note={`${pendingExpenses} expense requests awaiting approval`} icon={CreditCard} tone="slate" />
+      </section>
+
+      <section className="grid gap-5 xl:grid-cols-[1.3fr_.7fr]">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Recent Financial Transactions</h2>
+              <p className="mt-0.5 text-xs text-slate-400">Latest financial movements across campus accounts</p>
+            </div>
+            <Link to="/admin/finance/general-ledger" className="text-xs font-bold text-primary hover:text-primary-hover">
+              View Ledger →
+            </Link>
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left">
+              <thead>
+                <tr className="border-b border-slate-100 text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                  <th className="py-3 pr-3">Transaction</th>
+                  <th className="py-3 pr-3">Reference</th>
+                  <th className="py-3 pr-3">Date</th>
+                  <th className="py-3 pr-3 text-right">Amount</th>
+                  <th className="py-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {finance.transactions.slice(0, 6).map((item) => (
+                  <tr key={item.id} className="hover:bg-slate-50/70 transition">
+                    <td className="py-3 pr-3">
+                      <p className="text-xs font-bold text-slate-900">{item.description}</p>
+                      <p className="mt-0.5 text-[10px] text-slate-400">{item.category}</p>
+                    </td>
+                    <td className="py-3 pr-3 font-mono text-[11px] text-slate-500">{item.reference}</td>
+                    <td className="py-3 pr-3 text-xs text-slate-500">{item.date}</td>
+                    <td className={`py-3 pr-3 text-right text-xs font-bold ${item.direction === "Income" ? "text-primary" : "text-slate-800"}`}>
+                      {item.direction === "Income" ? "+" : "−"}{money(item.amount)}
+                    </td>
+                    <td className="py-3 text-right">
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${item.status === "Posted" ? "bg-rose-50 text-primary border border-rose-100" : "bg-amber-50 text-amber-800 border border-amber-100"}`}>
+                        {item.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm">
+          <h2 className="text-sm font-bold text-slate-900">Requires Attention</h2>
+          <p className="mt-0.5 text-xs text-slate-400">Queue items awaiting finance action</p>
+          <div className="mt-4 space-y-3">
+            <Link to="/admin/finance/payments" className="flex items-center justify-between rounded-xl border border-amber-200/60 bg-amber-50/60 p-3.5 hover:bg-amber-50 transition">
+              <div>
+                <p className="text-xs font-bold text-slate-900">Payment Verification</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">Review student payment deposit claims</p>
+              </div>
+              <span className="rounded-full bg-amber-200/80 px-2.5 py-1 text-xs font-bold text-amber-900">{pendingPayments}</span>
+            </Link>
+            <Link to="/admin/finance/expenses" className="flex items-center justify-between rounded-xl border border-rose-200/60 bg-rose-50/50 p-3.5 hover:bg-rose-50 transition">
+              <div>
+                <p className="text-xs font-bold text-slate-900">Expense Approvals</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">Continue departmental approvals</p>
+              </div>
+              <span className="rounded-full bg-rose-200/80 px-2.5 py-1 text-xs font-bold text-primary">{pendingExpenses}</span>
+            </Link>
+            <Link to="/admin/finance/payroll" className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5 hover:bg-slate-100/70 transition">
+              <div>
+                <p className="text-xs font-bold text-slate-900">Payroll Batches</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">Approved batches from HRMS</p>
+              </div>
+              <span className="rounded-full bg-white border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-700">{finance.payrollBatches.filter((batch) => batch.status !== "Disbursed").length}</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {groups.filter((group) => visibleAreas.some((area) => area.group === group)).map((group) => (
+        <section key={group} className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-slate-900">{group}</h2>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              {visibleAreas.filter((area) => area.group === group).length} modules
+            </span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {visibleAreas.filter((area) => area.group === group).map((area) => {
+              const Icon = area.icon;
+              return (
+                <Link
+                  key={area.path}
+                  to={`/admin/finance/${area.path}`}
+                  className="group rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="grid size-10 place-items-center rounded-xl bg-rose-50 text-primary border border-rose-100">
+                      <Icon className="size-5" />
+                    </span>
+                    <ArrowUpRight className="size-4 text-slate-300 group-hover:text-primary transition-colors" />
+                  </div>
+                  <h3 className="mt-3 text-sm font-bold text-slate-900">{area.title}</h3>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">{area.description}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 }

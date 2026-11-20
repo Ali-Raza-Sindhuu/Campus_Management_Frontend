@@ -67,18 +67,19 @@ export function ResearchPage() {
         </div>
 
         {/* Commercialization and Ethics */}
-        <div className="bg-cta text-white p-8 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="bg-slate-900 text-white p-8 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-800">
           <div className="space-y-2 max-w-xl">
-            <h3 className="text-xl font-bold">Office of Research, Innovation & Commercialization (ORIC)</h3>
-            <p className="text-sm text-primary leading-relaxed">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-400">Research &amp; Innovation</p>
+            <h3 className="text-xl font-bold">Office of Research, Innovation &amp; Commercialization (ORIC)</h3>
+            <p className="text-sm text-slate-300 leading-relaxed">
               Fostering translational research by bridging faculty and student inventors with venture incubators, intellectual property protection, and corporate industry sponsors.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-              <Award className="w-6 h-6 text-primary" />
+              <Award className="w-6 h-6 text-amber-400" />
             </div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+            <span className="text-xs font-semibold uppercase tracking-wider text-amber-400">
               Recognized ORIC Tier-1 Unit
             </span>
           </div>

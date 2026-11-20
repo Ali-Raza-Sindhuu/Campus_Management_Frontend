@@ -27,7 +27,7 @@ const eyebrow = 'text-xs font-semibold uppercase tracking-[0.18em] text-primary'
 
 const programmeImageMap: Record<string, string> = {
   'bs-cs': publicImages.computerLab,
-  'bs-se': 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&h=500&fit=crop&q=82',
+  'bs-se': publicImages.softwareEng,
   'bs-ai': publicImages.ai,
   'bs-it': 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&h=500&fit=crop&q=82',
   'bba': publicImages.business,
@@ -98,10 +98,10 @@ export function Hero() {
   }
 
   return (
-    <section className="relative isolate min-h-[680px] w-full overflow-hidden bg-cta text-white md:min-h-[740px]">
-      <UniversityImage fill src={publicImages.hero} alt="Students walking through the NorthBridge campus" className="w-full bg-cta" imageClassName="object-center" loading="eager" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-cta/90 via-cta/65 to-cta/15" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-cta/70 via-transparent to-cta/10" />
+    <section className="relative isolate min-h-[680px] w-full overflow-hidden bg-ink text-white md:min-h-[740px]">
+      <UniversityImage fill src={publicImages.hero} alt="Students walking through the NorthBridge campus" className="w-full bg-ink" imageClassName="object-center" loading="eager" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-black/5" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
       <div className="relative mx-auto flex min-h-[680px] w-full max-w-[1440px] flex-col justify-center px-4 sm:px-8 lg:px-12 pb-36 pt-20 md:min-h-[740px] md:pb-44">
         <Reveal className="max-w-3xl">
           <p className="mb-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
@@ -301,9 +301,9 @@ export function FacultiesGrid() {
           {facultiesData.map((faculty) => {
             const photo = facultyImages[faculty.id] ?? publicImages.campusWalk;
             return (
-              <Link key={faculty.id} to={paths.departments} className="public-lift group relative min-h-80 overflow-hidden rounded-2xl border border-slate-200/90 bg-cta text-white shadow-md hover:border-primary/40 hover:shadow-xl transition-all">
+              <Link key={faculty.id} to={paths.departments} className="public-lift group relative min-h-80 overflow-hidden rounded-2xl border border-slate-200/90 bg-ink text-white shadow-md hover:border-primary/40 hover:shadow-xl transition-all">
                 <UniversityImage fill src={photo} alt={`${faculty.name} academic spaces`} imageClassName="transition-transform duration-700 group-hover:scale-108" />
-                <div className="absolute inset-0 bg-gradient-to-t from-cta/95 via-cta/40 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6">
                   <span className="inline-block rounded-full bg-white/20 backdrop-blur-xs px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
                     {faculty.departmentsCount} departments
@@ -336,9 +336,9 @@ export function CampusLifeBento() {
         <SectionTitle label="Life at NorthBridge" title="There is room to make it yours." description="From a late study session to a new society, campus is where small moments become lasting connections." action={<ActionLink to={paths.campusLife}>Explore campus life</ActionLink>} />
         <div className="grid auto-rows-[190px] gap-4 sm:grid-cols-4 sm:auto-rows-[200px]">
           {tiles.map((tile) => (
-            <article key={tile.title} className={`group relative overflow-hidden rounded-2xl border border-white/60 bg-cta shadow-sm hover:shadow-lg transition-all ${tile.className}`}>
+            <article key={tile.title} className={`group relative overflow-hidden rounded-2xl border border-white/60 bg-ink shadow-sm hover:shadow-lg transition-all ${tile.className}`}>
               <UniversityImage fill src={tile.src} alt={tile.alt} imageClassName="transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-cta/85 via-cta/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
               <h3 className="absolute bottom-5 left-5 text-lg font-bold text-white drop-shadow-xs">{tile.title}</h3>
             </article>
           ))}
@@ -431,7 +431,9 @@ export function StudentStories() {
         <div className="grid items-center gap-8 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-md sm:p-10 md:grid-cols-[0.7fr_1.3fr] md:p-14">
           <UniversityImage src={story.image} alt={`Portrait of student ${story.name}`} className="mx-auto aspect-square w-full max-w-[240px] rounded-2xl shadow-sm border border-slate-200/80" />
           <div>
-            <p className="text-primary text-lg" aria-label="Five out of five stars">★★★★★</p>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              Student Perspective
+            </span>
             <blockquote className="mt-4 text-2xl font-medium leading-snug tracking-tight md:text-3xl text-ink">“{story.quote}”</blockquote>
             <p className="mt-6 text-base font-bold text-ink">{story.name}</p>
             <p className="mt-1 text-sm font-medium text-primary">{story.programme}</p>
@@ -448,14 +450,14 @@ export function StudentStories() {
 
 export function ScholarshipsBand() {
   return (
-    <section className="bg-cta py-20 text-white md:py-24">
+    <section className="bg-slate-900 py-20 text-white md:py-24 border-y border-slate-800">
       <div className="public-container grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Support for your ambition</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Your potential should not be limited by cost.</h2>
-          <p className="mt-4 leading-7 text-white/70">Explore illustrative scholarship and financial assistance guidance, and speak with our admissions team about your options.</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-400">Support for your ambition</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl text-white">Your potential should not be limited by cost.</h2>
+          <p className="mt-4 leading-7 text-slate-300">Explore illustrative scholarship and financial assistance guidance, and speak with our admissions team about your options.</p>
         </div>
-        <ActionLink to={paths.scholarships}>Explore scholarships</ActionLink>
+        <ActionLink to={paths.scholarships} light>Explore scholarships</ActionLink>
       </div>
     </section>
   );

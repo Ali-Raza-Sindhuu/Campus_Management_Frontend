@@ -3,6 +3,8 @@ import { endpoints } from './endpoints';
 import type { ApiResponse } from '@/types/api';
 import { isDemoMode } from '@/lib/dataMode';
 import { demoAuth } from './providers/demo/demoState';
+import { authenticateAdminAccount, clearAdminAccountSession } from '@/admin/access/adminUsers';
+import { setActiveAdminRole } from '@/admin/access/adminAccess';
 
 export interface Credentials {
   email: string;
@@ -45,12 +47,22 @@ export async function loginTeacher(credentials: Credentials): Promise<void> {
 }
 
 export async function loginAdmin(credentials: Credentials): Promise<void> {
-  if (isDemoMode) { demoAuth.login(credentials, 'ADMIN'); return; }
+  if (isDemoMode) {
+    const assignedAccount = await authenticateAdminAccount(credentials.email, credentials.password);
+    if (assignedAccount) {
+      demoAuth.loginAdminAccount(assignedAccount);
+      setActiveAdminRole(assignedAccount.role);
+      return;
+    }
+    demoAuth.login(credentials, 'ADMIN');
+    setActiveAdminRole('SUPER_ADMIN');
+    return;
+  }
   await localDataClient.post(endpoints.auth.adminLogin, credentials);
 }
 
 export async function logout(): Promise<void> {
-  if (isDemoMode) { demoAuth.logout(); return; }
+  if (isDemoMode) { clearAdminAccountSession(); demoAuth.logout(); return; }
   await localDataClient.post(endpoints.auth.logout);
 }
 
