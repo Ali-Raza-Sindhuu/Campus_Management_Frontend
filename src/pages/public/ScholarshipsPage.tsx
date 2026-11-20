@@ -107,7 +107,7 @@ export function ScholarshipsPage() {
                 <ul aria-label="Scholarship categories" className="mb-5 flex flex-wrap gap-2 text-xs">
                   {categories.map((category) => <li key={category} className="rounded-full bg-slate-50 px-3 py-1">{category}</li>)}
                 </ul>
-                <div className="grid gap-px overflow-hidden rounded-xl bg-cta/10 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-px overflow-hidden rounded-xl bg-slate-200 md:grid-cols-2 xl:grid-cols-3">
                   {scholarships.map((item) => <ScholarshipCard key={item.id} item={item} />)}
                 </div>
               </>

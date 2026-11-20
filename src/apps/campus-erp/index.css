@@ -2,8 +2,12 @@
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 
+/* Standalone Campus ERP entry point. Kept in sync with the NorthBridge
+   Light Maroon + Light Gray palette in src/index.css (the two apps run
+   as separate Vite bundles, so the tokens are duplicated here rather
+   than imported — see PHASE_1_REPORT.md). */
 @theme inline {
-  --color-brand: #249b72; --color-brand-soft: #e7f3ed; --color-ink: #1f2023; --color-page: #f7f8fa;
+  --color-brand: #762f46; --color-brand-soft: #f4e9ed; --color-ink: #25232a; --color-page: #f3f4f6;
   --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background); --color-foreground: var(--foreground);
   --color-card: var(--card); --color-card-foreground: var(--card-foreground);
@@ -18,47 +22,81 @@
 /* Brand tokens above are named "brand" because shadcn already uses "accent" for hover surfaces. */
 :root {
   --radius: .5rem;
-  --background: #ffffff; --foreground: #1f2023; --card: #ffffff; --card-foreground: #1f2023;
-  --popover: #ffffff; --popover-foreground: #1f2023;
-  --primary: #249b72; --primary-foreground: #ffffff;
-  --secondary: rgb(31 32 35 / 0.05); --secondary-foreground: #1f2023;
-  --muted: rgb(31 32 35 / 0.05); --muted-foreground: rgb(31 32 35 / 0.6);
-  --accent: rgb(31 32 35 / 0.06); --accent-foreground: #1f2023;
-  --destructive: #b45309; --border: rgb(31 32 35 / 0.05); --input: rgb(31 32 35 / 0.14); --ring: #249b72;
+  --background: #ffffff; --foreground: #25232a; --card: #ffffff; --card-foreground: #25232a;
+  --popover: #ffffff; --popover-foreground: #25232a;
+  --primary: #762f46; --primary-foreground: #ffffff;
+  --secondary: #f4e9ed; --secondary-foreground: #602438;
+  --muted: #ececec; --muted-foreground: #77727a;
+  --accent: #f4e9ed; --accent-foreground: #602438;
+  --destructive: #dc5555; --border: #e5e1e4; --input: #e5e1e4; --ring: #762f46;
+}
+.dark {
+  --background: #241820; --foreground: #f3eaf0; --card: #30232b; --card-foreground: #f3eaf0;
+  --popover: #30232b; --popover-foreground: #f3eaf0;
+  --primary: #b8758c; --primary-foreground: #ffffff;
+  --secondary: #49303c; --secondary-foreground: #f3eaf0;
+  --muted: #392b34; --muted-foreground: #bbaeb5;
+  --accent: #49303c; --accent-foreground: #f3eaf0;
+  --destructive: #f07878; --border: #493943; --input: #493943; --ring: #b8758c;
 }
 @layer base { * { @apply border-border outline-ring/50; } body { @apply bg-page text-ink font-sans antialiased; } }
 
 .campus-erp-app {
-  --color-brand: #249b72;
-  --color-brand-dark: #187a59;
-  --color-brand-soft: #e7f3ed;
-  --color-ink: #252a31;
-  --color-page: #f7f8fa;
+  --color-brand: #762f46;
+  --color-brand-dark: #602438;
+  --color-brand-soft: #f4e9ed;
+  --color-ink: #25232a;
+  --color-page: #f3f4f6;
   --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   --font-display: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
-  --background: #f7f8fa;
-  --foreground: #252a31;
+  --background: #f3f4f6;
+  --foreground: #25232a;
   --card: #ffffff;
-  --card-foreground: #252a31;
+  --card-foreground: #25232a;
   --popover: #ffffff;
-  --popover-foreground: #252a31;
-  --primary: #249b72;
+  --popover-foreground: #25232a;
+  --primary: #762f46;
   --primary-foreground: #ffffff;
-  --secondary: #e7f3ed;
-  --secondary-foreground: #187a59;
-  --muted: #f1f3f4;
-  --muted-foreground: #7d8791;
-  --accent: #e7f3ed;
-  --accent-foreground: #187a59;
-  --border: #e6e8eb;
-  --input: #d9dee2;
-  --ring: #249b72;
-  color: #252a31;
+  --secondary: #f4e9ed;
+  --secondary-foreground: #602438;
+  --muted: #ececec;
+  --muted-foreground: #77727a;
+  --accent: #f4e9ed;
+  --accent-foreground: #602438;
+  --border: #e5e1e4;
+  --input: #e5e1e4;
+  --ring: #762f46;
+  color: #25232a;
   font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.dark .campus-erp-app {
+  --color-brand: #b8758c;
+  --color-brand-dark: #a3657b;
+  --color-brand-soft: #49303c;
+  --color-ink: #f3eaf0;
+  --color-page: #241820;
+  --background: #241820;
+  --foreground: #f3eaf0;
+  --card: #30232b;
+  --card-foreground: #f3eaf0;
+  --popover: #30232b;
+  --popover-foreground: #f3eaf0;
+  --primary: #b8758c;
+  --primary-foreground: #ffffff;
+  --secondary: #49303c;
+  --secondary-foreground: #f3eaf0;
+  --muted: #392b34;
+  --muted-foreground: #bbaeb5;
+  --accent: #49303c;
+  --accent-foreground: #f3eaf0;
+  --border: #493943;
+  --input: #493943;
+  --ring: #b8758c;
+  color: #f3eaf0;
 }
 .campus-erp-app :where(.rounded-2xl, .rounded-3xl) { border-radius: 10px; }
 .campus-erp-app :where(table) { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
-.campus-erp-app :where(thead th) { color: #78818b; font-size: 11px; font-weight: 650; letter-spacing: .035em; }
-.campus-erp-app :where(tbody tr:hover) { background: #f8faf9; }
+.campus-erp-app :where(thead th) { color: var(--muted-foreground); font-size: 11px; font-weight: 650; letter-spacing: .035em; }
+.campus-erp-app :where(tbody tr:hover) { background: color-mix(in srgb, var(--primary) 4%, var(--card)); }
 .campus-erp-app :where(input, select, textarea) { border-radius: 6px; font-family: inherit; font-size: 13px; }
-.campus-erp-app :where(input:focus, select:focus, textarea:focus) { border-color: #249b72; box-shadow: 0 0 0 3px rgb(36 155 114 / 10%); outline: none; }
+.campus-erp-app :where(input:focus, select:focus, textarea:focus) { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent); outline: none; }

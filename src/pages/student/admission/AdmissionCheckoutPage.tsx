@@ -135,11 +135,11 @@ export function AdmissionCheckoutPage() {
   if (!Number.isInteger(draftId) || draftId <= 0) { navigate(paths.student.applications, { replace: true }); return null; }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-cta text-slate-900">
+    <div className="flex h-screen flex-col overflow-hidden bg-slate-50 text-slate-900">
       <header className="shrink-0 border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-cta text-xs font-bold text-white">N</div>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-xs font-bold text-white">N</div>
             <span className="text-sm font-semibold tracking-tight">NorthBridge University</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-slate-500">Demo checkout · no funds transferred</div>
@@ -155,7 +155,7 @@ export function AdmissionCheckoutPage() {
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">Total due</p>
                 <p className="mt-1 text-xl font-bold tracking-tight text-slate-900">{currency} {Number(amount).toFixed(2)}</p>
               </div>
-              <div className="rounded-full bg-cta px-2.5 py-1 text-[10px] font-semibold text-primary">Demo</div>
+              <div className="rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-semibold text-primary">Demo</div>
             </div>
 
             <div className="my-4 border-t border-slate-200" />
@@ -177,7 +177,7 @@ export function AdmissionCheckoutPage() {
               type="submit"
               form={PAYMENT_FORM_ID}
               disabled={processing || Boolean(loadError)}
-              className="flex h-11 w-full items-center justify-center rounded-md bg-cta px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-cta disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-11 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               {processing ? 'Confirming…' : `Pay Now ${currency} ${Number(amount).toFixed(2)}`}
             </button>
@@ -197,7 +197,7 @@ export function AdmissionCheckoutPage() {
                     key={card.brand}
                     type="button"
                     onClick={() => fillTestCard(card)}
-                    className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition hover:border-line hover:bg-cta hover:text-primary"
+                    className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
                   >
                     {brandMark(card.brand)}
                     <span className="truncate">{card.label}</span>

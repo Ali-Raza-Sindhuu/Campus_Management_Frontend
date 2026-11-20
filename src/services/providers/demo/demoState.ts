@@ -39,6 +39,7 @@ interface DemoState {
   currentUser: DemoUser | null;
   /** Applicant credentials are intentionally kept separate from the student portal session. */
   admissionUser: DemoUser | null;
+  registeredAdmissionUsers?: Array<{ id: number; name: string; email: string; phone: string; password?: string }>;
   nextApplicationId: number;
   applications: StudentApplication[];
   options: AdmissionOption[];
@@ -250,6 +251,7 @@ function getState(): DemoState {
     state = {
       currentUser: null,
       admissionUser: null,
+      registeredAdmissionUsers: [],
       nextApplicationId: 7004,
       applications: initialApplications(),
       options: structuredClone(initialOptions),
@@ -268,6 +270,7 @@ function getState(): DemoState {
     state = {
       currentUser: null,
       admissionUser: null,
+      registeredAdmissionUsers: [],
       nextApplicationId: 7004,
       applications: initialApplications(),
       options: structuredClone(initialOptions),
@@ -291,6 +294,7 @@ function getState(): DemoState {
     state = {
       currentUser: null,
       admissionUser: null,
+      registeredAdmissionUsers: [],
       nextApplicationId: 7004,
       applications: initialApplications(),
       options: structuredClone(initialOptions),
@@ -309,6 +313,7 @@ function getState(): DemoState {
   parsed.bankSettings ??= structuredClone(initialBankSettings);
   parsed.directOffers ??= []; parsed.directEnrollments ??= [];
   parsed.admissionUser ??= null;
+  parsed.registeredAdmissionUsers ??= [];
   parsed.scholarshipApplications ??= [];
   parsed.notificationSettings ??= structuredClone(initialNotificationSettings);
   parsed.internationalApplications ??= [];
@@ -418,17 +423,65 @@ export const demoAuth = {
       : { id: 1, name: 'Demo Student', email: account.email, phone: '+00000000000', role };
     saveState();
   },
+  loginAdminAccount(account: { id: string; name: string; email: string }): void {
+    getState().currentUser = { id: Number.parseInt(account.id.replace(/\D/g, '').slice(0, 8) || '100', 10), name: account.name, email: account.email, phone: null, role: 'ADMIN' };
+    saveState();
+  },
   registerAdmission(registration: StudentRegistration): void {
-    getState().admissionUser = { id: 1, name: registration.name, email: registration.email, phone: registration.phone, role: 'STUDENT' };
+    const email = registration.email.trim().toLowerCase();
+    
+    // Check against default demo applicant account
+    if (email === demoLoginCredentials.admission.email.toLowerCase()) {
+      throw new Error('An account with this email already exists. Please log in.');
+    }
+    
+    // Check against existing registered admission users
+    const existingRegistered = getState().registeredAdmissionUsers ?? [];
+    if (existingRegistered.some((u) => u.email.trim().toLowerCase() === email)) {
+      throw new Error('An account with this email already exists. Please log in.');
+    }
+    
+    // Check against existing applications (applicant profile or student email)
+    const existingApps = getState().applications ?? [];
+    if (existingApps.some((app) => 
+      app.student?.email?.trim().toLowerCase() === email || 
+      app.applicantProfile?.email?.trim().toLowerCase() === email
+    )) {
+      throw new Error('An account with this email already exists. Please log in.');
+    }
+
+    const newUser = {
+      id: (existingRegistered.length + 2),
+      name: registration.name,
+      email: registration.email,
+      phone: registration.phone,
+      password: registration.password,
+    };
+
+    getState().registeredAdmissionUsers = [...existingRegistered, newUser];
+    getState().admissionUser = { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone, role: 'STUDENT' };
     saveState();
   },
   loginAdmission(credentials: Credentials): void {
+    const email = credentials.email.trim().toLowerCase();
     const account = demoLoginCredentials.admission;
-    if (credentials.email.trim().toLowerCase() !== account.email || credentials.password !== account.password) {
-      throw new Error('Invalid demo email or password.');
+    const registeredUser = (getState().registeredAdmissionUsers ?? []).find(
+      (u) => u.email.trim().toLowerCase() === email
+    );
+
+    if (email === account.email && credentials.password === account.password) {
+      getState().admissionUser = { id: 1, name: 'Demo Applicant', email: account.email, phone: '+00000000000', role: 'STUDENT' };
+      saveState();
+      return;
     }
-    getState().admissionUser = { id: 1, name: 'Demo Applicant', email: account.email, phone: '+00000000000', role: 'STUDENT' };
-    saveState();
+
+    if (registeredUser && registeredUser.password === credentials.password) {
+      getState().admissionUser = { id: registeredUser.id, name: registeredUser.name, email: registeredUser.email, phone: registeredUser.phone, role: 'STUDENT' };
+      saveState();
+      return;
+    }
+
+    throw new Error('Invalid demo email or password.');
   },
   currentAdmission(): CurrentUserResponse {
     const user = getState().admissionUser;

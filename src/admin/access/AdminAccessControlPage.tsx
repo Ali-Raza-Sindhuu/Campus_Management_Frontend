@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import {
   ADMIN_PAGE_REGISTRY, ADMIN_ROLES, getRolePermissions, resetRolePermissions,
-  saveRolePermissions, setActiveAdminRole, type AdminRole, type PagePermissions, type PermissionAction,
+  saveRolePermissions, getActiveAdminRole, type AdminRole, type PagePermissions, type PermissionAction,
 } from './adminAccess';
 
 const actions: PermissionAction[] = ['view', 'create', 'edit', 'delete', 'export'];
@@ -21,7 +21,7 @@ const moduleIcons: Record<string, typeof GraduationCap> = {
 };
 
 export function AdminAccessControlPage() {
-  const [role, setRole] = useState<AdminRole>('SUPER_ADMIN');
+  const [role, setRole] = useState<AdminRole>(() => getActiveAdminRole());
   const [query, setQuery] = useState('');
   const [permissions, setPermissions] = useState<Record<string, PagePermissions>>(() => getRolePermissions('SUPER_ADMIN'));
   const [saved, setSaved] = useState(false);
@@ -32,7 +32,6 @@ export function AdminAccessControlPage() {
   const [draggingModule, setDraggingModule] = useState('');
 
   useEffect(() => {
-    setActiveAdminRole(role);
     setPermissions(getRolePermissions(role));
     setSaved(false);
     setNotice('');

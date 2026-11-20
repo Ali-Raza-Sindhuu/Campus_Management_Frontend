@@ -63,7 +63,7 @@ export function ProgrammeDetailPage() {
               <p className="mt-2 text-sm text-ink-muted">Illustrative curriculum outline; confirm approved course plans with the relevant faculty.</p>
               <div role="tablist" aria-label="Curriculum by semester" className="mt-5 flex flex-wrap gap-2">
                 {semesters.map((_, index) => (
-                  <button key={index} id={`semester-tab-${index}`} role="tab" aria-selected={semester === index} aria-controls="semester-panel" type="button" onClick={() => setSemester(index)} className={`min-h-11 rounded-full border px-4 text-sm font-medium ${semester === index ? 'border-cta bg-cta text-white' : 'border-line bg-white hover:border-primary hover:text-primary'}`}>
+                  <button key={index} id={`semester-tab-${index}`} role="tab" aria-selected={semester === index} aria-controls="semester-panel" type="button" onClick={() => setSemester(index)} className={`min-h-11 rounded-full border px-4 text-sm font-medium ${semester === index ? 'border-primary bg-primary text-white' : 'border-line bg-white hover:border-primary hover:text-primary'}`}>
                     Semester {index + 1}
                   </button>
                 ))}

@@ -25,7 +25,7 @@ export function ApplyLink({
       {label}
       <span
         aria-hidden="true"
-        className="flex h-6 w-6 items-center justify-center rounded-full bg-cta text-white"
+        className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-current"
       >
         <ArrowUpRight className="h-3.5 w-3.5" />
       </span>

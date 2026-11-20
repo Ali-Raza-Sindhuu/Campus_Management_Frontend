@@ -1,0 +1,2009 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  Award,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  FileCheck2,
+  FileText,
+  Filter,
+  GraduationCap,
+  LayoutDashboard,
+  Mail,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings2,
+  UserCheck,
+  UserPlus,
+  Users,
+  UserX,
+  XCircle,
+  AlertCircle,
+  ArrowLeft,
+  Eye,
+  Check,
+  DollarSign,
+  ChevronRight,
+  Send,
+  Building2,
+  ArrowUpRight
+} from 'lucide-react';
+import {
+  getAdminApplications,
+  getAdminApplication,
+  getAdminDashboard,
+  getAdminAdmissionConfiguration,
+  getAdminAdmissionOffers,
+  getAdminEnrollments,
+  getAdmissionBankSettings,
+  updateAdmissionBankSettings,
+  getPaymentConfiguration,
+  updatePaymentConfiguration,
+  saveManualApplication,
+  submitManualApplication,
+  submitManualBankPaymentEvidence,
+  runReviewCommand,
+  issueDirectAdmissionOffer,
+  withdrawDirectAdmissionOffer,
+  approveDirectEnrollment,
+  rejectDirectEnrollment,
+  updateProgramOffering,
+  updateAdmissionSession,
+  getAdminDocumentUrl,
+  type AdminAdmissionSession,
+  type AdmissionBankSettings,
+  type PaymentConfiguration
+} from '@/admin/admissions/services/adminAdmissionService';
+import type {
+  ApplicationDetail,
+  ApplicationFilters,
+  ApplicationRow,
+  DashboardData
+} from '@/admin/types/admin';
+import { getAdminAdmissionSteps } from '@/admin/admissions/lib/admissionTimeline';
+import { university } from '@/data/university';
+import { paths } from '@/routes/paths';
+
+export function AdminAdmissionWorkspacePage() {
+  const { module: rawModule, id: detailId } = useParams<{ module?: string; id?: string }>();
+  const navigate = useNavigate();
+
+  // Normalize module key
+  const activeModule = useMemo(() => {
+    if (!rawModule || rawModule === 'overview') return 'overview';
+    if (rawModule === 'review-queues' || rawModule === 'applicants') return 'applications';
+    if (rawModule === 'configuration' || rawModule === 'seats') return 'sessions';
+    if (rawModule === 'fees') return 'payments';
+    return rawModule;
+  }, [rawModule]);
+
+  // Global state
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  // Auto-dismiss notices after 5 seconds
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 5000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  // Tab definitions
+  const tabs = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard, path: '/admin/admission' },
+    { id: 'applications', label: 'Applications Queue', icon: FileText, path: '/admin/admission/applications' },
+    { id: 'manual-applications', label: 'Manual Entry', icon: UserPlus, path: '/admin/admission/manual-applications' },
+    { id: 'sessions', label: 'Sessions & Seats', icon: Calendar, path: '/admin/admission/sessions' },
+    { id: 'offers', label: 'Admission Offers', icon: Award, path: '/admin/admission/offers' },
+    { id: 'enrollments', label: 'Enrollments', icon: GraduationCap, path: '/admin/admission/enrollments' },
+    { id: 'payments', label: 'Payment Verification', icon: CreditCard, path: '/admin/admission/payments' },
+    { id: 'inquiries', label: 'Inquiries', icon: Mail, path: '/admin/admission/inquiries' },
+    { id: 'letters', label: 'Offer Letters', icon: FileCheck2, path: '/admin/admission/letters' },
+    { id: 'settings', label: 'Settings', icon: Settings2, path: '/admin/admission/settings' },
+  ];
+
+  return (
+    <div className="space-y-6 pb-12">
+      {/* Workspace Header */}
+      <div className="rounded-2xl border border-rose-900/20 bg-gradient-to-r from-rose-950 via-slate-900 to-rose-900 p-6 text-white shadow-md">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-amber-400/20 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                Admissions Directorate
+              </span>
+              <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-slate-200">
+                Fall 2026 Active
+              </span>
+            </div>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl">
+              Admissions & Enrollment Management
+            </h1>
+            <p className="mt-1 text-sm text-slate-300">
+              Complete applicant lifecycle: screening, document and fee verification, merit evaluation, offers, and student matriculation.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/admin/admission/manual-applications"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+            >
+              <Plus className="size-4" />
+              New Manual Application
+            </Link>
+            <Link
+              to="/admin/admission/applications"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-white/20"
+            >
+              <FileText className="size-4" />
+              Applications Queue
+            </Link>
+          </div>
+        </div>
+
+        {/* Workspace Navigation Bar */}
+        <div className="mt-6 flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeModule === tab.id && !detailId;
+            return (
+              <Link
+                key={tab.id}
+                to={tab.path}
+                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-all ${
+                  isActive
+                    ? 'bg-white text-rose-950 shadow-sm font-semibold'
+                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon className={`size-3.5 ${isActive ? 'text-rose-900' : 'text-slate-300'}`} />
+                {tab.label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Global Action Feedback Alert */}
+      {notice && (
+        <div
+          className={`flex items-center justify-between rounded-xl p-4 text-sm font-medium ${
+            notice.type === 'success'
+              ? 'border border-emerald-200 bg-emerald-50 text-emerald-900'
+              : 'border border-rose-200 bg-rose-50 text-rose-900'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {notice.type === 'success' ? (
+              <CheckCircle2 className="size-5 text-emerald-600" />
+            ) : (
+              <AlertCircle className="size-5 text-rose-600" />
+            )}
+            <span>{notice.message}</span>
+          </div>
+          <button
+            onClick={() => setNotice(null)}
+            className="text-xs uppercase tracking-wider text-slate-500 hover:text-slate-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Content Rendering Switch */}
+      {detailId ? (
+        <ApplicationDetailView
+          id={Number(detailId)}
+          onBack={() => navigate('/admin/admission/applications')}
+          notify={(type, message) => setNotice({ type, message })}
+        />
+      ) : activeModule === 'applications' ? (
+        <ApplicationsQueueView notify={(type, message) => setNotice({ type, message })} />
+      ) : activeModule === 'manual-applications' ? (
+        <ManualApplicationView notify={(type, message) => setNotice({ type, message })} />
+      ) : activeModule === 'sessions' ? (
+        <SessionsConfigurationView notify={(type, message) => setNotice({ type, message })} />
+      ) : activeModule === 'offers' ? (
+        <OffersManagementView notify={(type, message) => setNotice({ type, message })} />
+      ) : activeModule === 'enrollments' ? (
+        <EnrollmentsManagementView notify={(type, message) => setNotice({ type, message })} />
+      ) : activeModule === 'payments' ? (
+        <PaymentsVerificationView notify={(type, message) => setNotice({ type, message })} />
+      ) : activeModule === 'inquiries' ? (
+        <InquiriesView notify={(type, message) => setNotice({ type, message })} />
+      ) : activeModule === 'letters' ? (
+        <OfferLettersView notify={(type, message) => setNotice({ type, message })} />
+      ) : activeModule === 'settings' ? (
+        <SettingsView notify={(type, message) => setNotice({ type, message })} />
+      ) : (
+        <OverviewDashboardView notify={(type, message) => setNotice({ type, message })} />
+      )}
+    </div>
+  );
+}
+
+/* =========================================================================
+   1. OVERVIEW DASHBOARD VIEW
+   ========================================================================= */
+function OverviewDashboardView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      const dash = await getAdminDashboard();
+      setData(dash);
+    } catch {
+      notify('error', 'Unable to load admission dashboard statistics.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  if (loading || !data) {
+    return (
+      <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-slate-200 bg-white p-8">
+        <div className="flex items-center gap-3 text-slate-500">
+          <RefreshCw className="size-5 animate-spin text-rose-900" />
+          <span className="text-sm font-medium">Loading admission statistics...</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Metrics Row */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard
+          title="Total Applications"
+          value={data.totalApplications}
+          subtext={`${data.onlineApplications} online · ${data.physicalApplications} walk-in`}
+          icon={FileText}
+          accent="rose"
+        />
+        <MetricCard
+          title="Payment Status"
+          value={data.paidApplications}
+          subtext={`${data.pendingPayments} pending verification`}
+          icon={CreditCard}
+          accent="amber"
+        />
+        <MetricCard
+          title="Eligible & Selected"
+          value={data.eligibleApplicants}
+          subtext={`${data.selectedApplicants} offer issued / accepted`}
+          icon={UserCheck}
+          accent="emerald"
+        />
+        <MetricCard
+          title="Final Enrolled"
+          value={data.enrolledStudents}
+          subtext={`${data.rejectedApplicants} rejected applications`}
+          icon={GraduationCap}
+          accent="blue"
+        />
+      </div>
+
+      {/* Action Banners */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/60 p-5">
+          <div className="flex items-center gap-3.5">
+            <div className="grid size-10 place-items-center rounded-xl bg-amber-100 text-amber-800">
+              <FileCheck2 className="size-5" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900">Document Verification Queue</h3>
+              <p className="text-xs text-slate-600">
+                {data.needsReview?.documents ?? 0} applicant documents waiting for review
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/admin/admission/applications"
+            className="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-amber-300"
+          >
+            Review Docs
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50/60 p-5">
+          <div className="flex items-center gap-3.5">
+            <div className="grid size-10 place-items-center rounded-xl bg-rose-100 text-rose-900">
+              <CreditCard className="size-5" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900">Payment Verification Queue</h3>
+              <p className="text-xs text-slate-600">
+                {data.needsReview?.payments ?? 0} payment vouchers awaiting bank check
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/admin/admission/payments"
+            className="rounded-xl bg-rose-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-800"
+          >
+            Review Payments
+          </Link>
+        </div>
+      </div>
+
+      {/* Breakdown Grids */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Breakdown by Program */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-900">Intake by Degree Programme</h3>
+            <span className="text-xs text-slate-500">Applications</span>
+          </div>
+          <div className="space-y-3">
+            {data.byProgram?.map((item) => (
+              <div key={item.name} className="flex items-center justify-between rounded-xl bg-slate-50 p-3">
+                <span className="text-sm font-medium text-slate-700">{item.name}</span>
+                <span className="rounded-full bg-rose-900/10 px-2.5 py-0.5 text-xs font-semibold text-rose-900">
+                  {item.count} applicants
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Breakdown by Session */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-900">Applications by Academic Session</h3>
+            <span className="text-xs text-slate-500">Distribution</span>
+          </div>
+          <div className="space-y-3">
+            {data.bySession?.map((item) => (
+              <div key={item.name} className="flex items-center justify-between rounded-xl bg-slate-50 p-3">
+                <span className="text-sm font-medium text-slate-700">{item.name}</span>
+                <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+                  {item.count} total
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Applications Table */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 p-4">
+          <div>
+            <h3 className="font-semibold text-slate-900">Recent Applications</h3>
+            <p className="text-xs text-slate-500">Latest applicants submitted across online and manual channels</p>
+          </div>
+          <Link
+            to="/admin/admission/applications"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-rose-900 hover:underline"
+          >
+            View all applications <ChevronRight className="size-3.5" />
+          </Link>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Applicant #</th>
+                <th className="px-4 py-3">Applicant Name</th>
+                <th className="px-4 py-3">Channel</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {data.recentApplications?.map((app) => (
+                <tr key={app.id} className="hover:bg-slate-50/60">
+                  <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                    {app.applicationNumber}
+                  </td>
+                  <td className="px-4 py-3 font-medium text-slate-900">{app.applicantName}</td>
+                  <td className="px-4 py-3">
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                      {app.applicationSource}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={app.applicationStatus} />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      to={`/admin/admission/applications/${app.id}`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      <Eye className="size-3 text-slate-500" />
+                      Review
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
+   2. APPLICATIONS QUEUE VIEW
+   ========================================================================= */
+function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [applications, setApplications] = useState<ApplicationRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [sourceFilter, setSourceFilter] = useState('ALL');
+  const [paymentFilter, setPaymentFilter] = useState('ALL');
+
+  const fetchApplications = async () => {
+    try {
+      setLoading(true);
+      const filters: ApplicationFilters = {};
+      if (statusFilter !== 'ALL') filters.status = statusFilter;
+      if (sourceFilter !== 'ALL') filters.source = sourceFilter;
+      if (paymentFilter !== 'ALL') filters.paymentStatus = paymentFilter;
+      if (search.trim()) filters.search = search.trim();
+
+      const result = await getAdminApplications(filters);
+      setApplications(result.items);
+      setTotal(result.total);
+    } catch {
+      notify('error', 'Failed to retrieve application queue.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchApplications();
+  }, [statusFilter, sourceFilter, paymentFilter]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchApplications();
+  };
+
+  const statusOptions = [
+    'ALL',
+    'DRAFT',
+    'SUBMITTED',
+    'UNDER_REVIEW',
+    'VERIFIED',
+    'ELIGIBLE',
+    'NEEDS_CORRECTION',
+    'ACCEPTED',
+    'REJECTED',
+    'ENROLLED',
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Filters Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <form onSubmit={handleSearchSubmit} className="flex flex-1 items-center gap-2">
+          <div className="relative min-w-[240px] flex-1">
+            <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search by name, email, CNIC or app #..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-xs outline-none focus:border-rose-900 focus:ring-1 focus:ring-rose-900"
+            />
+          </div>
+          <button
+            type="submit"
+            className="h-10 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white transition hover:bg-slate-800"
+          >
+            Search
+          </button>
+        </form>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none"
+          >
+            {statusOptions.map((st) => (
+              <option key={st} value={st}>
+                Status: {st}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none"
+          >
+            <option value="ALL">Channel: All</option>
+            <option value="ONLINE">Online</option>
+            <option value="MANUAL">Manual / Walk-in</option>
+          </select>
+
+          <select
+            value={paymentFilter}
+            onChange={(e) => setPaymentFilter(e.target.value)}
+            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none"
+          >
+            <option value="ALL">Payment: All</option>
+            <option value="PAID">Paid</option>
+            <option value="PENDING_VERIFICATION">Pending Bank Check</option>
+            <option value="UNPAID">Unpaid</option>
+            <option value="WAIVED">Waived</option>
+          </select>
+
+          <button
+            onClick={fetchApplications}
+            className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+            title="Refresh queue"
+          >
+            <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Applications Table */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 bg-slate-50/50 px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Found {total} Applications
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[950px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-4 py-3">App # / Date</th>
+                <th className="px-4 py-3">Applicant Name</th>
+                <th className="px-4 py-3">Programme</th>
+                <th className="px-4 py-3">Session</th>
+                <th className="px-4 py-3">Fee Status</th>
+                <th className="px-4 py-3">Application Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {applications.map((app) => (
+                <tr key={app.id} className="hover:bg-slate-50/70">
+                  <td className="px-4 py-3">
+                    <span className="font-mono text-xs font-bold text-slate-900">{app.applicationNumber}</span>
+                    <span className="block text-[11px] text-slate-500">
+                      {app.submittedAt ? new Date(app.submittedAt).toLocaleDateString() : 'Draft'} ·{' '}
+                      {app.applicationSource}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-slate-900">{app.applicantName}</p>
+                    <span className="block text-xs text-slate-500">{app.email}</span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-slate-800">{app.programName}</p>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-600">{app.admissionSessionName}</td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        app.paymentStatus === 'PAID'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : app.paymentStatus === 'PENDING_VERIFICATION'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {app.paymentStatus}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={app.applicationStatus} />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      to={`/admin/admission/applications/${app.id}`}
+                      className="inline-flex items-center gap-1 rounded-xl bg-rose-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-800"
+                    >
+                      <Eye className="size-3.5" />
+                      Review & Decide
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+              {applications.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-12 text-center text-slate-500">
+                    No applications matched the current filters.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
+   3. APPLICATION DETAIL & REVIEW VIEW
+   ========================================================================= */
+function ApplicationDetailView({
+  id,
+  onBack,
+  notify,
+}: {
+  id: number;
+  onBack: () => void;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const [app, setApp] = useState<ApplicationDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+
+  // Decision inputs
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [correctionRemarks, setCorrectionRemarks] = useState('');
+  const [offerDays, setOfferDays] = useState('14');
+
+  const fetchDetail = async () => {
+    try {
+      setLoading(true);
+      const detail = await getAdminApplication(id);
+      setApp(detail);
+    } catch {
+      notify('error', 'Unable to retrieve application details.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDetail();
+  }, [id]);
+
+  if (loading || !app) {
+    return (
+      <div className="flex min-h-[300px] items-center justify-center rounded-2xl border border-slate-200 bg-white p-8">
+        <div className="flex items-center gap-3 text-slate-500">
+          <RefreshCw className="size-5 animate-spin text-rose-900" />
+          <span className="text-sm font-medium">Loading applicant dossier #{id}...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Administrative Review Handlers
+  const handleAppAction = async (action: 'under_review' | 'needs_correction' | 'verified' | 'eligible' | 'ineligible' | 'rejected') => {
+    try {
+      setActionLoading(true);
+      const reason = action === 'needs_correction' ? correctionRemarks : action === 'rejected' ? rejectionReason : undefined;
+      if (action === 'rejected' && !rejectionReason.trim()) {
+        notify('error', 'A rejection reason is required.');
+        return;
+      }
+      if (action === 'needs_correction' && !correctionRemarks.trim()) {
+        notify('error', 'Please describe the required correction.');
+        return;
+      }
+      await runReviewCommand({ kind: 'application', id, action, reason });
+      notify('success', `Application status changed to ${action}.`);
+      fetchDetail();
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Action failed.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleDocumentAction = async (docId: number, action: 'verify' | 'reject') => {
+    try {
+      setActionLoading(true);
+      const reason = action === 'reject' ? 'Document does not meet standard.' : undefined;
+      await runReviewCommand({ kind: 'document', id: docId, action, reason });
+      notify('success', `Document ${action === 'verify' ? 'verified' : 'rejected'}.`);
+      fetchDetail();
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Action failed.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handlePaymentAction = async (paymentId: number, action: 'verify' | 'reject') => {
+    try {
+      setActionLoading(true);
+      await runReviewCommand({ kind: 'payment', id: paymentId, action, reason: action === 'reject' ? 'Payment could not be verified.' : undefined });
+      notify('success', `Payment ${action === 'verify' ? 'verified' : 'rejected'}.`);
+      fetchDetail();
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Action failed.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleIssueOffer = async () => {
+    try {
+      setActionLoading(true);
+      const days = Number.parseInt(offerDays, 10) || 14;
+      const expiresAt = new Date(Date.now() + days * 86400000).toISOString();
+      await issueDirectAdmissionOffer(id, expiresAt);
+      notify('success', `Admission offer successfully issued (expires in ${days} days).`);
+      fetchDetail();
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Failed to issue offer.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleApproveEnrollment = async () => {
+    try {
+      setActionLoading(true);
+      await approveDirectEnrollment(id);
+      notify('success', 'Student enrollment approved! Matriculation completed.');
+      fetchDetail();
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Failed to approve enrollment.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const steps = getAdminAdmissionSteps({
+    applicationStatus: app.applicationStatus,
+    paymentStatus: app.paymentStatus,
+    documentStatuses: (app.documents ?? []).map((d) => d.verificationStatus),
+    offerStatuses: [],
+    enrollmentStatuses: [],
+    submittedAt: app.submittedAt,
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Top Bar Navigation */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <button
+          onClick={onBack}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          <ArrowLeft className="size-4" />
+          Back to Applications Queue
+        </button>
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs font-bold text-slate-500">App ID: #{app.id}</span>
+          <StatusBadge status={app.applicationStatus} />
+        </div>
+      </div>
+
+      {/* Applicant Header Banner */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="grid size-14 place-items-center rounded-2xl bg-rose-900 text-xl font-bold text-white shadow-inner">
+              {app.applicantProfile?.firstName?.[0] ?? app.student?.name?.[0] ?? 'A'}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-bold text-slate-900">
+                  {app.applicantProfile?.firstName} {app.applicantProfile?.lastName}
+                </h2>
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-700">
+                  {app.applicationNumber}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                Applied for <span className="font-semibold text-rose-900">{app.programAdmissionSession?.program?.name}</span> ·{' '}
+                {app.admissionSession?.name}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 text-xs">
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-center">
+              <span className="block text-[10px] uppercase text-slate-400">Payment</span>
+              <span className="font-bold text-slate-800">{app.paymentStatus}</span>
+            </div>
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-center">
+              <span className="block text-[10px] uppercase text-slate-400">Channel</span>
+              <span className="font-bold text-slate-800">{app.applicationSource}</span>
+            </div>
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-center">
+              <span className="block text-[10px] uppercase text-slate-400">Voucher</span>
+              <span className="font-bold text-slate-800">{app.voucher?.status ?? 'N/A'}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Workflow Stepper */}
+        <div className="mt-6 border-t border-slate-100 pt-5">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+            {steps.map((st, i) => (
+              <div
+                key={st.id}
+                className={`flex items-center gap-2 rounded-xl p-2.5 text-xs ${
+                  st.state === 'done'
+                    ? 'border border-emerald-200 bg-emerald-50/50 text-emerald-900 font-medium'
+                    : st.state === 'current'
+                    ? 'border border-rose-300 bg-rose-50 text-rose-950 font-bold shadow-sm'
+                    : st.state === 'blocked'
+                    ? 'border border-rose-200 bg-rose-50 text-rose-700'
+                    : 'border border-slate-100 bg-slate-50 text-slate-400'
+                }`}
+              >
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white text-[11px] font-bold shadow-sm">
+                  {i + 1}
+                </span>
+                <span className="truncate">{st.title}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Grid: Details Left, Review Actions Right */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Left 2 Cols: Profile & Dossier */}
+        <div className="space-y-6 lg:col-span-2">
+          {/* Profile Card */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-4 font-semibold text-slate-900">Personal & Contact Information</h3>
+            <div className="grid gap-4 sm:grid-cols-2 text-xs">
+              <FieldItem label="Full Name" value={`${app.applicantProfile?.firstName ?? ''} ${app.applicantProfile?.lastName ?? ''}`} />
+              <FieldItem label="Email Address" value={app.applicantProfile?.email ?? app.student?.email} />
+              <FieldItem label="Phone Number" value={app.applicantProfile?.phone ?? app.student?.phone} />
+              <FieldItem label="CNIC / B-Form" value={app.applicantProfile?.cnic} />
+              <FieldItem label="Date of Birth" value={app.applicantProfile?.dateOfBirth} />
+              <FieldItem label="City & Country" value={`${app.applicantProfile?.city ?? ''}, ${app.applicantProfile?.country ?? ''}`} />
+              <div className="sm:col-span-2">
+                <FieldItem label="Address" value={app.applicantProfile?.address} />
+              </div>
+            </div>
+
+            {app.applicantGuardian && (
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <h4 className="mb-3 text-xs font-semibold text-slate-700 uppercase tracking-wider">Guardian Details</h4>
+                <div className="grid gap-4 sm:grid-cols-2 text-xs">
+                  <FieldItem label="Guardian Name" value={app.applicantGuardian.guardianName} />
+                  <FieldItem label="Relationship" value={app.applicantGuardian.relationship} />
+                  <FieldItem label="Guardian Phone" value={app.applicantGuardian.phone} />
+                  <FieldItem label="Guardian Address" value={app.applicantGuardian.address} />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Academic Records Card */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-4 font-semibold text-slate-900">Academic Background</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 uppercase text-slate-500">
+                  <tr>
+                    <th className="px-3 py-2">Qualification</th>
+                    <th className="px-3 py-2">Institution</th>
+                    <th className="px-3 py-2">Board/Uni</th>
+                    <th className="px-3 py-2">Year</th>
+                    <th className="px-3 py-2">Marks</th>
+                    <th className="px-3 py-2">Grade / %</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {app.academicRecords?.map((rec, i) => (
+                    <tr key={i} className="hover:bg-slate-50">
+                      <td className="px-3 py-2 font-medium text-slate-900">{rec.qualificationLevel}</td>
+                      <td className="px-3 py-2 text-slate-600">{rec.institutionName}</td>
+                      <td className="px-3 py-2 text-slate-600">{rec.board}</td>
+                      <td className="px-3 py-2 text-slate-600">{rec.passingYear}</td>
+                      <td className="px-3 py-2 font-mono text-slate-900">
+                        {rec.obtainedMarks} / {rec.totalMarks}
+                      </td>
+                      <td className="px-3 py-2 font-semibold text-rose-900">{rec.grade ?? 'N/A'}</td>
+                    </tr>
+                  ))}
+                  {(!app.academicRecords || app.academicRecords.length === 0) && (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-4 text-center text-slate-400">
+                        No academic records attached.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Documents Card */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-4 font-semibold text-slate-900">Uploaded Documents & Verification</h3>
+            <div className="space-y-3">
+              {app.documents?.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="grid size-9 place-items-center rounded-lg bg-white text-slate-700 shadow-sm border border-slate-200">
+                      <FileText className="size-4 text-rose-900" />
+                    </div>
+                    <div>
+                      <span className="font-semibold text-xs text-slate-900">{doc.documentType}</span>
+                      <p className="text-[11px] text-slate-500">{doc.originalFilename ?? 'Uploaded document'}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        doc.verificationStatus === 'VERIFIED'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : doc.verificationStatus === 'REJECTED'
+                          ? 'bg-rose-100 text-rose-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {doc.verificationStatus}
+                    </span>
+
+                    <button
+                      onClick={() => handleDocumentAction(doc.id, 'verify')}
+                      disabled={actionLoading || doc.verificationStatus === 'VERIFIED'}
+                      className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-40"
+                    >
+                      Verify
+                    </button>
+                    <button
+                      onClick={() => handleDocumentAction(doc.id, 'reject')}
+                      disabled={actionLoading || doc.verificationStatus === 'REJECTED'}
+                      className="rounded-lg bg-rose-700 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:opacity-40"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Payment & Voucher Information */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-4 font-semibold text-slate-900">Application Fee & Payments</h3>
+            <div className="grid gap-4 sm:grid-cols-2 text-xs">
+              <FieldItem label="Payment Timing" value={app.programAdmissionSession?.paymentTiming ?? 'AFTER_SUBMISSION'} />
+              <FieldItem label="Application Fee" value={`PKR ${app.programAdmissionSession?.applicationFee ?? 5000}`} />
+              <FieldItem label="Voucher Number" value={app.voucher?.voucherNumber ?? 'None generated'} />
+              <FieldItem label="Voucher Status" value={app.voucher?.status ?? 'N/A'} />
+            </div>
+
+            {app.payments && app.payments.length > 0 && (
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <h4 className="mb-2 text-xs font-semibold uppercase text-slate-500">Transaction History</h4>
+                {app.payments.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-xs">
+                    <div>
+                      <span className="font-mono font-bold text-slate-900">Ref: {p.transactionReference}</span>
+                      <p className="text-[11px] text-slate-500">
+                        {p.paymentMethod} · PKR {p.amount} · Status: {p.paymentStatus}
+                      </p>
+                    </div>
+                    {p.paymentStatus === 'PENDING_VERIFICATION' && (
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handlePaymentAction(p.id, 'verify')}
+                          disabled={actionLoading}
+                          className="rounded-lg bg-emerald-700 px-2.5 py-1 font-semibold text-white hover:bg-emerald-800"
+                        >
+                          Verify Payment
+                        </button>
+                        <button
+                          onClick={() => handlePaymentAction(p.id, 'reject')}
+                          disabled={actionLoading}
+                          className="rounded-lg bg-rose-700 px-2.5 py-1 font-semibold text-white hover:bg-rose-800"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Col: Administrative Decision Control */}
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-rose-900/20 bg-white p-5 shadow-sm">
+            <h3 className="mb-2 font-bold text-slate-900">Admissions Committee Actions</h3>
+            <p className="mb-4 text-xs text-slate-500">Screening, correction requests, decisions, and admissions offers.</p>
+
+            <div className="space-y-3">
+              {/* Screening Stage */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                <span className="text-[11px] font-bold uppercase text-slate-500">Stage 1: Eligibility Screening</span>
+                <div className="flex flex-col gap-2">
+                  <button
+                    onClick={() => handleAppAction('under_review')}
+                    disabled={actionLoading || app.applicationStatus === 'UNDER_REVIEW'}
+                    className="w-full rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                  >
+                    Move to Under Review
+                  </button>
+                  <button
+                    onClick={() => handleAppAction('verified')}
+                    disabled={actionLoading || app.applicationStatus === 'VERIFIED'}
+                    className="w-full rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
+                  >
+                    Mark Documents & Details Verified
+                  </button>
+                  <button
+                    onClick={() => handleAppAction('eligible')}
+                    disabled={actionLoading || app.applicationStatus === 'ELIGIBLE'}
+                    className="w-full rounded-lg bg-emerald-700 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-40"
+                  >
+                    Mark Candidate Eligible
+                  </button>
+                </div>
+              </div>
+
+              {/* Correction Request */}
+              <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 space-y-2">
+                <span className="text-[11px] font-bold uppercase text-amber-900">Request Applicant Correction</span>
+                <textarea
+                  value={correctionRemarks}
+                  onChange={(e) => setCorrectionRemarks(e.target.value)}
+                  placeholder="Explain required correction (e.g. Upload clear CNIC copy)..."
+                  className="w-full rounded-lg border border-amber-300 p-2 text-xs outline-none focus:ring-1 focus:ring-amber-500"
+                  rows={2}
+                />
+                <button
+                  onClick={() => handleAppAction('needs_correction')}
+                  disabled={actionLoading || !correctionRemarks.trim()}
+                  className="w-full rounded-lg bg-amber-600 py-2 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
+                >
+                  Request Correction
+                </button>
+              </div>
+
+              {/* Offer Issuance */}
+              <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-3 space-y-2">
+                <span className="text-[11px] font-bold uppercase text-rose-950">Stage 2: Issue Admission Offer</span>
+                <p className="text-[11px] text-slate-600">Candidate must be Eligible with verified payment & documents.</p>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-slate-600">Valid days:</span>
+                  <input
+                    type="number"
+                    value={offerDays}
+                    onChange={(e) => setOfferDays(e.target.value)}
+                    className="h-8 w-16 rounded border border-rose-200 px-2 text-xs font-semibold text-slate-900"
+                  />
+                </div>
+                <button
+                  onClick={handleIssueOffer}
+                  disabled={actionLoading || !['VERIFIED', 'ELIGIBLE'].includes(app.applicationStatus)}
+                  className="w-full rounded-lg bg-rose-900 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-800 disabled:opacity-40"
+                >
+                  Issue Admission Offer
+                </button>
+              </div>
+
+              {/* Matriculation */}
+              <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-3 space-y-2">
+                <span className="text-[11px] font-bold uppercase text-blue-900">Stage 3: Final Enrollment</span>
+                <button
+                  onClick={handleApproveEnrollment}
+                  disabled={actionLoading || app.applicationStatus === 'ENROLLED'}
+                  className="w-full rounded-lg bg-blue-700 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-40"
+                >
+                  Approve Student Enrollment
+                </button>
+              </div>
+
+              {/* Rejection */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+                <span className="text-[11px] font-bold uppercase text-rose-700">Reject Application</span>
+                <input
+                  type="text"
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  placeholder="Official reason for rejection..."
+                  className="w-full rounded-lg border border-slate-300 p-2 text-xs outline-none"
+                />
+                <button
+                  onClick={() => handleAppAction('rejected')}
+                  disabled={actionLoading || !rejectionReason.trim()}
+                  className="w-full rounded-lg border border-rose-300 bg-rose-50 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-40"
+                >
+                  Reject Application
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
+   4. MANUAL APPLICATION VIEW (Staff Assisted / Walk-in)
+   ========================================================================= */
+function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const navigate = useNavigate();
+  const [sessions, setSessions] = useState<AdminAdmissionSession[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    cnic: '',
+    dateOfBirth: '2005-01-01',
+    address: '',
+    city: 'Lahore',
+    guardianName: '',
+    relationship: 'Father',
+    guardianPhone: '',
+    sessionId: 901,
+    programOfferingId: 9101,
+    institutionName: '',
+    board: 'BISE Lahore',
+    passingYear: '2025',
+    obtainedMarks: '950',
+    totalMarks: '1100',
+    applicationType: 'Fee-based',
+  });
+
+  useEffect(() => {
+    getAdminAdmissionConfiguration().then((res) => {
+      setSessions(res);
+      if (res.length > 0) {
+        setForm((prev) => ({
+          ...prev,
+          sessionId: res[0].id,
+          programOfferingId: res[0].programs?.[0]?.id ?? 9101,
+        }));
+      }
+    });
+  }, []);
+
+  const activePrograms = useMemo(() => {
+    const sess = sessions.find((s) => s.id === form.sessionId);
+    return sess?.programs ?? [];
+  }, [sessions, form.sessionId]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.firstName.trim() || !form.email.trim() || !form.cnic.trim()) {
+      notify('error', 'Please complete all required fields.');
+      return;
+    }
+    try {
+      setSaving(true);
+      const payload = {
+        admissionSessionId: form.sessionId,
+        programAdmissionSessionId: form.programOfferingId,
+        profile: {
+          firstName: form.firstName,
+          lastName: form.lastName,
+          email: form.email,
+          phone: form.phone,
+          cnic: form.cnic,
+          dateOfBirth: form.dateOfBirth,
+          address: form.address,
+          city: form.city,
+          country: 'Pakistan',
+        },
+        guardian: {
+          guardianName: form.guardianName,
+          relationship: form.relationship,
+          phone: form.guardianPhone,
+          address: form.address,
+        },
+        academics: [
+          {
+            qualificationLevel: 'INTERMEDIATE',
+            institutionName: form.institutionName,
+            board: form.board,
+            passingYear: Number(form.passingYear),
+            obtainedMarks: Number(form.obtainedMarks),
+            totalMarks: Number(form.totalMarks),
+          },
+        ],
+      };
+
+      const saved = await saveManualApplication(payload);
+      await submitManualApplication(saved.id);
+      notify('success', `Manual application #${saved.applicationNumber} registered successfully!`);
+      navigate(`/admin/admission/applications/${saved.id}`);
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Failed to save manual application.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mb-6 border-b border-slate-100 pb-4">
+        <h2 className="text-xl font-bold text-slate-900">Walk-in & Staff-Assisted Application Desk</h2>
+        <p className="mt-1 text-xs text-slate-500">
+          Capture applicant profile, academic credentials, and admission choices directly into the university repository.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Personal Info */}
+        <div>
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">1. Applicant Identity</h3>
+          <div className="grid gap-3 sm:grid-cols-2 text-xs">
+            <InputField label="First Name *" value={form.firstName} onChange={(v) => setForm({ ...form, firstName: v })} required />
+            <InputField label="Last Name *" value={form.lastName} onChange={(v) => setForm({ ...form, lastName: v })} required />
+            <InputField label="Email Address *" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} required />
+            <InputField label="Contact Number *" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} required />
+            <InputField label="CNIC / B-Form *" value={form.cnic} onChange={(v) => setForm({ ...form, cnic: v })} placeholder="35202-XXXXXXX-X" required />
+            <InputField label="Date of Birth" type="date" value={form.dateOfBirth} onChange={(v) => setForm({ ...form, dateOfBirth: v })} />
+            <div className="sm:col-span-2">
+              <InputField label="Residential Address" value={form.address} onChange={(v) => setForm({ ...form, address: v })} />
+            </div>
+          </div>
+        </div>
+
+        {/* Academic Program Choice */}
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">2. Target Programme & Intake Session</h3>
+          <div className="grid gap-3 sm:grid-cols-2 text-xs">
+            <label className="block">
+              <span className="mb-1 block font-medium text-slate-700">Admission Session *</span>
+              <select
+                value={form.sessionId}
+                onChange={(e) => setForm({ ...form, sessionId: Number(e.target.value) })}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 outline-none"
+              >
+                {sessions.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name} ({s.status})</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="mb-1 block font-medium text-slate-700">Degree Programme *</span>
+              <select
+                value={form.programOfferingId}
+                onChange={(e) => setForm({ ...form, programOfferingId: Number(e.target.value) })}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 outline-none"
+              >
+                {activePrograms.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.program?.name} (Fee: PKR {p.applicationFee})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        {/* Academic History */}
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">3. Previous Academic Records (HSSC / Intermediate)</h3>
+          <div className="grid gap-3 sm:grid-cols-2 text-xs">
+            <InputField label="College / Institution Name *" value={form.institutionName} onChange={(v) => setForm({ ...form, institutionName: v })} required />
+            <InputField label="Education Board *" value={form.board} onChange={(v) => setForm({ ...form, board: v })} required />
+            <InputField label="Passing Year *" value={form.passingYear} onChange={(v) => setForm({ ...form, passingYear: v })} required />
+            <div className="grid grid-cols-2 gap-2">
+              <InputField label="Obtained Marks *" value={form.obtainedMarks} onChange={(v) => setForm({ ...form, obtainedMarks: v })} required />
+              <InputField label="Total Marks *" value={form.totalMarks} onChange={(v) => setForm({ ...form, totalMarks: v })} required />
+            </div>
+          </div>
+        </div>
+
+        {/* Guardian Information */}
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">4. Guardian / Emergency Contact</h3>
+          <div className="grid gap-3 sm:grid-cols-3 text-xs">
+            <InputField label="Guardian Name" value={form.guardianName} onChange={(v) => setForm({ ...form, guardianName: v })} />
+            <InputField label="Relationship" value={form.relationship} onChange={(v) => setForm({ ...form, relationship: v })} />
+            <InputField label="Guardian Phone" value={form.guardianPhone} onChange={(v) => setForm({ ...form, guardianPhone: v })} />
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/admission/applications')}
+            className="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-xl bg-rose-900 px-6 py-2.5 text-xs font-bold text-white shadow transition hover:bg-rose-800 disabled:opacity-40"
+          >
+            {saving ? 'Registering Application...' : 'Submit & Register Application'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/* =========================================================================
+   5. SESSIONS & CONFIGURATION VIEW
+   ========================================================================= */
+function SessionsConfigurationView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [sessions, setSessions] = useState<AdminAdmissionSession[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadSessions = async () => {
+    try {
+      setLoading(true);
+      const res = await getAdminAdmissionConfiguration();
+      setSessions(res);
+    } catch {
+      notify('error', 'Unable to retrieve admission sessions.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadSessions();
+  }, []);
+
+  const handleUpdateSeats = async (sessionId: number, offeringId: number, currentSeats: number, change: number) => {
+    try {
+      const nextSeats = Math.max(0, currentSeats + change);
+      await updateProgramOffering(sessionId, offeringId, { availableSeats: nextSeats });
+      notify('success', `Seats updated to ${nextSeats}.`);
+      loadSessions();
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Seat update failed.');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {sessions.map((sess) => (
+        <div key={sess.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between border-b border-slate-100 bg-slate-50/50 p-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-bold text-slate-900">{sess.name}</h3>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    sess.status === 'OPEN'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : sess.status === 'UPCOMING'
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-slate-200 text-slate-700'
+                  }`}
+                >
+                  {sess.status}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                Academic Year: {sess.academicYear} · Applications window:{' '}
+                {new Date(sess.applicationStartDate).toLocaleDateString()} to{' '}
+                {new Date(sess.applicationEndDate).toLocaleDateString()}
+              </p>
+            </div>
+          </div>
+
+          <div className="p-4">
+            <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+              Degree Offerings & Seat Allocation
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 uppercase text-slate-500">
+                  <tr>
+                    <th className="px-3 py-2.5">Programme</th>
+                    <th className="px-3 py-2.5">Available Seats</th>
+                    <th className="px-3 py-2.5">Application Fee</th>
+                    <th className="px-3 py-2.5">Min Percentage</th>
+                    <th className="px-3 py-2.5">Payment Gate Timing</th>
+                    <th className="px-3 py-2.5 text-right">Quick Seat Adjustment</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {sess.programs?.map((prog) => (
+                    <tr key={prog.id} className="hover:bg-slate-50">
+                      <td className="px-3 py-2.5 font-semibold text-slate-900">
+                        {prog.program?.name}
+                        <span className="block text-[11px] font-normal text-slate-500">
+                          {prog.program?.department?.name}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 font-bold text-slate-900">{prog.availableSeats}</td>
+                      <td className="px-3 py-2.5 font-mono text-rose-900">PKR {prog.applicationFee}</td>
+                      <td className="px-3 py-2.5 text-slate-700">{prog.minimumPercentage ?? 'Open'}%</td>
+                      <td className="px-3 py-2.5">
+                        <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700">
+                          {prog.paymentTiming}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5 text-right">
+                        <div className="inline-flex gap-1">
+                          <button
+                            onClick={() => handleUpdateSeats(sess.id, prog.id, prog.availableSeats, 5)}
+                            className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                          >
+                            +5 Seats
+                          </button>
+                          <button
+                            onClick={() => handleUpdateSeats(sess.id, prog.id, prog.availableSeats, -5)}
+                            className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                          >
+                            -5 Seats
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* =========================================================================
+   6. OFFERS MANAGEMENT VIEW
+   ========================================================================= */
+function OffersManagementView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [offers, setOffers] = useState<Array<{ id: number; applicationId: number; status: string; expiresAt: string }>>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadOffers = async () => {
+    try {
+      setLoading(true);
+      const res = await getAdminAdmissionOffers();
+      setOffers(res);
+    } catch {
+      notify('error', 'Unable to retrieve admission offers.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadOffers();
+  }, []);
+
+  const handleWithdraw = async (offerId: number) => {
+    const reason = window.prompt('Please enter the reason for withdrawing this offer:');
+    if (!reason || !reason.trim()) return;
+    try {
+      await withdrawDirectAdmissionOffer(offerId, reason.trim());
+      notify('success', 'Admission offer withdrawn.');
+      loadOffers();
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Failed to withdraw offer.');
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="border-b border-slate-100 bg-slate-50/50 p-4">
+        <h3 className="font-bold text-slate-900">Direct Admission Offers Register</h3>
+        <p className="text-xs text-slate-500">Track issued admission offers, candidate responses, and expiration dates.</p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="bg-slate-50 uppercase text-slate-500">
+            <tr>
+              <th className="px-4 py-3">Offer ID</th>
+              <th className="px-4 py-3">Application ID</th>
+              <th className="px-4 py-3">Offer Status</th>
+              <th className="px-4 py-3">Expiry Date</th>
+              <th className="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {offers.map((offer) => (
+              <tr key={offer.id} className="hover:bg-slate-50">
+                <td className="px-4 py-3 font-mono font-bold text-slate-900">OFFER-{offer.id}</td>
+                <td className="px-4 py-3">
+                  <Link
+                    to={`/admin/admission/applications/${offer.applicationId}`}
+                    className="font-mono text-rose-900 hover:underline"
+                  >
+                    #{offer.applicationId}
+                  </Link>
+                </td>
+                <td className="px-4 py-3">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      offer.status === 'ACCEPTED'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : offer.status === 'ISSUED'
+                        ? 'bg-blue-100 text-blue-800'
+                        : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {offer.status}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-slate-600">{new Date(offer.expiresAt).toLocaleString()}</td>
+                <td className="px-4 py-3 text-right">
+                  {offer.status === 'ISSUED' && (
+                    <button
+                      onClick={() => handleWithdraw(offer.id)}
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+                    >
+                      Withdraw Offer
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+            {offers.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
+                  No admission offers recorded in this session.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
+   7. ENROLLMENTS MANAGEMENT VIEW
+   ========================================================================= */
+function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [enrollments, setEnrollments] = useState<Array<{ id: number; applicationId: number; status: string; enrollmentNumber?: string }>>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadEnrollments = async () => {
+    try {
+      setLoading(true);
+      const res = await getAdminEnrollments();
+      setEnrollments(res);
+    } catch {
+      notify('error', 'Unable to retrieve enrollment records.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadEnrollments();
+  }, []);
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="border-b border-slate-100 bg-slate-50/50 p-4">
+        <h3 className="font-bold text-slate-900">Student Matriculation & Final Enrollment Queue</h3>
+        <p className="text-xs text-slate-500">Official registry of accepted applicants proceeding into the Student Information System.</p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="bg-slate-50 uppercase text-slate-500">
+            <tr>
+              <th className="px-4 py-3">Enrollment ID</th>
+              <th className="px-4 py-3">Application ID</th>
+              <th className="px-4 py-3">Student Roll #</th>
+              <th className="px-4 py-3">Matriculation Status</th>
+              <th className="px-4 py-3 text-right">Dossier</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {enrollments.map((enr) => (
+              <tr key={enr.id} className="hover:bg-slate-50">
+                <td className="px-4 py-3 font-mono font-bold text-slate-900">ENR-{enr.id}</td>
+                <td className="px-4 py-3 font-mono text-slate-700">#{enr.applicationId}</td>
+                <td className="px-4 py-3 font-mono font-semibold text-rose-900">
+                  {enr.enrollmentNumber ?? 'Pending Generation'}
+                </td>
+                <td className="px-4 py-3">
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                    {enr.status}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Link
+                    to={`/admin/admission/applications/${enr.applicationId}`}
+                    className="inline-flex items-center gap-1 font-semibold text-rose-900 hover:underline"
+                  >
+                    View File <ArrowUpRight className="size-3" />
+                  </Link>
+                </td>
+              </tr>
+            ))}
+            {enrollments.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
+                  No enrolled student dossiers yet.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
+   8. PAYMENTS VERIFICATION VIEW
+   ========================================================================= */
+function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [applications, setApplications] = useState<ApplicationRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadPendingPayments = async () => {
+    try {
+      setLoading(true);
+      const res = await getAdminApplications({ paymentStatus: 'PENDING_VERIFICATION' });
+      setApplications(res.items);
+    } catch {
+      notify('error', 'Unable to retrieve pending payment vouchers.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPendingPayments();
+  }, []);
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="border-b border-slate-100 bg-slate-50/50 p-4">
+        <h3 className="font-bold text-slate-900">Pending Application Fee Verifications</h3>
+        <p className="text-xs text-slate-500">Bank transfer receipts and voucher reconciliation queue.</p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="bg-slate-50 uppercase text-slate-500">
+            <tr>
+              <th className="px-4 py-3">App #</th>
+              <th className="px-4 py-3">Applicant Name</th>
+              <th className="px-4 py-3">Programme</th>
+              <th className="px-4 py-3">Payment Status</th>
+              <th className="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {applications.map((app) => (
+              <tr key={app.id} className="hover:bg-slate-50">
+                <td className="px-4 py-3 font-mono font-bold text-slate-900">{app.applicationNumber}</td>
+                <td className="px-4 py-3 font-medium text-slate-900">{app.applicantName}</td>
+                <td className="px-4 py-3 text-slate-600">{app.programName}</td>
+                <td className="px-4 py-3">
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900">
+                    {app.paymentStatus}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Link
+                    to={`/admin/admission/applications/${app.id}`}
+                    className="rounded-lg bg-rose-900 px-3 py-1.5 font-semibold text-white hover:bg-rose-800"
+                  >
+                    Verify in File
+                  </Link>
+                </td>
+              </tr>
+            ))}
+            {applications.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
+                  All submitted payments are up-to-date and verified!
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
+   9. INQUIRIES VIEW (Reads from contact messages store)
+   ========================================================================= */
+function InquiriesView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [messages, setMessages] = useState<Array<{ id: number; name?: string; email?: string; subject?: string; message?: string; submittedAt: string }>>([]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('northbridge-demo-contact-messages-v1');
+      if (saved) {
+        setMessages(JSON.parse(saved));
+      }
+    } catch {
+      notify('error', 'Unable to read public inquiries store.');
+    }
+  }, []);
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="border-b border-slate-100 bg-slate-50/50 p-4">
+        <h3 className="font-bold text-slate-900">Admissions Contact Inquiries</h3>
+        <p className="text-xs text-slate-500">Messages submitted through the public website contact portal.</p>
+      </div>
+      <div className="divide-y divide-slate-100">
+        {messages.map((msg) => (
+          <div key={msg.id} className="p-4 hover:bg-slate-50/50">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-xs text-slate-900">{msg.name ?? 'Prospective Student'} ({msg.email})</span>
+              <span className="text-[11px] text-slate-400">{new Date(msg.submittedAt).toLocaleString()}</span>
+            </div>
+            <p className="mt-1 font-medium text-xs text-rose-900">{msg.subject ?? 'General Enquiry'}</p>
+            <p className="mt-1 text-xs text-slate-600 leading-relaxed">{msg.message}</p>
+          </div>
+        ))}
+        {messages.length === 0 && (
+          <div className="p-8 text-center text-xs text-slate-400">
+            No public inquiries received yet. Messages submitted via /contact appear here.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
+   10. OFFER LETTERS VIEW
+   ========================================================================= */
+function OfferLettersView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [applications, setApplications] = useState<ApplicationRow[]>([]);
+
+  useEffect(() => {
+    getAdminApplications({ status: 'ACCEPTED' }).then((res) => setApplications(res.items));
+  }, []);
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="border-b border-slate-100 bg-slate-50/50 p-4">
+        <h3 className="font-bold text-slate-900">Official Admission Offer Letters</h3>
+        <p className="text-xs text-slate-500">Formal printable letters generated for candidates with accepted offers.</p>
+      </div>
+      <div className="p-6 space-y-4">
+        {applications.map((app) => (
+          <div key={app.id} className="rounded-xl border border-slate-200 p-5 bg-white shadow-xs">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span className="text-xs uppercase tracking-wider text-rose-900 font-bold">{university.name}</span>
+                <h4 className="text-base font-bold text-slate-900">Provisional Offer of Admission</h4>
+              </div>
+              <button
+                onClick={() => window.print()}
+                className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                Print Official Letter
+              </button>
+            </div>
+            <div className="mt-4 text-xs space-y-2 text-slate-700 leading-relaxed">
+              <p><strong>To:</strong> {app.applicantName} ({app.email})</p>
+              <p><strong>Application Reference:</strong> {app.applicationNumber}</p>
+              <p><strong>Programme:</strong> {app.programName}</p>
+              <p>
+                We are pleased to inform you that following the review of your academic credentials and documentation,
+                the Admissions Directorate of NorthBridge University has granted you provisional admission.
+              </p>
+            </div>
+          </div>
+        ))}
+        {applications.length === 0 && (
+          <div className="py-8 text-center text-xs text-slate-400">
+            No accepted candidates awaiting letter issuance in this session.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================================
+   11. SETTINGS & BANK ACCOUNTS VIEW
+   ========================================================================= */
+function SettingsView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const [bank, setBank] = useState<AdmissionBankSettings>({
+    bankName: '',
+    accountTitle: '',
+    accountNumber: '',
+    iban: '',
+    instructions: '',
+  });
+
+  const [payment, setPayment] = useState<PaymentConfiguration>({
+    currency: 'PKR',
+    admissionProcessingFee: 5000,
+    voucherValidityDays: 14,
+    paymentInstructions: '',
+    refundPolicy: '',
+    futureGatewayNote: '',
+  });
+
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    Promise.all([getAdmissionBankSettings(), getPaymentConfiguration()]).then(([b, p]) => {
+      setBank(b);
+      setPayment(p);
+    });
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSaving(true);
+      await updateAdmissionBankSettings(bank);
+      await updatePaymentConfiguration(payment);
+      notify('success', 'Admissions fee and bank settings updated successfully.');
+    } catch {
+      notify('error', 'Failed to save settings.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSave} className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="border-b border-slate-100 pb-4">
+        <h2 className="text-xl font-bold text-slate-900">Admission Finance & Bank Configuration</h2>
+        <p className="mt-1 text-xs text-slate-500">Configure receiving accounts, admission fees, and voucher validity parameters.</p>
+      </div>
+
+      <div className="space-y-4">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-rose-900">Designated University Bank Account</h3>
+        <div className="grid gap-3 sm:grid-cols-2 text-xs">
+          <InputField label="Bank Name" value={bank.bankName} onChange={(v) => setBank({ ...bank, bankName: v })} required />
+          <InputField label="Account Title" value={bank.accountTitle} onChange={(v) => setBank({ ...bank, accountTitle: v })} required />
+          <InputField label="Account Number" value={bank.accountNumber} onChange={(v) => setBank({ ...bank, accountNumber: v })} required />
+          <InputField label="IBAN Number" value={bank.iban ?? ''} onChange={(v) => setBank({ ...bank, iban: v })} />
+          <div className="sm:col-span-2">
+            <InputField label="Deposit Instructions" value={bank.instructions} onChange={(v) => setBank({ ...bank, instructions: v })} />
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-slate-100 pt-5 space-y-4">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-rose-900">Voucher & Processing Rules</h3>
+        <div className="grid gap-3 sm:grid-cols-2 text-xs">
+          <InputField
+            label="Default Processing Fee"
+            type="number"
+            value={String(payment.admissionProcessingFee)}
+            onChange={(v) => setPayment({ ...payment, admissionProcessingFee: Number(v) })}
+            required
+          />
+          <InputField
+            label="Voucher Validity (Days)"
+            type="number"
+            value={String(payment.voucherValidityDays)}
+            onChange={(v) => setPayment({ ...payment, voucherValidityDays: Number(v) })}
+            required
+          />
+        </div>
+      </div>
+
+      <div className="flex justify-end border-t border-slate-100 pt-5">
+        <button
+          type="submit"
+          disabled={saving}
+          className="rounded-xl bg-rose-900 px-6 py-2.5 text-xs font-bold text-white shadow hover:bg-rose-800 disabled:opacity-40"
+        >
+          {saving ? 'Saving...' : 'Save Configuration'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/* =========================================================================
+   HELPER ATOMS
+   ========================================================================= */
+function MetricCard({
+  title,
+  value,
+  subtext,
+  icon: Icon,
+  accent,
+}: {
+  title: string;
+  value: number;
+  subtext: string;
+  icon: React.ComponentType<{ className?: string }>;
+  accent: 'rose' | 'amber' | 'emerald' | 'blue';
+}) {
+  const accentClasses = {
+    rose: 'border-rose-100 bg-rose-50/40 text-rose-900',
+    amber: 'border-amber-100 bg-amber-50/40 text-amber-800',
+    emerald: 'border-emerald-100 bg-emerald-50/40 text-emerald-800',
+    blue: 'border-blue-100 bg-blue-50/40 text-blue-900',
+  }[accent];
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-semibold text-slate-500">{title}</span>
+        <div className={`grid size-9 place-items-center rounded-xl border ${accentClasses}`}>
+          <Icon className="size-4" />
+        </div>
+      </div>
+      <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">{value}</p>
+      <p className="mt-1 text-xs text-slate-500">{subtext}</p>
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const config = {
+    DRAFT: 'bg-slate-100 text-slate-600',
+    SUBMITTED: 'bg-sky-50 text-sky-800 border border-sky-200',
+    UNDER_REVIEW: 'bg-amber-50 text-amber-800 border border-amber-200',
+    VERIFIED: 'bg-indigo-50 text-indigo-800 border border-indigo-200',
+    ELIGIBLE: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+    NEEDS_CORRECTION: 'bg-rose-50 text-rose-800 border border-rose-200',
+    ACCEPTED: 'bg-purple-50 text-purple-800 border border-purple-200',
+    REJECTED: 'bg-slate-100 text-slate-700',
+    ENROLLED: 'bg-emerald-100 text-emerald-950 font-bold border border-emerald-300',
+  }[status] ?? 'bg-slate-100 text-slate-600';
+
+  return (
+    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${config}`}>
+      {status}
+    </span>
+  );
+}
+
+function FieldItem({ label, value }: { label: string; value?: string | null }) {
+  return (
+    <div>
+      <span className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider">{label}</span>
+      <span className="mt-0.5 block font-medium text-slate-800">{value || 'Not provided'}</span>
+    </div>
+  );
+}
+
+function InputField({
+  label,
+  value,
+  onChange,
+  type = 'text',
+  placeholder,
+  required,
+}: {
+  label: string;
+  value: string;
+  onChange: (val: string) => void;
+  type?: string;
+  placeholder?: string;
+  required?: boolean;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1 block font-medium text-slate-700">{label}</span>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        required={required}
+        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-rose-900 focus:ring-1 focus:ring-rose-900"
+      />
+    </label>
+  );
+}

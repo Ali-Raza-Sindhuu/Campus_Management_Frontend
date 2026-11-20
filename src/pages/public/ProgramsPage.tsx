@@ -22,7 +22,7 @@ const levels: { value: LevelFilter; label: string }[] = [
 
 const programmeImages: Record<string, string> = {
   'bs-cs': publicImages.computerLab,
-  'bs-se': 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&h=500&fit=crop&q=82',
+  'bs-se': publicImages.softwareEng,
   'bs-ai': publicImages.ai,
   'bs-it': 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&h=500&fit=crop&q=82',
   'bba': publicImages.business,

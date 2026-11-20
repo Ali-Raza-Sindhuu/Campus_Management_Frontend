@@ -19,13 +19,13 @@ export function NewsAnnouncementsPage() {
       <PageHero title="News & announcements" description="Ideas, discoveries, and moments from across the NorthBridge University community." />
       <section className="public-container py-20 md:py-24">
         {featured && (
-          <article className="grid overflow-hidden rounded-3xl bg-cta text-white md:grid-cols-2">
+          <article className="grid overflow-hidden rounded-3xl bg-slate-900 text-white md:grid-cols-2">
             <UniversityImage src={publicImages.campusWalk} alt="NorthBridge students sharing a moment on campus" className="aspect-[16/10] md:aspect-auto md:min-h-[380px]" />
             <div className="flex flex-col justify-center p-7 md:p-10 lg:p-14">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary-soft"><Tag className="h-3.5 w-3.5" />Featured story · {featured.category}</span>
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400"><Tag className="h-3.5 w-3.5" />Featured story · {featured.category}</span>
               <h2 className="mt-4 text-2xl font-semibold leading-tight md:text-3xl">{featured.title}</h2>
-              <p className="mt-4 text-sm leading-6 text-white/70">{featured.summary}</p>
-              <p className="mt-4 text-xs text-white/60">{featured.date} · {featured.author}</p>
+              <p className="mt-4 text-sm leading-6 text-slate-300">{featured.summary}</p>
+              <p className="mt-4 text-xs text-slate-400">{featured.date} · {featured.author}</p>
             </div>
           </article>
         )}

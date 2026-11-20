@@ -8,6 +8,7 @@ export interface NavLink {
   id: string;
   kind: 'link';
   label: string;
+  shortLabel?: string;
   path: string;
   icon?: NavIcon;
   count?: number;
@@ -18,6 +19,7 @@ export interface NavGroup {
   id: string;
   kind: 'group';
   label: string;
+  shortLabel?: string;
   icon?: NavIcon;
   interactive?: boolean;
   children: NavItem[];
@@ -36,9 +38,9 @@ export const sidebarCatalog: NavSection[] = [
     key: 'workspace',
     groupLabel: 'APPLICATION WORKSPACES',
     items: [
-      { id: 'dashboard', kind: 'link', label: 'Application Workspace', path: paths.admin.dashboard, icon: LayoutDashboard },
+      { id: 'dashboard', kind: 'link', label: 'Application Workspace', shortLabel: 'Overview', path: paths.admin.dashboard, icon: LayoutDashboard },
       {
-        id: 'campus-erp', kind: 'group', label: 'Academic Management', icon: School, children: [
+        id: 'campus-erp', kind: 'group', label: 'Academic Management', shortLabel: 'Academics', icon: School, children: [
           { id: 'campus-dashboard', kind: 'link', label: 'Academic Dashboard', path: paths.admin.campusErp, icon: LayoutDashboard },
           { id: 'campus-university-structure', kind: 'group', label: 'University Structure', icon: Building2, children: [
             { id: 'campus-institution-profile', kind: 'link', label: 'University Profile', path: `${paths.admin.campusErp}/setup-institution` },
@@ -56,15 +58,22 @@ export const sidebarCatalog: NavSection[] = [
             { id: 'campus-timetable-scheduling', kind: 'link', label: 'Timetable & Class Scheduling', path: `${paths.admin.campusErp}/setup-timetable` },
           ] },
           { id: 'campus-admissions', kind: 'group', label: 'Admissions Management', icon: ClipboardList, children: [
-            { id: 'campus-admission-management', kind: 'link', label: 'Applicant Management', path: `${paths.admin.campusErp}/adm-workflow` },
-            { id: 'campus-walk-in-desk', kind: 'link', label: 'Walk-in Admissions Desk', path: `${paths.admin.campusErp}/adm-desk` },
+            { id: 'admin-admission-overview', kind: 'link', label: 'Admissions Overview', path: '/admin/admission' },
+            { id: 'admin-admission-applications', kind: 'link', label: 'Applications Queue', path: '/admin/admission/applications' },
+            { id: 'admin-admission-manual', kind: 'link', label: 'Walk-in & Staff Desk', path: '/admin/admission/manual-applications' },
+            { id: 'admin-admission-sessions', kind: 'link', label: 'Sessions & Capacity', path: '/admin/admission/sessions' },
+            { id: 'admin-admission-offers', kind: 'link', label: 'Admission Offers', path: '/admin/admission/offers' },
+            { id: 'admin-admission-enrollments', kind: 'link', label: 'Student Enrollments', path: '/admin/admission/enrollments' },
+            { id: 'admin-admission-payments', kind: 'link', label: 'Fee Verification', path: '/admin/admission/payments' },
+            { id: 'admin-admission-settings', kind: 'link', label: 'Bank & Fee Settings', path: '/admin/admission/settings' },
+            { id: 'campus-admission-management', kind: 'link', label: 'Legacy ERP Workflow', path: `${paths.admin.campusErp}/adm-workflow` },
           ] },
           { id: 'campus-students', kind: 'group', label: 'Student Lifecycle', icon: Users, children: [
             { id: 'campus-student-lifecycle', kind: 'link', label: 'Student Lifecycle Management', path: `${paths.admin.campusErp}/stu` },
           ] },
         ]
       },
-      { id: 'administration', kind: 'group', label: 'Campus Administration', icon: Building2, children: [
+      { id: 'administration', kind: 'group', label: 'Campus Administration', shortLabel: 'Admin', icon: Building2, children: [
         { id: 'administration-dashboard', kind: 'link', label: 'Administration Dashboard', path: '/admin/administration', icon: LayoutDashboard },
         { id: 'administration-buildings', kind: 'link', label: 'Buildings & Blocks', path: '/admin/administration/buildings', icon: Building2 },
         { id: 'administration-rooms', kind: 'link', label: 'Rooms & Spaces', path: '/admin/administration/rooms', icon: DoorOpen },
@@ -73,7 +82,7 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'administration-security', kind: 'link', label: 'Security & Incidents', path: '/admin/administration/security', icon: ShieldCheck },
         { id: 'administration-utilities', kind: 'link', label: 'Utilities & Services', path: '/admin/administration/utilities', icon: Settings2 },
       ] },
-      { id: 'library-management', kind: 'group', label: 'Library Management', icon: Library, children: [
+      { id: 'library-management', kind: 'group', label: 'Library Management', shortLabel: 'Library', icon: Library, children: [
         { id: 'library-dashboard', kind: 'link', label: 'Library Dashboard', path: '/admin/library', icon: LayoutDashboard },
         { id: 'library-catalogue', kind: 'link', label: 'Book Catalogue', path: '/admin/library/catalogue', icon: BookOpen },
         { id: 'library-circulation', kind: 'link', label: 'Issue & Returns', path: '/admin/library/circulation', icon: ClipboardCheck },
@@ -81,7 +90,7 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'library-fines', kind: 'link', label: 'Fines & Overdues', path: '/admin/library/fines', icon: Receipt },
         { id: 'library-inventory', kind: 'link', label: 'Inventory & Acquisitions', path: '/admin/library/inventory', icon: ClipboardList },
       ] },
-      { id: 'hostel-management', kind: 'group', label: 'Hostel Management', icon: BedDouble, children: [
+      { id: 'hostel-management', kind: 'group', label: 'Hostel Management', shortLabel: 'Hostels', icon: BedDouble, children: [
         { id: 'hostel-dashboard', kind: 'link', label: 'Hostel Dashboard', path: '/admin/hostel', icon: LayoutDashboard },
         { id: 'hostel-buildings', kind: 'link', label: 'Hostel Buildings', path: '/admin/hostel/buildings', icon: Building2 },
         { id: 'hostel-rooms', kind: 'link', label: 'Room Allocation', path: '/admin/hostel/rooms', icon: BedDouble },
@@ -89,7 +98,7 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'hostel-requests', kind: 'link', label: 'Complaints & Requests', path: '/admin/hostel/requests', icon: ClipboardList },
         { id: 'hostel-fees', kind: 'link', label: 'Hostel Charges', path: '/admin/hostel/fees', icon: CreditCard },
       ] },
-      { id: 'transport-management', kind: 'group', label: 'Transport Management', icon: Bus, children: [
+      { id: 'transport-management', kind: 'group', label: 'Transport Management', shortLabel: 'Transport', icon: Bus, children: [
         { id: 'transport-dashboard', kind: 'link', label: 'Transport Dashboard', path: '/admin/transport', icon: LayoutDashboard },
         { id: 'transport-fleet', kind: 'link', label: 'Fleet & Vehicles', path: '/admin/transport/fleet', icon: Bus },
         { id: 'transport-routes', kind: 'link', label: 'Routes & Stops', path: '/admin/transport/routes', icon: Route },
@@ -97,7 +106,7 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'transport-maintenance', kind: 'link', label: 'Vehicle Maintenance', path: '/admin/transport/maintenance', icon: Wrench },
         { id: 'transport-fuel', kind: 'link', label: 'Fuel & Expenses', path: '/admin/transport/fuel', icon: Receipt },
       ] },
-      { id: 'finance', kind: 'group', label: 'Finance', icon: Landmark, children: [
+      { id: 'finance', kind: 'group', label: 'Finance', shortLabel: 'Finance', icon: Landmark, children: [
         { id: 'finance-dashboard', kind: 'link', label: 'Finance Dashboard', path: paths.admin.finance, icon: LayoutDashboard },
         { id: 'finance-fees', kind: 'link', label: 'Fee Management', path: '/admin/finance/fees', icon: Receipt },
         { id: 'finance-billing', kind: 'link', label: 'Billing & Vouchers', path: '/admin/finance/billing', icon: FileText },
@@ -216,7 +225,7 @@ export const sidebarCatalog: NavSection[] = [
       ] },
       ] },
       {
-        id: 'sis', kind: 'group', label: 'Student Information System (SIS)', icon: Users, children: [
+        id: 'sis', kind: 'group', label: 'Student Information System (SIS)', shortLabel: 'SIS', icon: Users, children: [
           { id: 'sis-dashboard', kind: 'link', label: 'SIS Dashboard', path: '/admin/sis', icon: LayoutDashboard },
           { id: 'sis-student-records', kind: 'group', label: 'Student Records', icon: Users, children: [
             { id: 'sis-student-directory', kind: 'link', label: 'Student Directory', path: '/admin/sis/student-records' },
@@ -248,7 +257,7 @@ export const sidebarCatalog: NavSection[] = [
         ]
       },
       {
-        id: 'student-portal', kind: 'group', label: 'Student Portal & LMS', icon: GraduationCap, children: [
+        id: 'student-portal', kind: 'group', label: 'Student Portal & LMS', shortLabel: 'Students', icon: GraduationCap, children: [
           { id: 'student-lms-dashboard', kind: 'link', label: 'Dashboard', path: '/admin/student-lms', icon: LayoutDashboard },
           { id: 'student-lms-courses', kind: 'link', label: 'Course Management', path: '/admin/student-lms/courses', icon: BookOpen },
           { id: 'student-lms-assignments', kind: 'link', label: 'Assignments', path: '/admin/student-lms/assignments', icon: ClipboardCheck },
@@ -261,7 +270,7 @@ export const sidebarCatalog: NavSection[] = [
         ]
       },
       {
-        id: 'teacher-portal', kind: 'group', label: 'Teacher Portal & LMS', icon: Presentation, children: [
+        id: 'teacher-portal', kind: 'group', label: 'Teacher Portal & LMS', shortLabel: 'Faculty', icon: Presentation, children: [
           { id: 'teacher-lms-dashboard', kind: 'link', label: 'Dashboard', path: '/admin/teacher-lms', icon: LayoutDashboard },
           { id: 'teacher-lms-courses', kind: 'link', label: 'Course Management', path: '/admin/teacher-lms/courses', icon: BookOpen },
           { id: 'teacher-lms-roster', kind: 'link', label: 'Class & Student Roster', path: '/admin/teacher-lms/class-roster', icon: Users },
@@ -277,8 +286,9 @@ export const sidebarCatalog: NavSection[] = [
           { id: 'teacher-lms-profile', kind: 'link', label: 'Faculty & Teacher Records', path: '/admin/teacher-lms/teacher-records', icon: UserRound },
         ]
       },
-      { id: 'reports', kind: 'link', label: 'Reports & Insights', path: paths.admin.reports, icon: FileBarChart2 },
-      { id: 'access-control', kind: 'link', label: 'Access Control', path: paths.admin.accessControl, icon: ShieldCheck },
+      { id: 'reports', kind: 'link', label: 'Reports & Insights', shortLabel: 'Reports', path: paths.admin.reports, icon: FileBarChart2 },
+      { id: 'access-control', kind: 'link', label: 'Access Control', shortLabel: 'Security', path: paths.admin.accessControl, icon: ShieldCheck },
+      { id: 'access-control-users', kind: 'link', label: 'Users & Role Assignment', shortLabel: 'Users', path: '/admin/access-control/users', icon: Users },
     ],
   },
 ];

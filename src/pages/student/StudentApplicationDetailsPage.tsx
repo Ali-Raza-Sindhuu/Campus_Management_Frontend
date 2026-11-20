@@ -194,7 +194,7 @@ export function StudentApplicationDetailsPage() {
             <div className="flex gap-10">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Application status</p>
-                <span className="mt-1.5 inline-block rounded bg-cta px-2.5 py-1 text-xs font-medium text-white">
+                <span className="mt-1.5 inline-block rounded bg-primary px-2.5 py-1 text-xs font-medium text-white">
                   {getApplicationStatusLabel(application.applicationStatus)}
                 </span>
                 {latestStatusEntry?.changedAt && (

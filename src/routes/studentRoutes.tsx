@@ -30,7 +30,14 @@ export const studentRoutes: RouteObject[] = [
       { path: 'student/international-application', element: <InternationalApplicationPage /> },
     ],
   },
-  { element: <AdmissionGuestLayout />, children: [{ path: 'admission/login', element: <StudentLoginPage experience="applicant" /> }, { path: 'admissions/apply', element: <StudentRegisterPage /> }] },
+  {
+    element: <AdmissionGuestLayout />,
+    children: [
+      { path: 'admission/login', element: <StudentLoginPage experience="applicant" /> },
+      { path: 'admissions/apply', element: <StudentRegisterPage /> },
+      { path: 'student/register', element: <StudentRegisterPage /> },
+    ],
+  },
   { element: <StudentGuestLayout />, children: [{ path: 'student/login', element: <StudentPortalLoginPage /> }] },
   {
     path: 'student/*',

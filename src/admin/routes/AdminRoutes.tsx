@@ -25,6 +25,7 @@ import { AdminReportsPage } from '@/admin/reports/pages/AdminReportsPage';
 import { AdminAccessControlPage } from '@/admin/access/AdminAccessControlPage';
 import { AdminAccessPagesPage } from '@/admin/access/AdminAccessPagesPage';
 import { AdminAccessAuditLogPage } from '@/admin/access/AdminAccessAuditLogPage';
+import { AdminAccessUsersPage } from '@/admin/access/AdminAccessUsersPage';
 import { AdminRouteGuard } from '@/admin/access/AdminRouteGuard';
 import { getActiveAdminRole } from '@/admin/access/adminAccess';
 import { CampusERPWorkspace } from '@/apps/campus-erp/CampusERPWorkspace';
@@ -32,6 +33,7 @@ import { PortalManagementPage } from '@/admin/portals/PortalManagementPage';
 import { FinanceDashboardPage } from '@/admin/finance/FinanceDashboardPage';
 import { FinanceModulePage } from '@/admin/finance/FinanceModulePage';
 import { OperationalWorkspacePage } from '@/admin/operations/OperationalWorkspacePage';
+import { AdminAdmissionWorkspacePage } from '@/admin/admissions/AdminAdmissionWorkspacePage';
 
 
 function SISRoute({ module }: { module?: boolean }) {
@@ -72,6 +74,10 @@ export const adminRoutes: RouteObject[] = [
           { index: true, element: <AdminDashboardPage /> },
           { path: 'dashboard', element: <AdminDashboardPage /> },
           { path: 'profile', element: <AdminProfilePage /> },
+          { path: 'admissions', element: <Navigate to="/admin/admission" replace /> },
+          { path: 'admission', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
+          { path: 'admission/:module', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
+          { path: 'admission/:module/:id', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
           { path: 'hrms', element: <HRMSDashboardPage /> },
           { path: 'finance', element: <Provider store={campusStore}><FinanceDashboardPage /></Provider> },
           { path: 'finance/:module', element: <Provider store={campusStore}><FinanceModulePage /></Provider> },
@@ -102,6 +108,7 @@ export const adminRoutes: RouteObject[] = [
           { path: 'access-control', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAccessControlPage /></AdminRouteGuard> },
           { path: 'access-control/pages', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAccessPagesPage /></AdminRouteGuard> },
           { path: 'access-control/audit-log', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAccessAuditLogPage /></AdminRouteGuard> },
+          { path: 'access-control/users', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAccessUsersPage /></AdminRouteGuard> },
         ],
       },
     ],

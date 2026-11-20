@@ -27,7 +27,7 @@ export function TuitionFeesPage() {
               <p className="text-xs text-slate-500 mt-1">All dues are in PKR (Pakistani Rupees). See the student portal for available payment options.</p>
             </div>
             <div role="group" aria-label="Fee period" className="inline-flex rounded-full border border-line bg-portal-paper p-1">
-              {(['semester', 'year'] as const).map((value) => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)} className={`min-h-10 rounded-full px-4 text-xs font-semibold capitalize ${period === value ? 'bg-cta text-white' : 'text-ink-muted hover:text-primary'}`}>{value === 'year' ? 'Per year' : 'Per semester'}</button>)}
+              {(['semester', 'year'] as const).map((value) => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)} className={`min-h-10 rounded-full px-4 text-xs font-semibold capitalize ${period === value ? 'bg-primary text-white shadow-xs' : 'text-ink-muted hover:text-primary'}`}>{value === 'year' ? 'Per year' : 'Per semester'}</button>)}
             </div>
           </div>
 

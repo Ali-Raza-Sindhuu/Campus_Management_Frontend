@@ -393,7 +393,7 @@ export function TableLayout<T>({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-cta px-2 py-1.5 text-white shadow-2xl animate-in fade-in slide-in-from-bottom-2"
+          className="fixed bottom-6 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-slate-900 px-2 py-1.5 text-white shadow-2xl animate-in fade-in slide-in-from-bottom-2"
         >
           <span className="whitespace-nowrap px-3 text-xs text-white/70">
             Selected: <span className="font-semibold text-white">{selectedCount}</span>

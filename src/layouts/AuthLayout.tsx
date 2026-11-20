@@ -20,9 +20,9 @@ export function AuthLayout({ tone = 'student' }: AuthLayoutProps) {
     return <Outlet />;
   }
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-5 py-10 text-white font-sans">
-      <img src={adminLoginBg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#04203d]/88 via-[#03182c]/82 to-[#020f1c]/92" />
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-12 text-white font-sans bg-slate-950">
+      <img src={adminLoginBg} alt="NorthBridge University Campus" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center scale-105" />
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/50 to-slate-950/85 backdrop-blur-[1px]" />
       <div className="relative z-10 w-full"><Outlet /></div>
     </main>
   );
