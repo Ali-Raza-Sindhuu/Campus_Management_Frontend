@@ -33,12 +33,13 @@ export function getAdminAdmissionSteps(input: AdminAdmissionStepInput): AdminAdm
   const documentsBlocked = documentStatuses.some((status) => ['REJECTED', 'CORRECTION_REQUIRED'].includes(status));
   const paymentDone = timelineState('Pay application fee') === 'done';
   const paymentBlocked = ['FAILED', 'REJECTED'].includes(paymentStatus);
-  const offerIssued = offerStatuses.includes('ISSUED');
-  const offerAccepted = offerStatuses.includes('ACCEPTED');
+  const offerIssued = offerStatuses.includes('ISSUED') || applicationStatus === 'OFFERED';
+  const offerAccepted = offerStatuses.includes('ACCEPTED') || applicationStatus === 'ACCEPTED';
+  const selected = applicationStatus === 'SELECTED';
   const hasOffer = offerIssued || offerAccepted;
-  const eligibilityDone = ['INELIGIBLE', 'ACCEPTED', 'REJECTED', 'WAITLISTED', 'WITHDRAWN', 'ENROLLED'].includes(applicationStatus) || offerIssued || offerAccepted;
+  const eligibilityDone = ['INELIGIBLE', 'REJECTED', 'WAITLISTED', 'WITHDRAWN', 'ENROLLED'].includes(applicationStatus) || selected || hasOffer;
   const eligibilityBlocked = ['INELIGIBLE', 'REJECTED', 'WITHDRAWN'].includes(applicationStatus);
-  const offerBlocked = !['VERIFIED', 'ELIGIBLE', 'ACCEPTED', 'ENROLLED'].includes(applicationStatus) && !hasOffer;
+  const offerBlocked = !['VERIFIED', 'ELIGIBLE', 'SELECTED', 'OFFERED', 'ACCEPTED', 'ENROLLED'].includes(applicationStatus) && !hasOffer;
   const enrollmentDone = applicationStatus === 'ENROLLED' || enrollmentStatuses.some((status) => ['APPROVED', 'ENROLLED', 'COMPLETED'].includes(status));
   const enrollmentBlocked = !enrollmentStatuses.length && !hasOffer && !['ACCEPTED', 'ENROLLED'].includes(applicationStatus);
   const pendingEnrollment = enrollmentStatuses.includes('PENDING_APPROVAL');
@@ -47,13 +48,13 @@ export function getAdminAdmissionSteps(input: AdminAdmissionStepInput): AdminAdm
     { id: 'documents', title: 'Documents', state: documentsDone ? 'done' : documentsBlocked ? 'blocked' : 'pending' },
     { id: 'payment', title: 'Payment', state: paymentDone ? 'done' : paymentBlocked ? 'blocked' : 'pending' },
     { id: 'eligibility', title: 'Eligibility & Decision', state: eligibilityDone ? (eligibilityBlocked ? 'blocked' : 'done') : applicationStatus === 'VERIFIED' || applicationStatus === 'ELIGIBLE' ? 'current' : 'pending' },
-    { id: 'offer', title: 'Offer', state: offerAccepted ? 'done' : offerIssued ? 'current' : offerBlocked ? 'blocked' : 'pending', explanation: offerBlocked ? 'An offer can be issued after eligibility is confirmed.' : undefined },
+    { id: 'offer', title: 'Offer', state: offerAccepted ? 'done' : offerIssued || selected ? 'current' : offerBlocked ? 'blocked' : 'pending', explanation: offerBlocked ? 'An offer can be issued after eligibility is confirmed.' : undefined },
     { id: 'enrollment', title: 'Enrollment', state: enrollmentDone ? 'done' : pendingEnrollment ? 'current' : enrollmentBlocked ? 'blocked' : 'pending', explanation: enrollmentBlocked ? 'Enrollment becomes available after an offer is issued or accepted.' : undefined },
   ];
 
   let currentId: AdminAdmissionStepId | undefined;
   if (pendingEnrollment || offerAccepted || applicationStatus === 'ENROLLED') currentId = 'enrollment';
-  else if (offerIssued) currentId = 'offer';
+  else if (offerIssued || selected) currentId = 'offer';
   else if (['VERIFIED', 'ELIGIBLE', 'INELIGIBLE', 'ACCEPTED', 'REJECTED', 'WAITLISTED', 'WITHDRAWN', 'ENROLLED'].includes(applicationStatus)) currentId = 'eligibility';
   else if (submitted && documentStatuses.some((status) => status !== 'VERIFIED')) currentId = 'documents';
   else if (submitted && ['PENDING_VERIFICATION', 'FAILED', 'UNPAID'].includes(paymentStatus)) currentId = 'payment';
@@ -71,6 +72,8 @@ const applicationStatusLabels: Record<string, string> = {
   VERIFIED: 'Application verified',
   ELIGIBLE: 'Eligibility confirmed',
   INELIGIBLE: 'Eligibility not met',
+  SELECTED: 'Direct admission approved',
+  OFFERED: 'Admission offer issued',
   ACCEPTED: 'Admission offered',
   REJECTED: 'Admission decision: not selected',
   WAITLISTED: 'Waitlisted',
@@ -79,7 +82,7 @@ const applicationStatusLabels: Record<string, string> = {
 };
 
 const finalStatuses = new Set(['ACCEPTED', 'REJECTED', 'WAITLISTED', 'WITHDRAWN', 'ENROLLED']);
-const eligibilityStatuses = new Set(['ELIGIBLE', 'INELIGIBLE', ...finalStatuses]);
+const eligibilityStatuses = new Set(['ELIGIBLE', 'INELIGIBLE', 'SELECTED', ...finalStatuses]);
 
 export function getApplicationStatusLabel(status: string): string {
   return applicationStatusLabels[status] ?? status.replaceAll('_', ' ').toLowerCase();
@@ -97,8 +100,8 @@ export function getAdmissionTimelineItems({
     && documentStatuses.every((status) => status === 'VERIFIED');
   const hasRejectedDocument = documentStatuses.some((status) => ['REJECTED', 'CORRECTION_REQUIRED'].includes(status));
   const paymentComplete = ['PAID', 'WAIVED'].includes(paymentStatus);
-  const reviewStarted = ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_CORRECTION', 'VERIFIED', ...eligibilityStatuses].includes(applicationStatus);
-  const reviewComplete = ['VERIFIED', ...eligibilityStatuses].includes(applicationStatus);
+  const reviewStarted = ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_CORRECTION', 'VERIFIED', 'OFFERED', ...eligibilityStatuses].includes(applicationStatus);
+  const reviewComplete = ['VERIFIED', 'OFFERED', ...eligibilityStatuses].includes(applicationStatus);
   const decisionMade = finalStatuses.has(applicationStatus);
   return [
     {

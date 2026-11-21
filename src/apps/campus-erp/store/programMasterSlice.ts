@@ -1,7 +1,6 @@
 import { createAction, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { DEFAULT_PROGRAMS } from "./erpSlice";
 import type { Program } from "./erpSlice";
-import { AcademicProgram, ProgramMaster, STUDY_MODES, fromLegacyProgram, mergeProgramRecords } from "./programModel";
+import { ProgramMaster, STUDY_MODES, fromLegacyProgram } from "./programModel";
 
 const erpUpsertProgram = createAction<Program>("erp/upsertProgram");
 const erpDeleteProgram = createAction<string>("erp/deleteProgram");
@@ -12,18 +11,15 @@ export type { ProgramMaster };
 
 type State = { list: ProgramMaster[] };
 
-const MASTER_SEEDS: Partial<AcademicProgram>[] = [
-  { id: "PM-BSCS", code: "BSCS", name: "BS Computer Science", shortName: "BSCS", departmentId: "CS", degreeId: "DG-BS", durationYears: 4, totalSemesters: 8, studyMode: "Regular", description: "Undergraduate computer science program.", status: "Active", createdAt: -3, updatedAt: -3 },
-  { id: "PM-BSSE", code: "BSSE", name: "BS Software Engineering", shortName: "BSSE", departmentId: "SE", degreeId: "DG-BS", durationYears: 4, totalSemesters: 8, studyMode: "Regular", description: "Undergraduate software engineering program.", status: "Active", createdAt: -2, updatedAt: -2 },
-  { id: "PM-BSAI", code: "BSAI", name: "BS Artificial Intelligence", shortName: "BSAI", departmentId: "AI", degreeId: "DG-BS", durationYears: 4, totalSemesters: 8, studyMode: "Morning", description: "Undergraduate artificial intelligence program.", status: "Active", createdAt: -1, updatedAt: -1 },
-];
-
-const initialState: State = { list: mergeProgramRecords(DEFAULT_PROGRAMS, MASTER_SEEDS) };
+const initialState: State = { list: [] };
 
 const slice = createSlice({
   name: "programMaster",
   initialState,
   reducers: {
+    replaceProgramMaster: (state, action: PayloadAction<ProgramMaster[]>) => {
+      state.list = action.payload;
+    },
     upsertProgramMaster: (state, action: PayloadAction<ProgramMaster>) => {
       const index = state.list.findIndex((program) => program.id === action.payload.id || program.code === action.payload.code);
       if (index >= 0) state.list[index] = { ...action.payload, createdAt: state.list[index].createdAt };
@@ -54,5 +50,5 @@ const slice = createSlice({
   },
 });
 
-export const { upsertProgramMaster, deleteProgramMaster } = slice.actions;
+export const { replaceProgramMaster, upsertProgramMaster, deleteProgramMaster } = slice.actions;
 export default slice.reducer;

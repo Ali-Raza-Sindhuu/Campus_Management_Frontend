@@ -8,10 +8,18 @@ import { Badge } from "@/apps/campus-erp/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/apps/campus-erp/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/apps/campus-erp/components/ui/popover";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/apps/campus-erp/components/ui/table";
-import { Dept, Faculty, deleteFaculty, saveFacultyWithDepts } from "@/apps/campus-erp/store/orgSlice";
+import { Dept, Faculty, replaceAcademicOrganization } from "@/apps/campus-erp/store/orgSlice";
 import { useAppDispatch, useAppSelector, useReadOnly } from "@/apps/campus-erp/store";
 import { Field } from "../step1/common";
-import { ConfirmDelete, Detail, NoticeState, Notice, PAGE_SIZE, Pager, StaffPicker, StatusBadge, StatusToggle, eligibleStaff, fmtDate } from "./OrgShared";
+import { ConfirmDelete, Detail, NoticeState, Notice, PAGE_SIZE, Pager, StatusBadge, StatusToggle, fmtDate } from "./OrgShared";
+import { getApiErrorMessage } from "@/services/apiErrors";
+import {
+  createAcademicUnit,
+  deleteAcademicUnit,
+  getAcademicOrganization,
+  updateAcademicDepartment,
+  updateAcademicUnit,
+} from "@/services/academicStructureService";
 
 const blankFaculty = (): Faculty =>
   ({ id: "", code: "", name: "", shortName: "", deanId: "", description: "", establishedDate: "", status: "Active", createdAt: 0 });
@@ -97,13 +105,14 @@ function DeptMultiPicker({ options, value, onChange, locked }: { options: Dept[]
 export default function FacultiesTab() {
   const { faculties, depts } = useAppSelector((s) => s.org);
   const programs = useAppSelector((s) => s.programMaster.list);
-  const people = useAppSelector((s) => s.hr.people);
   const dispatch = useAppDispatch(), ro = useReadOnly();
 
   const [form, setForm] = useState<Faculty>(blankFaculty());
   const [deptCodes, setDeptCodes] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<NoticeState>(null);
+  const [apiError, setApiError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [viewing, setViewing] = useState<Faculty | null>(null);
@@ -112,7 +121,7 @@ export default function FacultiesTab() {
 
   // Department count always comes from the departments' own facultyId link, never from a stored number.
   const deptsOf = (facultyId: string) => depts.filter((d) => d.facultyId === facultyId);
-  const deanName = (deanId: string) => people.find((p) => p.id === deanId)?.name ?? "—";
+  const deanName = (dean: string) => dean.trim() || "—";
 
   const term = q.trim().toLowerCase();
   const filtered = [...faculties]
@@ -142,16 +151,59 @@ export default function FacultiesTab() {
     setForm({ ...f }); setDeptCodes(deptsOf(f.id).map((d) => d.code)); setEditingId(f.id); setNotice(null);
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const save = () => {
-    if (fErr) return;
+  const refreshOrganization = async () => {
+    dispatch(replaceAcademicOrganization(await getAcademicOrganization()));
+  };
+  const save = async () => {
+    if (fErr || saving) return;
     const isNew = !editingId;
-    dispatch(saveFacultyWithDepts({
-      faculty: { ...form, id: isNew ? "F" + Date.now() : form.id, code, shortName, name, createdAt: isNew ? Date.now() : form.createdAt },
-      deptCodes: selected,
-    }));
-    resetForm();
-    if (isNew) { setQ(""); setPage(1); } // make sure the new record is visible at the top of the table
-    setNotice({ kind: "ok", text: isNew ? `Faculty ${code} created.` : `Faculty ${code} updated.` });
+    setSaving(true);
+    setApiError("");
+    try {
+      const input = {
+        code,
+        name,
+        shortName,
+        unitType: "FACULTY" as const,
+        parentId: null,
+        description: form.description.trim() || null,
+        headName: form.deanId.trim() || null,
+        establishedOn: form.establishedDate || null,
+        isActive: form.status === "Active",
+      };
+      const saved = isNew
+        ? await createAcademicUnit(input)
+        : await updateAcademicUnit(Number(editingId), input);
+      const facultyId = String(saved.id);
+      const assignmentChanges: Array<{ id: number; academicUnitId: number | null }> = [];
+      for (const department of depts) {
+        if (department.apiId == null) continue;
+        const shouldAssign = selected.includes(department.code);
+        const shouldUpdate = shouldAssign
+          ? department.facultyId !== facultyId
+          : department.facultyId === facultyId;
+        if (shouldUpdate) {
+          assignmentChanges.push({ id: department.apiId, academicUnitId: shouldAssign ? saved.id : null });
+        }
+      }
+      await Promise.all(assignmentChanges.map((assignment) =>
+        updateAcademicDepartment(assignment.id, { academicUnitId: assignment.academicUnitId }),
+      ));
+      await refreshOrganization();
+      resetForm();
+      if (isNew) { setQ(""); setPage(1); }
+      setNotice({ kind: "ok", text: isNew ? `Faculty ${code} created.` : `Faculty ${code} updated.` });
+    } catch (requestError) {
+      const message = getApiErrorMessage(requestError, "Unable to save the faculty.");
+      try {
+        await refreshOrganization();
+        setApiError(message);
+      } catch (refreshError) {
+        setApiError(`${message} The latest server data could not be reloaded: ${getApiErrorMessage(refreshError, "refresh failed.")}`);
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   const programsOf = (facultyId: string) => {
@@ -160,12 +212,21 @@ export default function FacultiesTab() {
   };
   const delPrograms = deleting ? programsOf(deleting.id) : 0;
   const delDepts = deleting ? deptsOf(deleting.id).length : 0;
-  const confirmDelete = () => {
-    if (!deleting || delPrograms) return;
-    dispatch(deleteFaculty(deleting.id));
-    if (editingId === deleting.id) resetForm();
-    setNotice({ kind: "ok", text: `Faculty ${deleting.code} deleted.` });
-    setDeleting(null);
+  const confirmDelete = async () => {
+    if (!deleting || delPrograms || saving) return;
+    setSaving(true);
+    setApiError("");
+    try {
+      await deleteAcademicUnit(Number(deleting.id));
+      await refreshOrganization();
+      if (editingId === deleting.id) resetForm();
+      setNotice({ kind: "ok", text: `Faculty ${deleting.code} deleted.` });
+      setDeleting(null);
+    } catch (requestError) {
+      setApiError(getApiErrorMessage(requestError, "Unable to delete the faculty."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -194,8 +255,8 @@ export default function FacultiesTab() {
               </Field>
               {nameLocked && <p className="text-xs text-ink/60">Locked — degree programs use this name.</p>}
             </div>
-            <Field l="Dean Name">
-              <StaffPicker value={form.deanId} placeholder="Select dean" people={eligibleStaff(people, form.deanId)} onChange={(id) => setForm({ ...form, deanId: id })} />
+            <Field l="Dean / Academic Lead">
+              <Input placeholder="Enter academic lead name" value={form.deanId} onChange={(e) => setForm({ ...form, deanId: e.target.value })} />
             </Field>
             <div className="sm:col-span-2">
               <Field l="Department Selection *">
@@ -217,9 +278,10 @@ export default function FacultiesTab() {
             <MapPin className="size-3.5 shrink-0" />Campus: Main Campus (fixed). Only active, unassigned departments can be added. Faculties can be saved before departments are assigned.
           </p>
           {dirty && fErr && <p className="text-sm text-amber-700">{fErr}</p>}
+          {apiError && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{apiError}</p>}
 
           <div className="flex items-center gap-2">
-            <Button disabled={ro || !!fErr} onClick={save}><Check className="mr-1 size-4" />{editingId ? "Update Faculty" : "Save Faculty"}</Button>
+            <Button disabled={ro || !!fErr || saving} onClick={save}><Check className="mr-1 size-4" />{saving ? "Saving…" : editingId ? "Update Faculty" : "Save Faculty"}</Button>
             {editingId && <Button variant="outline" onClick={() => { resetForm(); setNotice(null); }}><X className="mr-1 size-4" />Cancel</Button>}
             <p className="ml-auto text-xs text-ink/40">* Mandatory fields</p>
           </div>

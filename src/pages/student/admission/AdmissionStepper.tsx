@@ -10,11 +10,19 @@ export const ADMISSION_STEPS: AdmissionStep[] = [
   { id: 1, title: 'Profile Information', description: 'Personal details' },
   { id: 2, title: 'Photo & Signature', description: 'Upload documents' },
   { id: 3, title: 'Academic Details', description: 'Educational background' },
-  { id: 4, title: 'Payment & Specialization', description: 'Fee payment' },
+  { id: 4, title: 'Programme & Fee', description: 'Select programme and review fee' },
   { id: 5, title: 'Document Upload', description: 'Supporting documents' },
   { id: 6, title: 'Review Application', description: 'Final review' },
   { id: 7, title: 'Submit Application', description: 'Complete submission' },
 ];
+
+export const admissionFieldStyles = {
+  control: 'admission-field',
+  select: 'admission-field admission-field--select',
+  textarea: 'admission-field admission-field--textarea',
+  label: 'admission-field-label',
+  shell: 'admission-field-shell',
+} as const;
 
 function CheckIcon() {
   return (
@@ -79,7 +87,7 @@ export function AdmissionStepCard({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
       <div className="flex items-center gap-2.5">
         <span className="text-slate-700">{icon}</span>
         <h2 className="text-lg font-semibold text-slate-900">{title}</h2>

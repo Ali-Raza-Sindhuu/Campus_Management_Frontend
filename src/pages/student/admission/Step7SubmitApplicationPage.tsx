@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { submitApplication as submitApplicationRequest } from '@/services/studentAdmissionService';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { getApplication, submitApplication as submitApplicationRequest } from '@/services/studentAdmissionService';
 import { getApiErrorMessage, isUnauthorizedError } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
 import type { StudentApplication } from '@/types/admission';
@@ -37,6 +37,39 @@ export function Step7SubmitApplicationPage({ draftId }: { draftId: number | unde
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<StudentApplication | null>(null);
   const [error, setError] = useState('');
+  const [loadingDraft, setLoadingDraft] = useState(Boolean(draftId));
+  const [draftLoadFailed, setDraftLoadFailed] = useState(false);
+  const feeAmount = Number(submitted?.voucher?.amount ?? submitted?.programAdmissionSession?.applicationFee ?? 0);
+  const paymentRequired = feeAmount > 0;
+  const canPayNow = Boolean(
+    submitted &&
+    paymentRequired &&
+    submitted.paymentStatus === 'UNPAID' &&
+    submitted.voucher?.status === 'UNPAID',
+  );
+
+  useEffect(() => {
+    if (!draftId) return;
+    let active = true;
+    getApplication(draftId)
+      .then((application) => {
+        if (active && !['DRAFT', 'NEEDS_CORRECTION'].includes(application.applicationStatus)) {
+          setSubmitted(application);
+        }
+      })
+      .catch((requestError: unknown) => {
+        if (!active) return;
+        if (isUnauthorizedError(requestError)) navigate(paths.student.login);
+        else {
+          setDraftLoadFailed(true);
+          setError(getApiErrorMessage(requestError, 'The saved application status could not be checked.'));
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingDraft(false);
+      });
+    return () => { active = false; };
+  }, [draftId, navigate]);
 
   async function handleSubmit() {
     if (!draftId) {
@@ -46,7 +79,7 @@ export function Step7SubmitApplicationPage({ draftId }: { draftId: number | unde
     // Guard against double-submission from a double click or a stale
     // re-render — once `submitting` or `submitted` is set, the button is
     // disabled and this function short-circuits.
-    if (submitting || submitted) return;
+    if (submitting || loadingDraft || draftLoadFailed || submitted) return;
 
     setSubmitting(true);
     setError('');
@@ -87,7 +120,7 @@ export function Step7SubmitApplicationPage({ draftId }: { draftId: number | unde
               <SummaryRow label="Application number" value={submitted.applicationNumber ?? 'Reference pending'} />
               <SummaryRow
                 label="Submission date"
-                value={submitted.submittedAt ? new Date(submitted.submittedAt).toLocaleDateString() : new Date().toLocaleDateString()}
+                value={submitted.submittedAt ? new Date(submitted.submittedAt).toLocaleDateString() : 'Pending confirmation'}
               />
               <SummaryRow label="Application status" value={submitted.applicationStatus} />
               <SummaryRow label="Payment status" value={submitted.paymentStatus} />
@@ -96,36 +129,52 @@ export function Step7SubmitApplicationPage({ draftId }: { draftId: number | unde
               )}
             </div>
 
-            <section className="mt-6 rounded-md border border-slate-200 p-4 text-left">
+            {canPayNow && (
+              <section className="mt-6 rounded-2xl border border-primary/20 bg-primary-soft/50 p-5 text-left">
+                <h3 className="font-semibold text-slate-900">Admission fee payment is next</h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  Pay the {submitted.voucher?.currency ?? 'PKR'} {submitted.voucher?.amount} admission fee before
+                  application review proceeds. {import.meta.env.DEV
+                    ? 'The development demo payment is accepted automatically; bank-transfer receipts still require administrator review.'
+                    : 'Bank-transfer receipts require administrator review.'}
+                </p>
+                <Link
+                  to={paths.student.checkout(submitted.id)}
+                  className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover sm:w-auto"
+                >
+                  Pay admission fee
+                </Link>
+              </section>
+            )}
+
+            {submitted.paymentStatus === 'PENDING_VERIFICATION' && (
+              <p role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-sm text-amber-900">
+                Your payment receipt is awaiting administrator verification. Track your application for updates.
+              </p>
+            )}
+
+            <section className="mt-6 rounded-2xl border border-slate-200 p-5 text-left">
               <h3 className="font-semibold text-slate-900">Next steps</h3>
               <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600">
                 <li>Keep your application number for reference.</li>
-                <li>Review the voucher and payment status in application details.</li>
-                <li>Return to your dashboard for document and admission updates.</li>
+                {canPayNow && <li>Submit the admission fee receipt and wait for administrator verification.</li>}
+                {submitted.paymentStatus === 'PENDING_VERIFICATION' && <li>Wait for payment verification before admission review proceeds.</li>}
+                <li>Use the tracking page to follow payment, document, and admission decisions.</li>
               </ol>
-              {submitted.notifications?.[0] && (
-                <div className="mt-4 border-t border-slate-200 pt-3 text-sm">
-                  <p className="font-medium text-slate-900">Notification preview: {submitted.notifications[0].title}</p>
-                  <p className="mt-1 text-slate-600">{submitted.notifications[0].message}</p>
-                  <p className="mt-1 text-xs text-slate-500">Demo preview only — no email was sent.</p>
-                </div>
-              )}
             </section>
 
-            <button
-              type="button"
-              onClick={() => navigate(paths.student.applicationDetails(submitted.id))}
-              className="mt-6 w-full rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-slate-900 hover:bg-primary-soft"
+            <Link
+              to={paths.student.applicationDetails(submitted.id)}
+              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover"
             >
-              View application details
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(paths.student.applications)}
-              className="mt-3 w-full rounded-md border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              Track your application
+            </Link>
+            <Link
+              to={paths.student.applications}
+              className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Back to my applications
-            </button>
+            </Link>
           </div>
         </main>
       </div>
@@ -172,10 +221,10 @@ export function Step7SubmitApplicationPage({ draftId }: { draftId: number | unde
           <button
             type="button"
             onClick={() => void handleSubmit()}
-            disabled={submitting || !draftId}
+            disabled={submitting || loadingDraft || draftLoadFailed || !draftId}
             className="mt-6 w-full rounded-full bg-primary px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {submitting ? 'Submitting…' : 'Submit Application'}
+            {loadingDraft ? 'Checking application…' : submitting ? 'Submitting…' : 'Submit Application'}
           </button>
         </AdmissionStepCard>
 

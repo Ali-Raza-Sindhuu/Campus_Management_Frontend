@@ -43,7 +43,7 @@ function SISRoute({ module }: { module?: boolean }) {
     <Provider store={campusStore}>
       <ProtectedRoute role="ADMIN">
         <AdminRouteGuard role={getActiveAdminRole()}>
-          <ModuleWorkspaceSync>
+          <ModuleWorkspaceSync workspace="sis">
             {module ? (params.module === 'student-records' ? <SISStudentRecordsPage /> : params.module === 'enrollment' ? <SISEnrollmentPage /> : params.module === 'academic-records' ? <SISAcademicRecordsPage /> : params.module === 'student-progression' ? <SISStudentProgressionPage /> : params.module === 'attendance' ? <SISAttendancePage /> : params.module === 'documents' ? <SISDocumentsPage /> : params.module === 'discipline' ? <SISDisciplinePage /> : params.module === 'graduation' ? <SISGraduationPage /> : params.module === 'reports-settings' ? <SISReportsSettingsPage /> : <SISModulePage />) : <SISDashboardPage />}
           </ModuleWorkspaceSync>
         </AdminRouteGuard>
@@ -74,8 +74,8 @@ export const adminRoutes: RouteObject[] = [
           </ProtectedRoute>
         ),
         children: [
-          { index: true, element: <Provider store={campusStore}><AdminDashboardPage /></Provider> },
-          { path: 'dashboard', element: <Provider store={campusStore}><AdminDashboardPage /></Provider> },
+          { index: true, element: <AdminDashboardPage /> },
+          { path: 'dashboard', element: <AdminDashboardPage /> },
           { path: 'profile', element: <AdminProfilePage /> },
           { path: 'admissions', element: <Navigate to="/admin/admission" replace /> },
           { path: 'admission', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAdmissionWorkspacePage /></AdminRouteGuard> },

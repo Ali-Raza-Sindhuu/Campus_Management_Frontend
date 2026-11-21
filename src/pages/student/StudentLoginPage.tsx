@@ -9,14 +9,12 @@ import {
   GraduationCap,
   Lock,
   Mail,
-  Sparkles,
   UserCheck,
   UserPlus,
 } from 'lucide-react';
 import { loginAdmission, loginStudent } from '@/services/authService';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
-import { isDemoMode } from '@/lib/dataMode';
 import studentLoginBg from '@/assets/student-login.jfif';
 
 export function StudentLoginPage({ experience = 'official' }: { experience?: 'official' | 'applicant' }) {
@@ -25,8 +23,8 @@ export function StudentLoginPage({ experience = 'official' }: { experience?: 'of
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [identifier, setIdentifier] = useState(isDemoMode ? (applicant ? 'applicant@example.com' : 'student@example.com') : '');
-  const [password, setPassword] = useState(isDemoMode ? 'student0129' : '');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [formError, setFormError] = useState('');
@@ -35,13 +33,8 @@ export function StudentLoginPage({ experience = 'official' }: { experience?: 'of
   function handleTabChange(nextTab: 'official' | 'applicant') {
     setActiveTab(nextTab);
     setFormError('');
-    if (isDemoMode) {
-      setIdentifier(nextTab === 'applicant' ? 'applicant@example.com' : 'student@example.com');
-      setPassword('student0129');
-    } else {
-      setIdentifier('');
-      setPassword('');
-    }
+    setIdentifier('');
+    setPassword('');
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -68,12 +61,6 @@ export function StudentLoginPage({ experience = 'official' }: { experience?: 'of
     } finally {
       setLoading(false);
     }
-  }
-
-  function handleDemoAutofill() {
-    setIdentifier(applicant ? 'applicant@example.com' : 'student@example.com');
-    setPassword('student0129');
-    setFormError('');
   }
 
   return (
@@ -154,48 +141,26 @@ export function StudentLoginPage({ experience = 'official' }: { experience?: 'of
             </button>
           </div>
 
-          {/* Quick Demo Autofill Helper */}
           <div className="relative mt-4">
-            {isDemoMode ? (
+            {import.meta.env.DEV && (
               <div className="flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
                 <div className="min-w-0 pr-2">
-                  <span className="inline-block rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300 mb-0.5">
-                    {applicant ? 'Demo Applicant' : 'Demo Student'}
+                  <span className="inline-block rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 mb-0.5">
+                    Live Backend Mode
                   </span>
-                  <p className="truncate font-mono text-[11px] text-slate-200">
-                    {applicant ? 'applicant@example.com' : 'student@example.com'} · student0129
+                  <p className="truncate text-[11px] text-slate-400">
+                    {applicant ? 'Applicant credentials' : 'Enrolled student ID'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleDemoAutofill}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-700/70 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-600"
-                >
-                  <Sparkles className="size-3 text-amber-300" />
-                  <span>Autofill</span>
-                </button>
+                {applicant && (
+                  <Link
+                    to={paths.student.register}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-700/70 px-2.5 py-1.5 text-xs font-semibold text-amber-300 hover:text-white"
+                  >
+                    Register
+                  </Link>
+                )}
               </div>
-            ) : (
-              import.meta.env.DEV && (
-                <div className="flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
-                  <div className="min-w-0 pr-2">
-                    <span className="inline-block rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 mb-0.5">
-                      Live Backend Mode
-                    </span>
-                    <p className="truncate text-[11px] text-slate-400">
-                      {applicant ? 'Applicant credentials' : 'Enrolled student ID'}
-                    </p>
-                  </div>
-                  {applicant && (
-                    <Link
-                      to={paths.student.register}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-700/70 px-2.5 py-1.5 text-xs font-semibold text-amber-300 hover:text-white"
-                    >
-                      Register
-                    </Link>
-                  )}
-                </div>
-              )
             )}
           </div>
 

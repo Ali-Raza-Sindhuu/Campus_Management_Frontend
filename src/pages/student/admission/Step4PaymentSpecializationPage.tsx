@@ -4,17 +4,7 @@ import { getAdmissionOptions, getApplication, saveApplicationDraft } from '@/ser
 import { getApiErrorMessage, isUnauthorizedError } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
 import type { AdmissionOption, StudentApplication } from '@/types/admission';
-import { AdmissionStepCard, AdmissionStepper } from './AdmissionStepper';
-
-/**
- * This step reuses the real session/program/payment logic that already
- * service rather than inventing new calls. Two things worth flagging:
- *   - "applicationFee" on a program option is the admission PROCESSING fee,
- *     not semester tuition — this step only ever displays that value from
- *     the backend, it is never hardcoded.
- *   - Only the listed dummy cards use the development-only payment simulator;
- *     it records PAID on the backend without transferring funds.
- */
+import { AdmissionStepCard, AdmissionStepper, admissionFieldStyles } from './AdmissionStepper';
 
 function CreditCardIcon() {
   return (
@@ -25,11 +15,6 @@ function CreditCardIcon() {
     </svg>
   );
 }
-
-const inputClass =
-  'w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30';
-const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700';
-const selectClass = inputClass;
 
 export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | undefined }) {
   const navigate = useNavigate();
@@ -42,7 +27,9 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
 
   const [formError, setFormError] = useState('');
   const [continuing, setContinuing] = useState(false);
+  const [refreshingPayment, setRefreshingPayment] = useState(false);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+  const [paymentPending, setPaymentPending] = useState(false);
   useEffect(() => {
     getAdmissionOptions()
       .then((availableOptions) => {
@@ -61,7 +48,8 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
     if (draftId) {
       getApplication(draftId).then((savedApplication) => {
         setApplication(savedApplication);
-        setPaymentConfirmed(savedApplication.paymentStatus === 'PAID');
+        setPaymentConfirmed(['PAID', 'WAIVED'].includes(savedApplication.paymentStatus));
+        setPaymentPending(savedApplication.paymentStatus === 'PENDING_VERIFICATION');
         setSessionId(String(savedApplication.admissionSessionId));
         setProgramId(String(savedApplication.programAdmissionSessionId));
       }).catch((requestError: unknown) => {
@@ -78,7 +66,25 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
   );
   const paymentTiming = selectedProgram?.paymentTiming ?? 'AFTER_SUBMISSION';
   const requiresPaymentBeforeSubmission = paymentTiming === 'BEFORE_SUBMISSION';
-  const paymentGateRequired = requiresPaymentBeforeSubmission && !paymentConfirmed;
+  const hasApplicationFee = Number(selectedProgram?.applicationFee ?? 0) > 0;
+  const paymentGateRequired = requiresPaymentBeforeSubmission && hasApplicationFee && !paymentConfirmed;
+
+  async function refreshPaymentStatus() {
+    if (!draftId) return;
+    setRefreshingPayment(true);
+    setFormError('');
+    try {
+      const savedApplication = await getApplication(draftId);
+      setApplication(savedApplication);
+      setPaymentConfirmed(['PAID', 'WAIVED'].includes(savedApplication.paymentStatus));
+      setPaymentPending(savedApplication.paymentStatus === 'PENDING_VERIFICATION');
+    } catch (requestError) {
+      if (isUnauthorizedError(requestError)) navigate(paths.student.login);
+      else setFormError(getApiErrorMessage(requestError, 'Payment status could not be refreshed.'));
+    } finally {
+      setRefreshingPayment(false);
+    }
+  }
 
   async function saveSelection() {
     if (!draftId) {
@@ -135,8 +141,8 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
 
       <main className="mx-auto max-w-5xl px-6 pb-16 pt-8 sm:px-10">
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold text-slate-900">Payment & Specialization</h2>
-          <p className="mt-1 text-sm text-slate-500">Choose your programme and settle the admission processing fee</p>
+          <h2 className="text-2xl font-semibold text-slate-900">Programme & Fee</h2>
+          <p className="mt-1 text-sm text-slate-500">Choose your programme and follow its configured fee-payment step</p>
         </div>
 
         {(loadError || formError) && (
@@ -153,13 +159,13 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
             <AdmissionStepCard icon={<CreditCardIcon />} title="Programme Selection" description="Select the admission session and your specialization">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className={labelClass}>
+                  <label className={admissionFieldStyles.label}>
                     Admission Session <span className="text-primary">*</span>
                   </label>
                   <select
-                    className={selectClass}
+                    className={admissionFieldStyles.select}
                     value={sessionId}
-                    disabled={application?.paymentStatus === 'PAID'}
+                    disabled={Boolean(draftId) || application?.paymentStatus === 'PAID'}
                     onChange={(e) => {
                       setSessionId(e.target.value);
                       setProgramId('');
@@ -173,10 +179,10 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
                   </select>
                 </div>
                 <div>
-                  <label className={labelClass}>
+                  <label className={admissionFieldStyles.label}>
                     Programme / Specialization <span className="text-primary">*</span>
                   </label>
-                  <select className={selectClass} value={programId} disabled={application?.paymentStatus === 'PAID'} onChange={(e) => setProgramId(e.target.value)}>
+                  <select className={admissionFieldStyles.select} value={programId} disabled={Boolean(draftId) || application?.paymentStatus === 'PAID'} onChange={(e) => setProgramId(e.target.value)}>
                     {selectedSession?.programs.map((program) => (
                       <option key={program.id} value={program.id}>
                         {program.program?.name ?? program.id}
@@ -185,9 +191,14 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
                   </select>
                 </div>
               </div>
+              {draftId && (
+                <p className="mt-3 text-xs text-slate-500">
+                  The programme and session are fixed when the application draft is created. Start a new draft in Step 1 to choose a different option.
+                </p>
+              )}
 
               {selectedProgram && (
-                <div className="mt-5 rounded-md bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/80 px-5 py-4 text-sm text-slate-700">
                   Admission processing fee:{' '}
                   <span className="font-semibold text-slate-900">{selectedProgram.currency ?? ''} {selectedProgram.applicationFee}</span>
                   <p className="mt-1 text-xs text-slate-500">
@@ -220,7 +231,7 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
                 <button
                   type="button"
                   onClick={() => void saveSelection()}
-                  className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
                 >
                   Confirm selection
                 </button>
@@ -233,32 +244,43 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
                       navigate(paths.student.checkout(draftId));
                     }
                   })()}
-                  disabled={!selectedProgram || continuing || application?.paymentStatus === 'PAID' || !requiresPaymentBeforeSubmission}
-                  className="ml-3 rounded-md bg-primary-hover px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                  disabled={!selectedProgram || continuing || paymentConfirmed || paymentPending || !requiresPaymentBeforeSubmission || !hasApplicationFee}
+                  className="ml-3 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {paymentConfirmed ? 'Payment confirmed' : requiresPaymentBeforeSubmission ? 'Open checkout' : 'Payment after submission'}
+                  {paymentConfirmed ? 'Payment confirmed' : paymentPending ? 'Payment verification pending' : !hasApplicationFee ? 'No processing fee' : requiresPaymentBeforeSubmission ? 'Open checkout' : 'Payment after submission'}
                 </button>
               </div>
             </AdmissionStepCard>
 
             <AdmissionStepCard
               icon={<CreditCardIcon />}
-              title="Payment"
+              title={requiresPaymentBeforeSubmission ? 'Admission fee payment' : 'Admission fee after submission'}
               description={
                 application?.voucher
                   ? `Voucher ${application.voucher.voucherNumber} · Amount ${application.voucher.currency ?? ''} ${application.voucher.amount}`
-                  : 'A fee voucher is generated after the application is submitted.'
+                  : requiresPaymentBeforeSubmission
+                    ? 'Submit your bank receipt and wait for payment approval before continuing.'
+                    : 'A fee voucher and payment action will appear after you submit the application.'
               }
             >
               {paymentConfirmed ? (
-                <p role="status" className="text-sm text-success">The simulated card payment is PAID. No funds were transferred.</p>
+                <p role="status" className="text-sm text-success">Payment status: {application?.paymentStatus}.</p>
+              ) : paymentPending ? (
+                <div className="space-y-3">
+                  <p role="status" className="text-sm text-amber-800">Payment evidence is awaiting administrator review. You can continue the admission process after the payment is approved.</p>
+                  <button type="button" onClick={() => void refreshPaymentStatus()} disabled={refreshingPayment} className="rounded-md border border-amber-700 px-3 py-2 text-sm font-medium text-amber-900 disabled:opacity-60">
+                    {refreshingPayment ? 'Checking…' : 'Check payment review status'}
+                  </button>
+                </div>
               ) : application ? (
                 <p className="text-sm text-slate-600">
                   Payment status: <span className="font-medium text-slate-900">{application.paymentStatus}</span>.
-                  Use one of the listed dummy cards to simulate payment; no real funds are transferred.
+                  {requiresPaymentBeforeSubmission
+                    ? ' Submit a bank transfer receipt for administrator verification before continuing.'
+                    : ' A payment voucher will be available after you submit your application.'}
                 </p>
               ) : (
-                <p className="text-sm text-slate-500">Use a listed dummy card for a no-funds payment simulation.</p>
+                <p className="text-sm text-slate-500">Your admission processing fee and payment instructions are provided by the backend.</p>
               )}
             </AdmissionStepCard>
           </div>
@@ -278,7 +300,7 @@ export function Step4PaymentSpecializationPage({ draftId }: { draftId: number | 
             disabled={continuing || paymentGateRequired}
             className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-slate-900 hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {continuing ? 'Saving…' : paymentGateRequired ? (requiresPaymentBeforeSubmission ? 'Confirm payment to continue' : 'Continue') : 'Save & Continue'}
+            {continuing ? 'Saving…' : paymentGateRequired ? (paymentPending ? 'Waiting for payment review' : 'Confirm payment to continue') : 'Save & Continue'}
           </button>
         </div>
       </main>

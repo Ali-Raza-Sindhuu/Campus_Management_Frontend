@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Award,
@@ -42,25 +42,25 @@ import {
   getAdminEnrollments,
   getAdmissionBankSettings,
   updateAdmissionBankSettings,
-  getPaymentConfiguration,
-  updatePaymentConfiguration,
   saveManualApplication,
   submitManualApplication,
   submitManualBankPaymentEvidence,
+  uploadManualDocument,
   runReviewCommand,
+  recordDirectAdmissionDecision,
   issueDirectAdmissionOffer,
   withdrawDirectAdmissionOffer,
   approveDirectEnrollment,
-  rejectDirectEnrollment,
   updateProgramOffering,
   updateAdmissionSession,
+  createManualApplicantActivationInvitation,
   getAdminDocumentUrl,
   type AdminAdmissionInquiry,
   type AdmissionInquiryStatus,
   type AdminAdmissionSession,
-  type AdmissionBankSettings,
-  type PaymentConfiguration
+  type AdmissionBankSettings
 } from '@/admin/admissions/services/adminAdmissionService';
+import { getApiErrorMessage } from '@/services/apiErrors';
 import type {
   ApplicationDetail,
   ApplicationFilters,
@@ -699,6 +699,8 @@ function ApplicationDetailView({
   const [app, setApp] = useState<ApplicationDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [walkInPaymentFile, setWalkInPaymentFile] = useState<File>();
+  const [walkInPaymentReference, setWalkInPaymentReference] = useState('');
 
   // Decision inputs
   const [rejectionReason, setRejectionReason] = useState('');
@@ -710,8 +712,8 @@ function ApplicationDetailView({
       setLoading(true);
       const detail = await getAdminApplication(id);
       setApp(detail);
-    } catch {
-      notify('error', 'Unable to retrieve application details.');
+    } catch (error: unknown) {
+      notify('error', getApiErrorMessage(error, 'Unable to retrieve application details.'));
     } finally {
       setLoading(false);
     }
@@ -733,11 +735,11 @@ function ApplicationDetailView({
   }
 
   // Administrative Review Handlers
-  const handleAppAction = async (action: 'under_review' | 'needs_correction' | 'verified' | 'eligible' | 'ineligible' | 'rejected') => {
+  const handleAppAction = async (action: 'under_review' | 'needs_correction' | 'verified' | 'eligible' | 'ineligible') => {
     try {
       setActionLoading(true);
-      const reason = action === 'needs_correction' ? correctionRemarks : action === 'rejected' ? rejectionReason : undefined;
-      if (action === 'rejected' && !rejectionReason.trim()) {
+      const reason = action === 'needs_correction' ? correctionRemarks : action === 'ineligible' ? rejectionReason : undefined;
+      if (action === 'ineligible' && !rejectionReason.trim()) {
         notify('error', 'A rejection reason is required.');
         return;
       }
@@ -747,9 +749,9 @@ function ApplicationDetailView({
       }
       await runReviewCommand({ kind: 'application', id, action, reason });
       notify('success', `Application status changed to ${action}.`);
-      fetchDetail();
+      await fetchDetail();
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Action failed.');
+      notify('error', getApiErrorMessage(err, 'Application status could not be changed.'));
     } finally {
       setActionLoading(false);
     }
@@ -761,9 +763,9 @@ function ApplicationDetailView({
       const reason = action === 'reject' ? 'Document does not meet standard.' : undefined;
       await runReviewCommand({ kind: 'document', id: docId, action, reason });
       notify('success', `Document ${action === 'verify' ? 'verified' : 'rejected'}.`);
-      fetchDetail();
+      await fetchDetail();
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Action failed.');
+      notify('error', getApiErrorMessage(err, 'Document review action failed.'));
     } finally {
       setActionLoading(false);
     }
@@ -774,9 +776,29 @@ function ApplicationDetailView({
       setActionLoading(true);
       await runReviewCommand({ kind: 'payment', id: paymentId, action, reason: action === 'reject' ? 'Payment could not be verified.' : undefined });
       notify('success', `Payment ${action === 'verify' ? 'verified' : 'rejected'}.`);
-      fetchDetail();
+      await fetchDetail();
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Action failed.');
+      notify('error', getApiErrorMessage(err, 'Payment review action failed.'));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleWalkInPaymentEvidence = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!walkInPaymentFile || walkInPaymentReference.trim().length < 4) {
+      notify('error', 'Upload the bank receipt and enter a valid transaction reference.');
+      return;
+    }
+    try {
+      setActionLoading(true);
+      await submitManualBankPaymentEvidence(id, walkInPaymentFile, walkInPaymentReference.trim());
+      setWalkInPaymentFile(undefined);
+      setWalkInPaymentReference('');
+      notify('success', 'Walk-in payment evidence submitted for administrator verification.');
+      await fetchDetail();
+    } catch (error: unknown) {
+      notify('error', getApiErrorMessage(error, 'Payment evidence could not be submitted.'));
     } finally {
       setActionLoading(false);
     }
@@ -789,22 +811,35 @@ function ApplicationDetailView({
       const expiresAt = new Date(Date.now() + days * 86400000).toISOString();
       await issueDirectAdmissionOffer(id, expiresAt);
       notify('success', `Admission offer successfully issued (expires in ${days} days).`);
-      fetchDetail();
+      await fetchDetail();
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Failed to issue offer.');
+      notify('error', getApiErrorMessage(err, 'Failed to issue offer.'));
     } finally {
       setActionLoading(false);
     }
   };
 
-  const handleApproveEnrollment = async () => {
+  const handleApproveDirectAdmission = async () => {
     try {
       setActionLoading(true);
-      await approveDirectEnrollment(id);
-      notify('success', 'Student enrollment approved! Matriculation completed.');
-      fetchDetail();
+      await recordDirectAdmissionDecision(id, 'APPROVED', '');
+      notify('success', 'Direct admission approved. You can now issue the admission offer.');
+      await fetchDetail();
     } catch (err: unknown) {
-      notify('error', err instanceof Error ? err.message : 'Failed to approve enrollment.');
+      notify('error', getApiErrorMessage(err, 'Failed to approve direct admission.'));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleCreateManualApplicantActivation = async () => {
+    try {
+      setActionLoading(true);
+      const invitation = await createManualApplicantActivationInvitation(id);
+      notify('success', `Applicant activation invitation queued for ${invitation.email}.`);
+      await fetchDetail();
+    } catch (error: unknown) {
+      notify('error', getApiErrorMessage(error, 'Applicant activation invitation could not be created.'));
     } finally {
       setActionLoading(false);
     }
@@ -818,6 +853,33 @@ function ApplicationDetailView({
     enrollmentStatuses: [],
     submittedAt: app.submittedAt,
   });
+  const applicationFeeAmount = Number(app.programAdmissionSession?.applicationFee ?? 0);
+  const paymentBlocksAdmission = applicationFeeAmount > 0
+    && !['PAID', 'WAIVED'].includes(app.paymentStatus);
+  const documentRequirementsVerified = app.readiness?.checks?.requiredDocumentsVerified === true;
+  const canStartReview = ['SUBMITTED', 'NEEDS_CORRECTION'].includes(app.applicationStatus)
+    && !paymentBlocksAdmission;
+  const canMarkVerified = app.applicationStatus === 'UNDER_REVIEW'
+    && documentRequirementsVerified
+    && !paymentBlocksAdmission;
+  const canMarkEligible = app.applicationStatus === 'VERIFIED'
+    && app.readiness?.checks?.eligibility === true
+    && documentRequirementsVerified
+    && !paymentBlocksAdmission;
+  const canApproveDirectAdmission = app.applicationStatus === 'ELIGIBLE'
+    && app.readiness?.ready === true
+    && app.directAdmissionDecision?.decision !== 'APPROVED';
+  const canIssueOffer = app.applicationStatus === 'SELECTED'
+    && app.directAdmissionDecision?.decision === 'APPROVED'
+    && app.readiness?.ready === true;
+  const needsManualApplicantActivation = app.applicationSource === 'MANUAL'
+    && !app.admissionAccountId;
+  const canSubmitWalkInPaymentEvidence = app.applicationSource === 'MANUAL'
+    && app.paymentStatus === 'UNPAID'
+    && applicationFeeAmount > 0
+    && (app.programAdmissionSession?.paymentTiming === 'AFTER_SUBMISSION'
+      ? ['SUBMITTED', 'UNDER_REVIEW'].includes(app.applicationStatus)
+      : ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_CORRECTION'].includes(app.applicationStatus));
 
   return (
     <div className="space-y-6">
@@ -993,6 +1055,14 @@ function ApplicationDetailView({
                   </div>
 
                   <div className="flex items-center gap-2">
+                    <a
+                      href={getAdminDocumentUrl(doc.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      {doc.documentType === 'BANK_PAYMENT_PROOF' ? 'View receipt' : 'View file'}
+                    </a>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         doc.verificationStatus === 'VERIFIED'
@@ -1005,20 +1075,24 @@ function ApplicationDetailView({
                       {doc.verificationStatus}
                     </span>
 
-                    <button
-                      onClick={() => handleDocumentAction(doc.id, 'verify')}
-                      disabled={actionLoading || doc.verificationStatus === 'VERIFIED'}
-                      className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-40"
-                    >
-                      Verify
-                    </button>
-                    <button
-                      onClick={() => handleDocumentAction(doc.id, 'reject')}
-                      disabled={actionLoading || doc.verificationStatus === 'REJECTED'}
-                      className="rounded-lg bg-rose-700 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:opacity-40"
-                    >
-                      Reject
-                    </button>
+                    {doc.documentType !== 'BANK_PAYMENT_PROOF' && (
+                      <>
+                        <button
+                          onClick={() => handleDocumentAction(doc.id, 'verify')}
+                          disabled={actionLoading || doc.verificationStatus === 'VERIFIED'}
+                          className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-40"
+                        >
+                          Verify
+                        </button>
+                        <button
+                          onClick={() => handleDocumentAction(doc.id, 'reject')}
+                          disabled={actionLoading || doc.verificationStatus === 'REJECTED'}
+                          className="rounded-lg bg-rose-700 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:opacity-40"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1026,7 +1100,7 @@ function ApplicationDetailView({
           </div>
 
           {/* Payment & Voucher Information */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div id="application-payment-review" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="mb-4 font-semibold text-slate-900">Application Fee & Payments</h3>
             <div className="grid gap-4 sm:grid-cols-2 text-xs">
               <FieldItem label="Payment Timing" value={app.programAdmissionSession?.paymentTiming ?? 'AFTER_SUBMISSION'} />
@@ -1034,6 +1108,43 @@ function ApplicationDetailView({
               <FieldItem label="Voucher Number" value={app.voucher?.voucherNumber ?? 'None generated'} />
               <FieldItem label="Voucher Status" value={app.voucher?.status ?? 'N/A'} />
             </div>
+
+            {canSubmitWalkInPaymentEvidence && (
+              <form onSubmit={handleWalkInPaymentEvidence} className="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                <div>
+                  <h4 className="text-sm font-semibold text-amber-950">Submit walk-in bank payment for verification</h4>
+                  <p className="mt-1 text-xs text-amber-900">Upload the applicant’s receipt. The payment stays pending until an administrator verifies it.</p>
+                </div>
+                <label className="block text-xs font-medium text-slate-700">
+                  Bank transaction reference *
+                  <input
+                    required
+                    minLength={4}
+                    maxLength={120}
+                    value={walkInPaymentReference}
+                    onChange={(event) => setWalkInPaymentReference(event.target.value)}
+                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-slate-700">
+                  Payment receipt (PDF, JPEG, or PNG) *
+                  <input
+                    required
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    onChange={(event) => setWalkInPaymentFile(event.target.files?.[0])}
+                    className="mt-1 block w-full rounded-md border border-slate-300 bg-white p-2"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  disabled={actionLoading || !walkInPaymentFile || walkInPaymentReference.trim().length < 4}
+                  className="rounded-lg bg-amber-800 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                >
+                  {actionLoading ? 'Submitting…' : 'Submit receipt for verification'}
+                </button>
+              </form>
+            )}
 
             {app.payments && app.payments.length > 0 && (
               <div className="mt-4 border-t border-slate-100 pt-4">
@@ -1077,28 +1188,70 @@ function ApplicationDetailView({
             <h3 className="mb-2 font-bold text-slate-900">Admissions Committee Actions</h3>
             <p className="mb-4 text-xs text-slate-500">Screening, correction requests, decisions, and admissions offers.</p>
 
+            {paymentBlocksAdmission && (
+              <div role="status" className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                <p className="font-semibold">Verify the application fee before progressing admission review.</p>
+                <p className="mt-1">Current payment status: {app.paymentStatus}.</p>
+                <a href="#application-payment-review" className="mt-2 inline-block font-semibold underline">
+                  {app.paymentStatus === 'PENDING_VERIFICATION'
+                    ? 'Review submitted payment'
+                    : app.applicationSource === 'MANUAL'
+                      ? 'Add walk-in payment receipt'
+                      : 'View applicant payment details'}
+                </a>
+              </div>
+            )}
+
+            {needsManualApplicantActivation && (
+              <div className="mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-950">
+                <p className="font-semibold">Walk-in applicant account setup</p>
+                <p className="mt-1">The applicant must activate an account before accepting an offer and requesting enrollment.</p>
+                <button
+                  type="button"
+                  onClick={() => void handleCreateManualApplicantActivation()}
+                  disabled={actionLoading}
+                  className="mt-2 rounded-lg border border-blue-300 bg-white px-3 py-1.5 font-semibold text-blue-800 disabled:opacity-50"
+                >
+                  Send activation invitation
+                </button>
+              </div>
+            )}
+
             <div className="space-y-3">
               {/* Screening Stage */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                 <span className="text-[11px] font-bold uppercase text-slate-500">Stage 1: Eligibility Screening</span>
+                <p className="text-[11px] leading-5 text-slate-600">
+                  {paymentBlocksAdmission
+                    ? 'Verify the application fee before continuing.'
+                    : !documentRequirementsVerified
+                      ? 'Verify all required documents before completing screening.'
+                      : app.applicationStatus === 'SUBMITTED'
+                        ? 'Payment and documents are verified. Move the application to Under Review to continue.'
+                        : app.applicationStatus === 'UNDER_REVIEW'
+                          ? 'Required documents are verified. Mark the application verified to continue.'
+                          : app.applicationStatus === 'VERIFIED'
+                            ? 'Screening is complete. Confirm eligibility to continue.'
+                            : 'Complete each available screening action in order.'}
+                </p>
                 <div className="flex flex-col gap-2">
                   <button
                     onClick={() => handleAppAction('under_review')}
-                    disabled={actionLoading || app.applicationStatus === 'UNDER_REVIEW'}
+                    disabled={actionLoading || !canStartReview}
                     className="w-full rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
                   >
                     Move to Under Review
                   </button>
                   <button
                     onClick={() => handleAppAction('verified')}
-                    disabled={actionLoading || app.applicationStatus === 'VERIFIED'}
+                    disabled={actionLoading || !canMarkVerified}
                     className="w-full rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-40"
                   >
                     Mark Documents & Details Verified
                   </button>
                   <button
                     onClick={() => handleAppAction('eligible')}
-                    disabled={actionLoading || app.applicationStatus === 'ELIGIBLE'}
+                    disabled={actionLoading || !canMarkEligible}
                     className="w-full rounded-lg bg-emerald-700 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-40"
                   >
                     Mark Candidate Eligible
@@ -1118,7 +1271,7 @@ function ApplicationDetailView({
                 />
                 <button
                   onClick={() => handleAppAction('needs_correction')}
-                  disabled={actionLoading || !correctionRemarks.trim()}
+                  disabled={actionLoading || !correctionRemarks.trim() || !['SUBMITTED', 'UNDER_REVIEW'].includes(app.applicationStatus)}
                   className="w-full rounded-lg bg-amber-600 py-2 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
                 >
                   Request Correction
@@ -1127,8 +1280,20 @@ function ApplicationDetailView({
 
               {/* Offer Issuance */}
               <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-3 space-y-2">
-                <span className="text-[11px] font-bold uppercase text-rose-950">Stage 2: Issue Admission Offer</span>
-                <p className="text-[11px] text-slate-600">Candidate must be Eligible with verified payment & documents.</p>
+                <span className="text-[11px] font-bold uppercase text-rose-950">Stage 2: Admission Decision & Offer</span>
+                <p className="text-[11px] text-slate-600">
+                  {app.directAdmissionDecision?.decision === 'APPROVED'
+                    ? 'Admission is approved. Issue the offer for the applicant to accept.'
+                    : 'Complete screening and confirm the direct admission decision before issuing an offer.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void handleApproveDirectAdmission()}
+                  disabled={actionLoading || !canApproveDirectAdmission}
+                  className="w-full rounded-lg border border-rose-300 bg-white py-2 text-xs font-semibold text-rose-900 hover:bg-rose-50 disabled:opacity-40"
+                >
+                  Approve Direct Admission
+                </button>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-600">Valid days:</span>
                   <input
@@ -1140,23 +1305,25 @@ function ApplicationDetailView({
                 </div>
                 <button
                   onClick={handleIssueOffer}
-                  disabled={actionLoading || !['VERIFIED', 'ELIGIBLE'].includes(app.applicationStatus)}
+                  disabled={actionLoading || !canIssueOffer}
                   className="w-full rounded-lg bg-rose-900 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-rose-800 disabled:opacity-40"
                 >
                   Issue Admission Offer
                 </button>
               </div>
 
-              {/* Matriculation */}
+              {/* Enrollment */}
               <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-3 space-y-2">
-                <span className="text-[11px] font-bold uppercase text-blue-900">Stage 3: Final Enrollment</span>
-                <button
-                  onClick={handleApproveEnrollment}
-                  disabled={actionLoading || app.applicationStatus === 'ENROLLED'}
-                  className="w-full rounded-lg bg-blue-700 py-2.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-40"
+                <span className="text-[11px] font-bold uppercase text-blue-900">Stage 3: Enrollment</span>
+                <p className="text-[11px] leading-5 text-slate-600">
+                  Enrollment becomes available after the applicant accepts the offer and submits an enrollment request.
+                </p>
+                <Link
+                  to={paths.admin.admissionEnrollments}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-900 underline"
                 >
-                  Approve Student Enrollment
-                </button>
+                  Open Student Enrollments <ArrowUpRight className="size-3.5" />
+                </Link>
               </div>
 
               {/* Rejection */}
@@ -1170,8 +1337,8 @@ function ApplicationDetailView({
                   className="w-full rounded-lg border border-slate-300 p-2 text-xs outline-none"
                 />
                 <button
-                  onClick={() => handleAppAction('rejected')}
-                  disabled={actionLoading || !rejectionReason.trim()}
+                  onClick={() => handleAppAction('ineligible')}
+                  disabled={actionLoading || !rejectionReason.trim() || app.applicationStatus !== 'VERIFIED'}
                   className="w-full rounded-lg border border-rose-300 bg-rose-50 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-40"
                 >
                   Reject Application
@@ -1191,7 +1358,13 @@ function ApplicationDetailView({
 function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<AdminAdmissionSession[]>([]);
+  const [loadingOptions, setLoadingOptions] = useState(true);
+  const [optionsError, setOptionsError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [draftId, setDraftId] = useState<number>();
+  const [documentFiles, setDocumentFiles] = useState<Record<string, File>>({});
+  const [bankEvidenceFile, setBankEvidenceFile] = useState<File>();
+  const [bankReference, setBankReference] = useState('');
 
   const [form, setForm] = useState({
     firstName: '',
@@ -1199,49 +1372,119 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
     email: '',
     phone: '',
     cnic: '',
-    dateOfBirth: '2005-01-01',
+    dateOfBirth: '',
     address: '',
-    city: 'Lahore',
+    city: '',
     guardianName: '',
-    relationship: 'Father',
+    relationship: '',
     guardianPhone: '',
-    sessionId: 901,
-    programOfferingId: 9101,
+    sessionId: 0,
+    programOfferingId: 0,
     institutionName: '',
-    board: 'BISE Lahore',
-    passingYear: '2025',
-    obtainedMarks: '950',
-    totalMarks: '1100',
-    applicationType: 'Fee-based',
+    board: '',
+    passingYear: '',
+    obtainedMarks: '',
+    totalMarks: '',
   });
 
   useEffect(() => {
-    getAdminAdmissionConfiguration().then((res) => {
-      setSessions(res);
-      if (res.length > 0) {
+    let active = true;
+    getAdminAdmissionConfiguration()
+      .then((res) => {
+        if (!active) return;
+        const today = new Date().toISOString().slice(0, 10);
+        const available = res.filter((session) =>
+          session.isActive &&
+          session.status === 'OPEN' &&
+          session.applicationStartDate <= today &&
+          session.applicationEndDate >= today &&
+          session.programs.some((program) => program.isAvailable),
+        );
+        setSessions(available);
+        const firstSession = available[0];
         setForm((prev) => ({
           ...prev,
-          sessionId: res[0].id,
-          programOfferingId: res[0].programs?.[0]?.id ?? 9101,
+          sessionId: firstSession?.id ?? 0,
+          programOfferingId: firstSession?.programs?.[0]?.id ?? 0,
         }));
-      }
-    });
+        if (!firstSession) {
+          setOptionsError('There are no admission sessions currently accepting applications with available programmes.');
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setOptionsError(error instanceof Error ? error.message : 'Admission options could not be loaded.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingOptions(false);
+      });
+    return () => { active = false; };
   }, []);
 
   const activePrograms = useMemo(() => {
     const sess = sessions.find((s) => s.id === form.sessionId);
-    return sess?.programs ?? [];
+    return sess?.programs.filter((program) => program.isAvailable) ?? [];
   }, [sessions, form.sessionId]);
+  const selectedProgram = activePrograms.find((program) => program.id === form.programOfferingId);
+  const requiredDocumentTypes = useMemo(
+    () => [...new Set([
+      'PHOTOGRAPH',
+      'SIGNATURE',
+      ...(selectedProgram?.requiredDocuments ?? [])
+        .filter((document) => document.required)
+        .map((document) => document.documentType),
+    ])],
+    [selectedProgram],
+  );
+  const requiresPrepayment = selectedProgram?.paymentTiming === 'BEFORE_SUBMISSION'
+    && Number(selectedProgram.applicationFee) > 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.firstName.trim() || !form.email.trim() || !form.cnic.trim()) {
+    if (loadingOptions || !selectedProgram || !form.sessionId) {
+      notify('error', optionsError || 'Select an available admission session and programme.');
+      return;
+    }
+    if (
+      !form.firstName.trim() ||
+      !form.lastName.trim() ||
+      !form.email.trim() ||
+      !form.phone.trim() ||
+      !form.cnic.trim() ||
+      !form.dateOfBirth ||
+      !form.address.trim() ||
+      !form.guardianName.trim() ||
+      !form.relationship.trim() ||
+      !form.guardianPhone.trim() ||
+      !form.institutionName.trim() ||
+      !form.board.trim() ||
+      !form.passingYear.trim() ||
+      !form.obtainedMarks.trim() ||
+      !form.totalMarks.trim()
+    ) {
       notify('error', 'Please complete all required fields.');
+      return;
+    }
+    const obtainedMarks = Number(form.obtainedMarks);
+    const totalMarks = Number(form.totalMarks);
+    if (!Number.isFinite(obtainedMarks) || !Number.isFinite(totalMarks) || totalMarks <= 0 || obtainedMarks < 0 || obtainedMarks > totalMarks) {
+      notify('error', 'Enter valid academic marks; obtained marks cannot exceed total marks.');
+      return;
+    }
+    const missingFiles = requiredDocumentTypes.filter((type) => !documentFiles[type]);
+    if (missingFiles.length) {
+      notify('error', `Upload the required files: ${missingFiles.join(', ')}.`);
+      return;
+    }
+    if (requiresPrepayment && (!bankEvidenceFile || bankReference.trim().length < 4)) {
+      notify('error', 'This programme requires the bank payment receipt and transaction reference before submission.');
       return;
     }
     try {
       setSaving(true);
       const payload = {
+        ...(draftId ? { id: draftId } : {}),
         admissionSessionId: form.sessionId,
         programAdmissionSessionId: form.programOfferingId,
         profile: {
@@ -1267,13 +1510,27 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
             institutionName: form.institutionName,
             board: form.board,
             passingYear: Number(form.passingYear),
-            obtainedMarks: Number(form.obtainedMarks),
-            totalMarks: Number(form.totalMarks),
+            obtainedMarks,
+            totalMarks,
           },
         ],
       };
 
       const saved = await saveManualApplication(payload);
+      setDraftId(saved.id);
+      const savedDocuments = new Set(
+        (saved.documents ?? [])
+          .filter((document) => document.verificationStatus !== 'REJECTED')
+          .map((document) => document.documentType),
+      );
+      for (const documentType of requiredDocumentTypes) {
+        if (!savedDocuments.has(documentType)) {
+          await uploadManualDocument(saved.id, documentType, documentFiles[documentType]);
+        }
+      }
+      if (requiresPrepayment && bankEvidenceFile) {
+        await submitManualBankPaymentEvidence(saved.id, bankEvidenceFile, bankReference.trim());
+      }
       await submitManualApplication(saved.id);
       notify('success', `Manual application #${saved.applicationNumber} registered successfully!`);
       navigate(`/admin/admission/applications/${saved.id}`);
@@ -1289,9 +1546,15 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
       <div className="mb-6 border-b border-slate-100 pb-4">
         <h2 className="text-xl font-bold text-slate-900">Walk-in & Staff-Assisted Application Desk</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Capture applicant profile, academic credentials, and admission choices directly into the university repository.
+          Capture the applicant profile, academic credentials, required documents, and any pre-submission payment evidence in the backend.
         </p>
       </div>
+
+      {optionsError && (
+        <div role="alert" className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          {optionsError}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Personal Info */}
@@ -1318,9 +1581,18 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
               <span className="mb-1 block font-medium text-slate-700">Admission Session *</span>
               <select
                 value={form.sessionId}
-                onChange={(e) => setForm({ ...form, sessionId: Number(e.target.value) })}
+                required
+                disabled={loadingOptions || sessions.length === 0}
+                onChange={(e) => {
+                  const sessionId = Number(e.target.value);
+                  const session = sessions.find((item) => item.id === sessionId);
+                  const programs = session?.programs.filter((program) => program.isAvailable) ?? [];
+                  setForm({ ...form, sessionId, programOfferingId: programs[0]?.id ?? 0 });
+                }}
                 className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 outline-none"
               >
+                {loadingOptions && <option value={0}>Loading admission sessions…</option>}
+                {!loadingOptions && sessions.length === 0 && <option value={0}>No active sessions</option>}
                 {sessions.map((s) => (
                   <option key={s.id} value={s.id}>{s.name} ({s.status})</option>
                 ))}
@@ -1331,9 +1603,12 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
               <span className="mb-1 block font-medium text-slate-700">Degree Programme *</span>
               <select
                 value={form.programOfferingId}
+                required
+                disabled={loadingOptions || activePrograms.length === 0}
                 onChange={(e) => setForm({ ...form, programOfferingId: Number(e.target.value) })}
                 className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 outline-none"
               >
+                {activePrograms.length === 0 && <option value={0}>No available programmes</option>}
                 {activePrograms.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.program?.name} (Fee: PKR {p.applicationFee})
@@ -1368,6 +1643,48 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
           </div>
         </div>
 
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-rose-900">5. Required Applicant Documents</h3>
+          <p className="mb-3 text-xs text-slate-500">Files are uploaded to the backend and remain attached to this draft if submission needs to be retried.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {requiredDocumentTypes.map((documentType) => (
+              <label key={documentType} className="block text-xs">
+                <span className="mb-1 block font-medium text-slate-700">{documentType.replace(/_/g, ' ')} *</span>
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  required={!draftId || !documentFiles[documentType]}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) setDocumentFiles((current) => ({ ...current, [documentType]: file }));
+                  }}
+                  className="block w-full rounded-lg border border-slate-200 p-2 text-xs"
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {requiresPrepayment && (
+          <div className="border-t border-slate-100 pt-5">
+            <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-rose-900">6. Pre-submission Bank Payment</h3>
+            <p className="mb-3 text-xs text-slate-500">The payment will remain pending until an administrator verifies the receipt.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <InputField label="Bank transaction reference *" value={bankReference} onChange={setBankReference} required />
+              <label className="block text-xs">
+                <span className="mb-1 block font-medium text-slate-700">Payment receipt *</span>
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  required
+                  onChange={(event) => setBankEvidenceFile(event.target.files?.[0])}
+                  className="block w-full rounded-lg border border-slate-200 p-2 text-xs"
+                />
+              </label>
+            </div>
+          </div>
+        )}
+
         <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
           <button
             type="button"
@@ -1378,7 +1695,7 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
           </button>
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || loadingOptions || !selectedProgram}
             className="rounded-xl bg-rose-900 px-6 py-2.5 text-xs font-bold text-white shadow transition hover:bg-rose-800 disabled:opacity-40"
           >
             {saving ? 'Registering Application...' : 'Submit & Register Application'}
@@ -1622,14 +1939,15 @@ function OffersManagementView({ notify }: { notify: (type: 'success' | 'error', 
 function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
   const [enrollments, setEnrollments] = useState<Array<{ id: number; applicationId: number; status: string; enrollmentNumber?: string }>>([]);
   const [loading, setLoading] = useState(true);
+  const [approvingId, setApprovingId] = useState<number | null>(null);
 
   const loadEnrollments = async () => {
     try {
       setLoading(true);
       const res = await getAdminEnrollments();
       setEnrollments(res);
-    } catch {
-      notify('error', 'Unable to retrieve enrollment records.');
+    } catch (error: unknown) {
+      notify('error', getApiErrorMessage(error, 'Unable to retrieve enrollment records.'));
     } finally {
       setLoading(false);
     }
@@ -1638,6 +1956,19 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
   useEffect(() => {
     loadEnrollments();
   }, []);
+
+  const handleApproveEnrollment = async (enrollmentId: number) => {
+    try {
+      setApprovingId(enrollmentId);
+      await approveDirectEnrollment(enrollmentId);
+      notify('success', 'Enrollment approved. Student account activation is now pending.');
+      await loadEnrollments();
+    } catch (error: unknown) {
+      notify('error', getApiErrorMessage(error, 'Enrollment could not be approved.'));
+    } finally {
+      setApprovingId(null);
+    }
+  };
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -1653,11 +1984,13 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
               <th className="px-4 py-3">Application ID</th>
               <th className="px-4 py-3">Student Roll #</th>
               <th className="px-4 py-3">Matriculation Status</th>
-              <th className="px-4 py-3 text-right">Dossier</th>
+              <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {enrollments.map((enr) => (
+            {loading ? (
+              <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-500">Loading enrollment requests…</td></tr>
+            ) : enrollments.map((enr) => (
               <tr key={enr.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 font-mono font-bold text-slate-900">ENR-{enr.id}</td>
                 <td className="px-4 py-3 font-mono text-slate-700">#{enr.applicationId}</td>
@@ -1670,19 +2003,31 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Link
-                    to={`/admin/admission/applications/${enr.applicationId}`}
-                    className="inline-flex items-center gap-1 font-semibold text-rose-900 hover:underline"
-                  >
-                    View File <ArrowUpRight className="size-3" />
-                  </Link>
+                  <div className="flex items-center justify-end gap-3">
+                    <Link
+                      to={paths.admin.admissionApplicationDetail(enr.applicationId)}
+                      className="inline-flex items-center gap-1 font-semibold text-rose-900 hover:underline"
+                    >
+                      View File <ArrowUpRight className="size-3" />
+                    </Link>
+                    {enr.status === 'PENDING_APPROVAL' && (
+                      <button
+                        type="button"
+                        onClick={() => void handleApproveEnrollment(enr.id)}
+                        disabled={approvingId !== null}
+                        className="rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {approvingId === enr.id ? 'Approving…' : 'Approve enrollment'}
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
-            {enrollments.length === 0 && (
+            {!loading && enrollments.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
-                  No enrolled student dossiers yet.
+                  No enrollment requests have been submitted yet.
                 </td>
               </tr>
             )}
@@ -1749,7 +2094,7 @@ function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'erro
                     to={`/admin/admission/applications/${app.id}`}
                     className="rounded-lg bg-rose-900 px-3 py-1.5 font-semibold text-white hover:bg-rose-800"
                   >
-                    Verify in File
+                    Review payment
                   </Link>
                 </td>
               </tr>
@@ -1931,6 +2276,7 @@ function OfferLettersView({ notify }: { notify: (type: 'success' | 'error', mess
    11. SETTINGS & BANK ACCOUNTS VIEW
    ========================================================================= */
 function SettingsView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const notifyRef = useRef(notify);
   const [bank, setBank] = useState<AdmissionBankSettings>({
     bankName: '',
     accountTitle: '',
@@ -1939,22 +2285,17 @@ function SettingsView({ notify }: { notify: (type: 'success' | 'error', message:
     instructions: '',
   });
 
-  const [payment, setPayment] = useState<PaymentConfiguration>({
-    currency: 'PKR',
-    admissionProcessingFee: 5000,
-    voucherValidityDays: 14,
-    paymentInstructions: '',
-    refundPolicy: '',
-    futureGatewayNote: '',
-  });
-
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => { notifyRef.current = notify; }, [notify]);
   useEffect(() => {
-    Promise.all([getAdmissionBankSettings(), getPaymentConfiguration()]).then(([b, p]) => {
-      setBank(b);
-      setPayment(p);
-    });
+    let active = true;
+    getAdmissionBankSettings()
+      .then((settings) => { if (active) setBank(settings); })
+      .catch(() => { if (active) notifyRef.current('error', 'Unable to load Admission bank settings.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -1962,10 +2303,9 @@ function SettingsView({ notify }: { notify: (type: 'success' | 'error', message:
     try {
       setSaving(true);
       await updateAdmissionBankSettings(bank);
-      await updatePaymentConfiguration(payment);
-      notify('success', 'Admissions fee and bank settings updated successfully.');
+      notify('success', 'Admission bank settings updated successfully.');
     } catch {
-      notify('error', 'Failed to save settings.');
+      notify('error', 'Failed to save Admission bank settings.');
     } finally {
       setSaving(false);
     }
@@ -1974,8 +2314,8 @@ function SettingsView({ notify }: { notify: (type: 'success' | 'error', message:
   return (
     <form onSubmit={handleSave} className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="border-b border-slate-100 pb-4">
-        <h2 className="text-xl font-bold text-slate-900">Admission Finance & Bank Configuration</h2>
-        <p className="mt-1 text-xs text-slate-500">Configure receiving accounts, admission fees, and voucher validity parameters.</p>
+        <h2 className="text-xl font-bold text-slate-900">Admission Bank Configuration</h2>
+        <p className="mt-1 text-xs text-slate-500">Configure the bank instructions shown to applicants. For testing, use clearly labeled dummy details and tell applicants not to transfer real funds. Submitted receipts stay pending until reviewed in Payment Verification. Application fees are configured per programme under Sessions & Seats.</p>
       </div>
 
       <div className="space-y-4">
@@ -1991,33 +2331,13 @@ function SettingsView({ notify }: { notify: (type: 'success' | 'error', message:
         </div>
       </div>
 
-      <div className="border-t border-slate-100 pt-5 space-y-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-rose-900">Voucher & Processing Rules</h3>
-        <div className="grid gap-3 sm:grid-cols-2 text-xs">
-          <InputField
-            label="Default Processing Fee"
-            type="number"
-            value={String(payment.admissionProcessingFee)}
-            onChange={(v) => setPayment({ ...payment, admissionProcessingFee: Number(v) })}
-            required
-          />
-          <InputField
-            label="Voucher Validity (Days)"
-            type="number"
-            value={String(payment.voucherValidityDays)}
-            onChange={(v) => setPayment({ ...payment, voucherValidityDays: Number(v) })}
-            required
-          />
-        </div>
-      </div>
-
       <div className="flex justify-end border-t border-slate-100 pt-5">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || loading}
           className="rounded-xl bg-rose-900 px-6 py-2.5 text-xs font-bold text-white shadow hover:bg-rose-800 disabled:opacity-40"
         >
-          {saving ? 'Saving...' : 'Save Configuration'}
+          {loading ? 'Loading...' : saving ? 'Saving...' : 'Save Configuration'}
         </button>
       </div>
     </form>

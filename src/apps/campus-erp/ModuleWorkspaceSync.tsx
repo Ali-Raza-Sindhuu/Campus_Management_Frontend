@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { emptyModuleWorkspaceState, hydrateModuleWorkspace, store, type RootState } from './store';
+import { emptyAcademicWorkspaceState, emptySisWorkspaceState, hydrateModuleWorkspace, store, type RootState } from './store';
 import {
   getModuleWorkspace,
   saveModuleWorkspace,
   type ModuleWorkspaceKey,
   type ModuleWorkspaceState,
 } from '@/services/adminModuleWorkspaceService';
+import { isAcademicApiEnabled, isSisApiEnabled } from '@/lib/dataMode';
 
 const academicKeys = [
   'erp', 'org', 'batches', 'degrees', 'programMaster', 'sections', 'institution',
@@ -25,47 +26,41 @@ function equal(left: ModuleWorkspaceState, right: ModuleWorkspaceState): boolean
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-export function ModuleWorkspaceSync({ children }: { children: ReactNode }) {
+export function ModuleWorkspaceSync({ children, workspace }: { children: ReactNode; workspace: ModuleWorkspaceKey }) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
+  const workspaceLabel = workspace === 'academic' ? 'Academic' : 'SIS';
+  const apiEnabled = workspace === 'academic' ? isAcademicApiEnabled : isSisApiEnabled;
 
   const load = useCallback(async () => {
     setStatus('loading');
     setError('');
     try {
-      const [academic, sis] = await Promise.all([
-        getModuleWorkspace('academic'),
-        getModuleWorkspace('sis'),
-      ]);
+      if (!apiEnabled) {
+        const flag = workspace === 'academic' ? 'VITE_ACADEMIC_API_ENABLED' : 'VITE_SIS_API_ENABLED';
+        throw new Error(`${workspaceLabel} backend sync is disabled. Set ${flag}=true to continue.`);
+      }
+      const current = await getModuleWorkspace(workspace);
+      const emptyState = workspace === 'academic' ? emptyAcademicWorkspaceState() : emptySisWorkspaceState();
       const workspaceState: ModuleWorkspaceState = {
-        ...emptyModuleWorkspaceState(),
-        ...academic.data,
-        ...sis.data,
+        ...emptyState,
+        ...current.data,
       };
       store.dispatch(hydrateModuleWorkspace(workspaceState));
-      let revisions: Record<ModuleWorkspaceKey, number> = {
-        academic: academic.revision,
-        sis: sis.revision,
-      };
-      let lastSaved: Record<ModuleWorkspaceKey, ModuleWorkspaceState> = {
-        academic: snapshotFor('academic', store.getState()),
-        sis: snapshotFor('sis', store.getState()),
-      };
+      let revision = current.revision;
+      let lastSaved = snapshotFor(workspace, store.getState());
       let timer: number | undefined;
       let writeQueue = Promise.resolve();
       const unsubscribe = store.subscribe(() => {
         if (timer !== undefined) window.clearTimeout(timer);
         timer = window.setTimeout(() => {
           writeQueue = writeQueue.then(async () => {
-            const current = store.getState();
-            for (const key of ['academic', 'sis'] as const) {
-              const next = snapshotFor(key, current);
-              if (equal(next, lastSaved[key])) continue;
-              const saved = await saveModuleWorkspace(key, revisions[key], next);
-              revisions = { ...revisions, [key]: saved.revision };
-              lastSaved = { ...lastSaved, [key]: next };
-            }
+            const next = snapshotFor(workspace, store.getState());
+            if (equal(next, lastSaved)) return;
+            const saved = await saveModuleWorkspace(workspace, revision, next);
+            revision = saved.revision;
+            lastSaved = next;
             setError('');
           }).catch((saveError: unknown) => {
             const message = saveError instanceof Error ? saveError.message : 'Unable to save module data.';
@@ -82,7 +77,7 @@ export function ModuleWorkspaceSync({ children }: { children: ReactNode }) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load module data.');
       setStatus('error');
     }
-  }, []);
+  }, [workspace, workspaceLabel, apiEnabled]);
 
   useEffect(() => {
     let dispose: (() => void) | undefined;
@@ -98,11 +93,11 @@ export function ModuleWorkspaceSync({ children }: { children: ReactNode }) {
   }, [load, retry]);
 
   if (status === 'loading') {
-    return <div role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Connecting to academic and SIS services…</div>;
+    return <div role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Connecting to {workspaceLabel} services…</div>;
   }
   if (status === 'error') {
     return <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
-      <p className="font-semibold">Unable to load academic and SIS data</p>
+      <p className="font-semibold">Unable to load {workspaceLabel} data</p>
       <p className="mt-1">{error}</p>
       <button className="mt-3 rounded-lg bg-rose-700 px-3 py-2 font-semibold text-white" onClick={() => setRetry((value) => value + 1)}>Retry</button>
     </div>;

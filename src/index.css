@@ -99,6 +99,53 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@layer components {
+  .admission-field {
+    @apply block min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
+  }
+
+  .admission-field[aria-invalid="true"] {
+    @apply border-rose-400 ring-4 ring-rose-500/10;
+  }
+
+  .admission-field--textarea {
+    @apply min-h-28 resize-y;
+  }
+
+  .admission-field--select {
+    @apply cursor-pointer;
+  }
+
+  .admission-field-label {
+    @apply mb-2 block text-sm font-semibold text-slate-700;
+  }
+
+  .admission-field-shell {
+    @apply flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition-colors;
+  }
+
+  .admission-field-shell:focus-within {
+    @apply border-primary ring-4 ring-primary/10;
+  }
+
+  .admission-field-shell[aria-invalid="true"] {
+    @apply border-rose-400 ring-4 ring-rose-500/10;
+  }
+
+  .admission-field-shell > input,
+  .admission-field-shell > textarea {
+    @apply min-w-0 w-full border-0 bg-transparent p-0 text-sm text-slate-900 shadow-none outline-none ring-0 placeholder:text-slate-400 focus:border-0 focus:outline-none focus:ring-0;
+  }
+
+  .admission-field-shell > textarea {
+    @apply min-h-20 resize-y;
+  }
+
+  .admission-file-field {
+    @apply block w-full cursor-pointer rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-700 transition-colors file:mr-4 file:rounded-lg file:border-0 file:bg-primary-soft file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary hover:border-primary hover:bg-white;
+  }
+}
+
 :root {
   font-synthesis: none;
   text-rendering: optimizeLegibility;

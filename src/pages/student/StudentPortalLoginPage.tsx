@@ -13,15 +13,15 @@ import {
 } from 'lucide-react';
 import { loginStudent } from '@/services/authService';
 import { getApiErrorMessage } from '@/services/apiErrors';
-import { isDemoMode } from '@/lib/dataMode';
+import { isAdmissionDemoMode } from '@/lib/dataMode';
 import { paths } from '@/routes/paths';
 import studentLoginBg from '@/assets/student-login.jfif';
 
 export function StudentPortalLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState(isDemoMode ? 'student@example.com' : '');
-  const [password, setPassword] = useState(isDemoMode ? 'student0129' : '');
+  const [email, setEmail] = useState(isAdmissionDemoMode ? 'student@example.com' : '');
+  const [password, setPassword] = useState(isAdmissionDemoMode ? 'student0129' : '');
   const [showPassword, setShowPassword] = useState(false);
   const [stayLoggedIn, setStayLoggedIn] = useState(true);
   const [error, setError] = useState('');
@@ -98,7 +98,7 @@ export function StudentPortalLoginPage() {
 
           {/* Quick Demo Autofill Helper */}
           <div className="relative mt-6">
-            {isDemoMode ? (
+            {isAdmissionDemoMode ? (
               <div className="flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
                 <div className="min-w-0 pr-2">
                   <span className="inline-block rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300 mb-0.5">
@@ -119,23 +119,13 @@ export function StudentPortalLoginPage() {
               </div>
             ) : (
               import.meta.env.DEV && (
-                <div className="flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
-                  <div className="min-w-0 pr-2">
-                    <span className="inline-block rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 mb-0.5">
-                      Live Backend Mode
-                    </span>
-                    <p className="truncate font-mono text-[11px] text-slate-200">
-                      student@example.com · student0129
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleDemoAutofill}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-700/70 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-600"
-                  >
-                    <Sparkles className="size-3 text-emerald-300" />
-                    <span>Autofill</span>
-                  </button>
+                <div className="rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
+                  <span className="inline-block rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                    Live Backend Mode
+                  </span>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Use your university-issued student credentials.
+                  </p>
                 </div>
               )
             )}

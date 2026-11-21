@@ -107,15 +107,6 @@ export async function submitApplication(applicationId: number): Promise<StudentA
   return response.data.data;
 }
 
-export async function simulateAdmissionCardPayment(applicationId: number, card: { cardNumber: string; expiry: string; cvv: string; cardholder: string }): Promise<ApplicationPayment> {
-  if (isDemoMode) return demoAdmission.simulateCardPayment(applicationId, card);
-  const response = await localDataClient.post<ApiResponse<ApplicationPayment>>(
-    endpoints.student.applicationSimulatedCardPayment(applicationId),
-    card,
-  );
-  return response.data.data;
-}
-
 export async function submitBankPaymentEvidence(applicationId: number, file: File, bankReference: string): Promise<{ paymentId: number; paymentStatus: string }> {
   if (isDemoMode) return demoAdmission.submitBankEvidence(applicationId, file, bankReference);
   const formData = new FormData();
@@ -123,6 +114,24 @@ export async function submitBankPaymentEvidence(applicationId: number, file: Fil
   formData.append('bankReference', bankReference);
   const response = await localDataClient.post<ApiResponse<{ paymentId: number; paymentStatus: string }>>(
     endpoints.student.applicationBankPaymentEvidence(applicationId), formData,
+  );
+  return response.data.data;
+}
+
+export async function simulateAdmissionCardPayment(applicationId: number): Promise<ApplicationPayment> {
+  if (isDemoMode) {
+    return demoAdmission.simulateCardPayment(applicationId, {
+      cardNumber: '4242424242424242',
+      expiry: '12/34',
+      cvv: '123',
+    });
+  }
+  if (!import.meta.env.DEV) {
+    throw new Error('Simulated admission payments are only available in development.');
+  }
+  const response = await localDataClient.post<ApiResponse<ApplicationPayment>>(
+    endpoints.student.applicationSimulatedCardPayment(applicationId),
+    { option: 'DEMO_CARD_SUCCESS' },
   );
   return response.data.data;
 }

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getCurrentAdmission } from '@/services/authService';
-import { isDemoMode } from '@/lib/dataMode';
 import { university } from '@/data/university';
 import { getApplicationPayments, getMyApplications } from '@/services/studentAdmissionService';
 import { getApiErrorMessage, isUnauthorizedError } from '@/services/apiErrors';
@@ -142,18 +141,16 @@ export function Step6ReviewApplicationPage({ draftId }: { draftId: number | unde
     add('Admission session', application.admissionSession?.name, 4);
     add('Programme', application.programAdmissionSession?.program?.name, 4);
 
-    if (isDemoMode) {
-      add('First name', profile?.firstName, 1);
-      add('Last name', profile?.lastName, 1);
-      add('Email address', applicantEmail || profile?.email, 1);
-      add('Phone number', application.student?.phone || profile?.phone, 1);
-      add('Gender', profile?.gender, 1);
-      add('Nationality', profile?.nationality, 1);
-      add('City', profile?.city, 1);
-      add('State / province', profile?.stateProvince, 1);
-      add('Postal code', profile?.postalCode, 1);
-      add('Country', profile?.country, 1);
-    }
+    add('First name', profile?.firstName, 1);
+    add('Last name', profile?.lastName, 1);
+    add('Email address', applicantEmail || profile?.email, 1);
+    add('Phone number', application.student?.phone || profile?.phone, 1);
+    add('Gender', profile?.gender, 1);
+    add('Nationality', profile?.nationality, 1);
+    add('City', profile?.city, 1);
+    add('State / province', profile?.stateProvince, 1);
+    add('Postal code', profile?.postalCode, 1);
+    add('Country', profile?.country, 1);
     add('Date of birth', profile?.dateOfBirth, 1);
     add('CNIC / B-Form', profile?.cnic, 1);
     add('Present address', profile?.address, 1);

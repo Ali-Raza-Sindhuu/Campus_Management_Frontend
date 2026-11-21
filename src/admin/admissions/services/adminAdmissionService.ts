@@ -9,8 +9,6 @@ import type {
   ReviewCommand,
 } from '@/admin/types/admin';
 import type { AdmissionDocumentRequirement } from '@/types/admission';
-import { isAdmissionDemoMode as isDemoMode } from '@/lib/dataMode';
-import { demoAdmin } from '@/services/providers/demo/demoState';
 
 export interface AdminProgramOffering {
   id: number;
@@ -71,6 +69,14 @@ export type ProgramOfferingConfigurationUpdate = Partial<Pick<
   | 'paymentTiming'
 >>;
 
+export interface AdmissionBankSettings {
+  bankName: string;
+  accountTitle: string;
+  accountNumber: string;
+  iban: string | null;
+  instructions: string;
+}
+
 export interface PaymentConfiguration {
   currency: string;
   admissionProcessingFee: number;
@@ -78,14 +84,6 @@ export interface PaymentConfiguration {
   paymentInstructions: string;
   refundPolicy: string;
   futureGatewayNote: string;
-}
-
-export interface AdmissionBankSettings {
-  bankName: string;
-  accountTitle: string;
-  accountNumber: string;
-  iban: string | null;
-  instructions: string;
 }
 
 export type AdmissionInquiryStatus = 'NEW' | 'CONTACTED' | 'FOLLOW_UP' | 'CONVERTED' | 'LOST';
@@ -121,7 +119,6 @@ export async function updateAdminAdmissionInquiry(
 }
 
 export async function getAdmissionBankSettings(): Promise<AdmissionBankSettings> {
-  if (isDemoMode) return demoAdmin.bankSettings();
   const response = await localDataClient.get<ApiResponse<AdmissionBankSettings>>(
     endpoints.admin.bankInstructions
   );
@@ -131,7 +128,6 @@ export async function getAdmissionBankSettings(): Promise<AdmissionBankSettings>
 export async function updateAdmissionBankSettings(
   input: AdmissionBankSettings
 ): Promise<AdmissionBankSettings> {
-  if (isDemoMode) return demoAdmin.updateBankSettings(input);
   const response = await localDataClient.put<ApiResponse<AdmissionBankSettings>>(
     endpoints.admin.bankInstructions,
     input
@@ -144,28 +140,24 @@ export async function recordDirectAdmissionDecision(
   decision: 'APPROVED' | 'REJECTED',
   remarks: string
 ) {
-  if (isDemoMode) return demoAdmin.recordDirectDecision(id, decision, remarks);
   const response = await localDataClient.post<
     ApiResponse<{ decision: { id: number; decision: string }; readiness: unknown }>
   >(endpoints.admin.directDecision(id), { decision, remarks });
   return response.data.data;
 }
 export async function issueDirectAdmissionOffer(id: number, expiresAt: string) {
-  if (isDemoMode) return demoAdmin.issueDirectOffer(id, expiresAt);
   const response = await localDataClient.post<
     ApiResponse<{ id: number; status: string; expiresAt: string }>
   >(endpoints.admin.issueOffer(id), { expiresAt });
   return response.data.data;
 }
 export async function getAdminAdmissionOffers() {
-  if (isDemoMode) return demoAdmin.directOffers();
   const response = await localDataClient.get<
     ApiResponse<Array<{ id: number; applicationId: number; status: string; expiresAt: string }>>
   >(endpoints.admin.offers);
   return response.data.data;
 }
 export async function withdrawDirectAdmissionOffer(id: number, reason: string) {
-  if (isDemoMode) return demoAdmin.withdrawDirectOffer(id, reason);
   const response = await localDataClient.post<ApiResponse<{ id: number; status: string }>>(
     endpoints.admin.withdrawOffer(id),
     { reason }
@@ -173,7 +165,6 @@ export async function withdrawDirectAdmissionOffer(id: number, reason: string) {
   return response.data.data;
 }
 export async function getAdminEnrollments() {
-  if (isDemoMode) return demoAdmin.directEnrollments();
   const response = await localDataClient.get<
     ApiResponse<
       Array<{ id: number; applicationId: number; status: string; enrollmentNumber?: string }>
@@ -182,7 +173,6 @@ export async function getAdminEnrollments() {
   return response.data.data;
 }
 export async function approveDirectEnrollment(id: number) {
-  if (isDemoMode) return demoAdmin.approveDirectEnrollment(id);
   const response = await localDataClient.post<ApiResponse<{ id: number; status: string }>>(
     endpoints.admin.approveEnrollment(id),
     {}
@@ -191,7 +181,6 @@ export async function approveDirectEnrollment(id: number) {
 }
 
 export async function rejectDirectEnrollment(id: number, reason: string) {
-  if (isDemoMode) return demoAdmin.rejectDirectEnrollment(id, reason);
   const response = await localDataClient.post<
     ApiResponse<{ id: number; status: string; rejectionReason?: string | null }>
   >(endpoints.admin.rejectEnrollment(id), { reason });
@@ -199,7 +188,6 @@ export async function rejectDirectEnrollment(id: number, reason: string) {
 }
 
 export async function getAdminDashboard(): Promise<DashboardData> {
-  if (isDemoMode) return demoAdmin.dashboard();
   const response = await localDataClient.get<ApiResponse<DashboardData>>(endpoints.admin.dashboard);
   return response.data.data;
 }
@@ -207,7 +195,6 @@ export async function getAdminDashboard(): Promise<DashboardData> {
 export async function getAdminApplications(
   filters: ApplicationFilters = {}
 ): Promise<PagedResult<ApplicationRow>> {
-  if (isDemoMode) return demoAdmin.list(filters);
   const response = await localDataClient.get<ApiResponse<PagedResult<ApplicationRow>>>(
     endpoints.admin.applications,
     {
@@ -229,7 +216,6 @@ export interface ManualApplicationPayload {
 export async function saveManualApplication(
   input: ManualApplicationPayload
 ): Promise<ApplicationDetail> {
-  if (isDemoMode) return demoAdmin.saveManualApplication(input);
   const response = await localDataClient.post<ApiResponse<ApplicationDetail>>(
     endpoints.admin.manualApplications,
     input
@@ -238,7 +224,6 @@ export async function saveManualApplication(
 }
 
 export async function submitManualApplication(id: number): Promise<ApplicationDetail> {
-  if (isDemoMode) return demoAdmin.submitManualApplication(id);
   const response = await localDataClient.post<ApiResponse<ApplicationDetail>>(
     endpoints.admin.manualApplicationSubmit(id),
     {}
@@ -249,7 +234,6 @@ export async function submitManualApplication(id: number): Promise<ApplicationDe
 export interface ManualApplicantActivationInvitation {
   applicationId: number;
   email: string;
-  activationToken: string;
   expiresAt: string;
 }
 
@@ -257,7 +241,6 @@ export async function createManualApplicantActivationInvitation(
   id: number,
   email?: string
 ): Promise<ManualApplicantActivationInvitation> {
-  if (isDemoMode) throw new Error('Manual applicant activation is not included in the static demo workflow.');
   const response = await localDataClient.post<ApiResponse<ManualApplicantActivationInvitation>>(
     endpoints.admin.manualApplicantActivationInvitation(id),
     email ? { email } : {}
@@ -270,7 +253,6 @@ export async function submitManualBankPaymentEvidence(
   file: File,
   bankReference: string
 ): Promise<{ paymentId: number; paymentStatus: string }> {
-  if (isDemoMode) return demoAdmin.submitBankEvidence(id, file, bankReference);
   const formData = new FormData();
   formData.append('file', file);
   formData.append('bankReference', bankReference);
@@ -287,7 +269,6 @@ export async function uploadManualDocument(
   file: File,
   onProgress?: (progress: number) => void
 ): Promise<{ id: number; documentType: string; verificationStatus: string }> {
-  if (isDemoMode) return demoAdmin.uploadManualDocument(id, documentType, file);
   const form = new FormData();
   form.append('file', file);
   form.append('documentType', documentType);
@@ -301,7 +282,6 @@ export async function uploadManualDocument(
 }
 
 export async function getAdminApplication(id: number): Promise<ApplicationDetail> {
-  if (isDemoMode) return demoAdmin.detail(id);
   const response = await localDataClient.get<ApiResponse<ApplicationDetail>>(
     endpoints.admin.application(id)
   );
@@ -309,13 +289,11 @@ export async function getAdminApplication(id: number): Promise<ApplicationDetail
 }
 
 export async function getProgramOptions(): Promise<NamedRecord[]> {
-  if (isDemoMode) return demoAdmin.programs();
   const response = await localDataClient.get<ApiResponse<NamedRecord[]>>(endpoints.admin.programs);
   return response.data.data;
 }
 
 export async function getAdmissionSessionOptions(): Promise<NamedRecord[]> {
-  if (isDemoMode) return demoAdmin.sessions();
   const response = await localDataClient.get<ApiResponse<NamedRecord[]>>(
     endpoints.admin.admissionSessions
   );
@@ -323,7 +301,6 @@ export async function getAdmissionSessionOptions(): Promise<NamedRecord[]> {
 }
 
 export async function getAdminAdmissionConfiguration(): Promise<AdminAdmissionSession[]> {
-  if (isDemoMode) return demoAdmin.configuration();
   const response = await localDataClient.get<ApiResponse<AdminAdmissionSession[]>>(
     endpoints.admin.admissionSessions
   );
@@ -334,18 +311,10 @@ export async function updateAdmissionSession(
   id: number,
   input: SessionConfigurationUpdate
 ): Promise<void> {
-  if (isDemoMode) {
-    demoAdmin.updateSession(id, input);
-    return;
-  }
   await localDataClient.patch(endpoints.admin.admissionSession(id), input);
 }
 
 export async function createAdmissionSession(input: SessionConfigurationUpdate): Promise<void> {
-  if (isDemoMode) {
-    demoAdmin.createSession(input);
-    return;
-  }
   await localDataClient.post(endpoints.admin.admissionSessions, input);
 }
 
@@ -354,29 +323,11 @@ export async function updateProgramOffering(
   offeringId: number,
   input: ProgramOfferingConfigurationUpdate
 ): Promise<void> {
-  if (isDemoMode) {
-    demoAdmin.updateOffering(sessionId, offeringId, input);
-    return;
-  }
   await localDataClient.patch(endpoints.admin.admissionSessionProgram(sessionId, offeringId), input);
-}
-
-export async function getPaymentConfiguration(): Promise<PaymentConfiguration> {
-  if (isDemoMode) return demoAdmin.paymentConfiguration();
-  throw new Error('The configured backend does not provide payment configuration settings.');
-}
-
-export async function updatePaymentConfiguration(input: PaymentConfiguration): Promise<void> {
-  if (isDemoMode) {
-    demoAdmin.updatePaymentConfiguration(input);
-    return;
-  }
-  throw new Error('The configured backend does not provide payment configuration settings.');
 }
 
 /** Absolute URL of an uploaded document, opened in a new tab by the admin console. */
 export function getAdminDocumentUrl(documentId: number): string {
-  if (isDemoMode) return `#demo-document-${documentId}`;
   const baseUrl = localDataClient.defaults.baseURL?.replace(/\/+$/, '') ?? '';
   return `${baseUrl}/${endpoints.admin.document(documentId)}`;
 }
@@ -394,10 +345,6 @@ export interface ReviewCommandResult {
 export async function runReviewCommand(
   command: ReviewCommand
 ): Promise<ReviewCommandResult | undefined> {
-  if (isDemoMode) {
-    demoAdmin.review(command);
-    return;
-  }
   switch (command.kind) {
     case 'application': {
       const response = await localDataClient.post<ApiResponse<ReviewCommandResult>>(

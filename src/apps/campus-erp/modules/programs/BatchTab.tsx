@@ -13,13 +13,12 @@ import { Pager, PAGE_SIZE } from "../org/OrgShared";
 
 const roll = (b: { prefix: string; program: string }, n: number) => `${b.prefix}-${b.program}-${String(n).padStart(3, "0")}`;
 export default function BatchTab() {
-  const list = useAppSelector((s) => s.batches.list), { session } = useAppSelector((s) => s.erp), masterPrograms = useAppSelector((s) => s.programMaster.list), applicants = useAppSelector((s) => s.admissions.list), academicSessions = useAppSelector((s) => s.academicSessions.list), activeSessionId = useAppSelector((s) => s.academicSessions.activeSessionId);
+  const list = useAppSelector((s) => s.batches.list), { session } = useAppSelector((s) => s.erp), masterPrograms = useAppSelector((s) => s.programMaster.list), academicSessions = useAppSelector((s) => s.academicSessions.list), activeSessionId = useAppSelector((s) => s.academicSessions.activeSessionId);
   const programs = masterPrograms.map((program) => ({ code: program.code, title: program.name, seats: program.maximumIntake }));
   const dispatch = useAppDispatch(), ro = useReadOnly();
   const [f, setF] = useState<Batch | null>(null), [isNew, setIsNew] = useState(false), [auto, setAuto] = useState(true), [note, setNote] = useState(""), [page, setPage] = useState(1), [q, setQ] = useState("");
   const formRef = useRef<HTMLElement>(null);
-  const live = (b: Batch) => (`${b.season} ${b.year}` === session ? applicants.filter((a) => a.status === "Admitted" && a.programCode === b.program).length : 0);
-  const filled = (b: Batch) => b.enrolled + live(b);
+  const filled = (b: Batch) => b.enrolled;
   const cap = programs.find((p) => p.code === f?.program)?.seats ?? 0;
   const selectableSessions = academicSessions;
   const selectedSession = academicSessions.find((item) => item.id === activeSessionId) ?? selectableSessions[0];
@@ -32,7 +31,7 @@ export default function BatchTab() {
     : !(f.seats >= 1 && f.seats <= cap) ? `Capacity must be between 1 and the program's maximum intake (${cap}).` : "";
   const edit = (p: Partial<Batch>) => setF((x) => { if (!x) return x; const n = { ...x, ...p }; if (isNew) { n.id = batchId(n.season, n.year, n.program); if (auto && !("prefix" in p)) n.prefix = defaultPrefix(n.season, n.year); } return n; });
   const openNew = () => { const p = programs[0]; if (!p) { setNote("Create a program before creating an intake batch."); return; } const target = selectedSession ?? { season: "Fall" as Season, year: 2026 }; setIsNew(true); setAuto(true); setF({ id: batchId(target.season, target.year, p.code), program: p.code, season: target.season, year: target.year, prefix: defaultPrefix(target.season, target.year), seats: Math.min(p.seats, 40), enrolled: 0, status: "Active" }); setNote(""); };
-  const del = (b: Batch) => live(b) ? setNote(`Cannot delete ${b.id}: ${live(b)} admitted student(s) belong to it.`) : confirm(`Delete ${b.id}?`) && (dispatch(deleteBatch(b.id)), setNote("Batch deleted."));
+  const del = (b: Batch) => confirm(`Delete ${b.id}?`) && (dispatch(deleteBatch(b.id)), setNote("Batch deleted."));
   const save = () => { if (!f || err || ro) return; dispatch(upsertBatch(f)); setF(null); setQ(""); setPage(1); setNote(`${isNew ? "Created" : "Updated"} batch ${f.id}.`); };
   const capacityOptions = [...new Set([20, 25, 30, 40, 50, 60, 80, 100, cap, f?.seats ?? 0].filter((n) => n > 0 && n <= cap))].sort((a, b) => a - b).map(String);
 

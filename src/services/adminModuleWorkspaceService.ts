@@ -34,9 +34,25 @@ interface ModuleWorkspacePayload {
   revision: number;
 }
 
+function normalizeWorkspaceData(value: unknown): ModuleWorkspaceState {
+  let data = value;
+  if (typeof data === 'string') {
+    try {
+      data = JSON.parse(data) as unknown;
+    } catch {
+      throw new Error('The Academic workspace returned invalid JSON data.');
+    }
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('The Academic workspace response must contain an object.');
+  }
+  return data as ModuleWorkspaceState;
+}
+
 export async function getModuleWorkspace(key: ModuleWorkspaceKey): Promise<ModuleWorkspacePayload> {
   const response = await apiDataClient.get<ApiResponse<ModuleWorkspacePayload>>(`v1/admin/module-workspaces/${key}`);
-  return response.data.data;
+  const payload = response.data.data;
+  return { ...payload, data: normalizeWorkspaceData(payload.data) };
 }
 
 export async function saveModuleWorkspace(
@@ -48,5 +64,6 @@ export async function saveModuleWorkspace(
     `v1/admin/module-workspaces/${key}`,
     { revision, data },
   );
-  return response.data.data;
+  const payload = response.data.data;
+  return { ...payload, data: normalizeWorkspaceData(payload.data) };
 }
