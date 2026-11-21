@@ -2,6 +2,7 @@ import { BookOpen, ClipboardCheck, Library, CalendarCheck, BarChart3, CalendarDa
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
 
@@ -45,21 +46,82 @@ function MetricCard({ label, value, note }: { label: string; value: string; note
   return <Card className="rounded-xl border-slate-200 shadow-none"><CardContent className="p-4"><p className="text-xs font-medium text-slate-500">{label}</p><p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{value}</p><p className="mt-1 text-[11px] text-slate-400">{note}</p></CardContent></Card>;
 }
 
-function ModuleDashboard({ kind, modules }: { kind: 'student' | 'teacher'; modules: ModuleInfo[] }) {
-  const student = kind === 'student';
-  const allMetrics = student
-    ? [{ label: 'Student accounts', value: '2,416', note: 'Demo data' }, { label: 'Active course enrolments', value: '1,248', note: 'Demo data' }, { label: 'Assignment submissions pending', value: '214', note: 'Demo data' }, { label: 'Average attendance', value: '88.4%', note: 'Illustrative average' }]
-    : [{ label: 'Teacher accounts', value: '38', note: 'Demo data' }, { label: 'Active course offerings', value: '24', note: 'Demo data' }, { label: 'Submissions awaiting review', value: '148', note: 'Demo data' }, { label: 'Attendance recorded', value: '94%', note: 'Illustrative average' }];
-  return <div className="space-y-6">
-    <PageHeader eyebrow="NorthBridge University · Administration" title={student ? 'Student Portal & LMS' : 'Teacher Portal & LMS'} description={student ? 'Manage student-facing portal and learning management modules from the university administration workspace.' : 'Manage teacher-facing portal and learning management modules from the university administration workspace.'} />
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{allMetrics.map((metric) => <MetricCard key={metric.label} {...metric} />)}</div>
-    <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-900">Module overview</h2><p className="mt-1 text-xs text-slate-500">Select a module to review its operational details and status.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-500">{modules.length} modules</span></div>
-    <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">{modules.map((module) => { const Icon = module.icon; return <Link key={module.key} to={`/admin/${kind}-lms/${module.key}`} className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300 hover:shadow-sm"><div className="flex items-start justify-between gap-3"><span className="grid size-9 place-items-center rounded-lg bg-emerald-50 text-emerald-700"><Icon className="size-4" /></span><ArrowUpRight className="size-4 text-slate-300 group-hover:text-emerald-700" /></div><h3 className="mt-3 text-sm font-semibold text-slate-900">{module.title}</h3><p className="mt-1 min-h-10 text-xs leading-5 text-slate-500">{module.description}</p><div className="mt-4 grid grid-cols-2 gap-2">{module.metrics.slice(0, 2).map((metric) => <div key={metric.label} className="rounded-lg bg-slate-50 p-2"><p className="text-[10px] text-slate-400">{metric.label}</p><p className="mt-1 text-sm font-semibold text-slate-800">{metric.value}</p></div>)}</div></Link>; })}</div>
-    <p className="text-[11px] text-slate-400">Dashboard figures are illustrative demo values, not live database totals. Connect the backend data sources before using them for operational decisions.</p>
-  </div>;
+type PortalRecord = { label: string; value: string; status: string };
+
+function isPortalRecord(value: unknown): value is PortalRecord {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Record<string, unknown>;
+  return typeof record.label === 'string' && typeof record.value === 'string' && typeof record.status === 'string';
 }
 
-type PortalRecord = { label: string; value: string; status: string };
+function ModuleDashboard({ kind, modules }: { kind: 'student' | 'teacher'; modules: ModuleInfo[] }) {
+  const student = kind === 'student';
+  const moduleSummary = useMemo(() => modules.map((module) => {
+    const saved = window.localStorage.getItem(`northbridge-${kind}-portal-${module.key}-records`);
+    const parsed: unknown = saved === null ? module.records : JSON.parse(saved);
+    if (!Array.isArray(parsed) || !parsed.every(isPortalRecord)) {
+      throw new Error(`Saved ${module.title} records have an invalid format.`);
+    }
+    const records = parsed as PortalRecord[];
+    return {
+      module: module.title,
+      records: records.length,
+      attention: records.filter((record) => ['Attention', 'Pending', 'Review', 'Draft'].includes(record.status)).length,
+      statuses: records,
+    };
+  }), [kind, modules]);
+  const allRecords = moduleSummary.flatMap((item) => item.statuses);
+  const needsAttention = allRecords.filter((record) => ['Attention', 'Pending', 'Review', 'Draft'].includes(record.status)).length;
+  const activeRecords = allRecords.filter((record) => ['Active', 'Published', 'Complete', 'Healthy'].includes(record.status)).length;
+  const stats = [
+    { label: 'Demo records', value: String(allRecords.length), note: 'Seeded and browser-saved records' },
+    { label: 'Items needing attention', value: String(needsAttention), note: 'Pending, review, draft, or attention' },
+    { label: 'Completed / active', value: String(activeRecords), note: 'Current local record statuses' },
+    { label: 'Areas with records', value: String(moduleSummary.filter((item) => item.records > 0).length), note: 'Functional area coverage' },
+  ];
+  return <div className="space-y-6">
+    <PageHeader eyebrow="NorthBridge University · Administration" title={student ? 'Student Portal & LMS' : 'Teacher Portal & LMS'} description={student ? 'Manage student-facing portal and learning management modules from the university administration workspace.' : 'Manage teacher-facing portal and learning management modules from the university administration workspace.'} />
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map((metric) => <MetricCard key={metric.label} {...metric} />)}</div>
+    <div className="grid gap-4 xl:grid-cols-2">
+      <Card className="rounded-xl border-slate-200 shadow-none"><CardContent className="p-5">
+        <h2 className="text-sm font-semibold text-slate-900">Records by functional area</h2>
+        <p className="mt-1 text-xs text-slate-500">Counts from the current local demo records</p>
+        <div className="mt-4 h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={moduleSummary} margin={{ top: 6, right: 12, bottom: 0, left: 8 }}>
+              <CartesianGrid vertical={false} stroke="var(--color-line)" />
+              <XAxis dataKey="module" tick={{ fill: 'var(--color-ink-muted)', fontSize: 10 }} axisLine={false} tickLine={false} interval={0} angle={-18} textAnchor="end" height={58} />
+              <YAxis allowDecimals={false} tick={{ fill: 'var(--color-ink-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 10, color: 'var(--color-ink)', fontSize: 12 }} />
+              <Legend />
+              <Bar dataKey="records" name="Records" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="attention" name="Needs attention" fill="var(--color-ink-subtle)" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </CardContent></Card>
+      <Card className="rounded-xl border-slate-200 shadow-none"><CardContent className="p-5">
+        <h2 className="text-sm font-semibold text-slate-900">Record status distribution</h2>
+        <p className="mt-1 text-xs text-slate-500">A roll-up of the current demo record statuses</p>
+        <div className="mt-4 h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={Object.entries(allRecords.reduce<Record<string, number>>((counts, record) => {
+              counts[record.status] = (counts[record.status] ?? 0) + 1;
+              return counts;
+            }, {})).map(([status, count]) => ({ status, count }))} margin={{ top: 6, right: 12, bottom: 0, left: -12 }}>
+              <CartesianGrid vertical={false} stroke="var(--color-line)" />
+              <XAxis dataKey="status" tick={{ fill: 'var(--color-ink-muted)', fontSize: 10 }} axisLine={false} tickLine={false} interval={0} angle={-18} textAnchor="end" height={58} />
+              <YAxis allowDecimals={false} tick={{ fill: 'var(--color-ink-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-line)', borderRadius: 10, color: 'var(--color-ink)', fontSize: 12 }} />
+              <Bar dataKey="count" name="Records" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </CardContent></Card>
+    </div>
+    <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">Figures combine sample seed data with browser-local changes. They are not live database totals.</p>
+  </div>;
+}
 
 function ModuleDetail({ kind, module }: { kind: 'student' | 'teacher'; module: ModuleInfo }) {
   const Icon = module.icon;

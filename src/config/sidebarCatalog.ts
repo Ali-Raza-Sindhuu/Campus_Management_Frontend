@@ -57,20 +57,20 @@ export const sidebarCatalog: NavSection[] = [
             { id: 'campus-grading-policies', kind: 'link', label: 'Grading & Assessment Policies', path: `${paths.admin.campusErp}/setup-grading` },
             { id: 'campus-timetable-scheduling', kind: 'link', label: 'Timetable & Class Scheduling', path: `${paths.admin.campusErp}/setup-timetable` },
           ] },
-          { id: 'campus-admissions', kind: 'group', label: 'Admissions Management', icon: ClipboardList, children: [
-            { id: 'admin-admission-overview', kind: 'link', label: 'Admissions Overview', path: '/admin/admission' },
-            { id: 'admin-admission-applications', kind: 'link', label: 'Applications Queue', path: '/admin/admission/applications' },
-            { id: 'admin-admission-manual', kind: 'link', label: 'Walk-in & Staff Desk', path: '/admin/admission/manual-applications' },
-            { id: 'admin-admission-sessions', kind: 'link', label: 'Sessions & Capacity', path: '/admin/admission/sessions' },
-            { id: 'admin-admission-offers', kind: 'link', label: 'Admission Offers', path: '/admin/admission/offers' },
-            { id: 'admin-admission-enrollments', kind: 'link', label: 'Student Enrollments', path: '/admin/admission/enrollments' },
-            { id: 'admin-admission-payments', kind: 'link', label: 'Fee Verification', path: '/admin/admission/payments' },
-            { id: 'admin-admission-settings', kind: 'link', label: 'Bank & Fee Settings', path: '/admin/admission/settings' },
-            { id: 'campus-admission-management', kind: 'link', label: 'Legacy ERP Workflow', path: `${paths.admin.campusErp}/adm-workflow` },
-          ] },
-          { id: 'campus-students', kind: 'group', label: 'Student Lifecycle', icon: Users, children: [
-            { id: 'campus-student-lifecycle', kind: 'link', label: 'Student Lifecycle Management', path: `${paths.admin.campusErp}/stu` },
-          ] },
+        ]
+      },
+      {
+        id: 'admissions', kind: 'group', label: 'Admissions', shortLabel: 'Admissions', icon: ClipboardList, children: [
+          { id: 'admin-admission-overview', kind: 'link', label: 'Admissions Overview', path: '/admin/admission' },
+          { id: 'admin-admission-applications', kind: 'link', label: 'Applications Queue', path: '/admin/admission/applications' },
+          { id: 'admin-admission-manual', kind: 'link', label: 'Walk-in & Staff Desk', path: '/admin/admission/manual-applications' },
+          { id: 'admin-admission-sessions', kind: 'link', label: 'Sessions & Capacity', path: '/admin/admission/sessions' },
+          { id: 'admin-admission-offers', kind: 'link', label: 'Admission Offers', path: '/admin/admission/offers' },
+          { id: 'admin-admission-enrollments', kind: 'link', label: 'Student Enrollments', path: '/admin/admission/enrollments' },
+          { id: 'admin-admission-payments', kind: 'link', label: 'Fee Verification', path: '/admin/admission/payments' },
+          { id: 'admin-admission-inquiries', kind: 'link', label: 'Admissions Inquiries', path: '/admin/admission/inquiries' },
+          { id: 'admin-admission-letters', kind: 'link', label: 'Offer Letters', path: '/admin/admission/letters' },
+          { id: 'admin-admission-settings', kind: 'link', label: 'Bank & Fee Settings', path: '/admin/admission/settings' },
         ]
       },
       { id: 'administration', kind: 'group', label: 'Campus Administration', shortLabel: 'Admin', icon: Building2, children: [
@@ -128,40 +128,46 @@ export const sidebarCatalog: NavSection[] = [
       ] },
       { id: 'hrms', kind: 'group', label: 'HRMS', icon: BriefcaseBusiness, children: [
         { id: 'hrms-dashboard', kind: 'link', label: 'HRMS Dashboard', path: paths.admin.hrms, icon: LayoutDashboard },
-      { id: 'hrms-employees', kind: 'group', label: 'Employee Management', icon: Users, children: [
-        { id: 'hrms-employees-add-employee', kind: 'link', label: 'Add Employee', path: '/admin/hrms/employees/add-employee' },
+      { id: 'hrms-employees', kind: 'link', label: 'Employee Management', path: '/admin/hrms/employees/employee-directory', icon: Users },
+      { id: 'hrms-employee-administration', kind: 'group', label: 'Employee Administration', icon: UserCog, children: [
         { id: 'hrms-employees-designations-positions', kind: 'link', label: 'Designations Positions', path: '/admin/hrms/employees/designations-positions' },
-        { id: 'hrms-employees-edit-employee', kind: 'link', label: 'Edit Employee', path: '/admin/hrms/employees/edit-employee' },
-        { id: 'hrms-employees-employee-directory', kind: 'link', label: 'Employee Directory', path: '/admin/hrms/employees/employee-directory' },
-        { id: 'hrms-employees-employee-documents', kind: 'link', label: 'Employee Documents', path: '/admin/hrms/employees/employee-documents' },
-        { id: 'hrms-employees-employee-profile', kind: 'link', label: 'Employee Profile', path: '/admin/hrms/employees/employee-profile' },
         { id: 'hrms-employees-employee-status', kind: 'link', label: 'Employee Status', path: '/admin/hrms/employees/employee-status' },
         { id: 'hrms-employees-reporting-hierarchy', kind: 'link', label: 'Reporting Hierarchy', path: '/admin/hrms/employees/reporting-hierarchy' },
       ] },
       { id: 'hrms-recruitment', kind: 'group', label: 'Recruitment & Selection', icon: UserPlus, children: [
-        { id: 'hrms-recruitment-candidate-shortlisting', kind: 'link', label: 'Candidate Shortlisting', path: '/admin/hrms/recruitment/candidate-shortlisting' },
-        { id: 'hrms-recruitment-create-job-offer', kind: 'link', label: 'Create Job Offer', path: '/admin/hrms/recruitment/create-job-offer' },
-        { id: 'hrms-recruitment-eligibility-screening', kind: 'link', label: 'Eligibility Screening', path: '/admin/hrms/recruitment/eligibility-screening' },
-        { id: 'hrms-recruitment-employee-onboarding', kind: 'link', label: 'Employee Onboarding', path: '/admin/hrms/recruitment/employee-onboarding' },
-        { id: 'hrms-recruitment-interview-dashboard', kind: 'link', label: 'Interview Dashboard', path: '/admin/hrms/recruitment/interview-dashboard' },
-        { id: 'hrms-recruitment-interview-evaluation', kind: 'link', label: 'Interview Evaluation', path: '/admin/hrms/recruitment/interview-evaluation' },
-        { id: 'hrms-recruitment-job-offer-details', kind: 'link', label: 'Job Offer Details', path: '/admin/hrms/recruitment/job-offer-details' },
-        { id: 'hrms-recruitment-job-offers', kind: 'link', label: 'Job Offers', path: '/admin/hrms/recruitment/job-offers' },
-        { id: 'hrms-recruitment-research-seminar-evaluation', kind: 'link', label: 'Research Seminar Evaluation', path: '/admin/hrms/recruitment/research-seminar-evaluation' },
-        { id: 'hrms-recruitment-schedule-interview', kind: 'link', label: 'Schedule Interview', path: '/admin/hrms/recruitment/schedule-interview' },
-        { id: 'hrms-recruitment-selection-board', kind: 'link', label: 'Selection Board', path: '/admin/hrms/recruitment/selection-board' },
-        { id: 'hrms-recruitment-teaching-demonstration-evaluation', kind: 'link', label: 'Teaching Demonstration Evaluation', path: '/admin/hrms/recruitment/teaching-demonstration-evaluation' },
+        { id: 'hrms-recruitment-candidate-pipeline', kind: 'group', label: 'Candidate Pipeline', children: [
+          { id: 'hrms-recruitment-candidate-shortlisting', kind: 'link', label: 'Candidate Shortlisting', path: '/admin/hrms/recruitment/candidate-shortlisting' },
+          { id: 'hrms-recruitment-eligibility-screening', kind: 'link', label: 'Eligibility Screening', path: '/admin/hrms/recruitment/eligibility-screening' },
+          { id: 'hrms-recruitment-employee-onboarding', kind: 'link', label: 'Employee Onboarding', path: '/admin/hrms/recruitment/employee-onboarding' },
+        ] },
+        { id: 'hrms-recruitment-interviews', kind: 'group', label: 'Interviews & Selection', children: [
+          { id: 'hrms-recruitment-interview-dashboard', kind: 'link', label: 'Interview Dashboard', path: '/admin/hrms/recruitment/interview-dashboard' },
+          { id: 'hrms-recruitment-schedule-interview', kind: 'link', label: 'Schedule Interview', path: '/admin/hrms/recruitment/schedule-interview' },
+          { id: 'hrms-recruitment-interview-evaluation', kind: 'link', label: 'Interview Evaluation', path: '/admin/hrms/recruitment/interview-evaluation' },
+          { id: 'hrms-recruitment-selection-board', kind: 'link', label: 'Selection Board', path: '/admin/hrms/recruitment/selection-board' },
+          { id: 'hrms-recruitment-research-seminar-evaluation', kind: 'link', label: 'Research Seminar Evaluation', path: '/admin/hrms/recruitment/research-seminar-evaluation' },
+          { id: 'hrms-recruitment-teaching-demonstration-evaluation', kind: 'link', label: 'Teaching Demonstration Evaluation', path: '/admin/hrms/recruitment/teaching-demonstration-evaluation' },
+        ] },
+        { id: 'hrms-recruitment-offers', kind: 'group', label: 'Job Offers', children: [
+          { id: 'hrms-recruitment-job-offers', kind: 'link', label: 'Offer List', path: '/admin/hrms/recruitment/job-offers' },
+          { id: 'hrms-recruitment-create-job-offer', kind: 'link', label: 'Create Offer', path: '/admin/hrms/recruitment/create-job-offer' },
+          { id: 'hrms-recruitment-job-offer-details', kind: 'link', label: 'Offer Details', path: '/admin/hrms/recruitment/job-offer-details' },
+        ] },
       ] },
       { id: 'hrms-faculty', kind: 'group', label: 'Faculty Management', icon: GraduationCap, children: [
-        { id: 'hrms-faculty-academic-qualifications', kind: 'link', label: 'Academic Qualifications', path: '/admin/hrms/faculty/academic-qualifications' },
-        { id: 'hrms-faculty-faculty-directory', kind: 'link', label: 'Faculty Directory', path: '/admin/hrms/faculty/faculty-directory' },
-        { id: 'hrms-faculty-faculty-form', kind: 'link', label: 'Faculty Form', path: '/admin/hrms/faculty/faculty-form' },
-        { id: 'hrms-faculty-faculty-profile', kind: 'link', label: 'Faculty Profile', path: '/admin/hrms/faculty/faculty-profile' },
-        { id: 'hrms-faculty-faculty-promotions', kind: 'link', label: 'Faculty Promotions', path: '/admin/hrms/faculty/faculty-promotions' },
-        { id: 'hrms-faculty-faculty-workload', kind: 'link', label: 'Faculty Workload', path: '/admin/hrms/faculty/faculty-workload' },
-        { id: 'hrms-faculty-publications-research', kind: 'link', label: 'Publications Research', path: '/admin/hrms/faculty/publications-research' },
-        { id: 'hrms-faculty-research-interests', kind: 'link', label: 'Research Interests', path: '/admin/hrms/faculty/research-interests' },
-        { id: 'hrms-faculty-teaching-assignments', kind: 'link', label: 'Teaching Assignments', path: '/admin/hrms/faculty/teaching-assignments' },
+        { id: 'hrms-faculty-records', kind: 'group', label: 'Faculty Records', children: [
+          { id: 'hrms-faculty-faculty-directory', kind: 'link', label: 'Faculty Directory', path: '/admin/hrms/faculty/faculty-directory' },
+          { id: 'hrms-faculty-faculty-form', kind: 'link', label: 'Create Faculty Record', path: '/admin/hrms/faculty/faculty-form' },
+          { id: 'hrms-faculty-faculty-profile', kind: 'link', label: 'Faculty Profiles', path: '/admin/hrms/faculty/faculty-profile' },
+          { id: 'hrms-faculty-academic-qualifications', kind: 'link', label: 'Academic Qualifications', path: '/admin/hrms/faculty/academic-qualifications' },
+        ] },
+        { id: 'hrms-faculty-development', kind: 'group', label: 'Career & Teaching', children: [
+          { id: 'hrms-faculty-faculty-promotions', kind: 'link', label: 'Faculty Promotions', path: '/admin/hrms/faculty/faculty-promotions' },
+          { id: 'hrms-faculty-faculty-workload', kind: 'link', label: 'Faculty Workload', path: '/admin/hrms/faculty/faculty-workload' },
+          { id: 'hrms-faculty-publications-research', kind: 'link', label: 'Publications & Research', path: '/admin/hrms/faculty/publications-research' },
+          { id: 'hrms-faculty-research-interests', kind: 'link', label: 'Research Interests', path: '/admin/hrms/faculty/research-interests' },
+          { id: 'hrms-faculty-teaching-assignments', kind: 'link', label: 'Teaching Assignments', path: '/admin/hrms/faculty/teaching-assignments' },
+        ] },
       ] },
       { id: 'hrms-attendance', kind: 'group', label: 'Attendance & Leave', icon: CalendarCheck, children: [
         { id: 'hrms-attendance-attendance-dashboard', kind: 'link', label: 'Attendance Dashboard', path: '/admin/hrms/attendance/attendance-dashboard' },
@@ -230,8 +236,8 @@ export const sidebarCatalog: NavSection[] = [
           { id: 'sis-student-records', kind: 'group', label: 'Student Records', icon: Users, children: [
             { id: 'sis-student-directory', kind: 'link', label: 'Student Directory', path: '/admin/sis/student-records' },
           ] },
-          { id: 'sis-enrollment', kind: 'group', label: 'Enrollment & Registration', icon: UserPlus, children: [
-            { id: 'sis-enrollment-management', kind: 'link', label: 'Registration Management', path: '/admin/sis/enrollment' },
+          { id: 'sis-enrollment', kind: 'group', label: 'Course Registration', icon: UserPlus, children: [
+            { id: 'sis-enrollment-management', kind: 'link', label: 'Course Registration', path: '/admin/sis/enrollment' },
           ] },
           { id: 'sis-academic-records', kind: 'group', label: 'Academic Records', icon: GraduationCap, children: [
             { id: 'sis-transcripts', kind: 'link', label: 'Transcripts & Grade History', path: '/admin/sis/academic-records' },
@@ -287,8 +293,12 @@ export const sidebarCatalog: NavSection[] = [
         ]
       },
       { id: 'reports', kind: 'link', label: 'Reports & Insights', shortLabel: 'Reports', path: paths.admin.reports, icon: FileBarChart2 },
-      { id: 'access-control', kind: 'link', label: 'Access Control', shortLabel: 'Security', path: paths.admin.accessControl, icon: ShieldCheck },
-      { id: 'access-control-users', kind: 'link', label: 'Users & Role Assignment', shortLabel: 'Users', path: '/admin/access-control/users', icon: Users },
+      { id: 'access-control', kind: 'group', label: 'Security & Access', shortLabel: 'Security', icon: ShieldCheck, children: [
+        { id: 'access-control-overview', kind: 'link', label: 'Groups & Permissions', path: paths.admin.accessControl, icon: ShieldCheck },
+        { id: 'access-control-users', kind: 'link', label: 'Users & Group Assignment', path: '/admin/access-control/users', icon: Users },
+        { id: 'access-control-pages', kind: 'link', label: 'Page Registry', path: '/admin/access-control/pages', icon: ClipboardList },
+        { id: 'access-control-audit-log', kind: 'link', label: 'Audit Log', path: '/admin/access-control/audit-log', icon: FileText },
+      ] },
     ],
   },
 ];

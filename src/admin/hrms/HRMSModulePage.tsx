@@ -81,6 +81,9 @@ import HRMS_employees_EmployeeDocumentsPage from './modules/employees/pages/Empl
 import HRMS_employees_EmployeeProfilePage from './modules/employees/pages/EmployeeProfilePage';
 import HRMS_employees_EmployeeStatusPage from './modules/employees/pages/EmployeeStatusPage';
 import HRMS_employees_ReportingHierarchyPage from './modules/employees/pages/ReportingHierarchyPage';
+import { isHrmsApiEnabled } from '@/lib/dataMode';
+import { HrmsApiWorkspacePage } from './HrmsApiWorkspacePage';
+import { HrmsRolePermissionsPage } from './modules/reports-settings/HrmsRolePermissionsPage';
 
 const pages: Record<string, ComponentType> = {
   'attendance/attendance-dashboard': HRMS_attendance_AttendanceDashboardPage,
@@ -167,6 +170,11 @@ const pages: Record<string, ComponentType> = {
 export function HRMSModulePage() {
   const { module = '', page = '' } = useParams();
   const Page = pages[`${module}/${page}`];
+
+  const usesDedicatedEmployeeApi = module === 'employees'
+    && ['add-employee', 'edit-employee', 'employee-directory', 'employee-documents', 'employee-profile'].includes(page);
+  if (isHrmsApiEnabled && module === 'reports-settings' && page === 'roles-permissions') return <HrmsRolePermissionsPage />;
+  if (isHrmsApiEnabled && Page && !usesDedicatedEmployeeApi) return <HrmsApiWorkspacePage />;
 
   if (!Page) {
     return (

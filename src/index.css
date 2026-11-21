@@ -1,33 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 /* @import "shadcn/tailwind.css"; */
-@import "@fontsource-variable/inter";
 @import "@fontsource-variable/dm-sans";
 @import "@fontsource-variable/manrope";
 
 /* ===================================================================
-   NorthBridge design tokens — Light Maroon + Light Gray theme.
-   This @theme block is the single source of truth for color. Every
-   other scope in this file (.student-portal-app, .teacher-portal-app,
-   .campus-erp-app, .admin-shell, etc.) references these variables
-   instead of hardcoding hex values, so repointing colors here —
-   and the .dark block below — re-themes the whole app.
-   =================================================================== */
-/* ===================================================================
    NorthBridge — Coral-Red official brand palette (GLOBAL TOKENS).
    Source of truth: NorthBridge University public website screenshot.
-   These are declared globally so any module can adopt them later by
-   simply referencing the same variable names — no new values needed.
-   ACTIVATION STATUS (phased rollout):
-     - Phase 1 (current): mapped onto the shared --color-* tokens only
-       inside the `.public-site` scope below (and `.dark .public-site`
-       for dark mode). Admin dashboards, portals, and campus-erp are
-       UNTOUCHED and keep the existing maroon palette for now.
-     - A future phase can retire the maroon values and repoint the
-       root --color-* tokens directly to these same --nb-coral-*
-       variables to roll the identity out app-wide in one edit.
+   The same brand, neutral surfaces, and typography are used by the
+   public site, admin workspace, and role-based portals.
    =================================================================== */
 :root {
+  color-scheme: light;
   /* Light: Refined Collegiate Crimson & Soothing Neutral Palette */
   --nb-coral-primary: #881337;
   --nb-coral-primary-deep: #70102b;
@@ -57,9 +41,9 @@
   --color-brand-soft: #fdf2f4;
   --color-canvas: #f8fafc;
   --color-muted-ink: #475569;
-  --font-display: "Plus Jakarta Sans", sans-serif;
-  --font-heading: "Plus Jakarta Sans", sans-serif;
-  --font-body: "Inter", sans-serif;
+  --font-display: "Manrope Variable", Manrope, sans-serif;
+  --font-heading: "Manrope Variable", Manrope, sans-serif;
+  --font-body: "DM Sans Variable", "DM Sans", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   /* Brand */
@@ -103,7 +87,7 @@
   --color-portal-gold: #d99a36;
   --color-portal-paper: #f3f4f6;
 
-  --font-sans: "Inter", sans-serif;
+  --font-sans: "DM Sans Variable", "DM Sans", sans-serif;
 }
 
 @utility page-container {
@@ -156,8 +140,8 @@
 
 * { box-sizing: border-box; }
 html { font-size: 16px; }
-body { font-family: var(--font-body, "Inter", sans-serif); font-size: 1rem; }
-h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading, "Plus Jakarta Sans", sans-serif); font-weight: 600; }
+body { font-family: var(--font-body, "DM Sans Variable", sans-serif); font-size: 1rem; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading, "Manrope Variable", sans-serif); font-weight: 600; }
 :where(code, pre, .font-mono, [data-mono="true"], .student-id, .roll-number, .course-code, .timestamp, .financial-figure) { font-family: var(--font-mono, "JetBrains Mono", monospace) !important; font-variant-numeric: tabular-nums; }
 :where(.gradebook, .attendance-log, .gpa-display, .fee-table, table) { font-variant-numeric: tabular-nums; }
 html { scroll-behavior: smooth; }
@@ -210,6 +194,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
    Also drives every `dark:` utility through the custom variant above.
    =================================================================== */
 .dark {
+  color-scheme: dark;
   --color-primary: #fb7185;
   --color-primary-hover: #f43f5e;
   --color-primary-soft: #27121c;
@@ -290,10 +275,9 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
   --color-brand-dark: var(--color-primary-hover);
   --color-brand-soft: var(--color-primary-soft);
   --color-canvas: var(--color-page);
-  --color-ink: var(--color-ink);
   --color-muted-ink: var(--color-ink-muted);
-  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
-  --font-display: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", "DM Sans", sans-serif;
+  --font-display: "Manrope Variable", Manrope, sans-serif;
   color: var(--color-ink);
   background: var(--color-page);
   font-family: var(--font-sans);
@@ -303,10 +287,8 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
   --color-brand: var(--color-primary);
   --color-brand-dark: var(--color-primary-hover);
   --color-brand-soft: var(--color-primary-soft);
-  --color-ink: var(--color-ink);
-  --color-page: var(--color-page);
-  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
-  --font-display: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", "DM Sans", sans-serif;
+  --font-display: "Manrope Variable", Manrope, sans-serif;
   --background: var(--color-page);
   --foreground: var(--color-ink);
   --card: var(--color-surface);
@@ -336,7 +318,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
 .teacher-portal-app button { cursor: pointer; }
 
 .teacher-portal-app .field { display: block; width: 100%; min-height: 38px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); padding: 8px 10px; color: var(--color-ink); font-size: 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
-.teacher-portal-app .field:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.teacher-portal-app .field:focus { border-color: var(--color-primary); box-shadow: none; }
 .teacher-portal-app .field::placeholder { color: var(--color-ink-subtle); }
 .teacher-portal-app .btn-primary, .teacher-portal-app .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; border-radius: 6px; padding: 7px 11px; font-size: 11px; font-weight: 650; transition: background .15s, border-color .15s, transform .15s; }
 .teacher-portal-app .btn-primary { border: 1px solid var(--color-primary); background: var(--color-primary); color: #fff; box-shadow: 0 1px 3px color-mix(in srgb, var(--color-primary) 12%, transparent); }
@@ -352,7 +334,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
 
 .student-portal-app,
 .teacher-portal-app {
-  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  font-family: var(--font-body, "DM Sans Variable", sans-serif);
   font-size: 14px;
   line-height: 1.5;
   --portal-brand: var(--color-primary);
@@ -401,13 +383,14 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
   --nb-space-page: 24px;
 }
 html, body, button, input, select, textarea {
-  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  font-family: var(--font-body, "DM Sans Variable", sans-serif);
 }
 body { background: var(--nb-page); color: var(--nb-text); }
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading, "Manrope Variable", sans-serif); }
 button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 :where(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) {
   color: var(--nb-text);
-  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  font-family: var(--font-body, "DM Sans Variable", sans-serif);
 }
 :where(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   border-color: var(--nb-border);
@@ -440,7 +423,7 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .student-portal-app :where(.rounded-2xl, .rounded-3xl),
 .teacher-portal-app :where(.rounded-2xl, .rounded-3xl) { border-radius: 10px; }
 .student-portal-app :where(input, select, textarea),
-.teacher-portal-app :where(input, select, textarea) { font-family: "Inter Variable", Inter, system-ui, sans-serif; }
+.teacher-portal-app :where(input, select, textarea) { font-family: var(--font-body, "DM Sans Variable", sans-serif); }
 .student-portal-app :where(table),
 .teacher-portal-app :where(table) { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 .student-portal-app :where(thead th),
@@ -507,4 +490,208 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
   --color-brand-soft: var(--nb-coral-dark-active-nav);
   --color-canvas: var(--nb-coral-dark-bg);
   --color-muted-ink: var(--nb-coral-dark-ink-muted);
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.bg-white) { background-color: var(--color-surface) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.bg-slate-50, .bg-slate-100) { background-color: var(--color-frame) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.text-slate-900, .text-slate-800) { color: var(--color-ink) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.text-slate-700, .text-slate-600, .text-slate-500) { color: var(--color-ink-muted) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.text-slate-400, .text-slate-300) { color: var(--color-ink-subtle) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.border-slate-100, .border-slate-200, .border-slate-300) { border-color: var(--color-line) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.bg-blue-50, .bg-sky-50, .bg-indigo-50, .bg-violet-50) { background-color: var(--color-primary-soft) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.text-blue-600, .text-blue-700, .text-sky-700, .text-indigo-600, .text-violet-700) { color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.border-blue-100, .border-blue-200, .border-sky-200, .border-indigo-100, .border-violet-100) { border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-line)) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.bg-blue-600, .bg-sky-700) { background-color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(button, a).bg-emerald-700 { background-color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(button, a):is(.hover\:bg-blue-700:hover, .hover\:bg-sky-800:hover, .hover\:bg-emerald-800:hover) { background-color: var(--color-primary-hover) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(a, button).text-emerald-700 { color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(a, button).hover\:text-emerald-700:hover { color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.bg-emerald-50, .bg-emerald-100, .bg-blue-100, .bg-indigo-100, .bg-sky-100) { background-color: var(--color-primary-soft) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.text-emerald-500, .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-blue-800) { color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.border-emerald-100, .border-emerald-200, .border-blue-300) { border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-line)) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(button, a).bg-emerald-600 { background-color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(button, a):is(.hover\:bg-emerald-700:hover, .hover\:bg-emerald-800:hover) { background-color: var(--color-primary-hover) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.bg-emerald-50, .bg-emerald-100, .bg-emerald-200, .bg-lime-50, .bg-lime-100, .bg-lime-200) { background-color: var(--color-primary-soft) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.text-emerald-500, .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-lime-500, .text-lime-600, .text-lime-700, .text-lime-800, .text-lime-900) { color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.border-emerald-100, .border-emerald-200, .border-emerald-300, .border-lime-100, .border-lime-200) { border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-line)) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.bg-emerald-600, .bg-emerald-700, .bg-lime-600, .bg-lime-700) { background-color: var(--color-primary) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.hover\:bg-emerald-700:hover, .hover\:bg-emerald-800:hover, .hover\:bg-lime-700:hover, .hover\:bg-lime-800:hover) { background-color: var(--color-primary-hover) !important; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(.focus\:border-emerald-500:focus, .focus\:border-lime-500:focus) { border-color: var(--color-primary) !important; }
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(input, select, textarea):focus {
+  box-shadow: none !important;
+}
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :where(form, section:has(form)) {
+  box-shadow: none !important;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) thead th {
+  padding: 9px 11px;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  border-right: 1px solid color-mix(in srgb, var(--color-line) 72%, transparent);
+  background-color: var(--color-frame);
+  color: var(--color-ink-muted);
+  font-size: .6875rem;
+  font-weight: 650;
+  letter-spacing: .035em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(th, td).text-right { text-align: right; }
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) thead th:first-child,
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody td:first-child { border-left: 1px solid var(--color-line); }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) thead th:last-child,
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody td:last-child { border-right: 1px solid var(--color-line); }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) thead th:first-child { border-top-left-radius: 8px; }
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) thead th:last-child { border-top-right-radius: 8px; }
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody td {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--color-line);
+  border-right: 1px solid color-mix(in srgb, var(--color-line) 72%, transparent);
+  color: var(--color-ink);
+  vertical-align: middle;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody tr {
+  transition: background-color 140ms ease;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody tr:hover {
+  background-color: color-mix(in srgb, var(--color-primary-soft) 55%, var(--color-surface));
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 639px) {
+  :is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) thead th,
+  :is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody td { padding: 8px 9px; }
+}
+
+:root {
+  --nb-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m6 8 4 4 4-4' stroke='%2364758b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.dark {
+  --nb-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m6 8 4 4 4-4' stroke='%23cbd5e1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+select:not([multiple]) {
+  appearance: none;
+  min-height: 2.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: .5rem;
+  background-color: var(--color-surface);
+  background-image: var(--nb-select-chevron);
+  background-position: right .625rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  padding: .45rem 2rem .45rem .75rem;
+  color: var(--color-ink);
+  font-family: var(--font-body, "DM Sans Variable", sans-serif);
+  font-size: .8125rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+select:not([multiple]):focus-visible {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: none;
+}
+
+select:not([multiple]) option {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]), textarea) {
+  min-height: 2.375rem;
+  border: 1px solid var(--color-line);
+  border-radius: .5rem;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-body, "DM Sans Variable", sans-serif);
+  font-size: .8125rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]), textarea)::placeholder {
+  color: var(--color-ink-subtle);
+}
+
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]), textarea):focus-visible {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: none;
+}
+
+input[type="checkbox"],
+input[type="radio"] { accent-color: var(--color-primary); }
+
+input:disabled,
+textarea:disabled,
+select:disabled { cursor: not-allowed; opacity: .65; }
+
+:where(form) label {
+  color: var(--color-ink-muted);
+  font-family: var(--font-body, "DM Sans Variable", sans-serif);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+:where(form) button[class*="px-"][class*="py-"] {
+  min-height: 2rem;
+  padding: .4rem .8rem;
+  font-size: .8125rem;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody {
+  counter-reset: campus-row;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody tr {
+  counter-increment: campus-row;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) thead th:first-child::before {
+  content: "# ";
+  color: var(--color-ink-subtle);
+  font-size: .625rem;
+  font-weight: 600;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody td:first-child::before {
+  display: inline-block;
+  min-width: 1.5rem;
+  margin-right: .4rem;
+  color: var(--color-ink-subtle);
+  content: counter(campus-row);
+  font-size: .675rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(section, article)[class*="rounded-2xl"][class*="border"] {
+  padding: 1rem !important;
+}
+
+:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) button[class*="px-"][class*="py-"] {
+  min-height: 1.875rem;
+  padding: .375rem .7rem !important;
+  font-size: .75rem;
 }

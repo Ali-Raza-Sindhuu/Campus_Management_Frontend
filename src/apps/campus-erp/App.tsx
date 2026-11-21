@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, ClipboardList, GraduationCap, LayoutDashboard, Menu, Search, Settings2, Users, X } from "lucide-react";
+import { Bell, ChevronDown, GraduationCap, LayoutDashboard, Menu, Search, Settings2, Users, X } from "lucide-react";
 import { useAppSelector } from "@/apps/campus-erp/store";
 import Dashboard from "@/apps/campus-erp/modules/dashboard/Dashboard";
 import Step1 from "@/apps/campus-erp/modules/step1/Step1";
@@ -13,11 +13,8 @@ import SectionsPage from "@/apps/campus-erp/modules/programs/SectionsPage";
 import DegreePage from "@/apps/campus-erp/modules/degrees/DegreePage";
 import ProgramsPage from "@/apps/campus-erp/modules/programs/ProgramsPage";
 import CourseCatalog from "@/apps/campus-erp/modules/catalog/CourseCatalog";
-import Step3 from "@/apps/campus-erp/modules/step3/Step3";
-import Step4 from "@/apps/campus-erp/modules/step4/Step4";
 import GradingPoliciesPage from "@/apps/campus-erp/modules/academic/GradingPoliciesPage";
 import TimetablePage from "@/apps/campus-erp/modules/academic/TimetablePage";
-import AdmissionManagementPage from "@/apps/campus-erp/modules/admissions/AdmissionManagementPage";
 
 type Leaf = { key: string; label: string; page: ReactNode };
 type Item = { key: string; label: string; icon: typeof Users; page?: ReactNode; children?: Leaf[] };
@@ -37,11 +34,6 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { key: "setup-acad", label: "Curriculum & Academic Calendar", page: <Step1 /> },
       { key: "setup-grading", label: "Grading & Assessment Policies", page: <GradingPoliciesPage /> },
       { key: "setup-timetable", label: "Timetable & Class Scheduling", page: <TimetablePage /> }] }] },
-  { label: "Admissions & Students", items: [
-    { key: "adm", label: "Admissions Management", icon: ClipboardList, children: [
-      { key: "adm-workflow", label: "Applicant Management", page: <AdmissionManagementPage /> },
-      { key: "adm-desk", label: "Walk-in Admissions Desk", page: <Step3 /> }] },
-    { key: "stu", label: "Student Lifecycle", icon: Users, page: <Step4 /> }] },
 ];
 const LEAVES: Leaf[] = GROUPS.flatMap((g) => g.items.flatMap((i) => i.children ?? [{ key: i.key, label: i.label, page: i.page }]));
 

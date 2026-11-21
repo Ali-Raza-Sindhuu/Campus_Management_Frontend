@@ -5,6 +5,7 @@ import { CampusERPPage } from './App';
 import { store } from './store';
 import { setRole, type Role } from './store/erpSlice';
 import { getActiveAdminRole } from '@/admin/access/adminAccess';
+import { ModuleWorkspaceSync } from './ModuleWorkspaceSync';
 
 function mapAdminRoleToCampusRole(): Role {
   const role = getActiveAdminRole();
@@ -24,7 +25,9 @@ export function CampusERPWorkspace() {
   return (
     <div className="campus-erp-app min-h-full">
       <Provider store={store}>
-        <CampusERPPage pageKey={page ?? 'dash'} />
+        <ModuleWorkspaceSync>
+          <CampusERPPage pageKey={page ?? 'dash'} />
+        </ModuleWorkspaceSync>
       </Provider>
     </div>
   );

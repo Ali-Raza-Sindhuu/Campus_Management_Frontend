@@ -1,108 +1,150 @@
-import { Link } from 'react-router-dom';
-import {
-  ArrowUpRight,
-  BriefcaseBusiness,
-  CalendarCheck,
-  FileBarChart2,
-  Users,
-  Wallet,
-  FileText,
-  Target,
-  GraduationCap,
-  UserRound,
-  Sparkles,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, BriefcaseBusiness, FileCheck2, Users } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { getEmployeeDocuments, getEmployeeRecords } from "./modules/employees/employeeStore";
+import { isHrmsApiEnabled } from "@/lib/dataMode";
+import { listHrEmployees } from "./modules/employees/hrmsEmployeeApi";
+import type { EmployeeRecord } from "./modules/employees/employeeStore";
 
-const modules = [
-  { title: 'Employee Management', slug: 'employees', description: 'Employee directory, profiles, onboarding, designations, documents and reporting hierarchy.', pages: 8, icon: UserRound, metric: '1,284 employee records', tint: 'bg-rose-50 text-primary border-rose-100', first: 'employee-directory' },
-  { title: 'Recruitment & Selection', slug: 'recruitment', description: 'Hiring requisitions, candidate screening, interviews, selection and offers.', pages: 12, icon: Users, metric: '18 active requisitions', tint: 'bg-amber-50 text-amber-800 border-amber-100', first: 'eligibility-screening' },
-  { title: 'Faculty Management', slug: 'faculty', description: 'Faculty directory, qualifications, research, teaching assignments and workload.', pages: 9, icon: GraduationCap, metric: '146 faculty profiles', tint: 'bg-rose-50 text-primary border-rose-100', first: 'faculty-directory' },
-  { title: 'Attendance & Leave', slug: 'attendance', description: 'Daily attendance, shifts, leave policies, balances and regularization.', pages: 10, icon: CalendarCheck, metric: '92.4% avg. attendance', tint: 'bg-blue-50 text-blue-700 border-blue-100', first: 'attendance-dashboard' },
-  { title: 'Payroll & Compensation', slug: 'payroll', description: 'Payroll runs, compensation, salary structures, payslips and statutory settings.', pages: 10, icon: Wallet, metric: 'PKR 28.6M monthly payroll', tint: 'bg-amber-50 text-amber-800 border-amber-100', first: 'payroll-dashboard' },
-  { title: 'Contracts & Service', slug: 'contracts', description: 'Employment contracts, renewals, probation and service history.', pages: 10, icon: FileText, metric: '24 renewals scheduled', tint: 'bg-slate-100 text-slate-800 border-slate-200', first: 'contracts-dashboard' },
-  { title: 'Performance Management', slug: 'performance', description: 'Performance cycles, reviews, goals, competencies and development plans.', pages: 10, icon: Target, metric: '76% review completion', tint: 'bg-rose-50 text-primary border-rose-100', first: 'performance-dashboard' },
-  { title: 'Reports & Settings', slug: 'reports-settings', description: 'HR reports, report builder, scheduled reports, roles and organization settings.', pages: 10, icon: FileBarChart2, metric: 'Analytics & governance', tint: 'bg-slate-100 text-slate-700 border-slate-200', first: 'reports-dashboard' },
-];
+const chartAxis = { tick: { fill: "var(--color-ink-muted)", fontSize: 11 }, axisLine: false, tickLine: false } as const;
+const chartTooltip = {
+  contentStyle: { backgroundColor: "var(--color-surface)", border: "1px solid var(--color-line)", borderRadius: 10, color: "var(--color-ink)", fontSize: 12 },
+  labelStyle: { color: "var(--color-ink)" },
+};
 
-export function HRMSDashboardPage() {
+function DemoHRMSDashboardPage() {
+  const employees = useMemo(() => getEmployeeRecords(), []);
+  const documents = useMemo(() => getEmployeeDocuments(), []);
+  const statusData = ["Active", "On Leave", "Inactive", "Resigned"].map((status) => ({
+    status,
+    count: employees.filter((employee) => employee.status === status).length,
+  }));
+  const departmentData = Object.entries(employees.reduce<Record<string, number>>((counts, employee) => {
+    const department = employee.department.trim() || "Unassigned";
+    counts[department] = (counts[department] ?? 0) + 1;
+    return counts;
+  }, {})).map(([department, count]) => ({ department, count })).sort((a, b) => b.count - a.count);
+  const activeCount = employees.filter((employee) => employee.status === "Active").length;
+  const onLeaveCount = employees.filter((employee) => employee.status === "On Leave").length;
+  const pendingDocuments = documents.filter((document) => document.status === "Pending Review").length;
+
   const stats = [
-    { label: 'Total Employees', value: '1,284', note: 'Academic & administrative staff' },
-    { label: 'Faculty Members', value: '146', note: 'Professors & teaching fellows' },
-    { label: 'Open Requisitions', value: '18', note: 'Active hiring pipeline' },
-    { label: 'Pending HR Actions', value: '32', note: 'Leave, probation & renewals' },
+    { label: "Employee records", value: employees.length, note: "Current browser-backed records", icon: Users },
+    { label: "Active employees", value: activeCount, note: "Status in current records", icon: BriefcaseBusiness },
+    { label: "On leave", value: onLeaveCount, note: "Status in current records", icon: Users },
+    { label: "Documents to review", value: pendingDocuments, note: "Pending review in local records", icon: FileCheck2 },
   ];
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-primary" />
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              Human Resource Management
-            </p>
-          </div>
-          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            HRMS Workspace
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
-            Institutional personnel management, staff payroll, recruitment pipeline, and performance appraisal.
-          </p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Human Resource Management</p>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">HRMS Workspace</h1>
+          <p className="mt-1 max-w-2xl text-sm text-slate-500">A current view of employee status, organizational distribution, and document review.</p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 shadow-xs">
-          <Sparkles className="size-3 text-amber-600" />
-          <span>8 HR Subsystems Active</span>
-        </span>
-      </div>
+        <Link to="/admin/hrms/employees/employee-directory" className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover">
+          Employee Management <ArrowUpRight size={16} />
+        </Link>
+      </header>
 
-      {/* Stats */}
-      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:shadow-md">
-            <p className="text-xs font-semibold text-slate-500">{stat.label}</p>
-            <p className="mt-2 text-3xl font-black text-slate-900">{stat.value}</p>
-            <p className="mt-1 text-[11px] text-slate-400">{stat.note}</p>
-          </div>
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map(({ label, value, note, icon: Icon }) => (
+          <article key={label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-semibold text-slate-500">{label}</p>
+              <span className="grid size-9 place-items-center rounded-lg bg-primary-soft text-primary"><Icon size={17} /></span>
+            </div>
+            <p className="mt-3 text-2xl font-bold tabular-nums text-slate-900">{value}</p>
+            <p className="mt-1 text-[11px] text-slate-400">{note}</p>
+          </article>
         ))}
-      </div>
+      </section>
 
-      {/* Modules */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {modules.map((module) => {
-          const Icon = module.icon;
-          return (
-            <article
-              key={module.slug}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <span className={`grid size-11 place-items-center rounded-2xl border ${module.tint}`}>
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">
-                    {module.pages} screens
-                  </span>
-                </div>
-                <h2 className="mt-4 text-base font-bold text-slate-900">{module.title}</h2>
-                <p className="mt-1.5 min-h-10 text-xs leading-5 text-slate-500">{module.description}</p>
-              </div>
+      <section className="grid gap-5 xl:grid-cols-2">
+        <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-4">
+            <h2 className="text-sm font-bold text-slate-900">Workforce by status</h2>
+            <p className="mt-1 text-xs text-slate-500">Distribution of the current employee records</p>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={statusData} margin={{ top: 6, right: 12, bottom: 0, left: -18 }}>
+                <CartesianGrid vertical={false} stroke="var(--color-line)" />
+                <XAxis dataKey="status" {...chartAxis} />
+                <YAxis allowDecimals={false} {...chartAxis} />
+                <Tooltip {...chartTooltip} />
+                <Bar dataKey="count" name="Employees" fill="var(--color-primary)" radius={[5, 5, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </article>
 
-              <div className="mt-5 border-t border-slate-100 pt-3 flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-primary">{module.metric}</span>
-                <Link
-                  to={`/admin/hrms/${module.slug}/${module.first}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-primary"
-                >
-                  <span>Open</span>
-                  <ArrowUpRight className="size-3.5" />
-                </Link>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+        <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-4">
+            <h2 className="text-sm font-bold text-slate-900">Employees by department</h2>
+            <p className="mt-1 text-xs text-slate-500">Department totals from employee records</p>
+          </div>
+          {departmentData.length ? (
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={departmentData} layout="vertical" margin={{ top: 2, right: 12, bottom: 0, left: 18 }}>
+                  <CartesianGrid horizontal={false} stroke="var(--color-line)" />
+                  <XAxis type="number" allowDecimals={false} {...chartAxis} />
+                  <YAxis type="category" dataKey="department" width={126} {...chartAxis} />
+                  <Tooltip {...chartTooltip} />
+                  <Bar dataKey="count" name="Employees" fill="var(--color-primary)" radius={[0, 5, 5, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <p className="py-16 text-center text-sm text-slate-500">No department records yet.</p>}
+        </article>
+      </section>
+
+      <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+        Dashboard figures use the employee and document records saved in this browser. Backend synchronization is not connected yet.
+      </p>
     </div>
   );
+}
+
+function ApiHRMSDashboardPage() {
+  const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    listHrEmployees().then((rows) => { if (active) setEmployees(rows); })
+      .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Unable to load HRMS dashboard data."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+  const statuses = ["Candidate", "Onboarding", "Active", "On Leave", "Suspended", "Notice", "Separated", "Retired", "Archived"];
+  const statusData = statuses.map((status) => ({ status, count: employees.filter((employee) => employee.status === status).length }));
+  const departmentData = Object.entries(employees.reduce<Record<string, number>>((counts, employee) => {
+    const department = employee.department || "Not assigned";
+    counts[department] = (counts[department] ?? 0) + 1;
+    return counts;
+  }, {})).map(([department, count]) => ({ department, count })).sort((a, b) => b.count - a.count);
+  const stats = [
+    { label: "Employee records", value: loading ? "…" : employees.length, icon: Users },
+    { label: "Active employees", value: employees.filter((employee) => employee.status === "Active").length, icon: BriefcaseBusiness },
+    { label: "Onboarding", value: employees.filter((employee) => employee.status === "Onboarding").length, icon: Users },
+    { label: "On leave", value: employees.filter((employee) => employee.status === "On Leave").length, icon: FileCheck2 },
+  ];
+  return <div className="space-y-6 pb-8">
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Human Resource Management</p><h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">HRMS Workspace</h1><p className="mt-1 max-w-2xl text-sm text-slate-500">Live workforce metrics from the HRMS employee API.</p></div><Link to="/admin/hrms/employees/employee-directory" className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover">Employee Management <ArrowUpRight size={16}/></Link></header>
+    {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
+    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map(({label,value,icon:Icon})=><article key={label} className="rounded-xl border border-slate-200 bg-white p-4"><div className="flex items-center justify-between"><p className="text-xs font-semibold text-slate-500">{label}</p><span className="grid size-9 place-items-center rounded-lg bg-primary-soft text-primary"><Icon size={17}/></span></div><p className="mt-3 text-2xl font-bold tabular-nums text-slate-900">{value}</p></article>)}</section>
+    <section className="grid gap-5 xl:grid-cols-2">
+      <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5"><h2 className="text-sm font-bold text-slate-900">Workforce by lifecycle status</h2><p className="mt-1 text-xs text-slate-500">Current backend employee records</p><div className="mt-4 h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={statusData} margin={{top:6,right:12,bottom:0,left:-18}}><CartesianGrid vertical={false} stroke="var(--color-line)"/><XAxis dataKey="status" {...chartAxis}/><YAxis allowDecimals={false} {...chartAxis}/><Tooltip {...chartTooltip}/><Bar dataKey="count" name="Employees" fill="var(--color-primary)" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div></article>
+      <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5"><h2 className="text-sm font-bold text-slate-900">Employees by department</h2><p className="mt-1 text-xs text-slate-500">Backend department assignments</p>{departmentData.length?<div className="mt-4 h-64"><ResponsiveContainer width="100%" height="100%"><BarChart data={departmentData} layout="vertical" margin={{top:2,right:12,bottom:0,left:18}}><CartesianGrid horizontal={false} stroke="var(--color-line)"/><XAxis type="number" allowDecimals={false} {...chartAxis}/><YAxis type="category" dataKey="department" width={126} {...chartAxis}/><Tooltip {...chartTooltip}/><Bar dataKey="count" name="Employees" fill="var(--color-primary)" radius={[0,5,5,0]}/></BarChart></ResponsiveContainer></div>:<p className="py-16 text-center text-sm text-slate-500">No department assignments found.</p>}</article>
+    </section>
+    <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">Document review totals are not provided by the employee-list API and are intentionally not shown as demo figures.</p>
+  </div>;
+}
+
+export function HRMSDashboardPage() {
+  return isHrmsApiEnabled ? <ApiHRMSDashboardPage/> : <DemoHRMSDashboardPage/>;
 }

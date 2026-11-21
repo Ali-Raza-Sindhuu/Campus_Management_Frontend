@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Award,
@@ -35,6 +35,8 @@ import {
   getAdminApplications,
   getAdminApplication,
   getAdminDashboard,
+  getAdminAdmissionInquiries,
+  updateAdminAdmissionInquiry,
   getAdminAdmissionConfiguration,
   getAdminAdmissionOffers,
   getAdminEnrollments,
@@ -53,6 +55,8 @@ import {
   updateProgramOffering,
   updateAdmissionSession,
   getAdminDocumentUrl,
+  type AdminAdmissionInquiry,
+  type AdmissionInquiryStatus,
   type AdminAdmissionSession,
   type AdmissionBankSettings,
   type PaymentConfiguration
@@ -66,6 +70,51 @@ import type {
 import { getAdminAdmissionSteps } from '@/admin/admissions/lib/admissionTimeline';
 import { university } from '@/data/university';
 import { paths } from '@/routes/paths';
+
+type ApplicantSummary = {
+  student?: { name?: string | null; email?: string | null } | null;
+  applicantProfile?: { firstName?: string | null; lastName?: string | null; email?: string | null } | null;
+  admissionSession?: { name?: string | null } | null;
+  programAdmissionSession?: { program?: { name?: string | null } | null } | null;
+};
+
+function getApplicantName(application: ApplicantSummary): string {
+  const profileName = [application.applicantProfile?.firstName, application.applicantProfile?.lastName]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  return application.student?.name?.trim() || profileName || 'Applicant';
+}
+
+function getApplicantEmail(application: ApplicantSummary): string {
+  return application.student?.email || application.applicantProfile?.email || '—';
+}
+
+function getProgramName(application: ApplicantSummary): string {
+  return application.programAdmissionSession?.program?.name || '—';
+}
+
+function getSessionName(application: ApplicantSummary): string {
+  return application.admissionSession?.name || '—';
+}
+
+function ActiveAdmissionSessionBadge() {
+  const [label, setLabel] = useState('Loading admission session…');
+  useEffect(() => {
+    let active = true;
+    getAdminAdmissionConfiguration()
+      .then((sessions) => {
+        if (!active) return;
+        const current = sessions.find((session) => session.isActive);
+        setLabel(current ? `${current.name} Active` : 'No active admission session');
+      })
+      .catch(() => {
+        if (active) setLabel('Admission session unavailable');
+      });
+    return () => { active = false; };
+  }, []);
+  return <>{label}</>;
+}
 
 export function AdminAdmissionWorkspacePage() {
   const { module: rawModule, id: detailId } = useParams<{ module?: string; id?: string }>();
@@ -116,7 +165,7 @@ export function AdminAdmissionWorkspacePage() {
                 Admissions Directorate
               </span>
               <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-slate-200">
-                Fall 2026 Active
+                <ActiveAdmissionSessionBadge />
               </span>
             </div>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl">
@@ -213,7 +262,7 @@ export function AdminAdmissionWorkspacePage() {
       ) : activeModule === 'payments' ? (
         <PaymentsVerificationView notify={(type, message) => setNotice({ type, message })} />
       ) : activeModule === 'inquiries' ? (
-        <InquiriesView notify={(type, message) => setNotice({ type, message })} />
+        <InquiriesView />
       ) : activeModule === 'letters' ? (
         <OfferLettersView notify={(type, message) => setNotice({ type, message })} />
       ) : activeModule === 'settings' ? (
@@ -265,29 +314,29 @@ function OverviewDashboardView({ notify }: { notify: (type: 'success' | 'error',
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="Total Applications"
-          value={data.totalApplications}
-          subtext={`${data.onlineApplications} online · ${data.physicalApplications} walk-in`}
+          value={data.metrics.totalApplications}
+          subtext={`${data.metrics.onlineApplications} online · ${data.metrics.physicalApplications} walk-in`}
           icon={FileText}
           accent="rose"
         />
         <MetricCard
           title="Payment Status"
-          value={data.paidApplications}
-          subtext={`${data.pendingPayments} pending verification`}
+          value={data.metrics.paidApplications}
+          subtext={`${data.metrics.pendingPayments} pending verification`}
           icon={CreditCard}
           accent="amber"
         />
         <MetricCard
           title="Eligible & Selected"
-          value={data.eligibleApplicants}
-          subtext={`${data.selectedApplicants} offer issued / accepted`}
+          value={data.metrics.eligibleApplicants}
+          subtext={`${data.metrics.selectedApplicants} offer issued / accepted`}
           icon={UserCheck}
           accent="emerald"
         />
         <MetricCard
           title="Final Enrolled"
-          value={data.enrolledStudents}
-          subtext={`${data.rejectedApplicants} rejected applications`}
+          value={data.metrics.enrolledStudents}
+          subtext={`${data.metrics.rejectedApplicants} rejected applications`}
           icon={GraduationCap}
           accent="blue"
         />
@@ -303,7 +352,7 @@ function OverviewDashboardView({ notify }: { notify: (type: 'success' | 'error',
             <div>
               <h3 className="font-semibold text-slate-900">Document Verification Queue</h3>
               <p className="text-xs text-slate-600">
-                {data.needsReview?.documents ?? 0} applicant documents waiting for review
+                {data.pendingTasks.documents} applicant documents waiting for review
               </p>
             </div>
           </div>
@@ -323,7 +372,7 @@ function OverviewDashboardView({ notify }: { notify: (type: 'success' | 'error',
             <div>
               <h3 className="font-semibold text-slate-900">Payment Verification Queue</h3>
               <p className="text-xs text-slate-600">
-                {data.needsReview?.payments ?? 0} payment vouchers awaiting bank check
+                {data.pendingTasks.payments} payment vouchers awaiting bank check
               </p>
             </div>
           </div>
@@ -406,7 +455,7 @@ function OverviewDashboardView({ notify }: { notify: (type: 'success' | 'error',
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
                     {app.applicationNumber}
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{app.applicantName}</td>
+                  <td className="px-4 py-3 font-medium text-slate-900">{getApplicantName(app)}</td>
                   <td className="px-4 py-3">
                     <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                       {app.applicationSource}
@@ -450,8 +499,8 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
     try {
       setLoading(true);
       const filters: ApplicationFilters = {};
-      if (statusFilter !== 'ALL') filters.status = statusFilter;
-      if (sourceFilter !== 'ALL') filters.source = sourceFilter;
+      if (statusFilter !== 'ALL') filters.applicationStatus = statusFilter;
+      if (sourceFilter !== 'ALL') filters.applicationSource = sourceFilter;
       if (paymentFilter !== 'ALL') filters.paymentStatus = paymentFilter;
       if (search.trim()) filters.search = search.trim();
 
@@ -586,13 +635,13 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-slate-900">{app.applicantName}</p>
-                    <span className="block text-xs text-slate-500">{app.email}</span>
+                    <p className="font-medium text-slate-900">{getApplicantName(app)}</p>
+                    <span className="block text-xs text-slate-500">{getApplicantEmail(app)}</span>
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-slate-800">{app.programName}</p>
+                    <p className="font-medium text-slate-800">{getProgramName(app)}</p>
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{app.admissionSessionName}</td>
+                  <td className="px-4 py-3 text-xs text-slate-600">{getSessionName(app)}</td>
                   <td className="px-4 py-3">
                     <span
                       className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -909,7 +958,7 @@ function ApplicationDetailView({
                       <td className="px-3 py-2 font-mono text-slate-900">
                         {rec.obtainedMarks} / {rec.totalMarks}
                       </td>
-                      <td className="px-3 py-2 font-semibold text-rose-900">{rec.grade ?? 'N/A'}</td>
+                      <td className="px-3 py-2 font-semibold text-rose-900">{rec.percentage}%</td>
                     </tr>
                   ))}
                   {(!app.academicRecords || app.academicRecords.length === 0) && (
@@ -1688,8 +1737,8 @@ function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'erro
             {applications.map((app) => (
               <tr key={app.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 font-mono font-bold text-slate-900">{app.applicationNumber}</td>
-                <td className="px-4 py-3 font-medium text-slate-900">{app.applicantName}</td>
-                <td className="px-4 py-3 text-slate-600">{app.programName}</td>
+                <td className="px-4 py-3 font-medium text-slate-900">{getApplicantName(app)}</td>
+                <td className="px-4 py-3 text-slate-600">{getProgramName(app)}</td>
                 <td className="px-4 py-3">
                   <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900">
                     {app.paymentStatus}
@@ -1720,44 +1769,107 @@ function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'erro
 }
 
 /* =========================================================================
-   9. INQUIRIES VIEW (Reads from contact messages store)
+   9. INQUIRIES VIEW
    ========================================================================= */
-function InquiriesView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
-  const [messages, setMessages] = useState<Array<{ id: number; name?: string; email?: string; subject?: string; message?: string; submittedAt: string }>>([]);
+function InquiriesView() {
+  const [inquiries, setInquiries] = useState<AdminAdmissionInquiry[]>([]);
+  const [drafts, setDrafts] = useState<Record<number, { status: AdmissionInquiryStatus; nextFollowUpAt: string }>>({});
+  const [loading, setLoading] = useState(true);
+  const [savingId, setSavingId] = useState<number | null>(null);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadInquiries = useCallback(async () => {
+    setLoading(true);
+    setError('');
     try {
-      const saved = window.localStorage.getItem('northbridge-demo-contact-messages-v1');
-      if (saved) {
-        setMessages(JSON.parse(saved));
-      }
-    } catch {
-      notify('error', 'Unable to read public inquiries store.');
+      const rows = await getAdminAdmissionInquiries();
+      setInquiries(rows);
+      setDrafts(Object.fromEntries(rows.map((inquiry) => [
+        inquiry.id,
+        {
+          status: inquiry.status,
+          nextFollowUpAt: inquiry.nextFollowUpAt?.slice(0, 10) ?? '',
+        },
+      ])));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Unable to load admission inquiries.');
+    } finally {
+      setLoading(false);
     }
   }, []);
 
+  useEffect(() => {
+    void loadInquiries();
+  }, [loadInquiries]);
+
+  async function saveInquiry(inquiry: AdminAdmissionInquiry) {
+    const draft = drafts[inquiry.id];
+    if (!draft || draft.status === 'CONVERTED') return;
+    setSavingId(inquiry.id);
+    setError('');
+    try {
+      const updated = await updateAdminAdmissionInquiry(inquiry.id, {
+        status: draft.status,
+        nextFollowUpAt: draft.nextFollowUpAt || null,
+      });
+      setInquiries((current) => current.map((item) => item.id === updated.id ? updated : item));
+      setDrafts((current) => ({
+        ...current,
+        [updated.id]: {
+          status: updated.status,
+          nextFollowUpAt: updated.nextFollowUpAt?.slice(0, 10) ?? '',
+        },
+      }));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Unable to update admission inquiry.');
+    } finally {
+      setSavingId(null);
+    }
+  }
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="border-b border-slate-100 bg-slate-50/50 p-4">
-        <h3 className="font-bold text-slate-900">Admissions Contact Inquiries</h3>
-        <p className="text-xs text-slate-500">Messages submitted through the public website contact portal.</p>
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/50 p-4">
+        <div>
+          <h3 className="font-bold text-slate-900">Admissions Contact Inquiries</h3>
+          <p className="text-xs text-slate-500">Messages submitted through the public website contact portal.</p>
+        </div>
+        <button type="button" onClick={() => void loadInquiries()} disabled={loading} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50">
+          {loading ? 'Loading…' : 'Refresh'}
+        </button>
       </div>
+      {error && <p role="alert" className="border-b border-rose-100 bg-rose-50 px-4 py-3 text-xs text-rose-800">{error}</p>}
       <div className="divide-y divide-slate-100">
-        {messages.map((msg) => (
-          <div key={msg.id} className="p-4 hover:bg-slate-50/50">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-xs text-slate-900">{msg.name ?? 'Prospective Student'} ({msg.email})</span>
-              <span className="text-[11px] text-slate-400">{new Date(msg.submittedAt).toLocaleString()}</span>
-            </div>
-            <p className="mt-1 font-medium text-xs text-rose-900">{msg.subject ?? 'General Enquiry'}</p>
-            <p className="mt-1 text-xs text-slate-600 leading-relaxed">{msg.message}</p>
-          </div>
-        ))}
-        {messages.length === 0 && (
-          <div className="p-8 text-center text-xs text-slate-400">
-            No public inquiries received yet. Messages submitted via /contact appear here.
-          </div>
-        )}
+        {inquiries.map((inquiry) => {
+          const draft = drafts[inquiry.id] ?? { status: 'NEW' as const, nextFollowUpAt: '' };
+          return (
+            <article key={inquiry.id} className="space-y-3 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-slate-900">{inquiry.fullName} · {inquiry.email || 'No email'}</p>
+                  <p className="mt-1 text-[11px] text-slate-500">{inquiry.reference} · {new Date(inquiry.createdAt).toLocaleString()}</p>
+                  {inquiry.phone && <p className="mt-1 text-[11px] text-slate-500">{inquiry.phone}</p>}
+                </div>
+                <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-900">{inquiry.status.replace('_', ' ')}</span>
+              </div>
+              <p className="whitespace-pre-wrap text-xs leading-relaxed text-slate-700">{inquiry.notes || 'No message content.'}</p>
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="text-[11px] font-semibold text-slate-600">Status
+                  <select value={draft.status} disabled={inquiry.status === 'CONVERTED'} onChange={(event) => setDrafts((current) => ({ ...current, [inquiry.id]: { ...draft, status: event.target.value as AdmissionInquiryStatus } }))} className="mt-1 block h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs disabled:bg-slate-100">
+                    <option value="NEW">New</option><option value="CONTACTED">Contacted</option><option value="FOLLOW_UP">Follow up</option><option value="LOST">Lost</option>
+                  </select>
+                </label>
+                <label className="text-[11px] font-semibold text-slate-600">Follow-up date
+                  <input type="date" value={draft.nextFollowUpAt} onChange={(event) => setDrafts((current) => ({ ...current, [inquiry.id]: { ...draft, nextFollowUpAt: event.target.value } }))} className="mt-1 block h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs" />
+                </label>
+                <button type="button" onClick={() => void saveInquiry(inquiry)} disabled={savingId === inquiry.id || inquiry.status === 'CONVERTED'} className="h-9 rounded-lg bg-rose-900 px-3 text-xs font-semibold text-white disabled:opacity-50">
+                  {savingId === inquiry.id ? 'Saving…' : 'Save status'}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+        {!loading && inquiries.length === 0 && <p className="p-8 text-center text-xs text-slate-400">No public inquiries received yet.</p>}
       </div>
     </div>
   );
@@ -1770,7 +1882,7 @@ function OfferLettersView({ notify }: { notify: (type: 'success' | 'error', mess
   const [applications, setApplications] = useState<ApplicationRow[]>([]);
 
   useEffect(() => {
-    getAdminApplications({ status: 'ACCEPTED' }).then((res) => setApplications(res.items));
+    getAdminApplications({ applicationStatus: 'ACCEPTED' }).then((res) => setApplications(res.items));
   }, []);
 
   return (
@@ -1795,9 +1907,9 @@ function OfferLettersView({ notify }: { notify: (type: 'success' | 'error', mess
               </button>
             </div>
             <div className="mt-4 text-xs space-y-2 text-slate-700 leading-relaxed">
-              <p><strong>To:</strong> {app.applicantName} ({app.email})</p>
+              <p><strong>To:</strong> {getApplicantName(app)} ({getApplicantEmail(app)})</p>
               <p><strong>Application Reference:</strong> {app.applicationNumber}</p>
-              <p><strong>Programme:</strong> {app.programName}</p>
+              <p><strong>Programme:</strong> {getProgramName(app)}</p>
               <p>
                 We are pleased to inform you that following the review of your academic credentials and documentation,
                 the Admissions Directorate of NorthBridge University has granted you provisional admission.

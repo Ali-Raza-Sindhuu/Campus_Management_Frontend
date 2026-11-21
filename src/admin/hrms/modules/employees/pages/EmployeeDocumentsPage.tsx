@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Check,
   Download,
@@ -14,126 +15,23 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-
-type DocumentStatus = "Verified" | "Pending Review" | "Rejected";
+import {
+  getEmployeeDocuments,
+  getEmployeeRecords,
+  saveEmployeeDocuments,
+  type EmployeeDocument,
+  type EmployeeDocumentStatus,
+} from "../employeeStore";
+import { isHrmsApiEnabled } from "@/lib/dataMode";
+import { HrmsEmployeeApiDocuments } from "./HrmsEmployeeApiDocuments";
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50";
 
-type EmployeeDocument = {
-  id: string;
-  employeeId: string;
-  employeeName: string;
-  employeeCode: string;
-  department: string;
-  documentName: string;
-  category: string;
-  uploadedAt: string;
-  fileName: string;
-  fileSize: string;
-  mimeType: string;
-  status: DocumentStatus;
-  notes: string;
-  fileData?: string;
-};
-
-const initialDocuments: EmployeeDocument[] = [
-  {
-    id: "DOC-2001",
-    employeeId: "EMP-1001",
-    employeeName: "Ayesha Khan",
-    employeeCode: "EMP-1001",
-    department: "Computer Science",
-    documentName: "Appointment Letter",
-    category: "Employment",
-    uploadedAt: "2025-10-14",
-    fileName: "ayesha-appointment-letter.pdf",
-    fileSize: "420 KB",
-    mimeType: "application/pdf",
-    status: "Verified",
-    notes: "Signed appointment letter received.",
-  },
-  {
-    id: "DOC-2002",
-    employeeId: "EMP-1001",
-    employeeName: "Ayesha Khan",
-    employeeCode: "EMP-1001",
-    department: "Computer Science",
-    documentName: "CNIC Copy",
-    category: "Identity",
-    uploadedAt: "2025-10-14",
-    fileName: "ayesha-cnic.pdf",
-    fileSize: "310 KB",
-    mimeType: "application/pdf",
-    status: "Verified",
-    notes: "Identity document checked.",
-  },
-  {
-    id: "DOC-2003",
-    employeeId: "EMP-1002",
-    employeeName: "Hamza Ahmed",
-    employeeCode: "EMP-1002",
-    department: "Human Resources",
-    documentName: "Academic Transcript",
-    category: "Academic",
-    uploadedAt: "2025-10-18",
-    fileName: "hamza-transcript.pdf",
-    fileSize: "860 KB",
-    mimeType: "application/pdf",
-    status: "Pending Review",
-    notes: "",
-  },
-  {
-    id: "DOC-2004",
-    employeeId: "EMP-1003",
-    employeeName: "Fatima Noor",
-    employeeCode: "EMP-1003",
-    department: "Finance",
-    documentName: "Experience Certificate",
-    category: "Experience",
-    uploadedAt: "2025-10-20",
-    fileName: "fatima-experience.pdf",
-    fileSize: "540 KB",
-    mimeType: "application/pdf",
-    status: "Rejected",
-    notes: "Document is unclear. Please upload a readable copy.",
-  },
-  {
-    id: "DOC-2005",
-    employeeId: "EMP-1004",
-    employeeName: "Usman Tariq",
-    employeeCode: "EMP-1004",
-    department: "Information Technology",
-    documentName: "Profile Photograph",
-    category: "Identity",
-    uploadedAt: "2025-10-22",
-    fileName: "usman-profile.jpg",
-    fileSize: "190 KB",
-    mimeType: "image/jpeg",
-    status: "Pending Review",
-    notes: "",
-  },
-  {
-    id: "DOC-2006",
-    employeeId: "EMP-1005",
-    employeeName: "Zainab Malik",
-    employeeCode: "EMP-1005",
-    department: "Admissions",
-    documentName: "Degree Certificate",
-    category: "Academic",
-    uploadedAt: "2025-10-25",
-    fileName: "zainab-degree.pdf",
-    fileSize: "720 KB",
-    mimeType: "application/pdf",
-    status: "Verified",
-    notes: "Original sighted by HR.",
-  },
-];
-
 const categories = ["All Categories", "Identity", "Academic", "Employment", "Experience", "Medical", "Other"];
 const statuses = ["All Statuses", "Verified", "Pending Review", "Rejected"];
 
-const statusStyles: Record<DocumentStatus, string> = {
+const statusStyles: Record<EmployeeDocumentStatus, string> = {
   Verified: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   "Pending Review": "bg-amber-50 text-amber-700 ring-amber-600/20",
   Rejected: "bg-rose-50 text-rose-700 ring-rose-600/20",
@@ -153,8 +51,10 @@ function fileSizeLabel(size: number) {
     : `${Math.max(1, Math.round(size / 1024))} KB`;
 }
 
-export default function EmployeeDocumentsPage() {
-  const [documents, setDocuments] = useState<EmployeeDocument[]>(initialDocuments);
+function DemoEmployeeDocumentsPage() {
+  const [documents, setDocuments] = useState<EmployeeDocument[]>(() => getEmployeeDocuments());
+  const employees = useMemo(() => getEmployeeRecords(), []);
+  const [searchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [status, setStatus] = useState("All Statuses");
@@ -163,12 +63,23 @@ export default function EmployeeDocumentsPage() {
   const [previewDocument, setPreviewDocument] = useState<EmployeeDocument | null>(null);
   const [notesDocument, setNotesDocument] = useState<EmployeeDocument | null>(null);
   const [notes, setNotes] = useState("");
-  const [uploadEmployee, setUploadEmployee] = useState("EMP-1001");
+  const [uploadEmployee, setUploadEmployee] = useState(() => searchParams.get("employee") ?? employees[0]?.employeeCode ?? "");
   const [uploadCategory, setUploadCategory] = useState("Identity");
   const [uploadTitle, setUploadTitle] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadError, setUploadError] = useState("");
+  const [storageError, setStorageError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try {
+      saveEmployeeDocuments(documents);
+      setStorageError("");
+    } catch {
+      setStorageError("Document changes could not be saved to this browser. Check available storage and try again.");
+    }
+
+  }, [documents]);
 
   const filteredDocuments = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -208,7 +119,7 @@ export default function EmployeeDocumentsPage() {
     );
   };
 
-  const updateStatus = (id: string, nextStatus: DocumentStatus) => {
+  const updateStatus = (id: string, nextStatus: EmployeeDocumentStatus) => {
     setDocuments((current) =>
       current.map((document) =>
         document.id === id ? { ...document, status: nextStatus } : document,
@@ -262,25 +173,18 @@ export default function EmployeeDocumentsPage() {
       return;
     }
 
-    const employeeMap: Record<string, { name: string; department: string }> = {
-      "EMP-1001": { name: "Ayesha Khan", department: "Computer Science" },
-      "EMP-1002": { name: "Hamza Ahmed", department: "Human Resources" },
-      "EMP-1003": { name: "Fatima Noor", department: "Finance" },
-      "EMP-1004": { name: "Usman Tariq", department: "Information Technology" },
-      "EMP-1005": { name: "Zainab Malik", department: "Admissions" },
-    };
-
-    const employee = employeeMap[uploadEmployee] || {
-      name: "New Employee",
-      department: "Unassigned",
-    };
+    const employee = employees.find((item) => item.employeeCode === uploadEmployee);
+    if (!employee) {
+      setUploadError("Select an employee before uploading a document.");
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = () => {
       const newDocument: EmployeeDocument = {
         id: `DOC-${Date.now()}`,
         employeeId: uploadEmployee,
-        employeeName: employee.name,
+        employeeName: `${employee.firstName} ${employee.lastName}`.trim(),
         employeeCode: uploadEmployee,
         department: employee.department,
         documentName: uploadTitle.trim(),
@@ -298,7 +202,7 @@ export default function EmployeeDocumentsPage() {
       setUploadOpen(false);
       setUploadTitle("");
       setUploadFile(null);
-      setUploadEmployee("EMP-1001");
+      setUploadEmployee(employees[0]?.employeeCode ?? "");
       setUploadCategory("Identity");
       if (fileInputRef.current) fileInputRef.current.value = "";
     };
@@ -407,6 +311,7 @@ export default function EmployeeDocumentsPage() {
           <p className="mt-1 text-xs text-rose-600">Requires replacement</p>
         </div>
       </section>
+      {storageError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{storageError}</p>}
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="space-y-4 border-b border-slate-100 p-4 sm:p-5">
@@ -601,11 +506,7 @@ export default function EmployeeDocumentsPage() {
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-slate-700">Employee</span>
                 <select value={uploadEmployee} onChange={(event) => setUploadEmployee(event.target.value)} className={inputClass}>
-                  <option value="EMP-1001">Ayesha Khan · EMP-1001</option>
-                  <option value="EMP-1002">Hamza Ahmed · EMP-1002</option>
-                  <option value="EMP-1003">Fatima Noor · EMP-1003</option>
-                  <option value="EMP-1004">Usman Tariq · EMP-1004</option>
-                  <option value="EMP-1005">Zainab Malik · EMP-1005</option>
+                  {employees.map((employee) => <option key={employee.id} value={employee.employeeCode}>{employee.firstName} {employee.lastName} · {employee.employeeCode}</option>)}
                 </select>
               </label>
               <label className="block">
@@ -688,4 +589,8 @@ export default function EmployeeDocumentsPage() {
       )}
     </main>
   );
+}
+
+export default function EmployeeDocumentsPage() {
+  return isHrmsApiEnabled ? <HrmsEmployeeApiDocuments /> : <DemoEmployeeDocumentsPage />;
 }

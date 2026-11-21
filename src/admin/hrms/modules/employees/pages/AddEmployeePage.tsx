@@ -10,6 +10,9 @@ import {
   UploadCloud,
   UserRound,
 } from "lucide-react";
+import { getEmployeeDocuments, saveEmployeeDocuments, saveEmployeeRecord, type EmployeeStatus } from "../employeeStore";
+import { isHrmsApiEnabled } from "@/lib/dataMode";
+import { HrmsEmployeeApiForm } from "./HrmsEmployeeApiForm";
 
 type FormValues = {
   firstName: string;
@@ -33,7 +36,7 @@ type FormValues = {
   joiningDate: string;
   workLocation: string;
   manager: string;
-  status: string;
+  status: EmployeeStatus;
   basicSalary: string;
 };
 
@@ -134,7 +137,7 @@ function Section({
   );
 }
 
-export default function AddEmployeePage() {
+function DemoAddEmployeePage() {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState<FormValues>(initialValues);
@@ -142,7 +145,7 @@ export default function AddEmployeePage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
 
-  const updateField = (field: keyof FormValues, value: string) => {
+  const updateField = <K extends keyof FormValues>(field: K, value: FormValues[K]) => {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: "" }));
     setSaved(false);
@@ -219,13 +222,29 @@ export default function AddEmployeePage() {
 
     const employee = {
       ...values,
+      id: values.employeeCode,
       fullName: `${values.firstName} ${values.lastName}`.trim(),
-      documents: documents.map(({ name, size }) => ({ name, size })),
       createdAt: new Date().toISOString(),
     };
-
-    const existing = JSON.parse(localStorage.getItem("hrms-demo-employees") || "[]");
-    localStorage.setItem("hrms-demo-employees", JSON.stringify([...existing, employee]));
+    saveEmployeeRecord(employee);
+    if (documents.length) {
+      const savedDocuments = documents.map((document) => ({
+        id: document.id,
+        employeeId: employee.id,
+        employeeName: employee.fullName,
+        employeeCode: employee.employeeCode,
+        department: employee.department,
+        documentName: document.name,
+        category: "Employment",
+        uploadedAt: new Date().toISOString().slice(0, 10),
+        fileName: document.name,
+        fileSize: document.size,
+        mimeType: document.file.type,
+        status: "Pending Review" as const,
+        notes: "",
+      }));
+      saveEmployeeDocuments([...getEmployeeDocuments(), ...savedDocuments]);
+    }
     setSaved(true);
   };
 
@@ -237,13 +256,29 @@ export default function AddEmployeePage() {
 
     const employee = {
       ...values,
+      id: values.employeeCode,
       fullName: `${values.firstName} ${values.lastName}`.trim(),
-      documents: documents.map(({ name, size }) => ({ name, size })),
       createdAt: new Date().toISOString(),
     };
-
-    const existing = JSON.parse(localStorage.getItem("hrms-demo-employees") || "[]");
-    localStorage.setItem("hrms-demo-employees", JSON.stringify([...existing, employee]));
+    saveEmployeeRecord(employee);
+    if (documents.length) {
+      const savedDocuments = documents.map((document) => ({
+        id: document.id,
+        employeeId: employee.id,
+        employeeName: employee.fullName,
+        employeeCode: employee.employeeCode,
+        department: employee.department,
+        documentName: document.name,
+        category: "Employment" as const,
+        uploadedAt: new Date().toISOString().slice(0, 10),
+        fileName: document.name,
+        fileSize: document.size,
+        mimeType: document.file.type,
+        status: "Pending Review" as const,
+        notes: "",
+      }));
+      saveEmployeeDocuments([...getEmployeeDocuments(), ...savedDocuments]);
+    }
     navigate("/admin/hrms/employees/employee-directory");
   };
 
@@ -502,4 +537,8 @@ export default function AddEmployeePage() {
       </form>
     </main>
   );
+}
+
+export default function AddEmployeePage() {
+  return isHrmsApiEnabled ? <HrmsEmployeeApiForm /> : <DemoAddEmployeePage />;
 }

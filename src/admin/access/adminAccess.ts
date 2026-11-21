@@ -56,6 +56,16 @@ export const ADMIN_ROLES: Array<{ id: AdminRole; label: string; description: str
 const STORAGE_KEY = 'northbridge-admin-access-matrix-v1';
 const ACTIVE_ROLE_KEY = 'northbridge-admin-active-role-v1';
 const AUDIT_LOG_KEY = 'northbridge-admin-access-audit-v1';
+const serverPermissionCache = new Map<AdminRole, Record<string, PagePermissions>>();
+let serverUserPermissions: Record<string, PagePermissions> | null = null;
+
+export function setServerRolePermissions(role: AdminRole, permissions: Record<string, PagePermissions>): void {
+  serverPermissionCache.set(role, permissions);
+}
+
+export function setServerUserPermissions(permissions: Record<string, PagePermissions> | null): void {
+  serverUserPermissions = permissions;
+}
 
 export interface AccessAuditEvent {
   id: string; actor: string; role: string; action: string; module: string; target: string; timestamp: string; result: 'Success' | 'Failed'; details?: string;
@@ -110,7 +120,7 @@ function moduleForPath(path: string): string {
 const extraPages: AdminPageDescriptor[] = [
   { id: 'access-control-pages', label: 'Access Control Pages', path: '/admin/access-control/pages', module: 'System', section: 'SECURITY & GOVERNANCE' },
   { id: 'access-control-audit-log', label: 'Access Control Audit Log', path: '/admin/access-control/audit-log', module: 'System', section: 'SECURITY & GOVERNANCE' },
-  { id: 'access-control-users', label: 'Users & Role Assignment', path: '/admin/access-control/users', module: 'System', section: 'SECURITY & GOVERNANCE' },
+  { id: 'access-control-users', label: 'Users & Group Assignment', path: '/admin/access-control/users', module: 'System', section: 'SECURITY & GOVERNANCE' },
   { id: 'campus-dashboard', label: 'Academic Management Dashboard', path: '/admin/campus-erp', module: 'Academic Management', section: 'CAMPUS ERP' },
   { id: 'campus-institution-profile', label: 'Institution Profile', path: '/admin/campus-erp/setup-institution', module: 'Academic Management', section: 'INSTITUTIONAL SETUP' },
   { id: 'campus-faculties-departments', label: 'Faculties & Departments', path: '/admin/campus-erp/setup-org', module: 'Academic Management', section: 'INSTITUTIONAL SETUP' },
@@ -123,9 +133,6 @@ const extraPages: AdminPageDescriptor[] = [
   { id: 'campus-curriculum-calendar', label: 'Curriculum & Academic Calendar', path: '/admin/campus-erp/setup-acad', module: 'Academic Management', section: 'ACADEMICS' },
   { id: 'campus-grading-policies', label: 'Grading & Academic Policies', path: '/admin/campus-erp/setup-grading', module: 'Academic Management', section: 'ACADEMICS' },
   { id: 'campus-timetable-scheduling', label: 'Timetable & Scheduling', path: '/admin/campus-erp/setup-timetable', module: 'Academic Management', section: 'ACADEMICS' },
-  { id: 'campus-admission-management', label: 'Admission Management', path: '/admin/campus-erp/adm-workflow', module: 'Academic Management', section: 'ADMISSIONS' },
-  { id: 'campus-walk-in-desk', label: 'Legacy Walk-in Desk', path: '/admin/campus-erp/adm-desk', module: 'Academic Management', section: 'ADMISSIONS' },
-  { id: 'campus-student-lifecycle', label: 'Student Lifecycle', path: '/admin/campus-erp/stu', module: 'Academic Management', section: 'STUDENT LIFECYCLE' },
 ];
 
 const basePages = sidebarCatalog.flatMap((section) =>
@@ -134,7 +141,7 @@ const basePages = sidebarCatalog.flatMap((section) =>
 const sisPages: AdminPageDescriptor[] = [
   { id: 'sis-dashboard', label: 'SIS Dashboard', path: '/admin/sis', module: 'SIS', section: 'SIS' },
   { id: 'sis-student-records', label: 'Student Records', path: '/admin/sis/student-records', module: 'SIS', section: 'SIS' },
-  { id: 'sis-enrollment', label: 'Enrollment & Registration', path: '/admin/sis/enrollment', module: 'SIS', section: 'SIS' },
+  { id: 'sis-enrollment', label: 'Course Registration', path: '/admin/sis/enrollment', module: 'SIS', section: 'SIS' },
   { id: 'sis-academic-records', label: 'Academic Records', path: '/admin/sis/academic-records', module: 'SIS', section: 'SIS' },
   { id: 'sis-progression', label: 'Student Progression', path: '/admin/sis/student-progression', module: 'SIS', section: 'SIS' },
   { id: 'sis-attendance', label: 'Student Attendance', path: '/admin/sis/attendance', module: 'SIS', section: 'SIS' },
@@ -227,20 +234,7 @@ const hrmsPages: AdminPageDescriptor[] = [
   { id: 'hrms-reports-settings-workflow-settings-page', label: 'Workflow Settings', path: '/admin/hrms/reports-settings/workflow-settings', module: 'HRMS', section: 'HRMS' }
 ];
 
-const admissionPages: AdminPageDescriptor[] = [
-  { id: 'admission-overview', label: 'Admissions Overview', path: '/admin/admission', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-applications', label: 'Applications Queue', path: '/admin/admission/applications', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-manual', label: 'Manual Applications', path: '/admin/admission/manual-applications', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-sessions', label: 'Sessions & Configuration', path: '/admin/admission/sessions', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-offers', label: 'Admission Offers', path: '/admin/admission/offers', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-enrollments', label: 'Student Enrollments', path: '/admin/admission/enrollments', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-payments', label: 'Payment Verification', path: '/admin/admission/payments', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-inquiries', label: 'Admissions Inquiries', path: '/admin/admission/inquiries', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-letters', label: 'Offer Letters', path: '/admin/admission/letters', module: 'Admissions', section: 'ADMISSIONS' },
-  { id: 'admission-settings', label: 'Settings & Bank Accounts', path: '/admin/admission/settings', module: 'Admissions', section: 'ADMISSIONS' },
-];
-
-export const ADMIN_PAGE_REGISTRY: AdminPageDescriptor[] = [...basePages, ...extraPages, ...hrmsPages, ...sisPages, ...admissionPages]
+export const ADMIN_PAGE_REGISTRY: AdminPageDescriptor[] = [...basePages, ...extraPages, ...hrmsPages, ...sisPages]
   .filter((page, index, all) => all.findIndex((candidate) => candidate.path === page.path) === index)
   .sort((a, b) => a.module.localeCompare(b.module) || a.label.localeCompare(b.label));
 
@@ -324,6 +318,20 @@ function readMatrix(): StoredMatrix {
 }
 
 export function getRolePermissions(role: AdminRole): Record<string, PagePermissions> {
+  const userPermissions = serverUserPermissions;
+  if (userPermissions) {
+    return Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => [
+      page.path,
+      { ...noAccess(), ...userPermissions[page.path] },
+    ]));
+  }
+  const serverPermissions = serverPermissionCache.get(role);
+  if (serverPermissions) {
+    return Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => [
+      page.path,
+      { ...noAccess(), ...serverPermissions[page.path] },
+    ]));
+  }
   const saved = readMatrix()[role] ?? {};
   return Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => {
     const defaults = defaultPermission(role, page);

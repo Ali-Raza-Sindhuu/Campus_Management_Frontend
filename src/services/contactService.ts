@@ -1,28 +1,23 @@
+import { apiDataClient } from '@/services/apiClient';
+import { endpoints } from '@/services/endpoints';
+
+interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+
 export interface ContactMessageDraft {
-  name?: string;
-  email?: string;
-  subject?: string;
-  message?: string;
-  [key: string]: unknown;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
 }
 
-const STORAGE_KEY = 'northbridge-demo-contact-messages-v1';
-
-export class ContactUnavailableError extends Error {
-  constructor() {
-    super('The contact message could not be saved in this browser.');
-    this.name = 'ContactUnavailableError';
-  }
-}
-
-export async function submitContactMessage(input: ContactMessageDraft = {}): Promise<void> {
-  if (typeof window === 'undefined') return;
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    const messages = saved ? JSON.parse(saved) as Array<ContactMessageDraft & { id: number; submittedAt: string }> : [];
-    messages.unshift({ ...input, id: Date.now(), submittedAt: new Date().toISOString() });
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-  } catch {
-    throw new ContactUnavailableError();
-  }
+export async function submitContactMessage(input: ContactMessageDraft): Promise<void> {
+  const response = await apiDataClient.post<ApiResponse<{ id: number; reference: string; status: string }>>(
+    endpoints.public.admissionInquiries,
+    input,
+  );
+  if (!response.data.success) throw new Error(response.data.message || 'Unable to submit your inquiry.');
 }

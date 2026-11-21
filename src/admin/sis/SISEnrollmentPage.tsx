@@ -85,7 +85,7 @@ export function SISEnrollmentPage() {
 
   return <div className="space-y-6">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Student Information System</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Enrollment & Registration</h1><p className="mt-1 max-w-3xl text-sm text-slate-500">Manage course offerings, student registrations, prerequisites, section capacity and add/drop actions.</p></div>
+      <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Student Information System</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Course Registration</h1><p className="mt-1 max-w-3xl text-sm text-slate-500">Manage course offerings, student registrations, prerequisites, section capacity and add/drop actions.</p></div>
       <button onClick={() => { setShowOfferingForm(true); setError(""); }} disabled={!canCreate} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"><Plus className="size-4"/> Create course section</button>
     </div>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

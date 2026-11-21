@@ -8,9 +8,8 @@ const Card = ({ i, dark, className = "", children }: { i: number; dark?: boolean
   <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
     className={`rounded-3xl p-5 shadow-sm ring-1 ring-ink/5 ${dark ? "bg-ink text-white" : "bg-white"} ${className}`}>{children}</motion.div>
 );
-const tip = { contentStyle: { background: "#0f172a", border: "1px solid #334155", borderRadius: 12, color: "#fff", fontSize: 12 }, labelStyle: { color: "#fff" }, itemStyle: { color: "#fff" }, cursor: { stroke: "#881337", strokeOpacity: 0.3 } };
-const axis = { tick: { fill: "#64748b", fontSize: 12 }, axisLine: false, tickLine: false } as const;
-const SERIES = { Week: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d, i) => ({ d, v: [4, 7, 5, 9, 6, 11][i] })), Month: ["W1", "W2", "W3", "W4"].map((d, i) => ({ d, v: [28, 41, 35, 52][i] })) };
+const tip = { contentStyle: { background: "var(--color-surface)", border: "1px solid var(--color-line)", borderRadius: 12, color: "var(--color-ink)", fontSize: 12 }, labelStyle: { color: "var(--color-ink)" }, itemStyle: { color: "var(--color-ink)" }, cursor: { stroke: "var(--color-primary)", strokeOpacity: 0.3 } };
+const axis = { tick: { fill: "var(--color-ink-muted)", fontSize: 12 }, axisLine: false, tickLine: false } as const;
 
 export default function Dashboard() {
   const st = useAppSelector((s) => s);
@@ -18,16 +17,42 @@ export default function Dashboard() {
   const { programs } = st.erp, list = st.admissions.list, sis = st.sis;
   const admitted = list.filter((a) => a.status === "Admitted");
   const sectioned = admitted.filter((a) => sis.section[a.id]).length;
+  const applicationsByDay = list.reduce<Record<string, number>>((groups, application) => {
+    const key = application.date.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || Number.isNaN(new Date(`${key}T00:00:00`).getTime())) return groups;
+    groups[key] = (groups[key] ?? 0) + 1;
+    return groups;
+  }, {});
+  const latestApplicationDate = Object.keys(applicationsByDay).sort().slice(-1)[0];
+  const applicationTrendWeek = latestApplicationDate
+    ? Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(`${latestApplicationDate}T00:00:00`);
+      date.setDate(date.getDate() - (6 - index));
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      return { d: date.toLocaleDateString("en", { month: "short", day: "numeric" }), v: applicationsByDay[key] ?? 0 };
+    })
+    : [];
+  const applicationsByMonth = list.reduce<Record<string, { d: string; v: number }>>((groups, application) => {
+    const key = application.date.slice(0, 7);
+    const date = new Date(`${key}-01T00:00:00`);
+    if (!/^\d{4}-\d{2}$/.test(key) || Number.isNaN(date.getTime())) return groups;
+    const current = groups[key] ?? { d: date.toLocaleDateString("en", { month: "short", year: "2-digit" }), v: 0 };
+    current.v += 1;
+    groups[key] = current;
+    return groups;
+  }, {});
+  const applicationTrendMonth = Object.entries(applicationsByMonth).sort(([a], [b]) => a.localeCompare(b)).map(([, value]) => value);
+  const applicationChartData = range === "Week" ? applicationTrendWeek : applicationTrendMonth;
+  const progress = [
+    { l: "Admitted students assigned to sections", v: admitted.length ? (sectioned / admitted.length) * 100 : 0 },
+    { l: "Programmes with credit structures", v: programs.length ? (programs.filter((program) => program.credits > 0).length / programs.length) * 100 : 0 },
+    { l: "Applications with a decision", v: list.length ? (list.filter((application) => application.status !== "Applied").length / list.length) * 100 : 0 },
+  ];
   const kpis = [
     { label: "Degree programmes", value: String(programs.length), delta: "Configured programmes", icon: Layers, tone: "bg-rose-50 text-primary border-rose-100" },
     { label: "Enrolled students", value: String(admitted.length), delta: `${list.length} applicants`, icon: GraduationCap, tone: "bg-amber-50 text-amber-800 border-amber-100" },
     { label: "Course catalogue", value: String(st.erp.courses.length), delta: "Academic course records", icon: BookOpen, tone: "bg-blue-50 text-blue-700 border-blue-100" },
     { label: "Students in sections", value: String(sectioned), delta: "Section assignments", icon: Users, tone: "bg-slate-100 text-slate-800 border-slate-200" },
-  ];
-  const goals = [
-    { l: "Admissions target (120)", v: Math.min(100, (admitted.length / 120) * 100) },
-    { l: "Students placed in sections", v: admitted.length ? (sectioned / admitted.length) * 100 : 0 },
-    { l: "Programs configured", v: Math.min(100, (programs.length / 10) * 100) },
   ];
   const bars = programs.map((p) => ({ p: p.code, v: p.credits }));
 
@@ -56,7 +81,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-slate-900">Applications Received</h3>
-              <p className="text-xs text-slate-400">Trend across active admission cycles</p>
+              <p className="text-xs text-slate-400">Applications grouped from the current workspace records</p>
             </div>
             <div className="flex rounded-xl bg-slate-100 p-1">
               {(["Week", "Month"] as const).map((r) => (
@@ -70,29 +95,29 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
-          <div className="mt-5 h-64">
+          {applicationChartData.length ? <div className="mt-5 h-64">
             <ResponsiveContainer>
-              <AreaChart data={SERIES[range]}>
+              <AreaChart data={applicationChartData}>
                 <defs>
                   <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#881337" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#881337" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="#f1f5f9" />
+                <CartesianGrid vertical={false} stroke="var(--color-line)" />
                 <XAxis dataKey="d" {...axis} />
                 <YAxis {...axis} width={28} />
                 <Tooltip {...tip} />
-                <Area type="monotone" dataKey="v" name="Applications" stroke="#881337" strokeWidth={2.5} fill="url(#g)" />
+                <Area type="monotone" dataKey="v" name="Applications" stroke="var(--color-primary)" strokeWidth={2.5} fill="url(#g)" />
               </AreaChart>
             </ResponsiveContainer>
-          </div>
+          </div> : <p className="py-16 text-center text-sm text-slate-500">Application records will appear here when available.</p>}
         </Card>
         <Card i={5} className="border border-slate-200/80 bg-white">
           <h3 className="font-bold text-slate-900">Academic Target Progress</h3>
           <p className="text-xs text-slate-400">Institutional milestones for current session</p>
           <div className="mt-5 space-y-4">
-            {goals.map((g) => (
+            {progress.map((g) => (
               <div key={g.l}>
                 <div className="mb-1.5 flex justify-between text-xs font-semibold text-slate-700">
                   <span>{g.l}</span>
@@ -133,11 +158,11 @@ export default function Dashboard() {
           <div className="mt-5 h-56">
             <ResponsiveContainer>
               <BarChart data={bars}>
-                <CartesianGrid vertical={false} stroke="#f1f5f9" />
+                <CartesianGrid vertical={false} stroke="var(--color-line)" />
                 <XAxis dataKey="p" {...axis} />
                 <YAxis {...axis} width={40} />
-                <Tooltip {...tip} cursor={{ fill: "#fdf2f4" }} formatter={(v) => `${Number(v)} credits`} />
-                <Bar dataKey="v" name="Credits" fill="#881337" radius={[8, 8, 0, 0]} />
+                <Tooltip {...tip} cursor={{ fill: "var(--color-primary-soft)" }} formatter={(v) => `${Number(v)} credits`} />
+                <Bar dataKey="v" name="Credits" fill="var(--color-primary)" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

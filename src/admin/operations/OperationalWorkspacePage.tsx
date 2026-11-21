@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { canPerformAdminAction } from "@/admin/access/adminAccess";
-import { ArrowLeft, ArrowUpRight, BedDouble, BookOpen, Building2, Bus, CheckCircle2, DoorOpen, Library, Plus, Search, ShieldCheck, Trash2, Users, Wrench, X } from "lucide-react";
+import { ArrowLeft, BedDouble, Building2, Bus, CheckCircle2, Library, Plus, Search, Trash2, Users, Wrench, X } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type WorkspaceKey = "administration" | "library" | "hostel" | "transport";
 type RecordItem = { id: string; name: string; reference: string; location: string; detail: string; status: string };
@@ -96,6 +97,18 @@ export function OperationalWorkspacePage({ workspace }: { workspace: WorkspaceKe
   const filtered = useMemo(() => currentRecords.filter((item) => `${item.name} ${item.reference} ${item.location} ${item.detail} ${item.status}`.toLowerCase().includes(search.toLowerCase())), [currentRecords, search]);
   const total = definition.modules.reduce((sum, item) => sum + (records[item.slug]?.length ?? 0), 0);
   const openItems = currentRecords.filter((item) => ["Open", "Pending", "In Progress", "Maintenance"].includes(item.status)).length;
+  const moduleData = definition.modules.map((item) => {
+    const moduleRecords = records[item.slug] ?? [];
+    return {
+      area: item.title,
+      records: moduleRecords.length,
+      open: moduleRecords.filter((record) => ["Open", "Pending", "In Progress", "Maintenance"].includes(record.status)).length,
+    };
+  });
+  const statusData = Object.entries(currentRecords.reduce<Record<string, number>>((counts, item) => {
+    counts[item.status] = (counts[item.status] ?? 0) + 1;
+    return counts;
+  }, {})).map(([status, count]) => ({ status, count }));
   const saveRecord = () => {
     if (!activeModule || !name.trim()) return;
     const next: RecordItem = { id: `${workspace}-${Date.now()}`, name: name.trim(), reference: `${workspace.slice(0,3).toUpperCase()}-${Date.now().toString().slice(-5)}`, location: location.trim() || "Not assigned", detail: detail.trim() || "New record", status: "Active" };
@@ -110,19 +123,57 @@ export function OperationalWorkspacePage({ workspace }: { workspace: WorkspaceKe
 
   return <div className="space-y-6">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">{definition.subtitle}</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{activeModule?.title ?? definition.title}</h1><p className="mt-1 max-w-3xl text-sm text-slate-500">{activeModule?.description ?? definition.description}</p></div>
+      <div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><Icon className="size-4" />{definition.subtitle}</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">{activeModule?.title ?? definition.title}</h1><p className="mt-1 max-w-3xl text-sm text-slate-500">{activeModule?.description ?? definition.description}</p></div>
       <Link to="/admin" className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"><ArrowLeft className="size-3.5"/> Application workspace</Link>
     </div>
     {!activeModule ? <>
-      <div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Managed records</p><p className="mt-2 text-2xl font-bold text-slate-900">{total}</p></div><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Modules</p><p className="mt-2 text-2xl font-bold text-slate-900">{definition.modules.length}</p></div><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Open items</p><p className="mt-2 text-2xl font-bold text-amber-700">{openItems}</p></div></div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{definition.modules.map((item) => <Link key={item.slug} to={`/admin/${workspace}/${item.slug}`} className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"><div className="flex items-start justify-between"><span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><Icon className="size-5"/></span><ArrowUpRight className="size-4 text-slate-300 group-hover:text-emerald-700"/></div><h2 className="mt-4 text-sm font-bold text-slate-900">{item.title}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{item.description}</p><p className="mt-4 text-xs font-semibold text-emerald-700">{(records[item.slug] ?? []).length} records · Open module</p></Link>)}</div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Managed records</p><p className="mt-2 text-2xl font-bold text-slate-900">{total}</p></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Areas with records</p><p className="mt-2 text-2xl font-bold text-slate-900">{moduleData.filter((item) => item.records > 0).length}</p></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Open items</p><p className="mt-2 text-2xl font-bold text-slate-900">{openItems}</p></div>
+      </div>
+      <div className="grid gap-5 xl:grid-cols-2">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <h2 className="text-sm font-bold text-slate-900">Records by functional area</h2>
+          <p className="mt-1 text-xs text-slate-500">Counts from the current browser workspace</p>
+          <div className="mt-4 h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={moduleData} margin={{ top: 6, right: 12, bottom: 0, left: 8 }}>
+                <CartesianGrid vertical={false} stroke="var(--color-line)" />
+                <XAxis dataKey="area" tick={{ fill: "var(--color-ink-muted)", fontSize: 10 }} axisLine={false} tickLine={false} interval={0} angle={-18} textAnchor="end" height={55} />
+                <YAxis allowDecimals={false} tick={{ fill: "var(--color-ink-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ backgroundColor: "var(--color-surface)", border: "1px solid var(--color-line)", borderRadius: 10, color: "var(--color-ink)", fontSize: 12 }} />
+                <Legend />
+                <Bar dataKey="records" name="Records" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="open" name="Open items" fill="var(--color-ink-subtle)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <h2 className="text-sm font-bold text-slate-900">Record status distribution</h2>
+          <p className="mt-1 text-xs text-slate-500">Status totals across this workspace</p>
+          {statusData.length ? <div className="mt-4 h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={statusData} margin={{ top: 6, right: 12, bottom: 0, left: -12 }}>
+                <CartesianGrid vertical={false} stroke="var(--color-line)" />
+                <XAxis dataKey="status" tick={{ fill: "var(--color-ink-muted)", fontSize: 10 }} axisLine={false} tickLine={false} interval={0} angle={-18} textAnchor="end" height={55} />
+                <YAxis allowDecimals={false} tick={{ fill: "var(--color-ink-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ backgroundColor: "var(--color-surface)", border: "1px solid var(--color-line)", borderRadius: 10, color: "var(--color-ink)", fontSize: 12 }} />
+                <Bar dataKey="count" name="Records" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div> : <p className="py-16 text-center text-sm text-slate-500">No records are available in this workspace.</p>}
+        </section>
+      </div>
+      <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">These operational records are browser-backed demo data; backend synchronization is not connected yet.</p>
     </> : <>
-      <div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Records</p><p className="mt-2 text-2xl font-bold text-slate-900">{currentRecords.length}</p></div><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Open / pending</p><p className="mt-2 text-2xl font-bold text-amber-700">{openItems}</p></div><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Workspace modules</p><p className="mt-2 text-2xl font-bold text-slate-900">{definition.modules.length}</p></div></div>
+      <div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Records</p><p className="mt-2 text-2xl font-bold text-slate-900">{currentRecords.length}</p></div><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Open / pending</p><p className="mt-2 text-2xl font-bold text-slate-900">{openItems}</p></div><div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">Distinct statuses</p><p className="mt-2 text-2xl font-bold text-slate-900">{statusData.length}</p></div></div>
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-sm font-bold text-slate-900">{activeModule.title} register</h2><p className="mt-1 text-xs text-slate-400">Demo data · saved in this browser</p></div><div className="flex flex-col gap-2 sm:flex-row"><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search records..." className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-xs outline-none focus:border-emerald-500 sm:w-60"/></div>{canCreate && <button onClick={() => setShowForm(true)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"><Plus className="size-3.5"/> Add record</button>}</div></div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-sm font-bold text-slate-900">{activeModule.title} register</h2><p className="mt-1 text-xs text-slate-400">Browser-backed demo data</p></div><div className="flex flex-col gap-2 sm:flex-row"><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search records..." className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-xs outline-none focus:border-primary sm:w-60"/></div>{canCreate && <button onClick={() => setShowForm(true)} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover"><Plus className="size-3.5"/> Add record</button>}</div></div>
         <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[700px] text-left"><thead><tr className="border-b border-slate-100 text-[10px] uppercase tracking-wide text-slate-400"><th className="py-3 pr-3">Name</th><th className="py-3 pr-3">Reference</th><th className="py-3 pr-3">Location / Assignment</th><th className="py-3 pr-3">Details</th><th className="py-3 pr-3">Status</th><th className="py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{filtered.map((item) => <tr key={item.id}><td className="py-3 pr-3 text-xs font-semibold text-slate-800">{item.name}</td><td className="py-3 pr-3 font-mono text-[10px] text-slate-500">{item.reference}</td><td className="py-3 pr-3 text-xs text-slate-500">{item.location}</td><td className="py-3 pr-3 text-xs text-slate-500">{item.detail}</td><td className="py-3 pr-3"><span className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${["Active","Available","Returned","Resolved","Completed","Paid"].includes(item.status) ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{item.status}</span></td><td className="py-3 text-right"><div className="inline-flex gap-1">{canEdit && <button onClick={() => updateStatus(item)} title="Toggle active status" className="rounded-lg p-2 text-emerald-700 hover:bg-emerald-50"><CheckCircle2 className="size-4"/></button>}{canDelete && <button onClick={() => deleteRecord(item.id)} title="Delete demo record" className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"><Trash2 className="size-4"/></button>}</div></td></tr>)}{filtered.length === 0 && <tr><td colSpan={6} className="py-10 text-center text-xs text-slate-400">No matching records found.</td></tr>}</tbody></table></div>
       </div>
     </>}
-    {showForm && activeModule && <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/40 p-4"><div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"><div className="flex items-center justify-between"><div><h2 className="text-base font-semibold text-slate-900">Add {activeModule.title} record</h2><p className="mt-1 text-xs text-slate-500">This demo record is saved in the current browser.</p></div><button onClick={() => setShowForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X className="size-4"/></button></div><div className="mt-5 space-y-3"><label className="block text-xs font-medium text-slate-700">Name<input value={name} onChange={(event) => setName(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="Enter a name"/></label><label className="block text-xs font-medium text-slate-700">Location / assignment<input value={location} onChange={(event) => setLocation(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="Enter location"/></label><label className="block text-xs font-medium text-slate-700">Details<input value={detail} onChange={(event) => setDetail(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="Enter details"/></label><div className="flex justify-end gap-2 pt-2"><button onClick={() => setShowForm(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600">Cancel</button><button onClick={saveRecord} disabled={!name.trim()} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">Save record</button></div></div></div></div>}
+    {showForm && activeModule && <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/40 p-4"><div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"><div className="flex items-center justify-between"><div><h2 className="text-base font-semibold text-slate-900">Add {activeModule.title} record</h2><p className="mt-1 text-xs text-slate-500">This demo record is saved in the current browser.</p></div><button onClick={() => setShowForm(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X className="size-4"/></button></div><div className="mt-5 space-y-3"><label className="block text-xs font-medium text-slate-700">Name<input value={name} onChange={(event) => setName(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="Enter a name"/></label><label className="block text-xs font-medium text-slate-700">Location / assignment<input value={location} onChange={(event) => setLocation(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="Enter location"/></label><label className="block text-xs font-medium text-slate-700">Details<input value={detail} onChange={(event) => setDetail(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm" placeholder="Enter details"/></label><div className="flex justify-end gap-2 pt-2"><button onClick={() => setShowForm(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600">Cancel</button><button onClick={saveRecord} disabled={!name.trim()} className="rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">Save record</button></div></div></div></div>}
   </div>;
 }

@@ -1,29 +1,9 @@
 import { Link } from "react-router-dom";
-import { ArrowDownRight, ArrowUpRight, BadgeCheck, Banknote, BookOpen, BriefcaseBusiness, BarChart3, CircleAlert, ClipboardList, CreditCard, FileText, Landmark, Receipt, Wallet } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CircleAlert, CreditCard, Wallet } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAppSelector } from "@/apps/campus-erp/store";
-import { canAccessAdminPath } from "@/admin/access/adminAccess";
 
 const money = (amount: number) => new Intl.NumberFormat("en-PK", { style: "currency", currency: "PKR", maximumFractionDigits: 0 }).format(amount);
-
-const areas = [
-  { title: "Fee Management", description: "Fee categories, program structures and installment policies.", path: "fees", icon: Receipt, group: "Revenue" },
-  { title: "Billing & Vouchers", description: "Generate student bills and manage voucher lifecycles.", path: "billing", icon: FileText, group: "Revenue" },
-  { title: "Payments & Receipts", description: "Manually verify payments and issue receipts.", path: "payments", icon: CreditCard, group: "Revenue" },
-  { title: "Student Accounts", description: "Student ledgers, balances and account history.", path: "student-accounts", icon: Wallet, group: "Revenue" },
-  { title: "Scholarships & Concessions", description: "Manage financial aid, waivers and approved awards.", path: "scholarships", icon: BadgeCheck, group: "Revenue" },
-  { title: "Receivables", description: "Outstanding balances, overdue accounts and follow-ups.", path: "receivables", icon: Banknote, group: "Revenue" },
-  { title: "Expenses & Procurement", description: "Department requests, vendor invoices and approvals.", path: "expenses", icon: ClipboardList, group: "Expenditure" },
-  { title: "Vendor Management", description: "Maintain university supplier records.", path: "vendors", icon: BriefcaseBusiness, group: "Expenditure" },
-  { title: "Payroll Disbursement", description: "Review approved HRMS batches and record salary payments.", path: "payroll", icon: Banknote, group: "Expenditure" },
-  { title: "Chart of Accounts", description: "Manage account codes and financial classifications.", path: "chart-of-accounts", icon: BookOpen, group: "Accounting" },
-  { title: "General Ledger", description: "Review posted financial activity by account.", path: "general-ledger", icon: Landmark, group: "Accounting" },
-  { title: "Journal Entries", description: "Review automatically generated and adjustment entries.", path: "journal-entries", icon: FileText, group: "Accounting" },
-  { title: "Bank & Cash Accounts", description: "Manage university bank and cash accounts.", path: "bank-accounts", icon: Landmark, group: "Accounting" },
-  { title: "Financial Periods", description: "Manage academic financial years and period closing.", path: "financial-periods", icon: BarChart3, group: "Accounting" },
-  { title: "Financial Reports", description: "Revenue, expenses, trial balance and financial statements.", path: "reports", icon: BarChart3, group: "Reports & Control" },
-  { title: "Audit Trail", description: "Review who changed what and when.", path: "audit-trail", icon: ClipboardList, group: "Reports & Control" },
-  { title: "Finance Settings", description: "Configure voucher rules, approvals and account defaults.", path: "settings", icon: Wallet, group: "Reports & Control" },
-];
 
 function Metric({ label, value, note, icon: Icon, tone = "rose" }: { label: string; value: string; note: string; icon: typeof Wallet; tone?: "rose" | "amber" | "blue" | "slate" }) {
   const tones = {
@@ -53,8 +33,16 @@ export function FinanceDashboardPage() {
   const expensesPaid = finance.expenses.filter((expense) => expense.status === "Paid").reduce((sum, expense) => sum + expense.amount, 0);
   const pendingPayments = finance.payments.filter((payment) => payment.status === "Pending Verification").length;
   const pendingExpenses = finance.expenses.filter((expense) => expense.status === "Pending").length;
-  const visibleAreas = areas.filter((area) => canAccessAdminPath(`/admin/finance/${area.path}`));
-  const groups = ["Revenue", "Expenditure", "Accounting", "Reports & Control"];
+  const cashFlowData = Object.entries(finance.transactions.reduce<Record<string, { month: string; income: number; expenses: number }>>((months, transaction) => {
+    const parsedDate = new Date(`${transaction.date}T00:00:00`);
+    const key = Number.isNaN(parsedDate.getTime()) ? "undated" : `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, "0")}`;
+    const month = key === "undated" ? "Undated" : parsedDate.toLocaleDateString("en", { month: "short", year: "2-digit" });
+    const current = months[key] ?? { month, income: 0, expenses: 0 };
+    if (transaction.direction === "Income") current.income += transaction.amount;
+    else current.expenses += transaction.amount;
+    months[key] = current;
+    return months;
+  }, {})).sort(([first], [second]) => first.localeCompare(second)).map(([, month]) => month);
 
   return (
     <div className="space-y-6 pb-8">
@@ -74,7 +62,7 @@ export function FinanceDashboardPage() {
           </p>
         </div>
         <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-300/60 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 shadow-xs">
-          Academic Year {finance.academicYear} · Live Ledgers
+          Academic Year {finance.academicYear} · Current Workspace Data
         </span>
       </div>
 
@@ -160,37 +148,34 @@ export function FinanceDashboardPage() {
         </div>
       </section>
 
-      {groups.filter((group) => visibleAreas.some((area) => area.group === group)).map((group) => (
-        <section key={group} className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-slate-900">{group}</h2>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              {visibleAreas.filter((area) => area.group === group).length} modules
-            </span>
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mb-4">
+          <h2 className="text-sm font-bold text-slate-900">Income and expenditure trend</h2>
+          <p className="mt-1 text-xs text-slate-500">Monthly totals derived from finance transactions in the current workspace</p>
+        </div>
+        {cashFlowData.length ? (
+          <div className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={cashFlowData} margin={{ top: 8, right: 12, bottom: 0, left: 8 }}>
+                <CartesianGrid vertical={false} stroke="var(--color-line)" />
+                <XAxis dataKey="month" tick={{ fill: "var(--color-ink-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "var(--color-ink-muted)", fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(value: number) => new Intl.NumberFormat("en", { notation: "compact" }).format(value)} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: "var(--color-surface)", border: "1px solid var(--color-line)", borderRadius: 10, color: "var(--color-ink)", fontSize: 12 }}
+                  labelStyle={{ color: "var(--color-ink)" }}
+                  formatter={(value) => money(Number(value))}
+                />
+                <Legend />
+                <Bar dataKey="income" name="Income" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="expenses" name="Expenses" fill="var(--color-ink-subtle)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {visibleAreas.filter((area) => area.group === group).map((area) => {
-              const Icon = area.icon;
-              return (
-                <Link
-                  key={area.path}
-                  to={`/admin/finance/${area.path}`}
-                  className="group rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="grid size-10 place-items-center rounded-xl bg-rose-50 text-primary border border-rose-100">
-                      <Icon className="size-5" />
-                    </span>
-                    <ArrowUpRight className="size-4 text-slate-300 group-hover:text-primary transition-colors" />
-                  </div>
-                  <h3 className="mt-3 text-sm font-bold text-slate-900">{area.title}</h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">{area.description}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+        ) : <p className="py-16 text-center text-sm text-slate-500">Transactions will appear when finance records are available.</p>}
+      </section>
+      <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+        Figures reflect current browser-backed finance records. Backend synchronization is not connected yet.
+      </p>
     </div>
   );
 }

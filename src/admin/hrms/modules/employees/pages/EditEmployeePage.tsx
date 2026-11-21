@@ -9,8 +9,18 @@ import {
   ShieldAlert,
   UserRound,
 } from "lucide-react";
-
-type EmployeeStatus = "Active" | "On Leave" | "Inactive" | "Resigned";
+import {
+  getEmployeeDocuments,
+  getEmployeeRecord,
+  getEmployeeRecords,
+  employeeName,
+  saveEmployeeDocuments,
+  saveEmployeeRecord,
+  type EmployeeRecord,
+  type EmployeeStatus,
+} from "../employeeStore";
+import { isHrmsApiEnabled } from "@/lib/dataMode";
+import { HrmsEmployeeApiForm } from "./HrmsEmployeeApiForm";
 
 type EmployeeForm = {
   firstName: string;
@@ -36,20 +46,6 @@ type EmployeeForm = {
   manager: string;
   status: EmployeeStatus;
   basicSalary: string;
-};
-
-type StoredEmployee = Partial<EmployeeForm> & {
-  id?: string;
-  employeeCode?: string;
-  fullName?: string;
-  name?: string;
-  email?: string;
-  phone?: string;
-  department?: string;
-  designation?: string;
-  status?: EmployeeStatus;
-  joiningDate?: string;
-  updatedAt?: string;
 };
 
 const departments = [
@@ -102,8 +98,8 @@ function toDateInput(value?: string) {
   return parsed.toISOString().slice(0, 10);
 }
 
-function normalizeEmployee(record: StoredEmployee): EmployeeForm {
-  const fullName = record.fullName || record.name || "";
+function normalizeEmployee(record: EmployeeRecord): EmployeeForm {
+  const fullName = employeeName(record);
   const parts = fullName.trim().split(/\s+/);
   const firstName = record.firstName || parts.shift() || "";
   const lastName = record.lastName || parts.join(" ");
@@ -166,7 +162,7 @@ function Section({
   );
 }
 
-export default function EditEmployeePage() {
+function DemoEditEmployeePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [values, setValues] = useState<EmployeeForm>(emptyForm);
@@ -176,74 +172,18 @@ export default function EditEmployeePage() {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem("hrms-demo-employees") || "[]") as StoredEmployee[];
-    const match = stored.find((employee) => employee.employeeCode === id || employee.id === id);
-
+    const match = getEmployeeRecord(id);
     if (match) {
       setValues(normalizeEmployee(match));
       setLoaded(true);
       return;
     }
 
-    const demoRecords: StoredEmployee[] = [
-      {
-        id: "EMP-1001",
-        name: "Ayesha Khan",
-        email: "ayesha.khan@university.edu",
-        phone: "+92 300 1234567",
-        department: "Computer Science",
-        designation: "Assistant Professor",
-        joiningDate: "2021-08-16",
-        status: "Active",
-        gender: "Female",
-        nationality: "Pakistani",
-        nationalId: "35202-1234567-8",
-        employmentType: "Full-time",
-        workLocation: "Main Campus",
-      },
-      {
-        id: "EMP-1002",
-        name: "Hamza Ahmed",
-        email: "hamza.ahmed@university.edu",
-        phone: "+92 301 2345678",
-        department: "Human Resources",
-        designation: "HR Officer",
-        joiningDate: "2022-03-07",
-        status: "Active",
-        gender: "Male",
-        nationality: "Pakistani",
-        nationalId: "35202-2345678-9",
-        employmentType: "Full-time",
-        workLocation: "Main Campus",
-      },
-      {
-        id: "EMP-1003",
-        name: "Fatima Noor",
-        email: "fatima.noor@university.edu",
-        phone: "+92 302 3456789",
-        department: "Finance",
-        designation: "Accounts Manager",
-        joiningDate: "2019-11-21",
-        status: "On Leave",
-        gender: "Female",
-        nationality: "Pakistani",
-        nationalId: "35202-3456789-0",
-        employmentType: "Full-time",
-        workLocation: "Finance Block",
-      },
-    ];
-
-    const demoMatch = demoRecords.find((employee) => employee.id === id);
-    if (demoMatch) {
-      setValues(normalizeEmployee(demoMatch));
-      setLoaded(true);
-    } else {
-      setNotFound(true);
-      setLoaded(true);
-    }
+    setNotFound(true);
+    setLoaded(true);
   }, [id]);
 
-  const updateField = (field: keyof EmployeeForm, value: string) => {
+  const updateField = <K extends keyof EmployeeForm>(field: K, value: EmployeeForm[K]) => {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: "" }));
     setSaved(false);
@@ -284,25 +224,19 @@ export default function EditEmployeePage() {
     event.preventDefault();
     if (!validate()) return;
 
-    const existing = JSON.parse(localStorage.getItem("hrms-demo-employees") || "[]") as StoredEmployee[];
-    const updated: StoredEmployee = {
+    const updated: EmployeeRecord = {
       ...values,
       fullName: `${values.firstName} ${values.lastName}`.trim(),
       id: values.employeeCode,
       updatedAt: new Date().toISOString(),
     };
-
-    const index = existing.findIndex(
-      (employee) => employee.employeeCode === id || employee.id === id,
-    );
-
-    if (index >= 0) {
-      existing[index] = { ...existing[index], ...updated };
-    } else {
-      existing.push(updated);
-    }
-
-    localStorage.setItem("hrms-demo-employees", JSON.stringify(existing));
+    saveEmployeeRecord(updated, id);
+    const updatedName = `${values.firstName} ${values.lastName}`.trim();
+    saveEmployeeDocuments(getEmployeeDocuments().map((document) =>
+      document.employeeId === id || document.employeeCode === id
+        ? { ...document, employeeId: values.employeeCode, employeeCode: values.employeeCode, employeeName: updatedName, department: values.department }
+        : document,
+    ));
     setSaved(true);
   };
 
@@ -330,16 +264,25 @@ export default function EditEmployeePage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600">
             <ShieldAlert size={22} />
           </div>
-          <h1 className="mt-4 text-lg font-bold text-slate-900">Employee not found</h1>
+          <h1 className="mt-4 text-lg font-bold text-slate-900">{id ? "Employee not found" : "Select an employee to edit"}</h1>
           <p className="mt-2 text-sm text-slate-500">
-            No demo employee with ID {id} was found. Open an employee from the directory or create a new record.
+            {id ? `No employee with ID ${id} was found.` : "Choose an employee record from the directory to make changes."}
           </p>
-          <Link
-            to="/admin/hrms/employees/employee-directory"
-            className="mt-5 inline-flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            Return to directory
-          </Link>
+          {id ? (
+            <Link to="/admin/hrms/employees/employee-directory" className="mt-5 inline-flex rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+              Return to directory
+            </Link>
+          ) : (
+            <ul className="mt-5 space-y-2 text-left">
+              {getEmployeeRecords().map((employee) => (
+                <li key={employee.id}>
+                  <Link to={`/admin/hrms/employees/edit-employee/${employee.id}`} className="flex justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50">
+                    <span>{employee.fullName}</span><span className="text-slate-500">{employee.employeeCode}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </main>
     );
@@ -502,4 +445,8 @@ export default function EditEmployeePage() {
       </form>
     </main>
   );
+}
+
+export default function EditEmployeePage() {
+  return isHrmsApiEnabled ? <HrmsEmployeeApiForm /> : <DemoEditEmployeePage />;
 }

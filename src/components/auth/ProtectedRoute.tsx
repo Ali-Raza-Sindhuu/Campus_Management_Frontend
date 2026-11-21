@@ -5,6 +5,7 @@ import { getCurrentAdmission, getCurrentStudent, getCurrentTeacher, getCurrentAd
 import { paths } from '@/routes/paths';
 import { isDemoMode } from '@/lib/dataMode';
 import { demoAuth } from '@/services/providers/demo/demoState';
+import { isAccessControlApiEnabled } from '@/admin/access/adminAccessApi';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -14,7 +15,7 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ children, role, loginPath }: ProtectedRouteProps) {
   const [status, setStatus] = useState<'loading' | 'authenticated' | 'unauthenticated'>(() => {
-    if (isDemoMode) {
+    if (isDemoMode && !(isAccessControlApiEnabled() && role === 'ADMIN')) {
       return (role === 'ADMISSION' ? demoAuth.hasAdmissionSession() : demoAuth.getUser()?.role === role) ? 'authenticated' : 'unauthenticated';
     }
     return 'loading';
@@ -25,7 +26,7 @@ export function ProtectedRoute({ children, role, loginPath }: ProtectedRouteProp
     let active = true;
 
     async function checkAuth() {
-      if (isDemoMode) {
+      if (isDemoMode && !(isAccessControlApiEnabled() && role === 'ADMIN')) {
         if (active) {
           setStatus((role === 'ADMISSION' ? demoAuth.hasAdmissionSession() : demoAuth.getUser()?.role === role) ? 'authenticated' : 'unauthenticated');
         }

@@ -19,9 +19,19 @@ export interface DashboardApplication {
   applicationNumber: string | null;
   applicationSource: string;
   applicationStatus: string;
-  student?: { name: string } | null;
-  applicantProfile?: { firstName?: string; lastName?: string; email?: string } | null;
-  programAdmissionSession?: { program?: { name: string } };
+  student?: { name?: string | null; email?: string | null } | null;
+  applicantProfile?: {
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    cnic?: string | null;
+    dateOfBirth?: string | null;
+    city?: string | null;
+    country?: string | null;
+    address?: string | null;
+  } | null;
+  programAdmissionSession?: { program?: { name?: string | null } | null } | null;
 }
 
 export interface DashboardData {
@@ -38,12 +48,26 @@ export interface ApplicationRow {
   applicationSource: string;
   applicationStatus: string;
   paymentStatus: string;
-  applicantProfile?: Record<string, string | null> | null;
+  applicantProfile?: {
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    cnic?: string | null;
+    dateOfBirth?: string | null;
+    city?: string | null;
+    country?: string | null;
+    address?: string | null;
+  } | null;
   applicantGuardian?: Record<string, string | null> | null;
   submittedAt: string | null;
-  student?: { name: string; email: string | null };
+  student?: { name?: string | null; email?: string | null };
   admissionSession?: { name: string };
-  programAdmissionSession?: { program?: { name: string } };
+  programAdmissionSession?: {
+    applicationFee?: number | string;
+    paymentTiming?: string;
+    program?: { name: string };
+  };
 }
 
 export interface ApplicationDetail extends ApplicationRow {
@@ -88,6 +112,7 @@ export interface ApplicationDetail extends ApplicationRow {
   documents?: Array<{
     id: number;
     documentType: string;
+    originalFilename?: string;
     mimeType?: string;
     verificationStatus: string;
   }>;
@@ -99,21 +124,31 @@ export interface ApplicationDetail extends ApplicationRow {
     transactionReference: string | null;
   }>;
   voucher?: { voucherNumber: string; amount: string | number; status: string };
-  applicantProfile?: Record<string, string | null> | null;
+  applicantProfile?: {
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    cnic?: string | null;
+    dateOfBirth?: string | null;
+    city?: string | null;
+    country?: string | null;
+    address?: string | null;
+  } | null;
   applicantGuardian?: Record<string, string | null> | null;
 }
 
 export interface ApplicationFilters {
-  search: string;
-  applicationStatus: string;
-  paymentStatus: string;
-  programId: string;
-  sessionId: string;
-  dateFrom: string;
-  dateTo: string;
+  search?: string;
+  applicationStatus?: string;
+  paymentStatus?: string;
+  programId?: string;
+  sessionId?: string;
+  dateFrom?: string;
+  dateTo?: string;
   applicationSource?: string;
-  page: number;
-  pageSize: number;
+  page?: number;
+  pageSize?: number;
 }
 
 /** A review action an administrator can run against the API. */

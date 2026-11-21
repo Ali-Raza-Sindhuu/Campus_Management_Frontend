@@ -15,114 +15,13 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
+import { employeeInitials, employeeName, getEmployeeDocuments, getEmployeeRecord, type EmployeeDocument } from "../employeeStore";
+import { isHrmsApiEnabled } from "@/lib/dataMode";
+import { HrmsEmployeeApiProfile } from "./HrmsEmployeeApiProfile";
 
-type EmployeeStatus = "Active" | "On Leave" | "Inactive" | "Resigned";
+type EmployeeStatus = import("../employeeStore").EmployeeStatus;
 
-type EmployeeProfile = {
-  id: string;
-  name: string;
-  initials: string;
-  employeeCode: string;
-  email: string;
-  phone: string;
-  department: string;
-  designation: string;
-  employmentType: string;
-  joiningDate: string;
-  status: EmployeeStatus;
-  gender: string;
-  dateOfBirth: string;
-  maritalStatus: string;
-  nationality: string;
-  nationalId: string;
-  address: string;
-  city: string;
-  emergencyContact: string;
-  emergencyPhone: string;
-  manager: string;
-  workLocation: string;
-  avatarColor: string;
-};
-
-const employeeRecords: EmployeeProfile[] = [
-  {
-    id: "EMP-1001",
-    name: "Ayesha Khan",
-    initials: "AK",
-    employeeCode: "EMP-1001",
-    email: "ayesha.khan@university.edu",
-    phone: "+92 300 1234567",
-    department: "Computer Science",
-    designation: "Assistant Professor",
-    employmentType: "Full-time",
-    joiningDate: "16 August 2021",
-    status: "Active",
-    gender: "Female",
-    dateOfBirth: "12 March 1992",
-    maritalStatus: "Single",
-    nationality: "Pakistani",
-    nationalId: "35202-1234567-8",
-    address: "House 24, Model Town",
-    city: "Lahore, Pakistan",
-    emergencyContact: "Nadia Khan",
-    emergencyPhone: "+92 321 7654321",
-    manager: "Dr. Imran Siddiqui",
-    workLocation: "Main Campus",
-    avatarColor: "bg-violet-100 text-violet-700",
-  },
-  {
-    id: "EMP-1002",
-    name: "Hamza Ahmed",
-    initials: "HA",
-    employeeCode: "EMP-1002",
-    email: "hamza.ahmed@university.edu",
-    phone: "+92 301 2345678",
-    department: "Human Resources",
-    designation: "HR Officer",
-    employmentType: "Full-time",
-    joiningDate: "07 March 2022",
-    status: "Active",
-    gender: "Male",
-    dateOfBirth: "24 July 1994",
-    maritalStatus: "Married",
-    nationality: "Pakistani",
-    nationalId: "35202-2345678-9",
-    address: "Street 8, Johar Town",
-    city: "Lahore, Pakistan",
-    emergencyContact: "Sara Ahmed",
-    emergencyPhone: "+92 322 8765432",
-    manager: "Ms. Sana Iqbal",
-    workLocation: "Main Campus",
-    avatarColor: "bg-sky-100 text-sky-700",
-  },
-  {
-    id: "EMP-1003",
-    name: "Fatima Noor",
-    initials: "FN",
-    employeeCode: "EMP-1003",
-    email: "fatima.noor@university.edu",
-    phone: "+92 302 3456789",
-    department: "Finance",
-    designation: "Accounts Manager",
-    employmentType: "Full-time",
-    joiningDate: "21 November 2019",
-    status: "On Leave",
-    gender: "Female",
-    dateOfBirth: "05 May 1989",
-    maritalStatus: "Married",
-    nationality: "Pakistani",
-    nationalId: "35202-3456789-0",
-    address: "Apartment 12, Garden Town",
-    city: "Lahore, Pakistan",
-    emergencyContact: "Omar Noor",
-    emergencyPhone: "+92 333 9876543",
-    manager: "Mr. Kamran Ali",
-    workLocation: "Finance Block",
-    avatarColor: "bg-amber-100 text-amber-700",
-  },
-];
-
-const statusStyles: Record<EmployeeStatus, string> = {
+const statusStyles: Partial<Record<EmployeeStatus, string>> = {
   Active: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   "On Leave": "bg-amber-50 text-amber-700 ring-amber-600/20",
   Inactive: "bg-slate-100 text-slate-600 ring-slate-500/20",
@@ -166,15 +65,44 @@ function SectionCard({
   );
 }
 
-export default function EmployeeProfilePage() {
+function DemoEmployeeProfilePage() {
   const { id } = useParams<{ id: string }>();
   const [activeTab, setActiveTab] = useState("Overview");
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const employee = useMemo(
-    () => employeeRecords.find((record) => record.id === id) ?? employeeRecords[0],
+  const employee = useMemo(() => {
+    const record = getEmployeeRecord(id);
+    if (!record) return undefined;
+    return {
+      ...record,
+      name: employeeName(record),
+      initials: employeeInitials(employeeName(record)),
+      emergencyContact: record.emergencyName,
+      emergencyPhone: record.emergencyPhone,
+      avatarColor: "bg-primary-soft text-primary",
+      joiningDate: record.joiningDate
+        ? new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(`${record.joiningDate}T00:00:00`))
+        : "",
+      dateOfBirth: record.dateOfBirth
+        ? new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "long", year: "numeric" }).format(new Date(`${record.dateOfBirth}T00:00:00`))
+        : "",
+    };
+  }, [id]);
+  const employeeDocuments = useMemo<EmployeeDocument[]>(
+    () => getEmployeeDocuments().filter((document) => document.employeeId === id || document.employeeCode === id),
     [id],
   );
+
+  if (!employee) {
+    return (
+      <main className="flex min-h-[60vh] items-center justify-center bg-slate-50/70 p-5">
+        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-7 text-center shadow-sm">
+          <h1 className="text-lg font-bold text-slate-900">Employee not found</h1>
+          <p className="mt-2 text-sm text-slate-500">Open an employee from the directory or create a new record.</p>
+          <Link to="/admin/hrms/employees/employee-directory" className="mt-5 inline-flex rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Return to directory</Link>
+        </div>
+      </main>
+    );
+  }
 
   const downloadSummary = () => {
     const summary = [
@@ -232,7 +160,7 @@ export default function EmployeeProfilePage() {
       </div>
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="h-28 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-500 sm:h-36" />
+        <div className="h-28 bg-gradient-to-r from-primary-hover via-primary to-primary-hover sm:h-36" />
         <div className="px-5 pb-5 sm:px-7 sm:pb-7">
           <div className="-mt-10 flex flex-col gap-4 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -247,7 +175,7 @@ export default function EmployeeProfilePage() {
                     {employee.name}
                   </h1>
                   <span
-                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[employee.status]}`}
+                    className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[employee.status] ?? "bg-slate-100 text-slate-600 ring-slate-500/20"}`}
                   >
                     {employee.status}
                   </span>
@@ -377,7 +305,7 @@ export default function EmployeeProfilePage() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm text-slate-500">Employment status</span>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[employee.status]}`}>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[employee.status] ?? "bg-slate-100 text-slate-600 ring-slate-500/20"}`}>
                     {employee.status}
                   </span>
                 </div>
@@ -465,30 +393,26 @@ export default function EmployeeProfilePage() {
       )}
 
       {activeTab === "Documents" && (
-        <SectionCard title="Employee documents" description="Sample document records for this employee.">
-          <div className="space-y-3">
-            {[
-              ["Appointment Letter", "PDF document", "Verified"],
-              ["National ID Copy", "PDF document", "Verified"],
-              ["Academic Certificates", "PDF document", "Pending review"],
-            ].map(([name, type, state]) => (
-              <div key={name} className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
-                    <FileText size={18} />
+        <SectionCard title="Employee documents" description="Document records currently linked to this employee.">
+          {employeeDocuments.length ? (
+            <div className="space-y-3">
+              {employeeDocuments.map((document) => (
+                <div key={document.id} className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600"><FileText size={18} /></div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-800">{document.documentName}</p>
+                      <p className="mt-0.5 break-all text-xs text-slate-500">{document.fileName} · {document.category}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">{name}</p>
-                    <p className="mt-0.5 text-xs text-slate-500">{type}</p>
-                  </div>
+                  <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${document.status === "Verified" ? "bg-emerald-50 text-emerald-700" : document.status === "Rejected" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}>
+                    {document.status}
+                  </span>
                 </div>
-                <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${state === "Verified" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-                  {state}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-4 text-xs text-slate-400">These are illustrative records. File preview and upload are not connected in demo mode.</p>
+              ))}
+            </div>
+          ) : <p className="text-sm text-slate-500">No documents are linked to this employee.</p>}
+          <Link to={`/admin/hrms/employees/employee-documents?employee=${employee.employeeCode}`} className="mt-4 inline-flex text-sm font-semibold text-blue-600 hover:text-blue-700">Open employee documents</Link>
         </SectionCard>
       )}
 
@@ -509,4 +433,8 @@ export default function EmployeeProfilePage() {
       </div>
     </main>
   );
+}
+
+export default function EmployeeProfilePage() {
+  return isHrmsApiEnabled ? <HrmsEmployeeApiProfile /> : <DemoEmployeeProfilePage />;
 }

@@ -1,4 +1,4 @@
-import { localDataClient } from '@/services/localDataClient';
+import { apiDataClient as localDataClient } from '@/services/apiClient';
 import { endpoints } from '@/services/endpoints';
 import type { ApiResponse, NamedRecord, PagedResult } from '@/types/api';
 import type {
@@ -9,7 +9,7 @@ import type {
   ReviewCommand,
 } from '@/admin/types/admin';
 import type { AdmissionDocumentRequirement } from '@/types/admission';
-import { isDemoMode } from '@/lib/dataMode';
+import { isAdmissionDemoMode as isDemoMode } from '@/lib/dataMode';
 import { demoAdmin } from '@/services/providers/demo/demoState';
 
 export interface AdminProgramOffering {
@@ -59,7 +59,7 @@ export interface SessionConfigurationUpdate {
   isActive: boolean;
 }
 
-export type ProgramOfferingConfigurationUpdate = Pick<
+export type ProgramOfferingConfigurationUpdate = Partial<Pick<
   AdminProgramOffering,
   | 'applicationFee'
   | 'availableSeats'
@@ -69,7 +69,7 @@ export type ProgramOfferingConfigurationUpdate = Pick<
   | 'requiredDocuments'
   | 'isAvailable'
   | 'paymentTiming'
->;
+>>;
 
 export interface PaymentConfiguration {
   currency: string;
@@ -86,6 +86,38 @@ export interface AdmissionBankSettings {
   accountNumber: string;
   iban: string | null;
   instructions: string;
+}
+
+export type AdmissionInquiryStatus = 'NEW' | 'CONTACTED' | 'FOLLOW_UP' | 'CONVERTED' | 'LOST';
+
+export interface AdminAdmissionInquiry {
+  id: number;
+  reference: string;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  notes: string | null;
+  status: AdmissionInquiryStatus;
+  nextFollowUpAt: string | null;
+  createdAt: string;
+}
+
+export async function getAdminAdmissionInquiries(): Promise<AdminAdmissionInquiry[]> {
+  const response = await localDataClient.get<ApiResponse<AdminAdmissionInquiry[]>>(
+    endpoints.admin.admissionInquiries,
+  );
+  return response.data.data;
+}
+
+export async function updateAdminAdmissionInquiry(
+  id: number,
+  input: { status: Exclude<AdmissionInquiryStatus, 'CONVERTED'>; nextFollowUpAt: string | null },
+): Promise<AdminAdmissionInquiry> {
+  const response = await localDataClient.patch<ApiResponse<AdminAdmissionInquiry>>(
+    endpoints.admin.admissionInquiry(id),
+    input,
+  );
+  return response.data.data;
 }
 
 export async function getAdmissionBankSettings(): Promise<AdmissionBankSettings> {
@@ -173,7 +205,7 @@ export async function getAdminDashboard(): Promise<DashboardData> {
 }
 
 export async function getAdminApplications(
-  filters: ApplicationFilters
+  filters: ApplicationFilters = {}
 ): Promise<PagedResult<ApplicationRow>> {
   if (isDemoMode) return demoAdmin.list(filters);
   const response = await localDataClient.get<ApiResponse<PagedResult<ApplicationRow>>>(
@@ -314,9 +346,7 @@ export async function createAdmissionSession(input: SessionConfigurationUpdate):
     demoAdmin.createSession(input);
     return;
   }
-  throw new Error(
-    'The configured backend does not provide an admission-session creation endpoint.'
-  );
+  await localDataClient.post(endpoints.admin.admissionSessions, input);
 }
 
 export async function updateProgramOffering(

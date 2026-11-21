@@ -1,4 +1,4 @@
-import { localDataClient } from './localDataClient';
+import { apiDataClient as localDataClient } from './apiClient';
 import { endpoints } from './endpoints';
 import type { ApiResponse } from '@/types/api';
 import type {
@@ -9,7 +9,7 @@ import type {
   ApplicationDraftPayload,
   StudentApplication,
 } from '@/types/admission';
-import { isDemoMode } from '@/lib/dataMode';
+import { isAdmissionDemoMode as isDemoMode } from '@/lib/dataMode';
 import { demoAdmission } from './providers/demo/demoState';
 import type { AdmissionBankSettings } from '@/admin/admissions/services/adminAdmissionService';
 

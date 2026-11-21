@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { university } from '@/data/university';
 import { publicImages } from '@/data/publicImages';
-import { submitContactMessage, ContactUnavailableError } from '@/services/contactService';
+import { submitContactMessage } from '@/services/contactService';
 import { contactSchema, zodResolver, type ContactSchema } from '@/lib/validation';
 import { PageHero } from '@/components/shared/PageHero';
 import { UniversityImage } from '@/components/shared/UniversityImage';
@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { isDemoMode } from '@/lib/dataMode';
 
 const departments = [
   { name: 'Admissions', email: university.contact.email, description: 'Programme choices, entry guidance, and applications.' },
@@ -29,11 +28,9 @@ export function ContactPage() {
     mutationFn: (values: ContactSchema) => submitContactMessage(values),
     onSuccess: () => form.reset(),
   });
-  const submitError = mutation.error instanceof ContactUnavailableError
-    ? isDemoMode
-      ? 'The contact form is not connected yet. Please use the published contact details.'
-      : 'The backend does not currently provide a contact-message API.'
-    : mutation.error ? 'Something went wrong. Please try again later.' : null;
+  const submitError = mutation.error instanceof Error
+    ? `Unable to send your message: ${mutation.error.message}`
+    : mutation.error ? 'Unable to send your message. Please try again later.' : null;
 
   return (
     <>

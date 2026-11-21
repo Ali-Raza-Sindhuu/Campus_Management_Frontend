@@ -8,8 +8,10 @@ import {
 } from 'lucide-react';
 import {
   ADMIN_PAGE_REGISTRY, ADMIN_ROLES, getRolePermissions, resetRolePermissions,
-  saveRolePermissions, getActiveAdminRole, type AdminRole, type PagePermissions, type PermissionAction,
+  saveRolePermissions, getActiveAdminRole, setServerRolePermissions, type AdminRole, type PagePermissions, type PermissionAction,
 } from './adminAccess';
+import { getAccessRolePermissions, isAccessControlApiEnabled, saveAccessRolePermissions } from './adminAccessApi';
+import { AdminAccessGroupsPage } from './AdminAccessGroupsPage';
 
 const actions: PermissionAction[] = ['view', 'create', 'edit', 'delete', 'export'];
 const actionLabels: Record<PermissionAction, string> = { view: 'View (Read)', create: 'Create', edit: 'Edit (Update)', delete: 'Delete', export: 'Export' };
@@ -20,21 +22,33 @@ const moduleIcons: Record<string, typeof GraduationCap> = {
   'Campus Administration': Building2, 'Reports': Activity, 'System': ShieldCheck, 'Student Services': Users, 'Workspace': LayoutGrid,
 };
 
-export function AdminAccessControlPage() {
+function LegacyAdminAccessControlPage() {
   const [role, setRole] = useState<AdminRole>(() => getActiveAdminRole());
   const [query, setQuery] = useState('');
   const [permissions, setPermissions] = useState<Record<string, PagePermissions>>(() => getRolePermissions('SUPER_ADMIN'));
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [selectedModule, setSelectedModule] = useState('Academic Management');
   const [view, setView] = useState<'graph' | 'list'>('graph');
   const [tab, setTab] = useState<'permissions' | 'pages' | 'settings'>('permissions');
   const [draggingModule, setDraggingModule] = useState('');
 
   useEffect(() => {
+    setLoadError('');
     setPermissions(getRolePermissions(role));
     setSaved(false);
     setNotice('');
+    if (isAccessControlApiEnabled()) {
+      getAccessRolePermissions(role).then((serverPermissions) => {
+        setServerRolePermissions(role, serverPermissions);
+        setPermissions(getRolePermissions(role));
+      }).catch((error: unknown) => {
+        setLoadError(error instanceof Error ? error.message : 'Unable to load role permissions.');
+      });
+    }
+
   }, [role]);
 
   const modules = useMemo(() => Array.from(new Set(ADMIN_PAGE_REGISTRY.map((page) => page.module))).sort(), []);
@@ -77,16 +91,46 @@ export function AdminAccessControlPage() {
     setNotice(`${module} permissions updated. Save changes to apply them.`);
   }
 
-  function save() {
+  async function save() {
     if (isSuperAdmin) return;
-    saveRolePermissions(role, permissions);
-    setSaved(true);
-    setNotice(`Permissions for ${selectedRole.label} have been saved in this browser.`);
+    setSaving(true);
+    setLoadError('');
+    try {
+      if (isAccessControlApiEnabled()) {
+        const savedPermissions = await saveAccessRolePermissions(role, permissions);
+        setServerRolePermissions(role, savedPermissions);
+        window.dispatchEvent(new CustomEvent('northbridge-permissions-changed', { detail: { role } }));
+      } else {
+        saveRolePermissions(role, permissions);
+      }
+      setSaved(true);
+      setNotice(`Permissions for ${selectedRole.label} have been saved ${isAccessControlApiEnabled() ? 'to the backend' : 'in this browser'}.`);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Unable to save role permissions.');
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function reset() {
+  async function reset() {
     if (isSuperAdmin) return;
-    setPermissions(resetRolePermissions(role));
+    const defaults = resetRolePermissions(role);
+    setPermissions(defaults);
+    if (isAccessControlApiEnabled()) {
+      setSaving(true);
+      try {
+        const savedPermissions = await saveAccessRolePermissions(role, defaults);
+        setServerRolePermissions(role, savedPermissions);
+        window.dispatchEvent(new CustomEvent('northbridge-permissions-changed', { detail: { role } }));
+        setSaved(true);
+        setNotice(`Default permissions restored for ${selectedRole.label}.`);
+      } catch (error) {
+        setLoadError(error instanceof Error ? error.message : 'Unable to restore default permissions.');
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
     setSaved(true);
     setNotice(`Default permissions restored for ${selectedRole.label}.`);
   }
@@ -134,10 +178,11 @@ export function AdminAccessControlPage() {
           <Link to="/admin/access-control/pages" className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-lime-50 hover:text-emerald-800"><ShieldCheck className="size-4" />Pages</Link>
           <Link to="/admin/access-control/audit-log" className="inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-lime-50 hover:text-emerald-800"><Activity className="size-4" />Audit Log</Link>
         </div>
+        {loadError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{loadError}</p>}
         <div className="flex flex-wrap gap-2">
           <button onClick={exportMatrix} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Download className="size-4" />Export JSON</button>
           <button onClick={reset} disabled={isSuperAdmin} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"><RotateCcw className="size-4" />Reset defaults</button>
-          <button onClick={save} disabled={isSuperAdmin} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-40"><Check className="size-4" />Save Changes</button>
+          <button onClick={() => void save()} disabled={isSuperAdmin || saving} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-40"><Check className="size-4" />{saving ? 'Saving…' : 'Save Changes'}</button>
         </div>
       </div>
 
@@ -203,19 +248,23 @@ export function AdminAccessControlPage() {
               <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-5 text-slate-600"><span className="font-bold text-emerald-700">{selectedModuleGranted} of {modulePages.length} pages</span> currently have view access for this role.</div>
             </>}
             {tab === 'pages' && <div className="max-h-[510px] space-y-2 overflow-auto">{modulePages.map((page) => { const current = permissions[page.path] ?? emptyPermission(); return <button key={page.path} onClick={() => setNotice(`${page.label}: ${actions.filter((action) => isSuperAdmin || current[action]).join(', ') || 'No permissions'}`)} className="w-full rounded-xl border border-slate-100 p-3 text-left hover:border-lime-200 hover:bg-lime-50/40"><span className="block text-xs font-semibold">{page.label}</span><span className="mt-1 block truncate text-[10px] text-slate-400">{page.path}</span><span className="mt-2 flex flex-wrap gap-1">{actions.map((action) => <span key={action} className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${isSuperAdmin || current[action] ? 'bg-lime-100 text-emerald-800' : 'bg-slate-100 text-slate-400'}`}>{actionLabels[action].split(' ')[0]}</span>)}</span></button>; })}</div>}
-            {tab === 'settings' && <div className="space-y-4"><div><h3 className="text-xs font-bold">Role settings</h3><p className="mt-1 text-xs leading-5 text-slate-500">{selectedRole.description}</p></div><label className="block text-xs font-semibold text-slate-600">Selected role<select value={role} onChange={(event) => setRole(event.target.value as AdminRole)} className="mt-2 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-lime-500">{ADMIN_ROLES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label><div className="rounded-xl bg-amber-50 p-3 text-[11px] leading-5 text-amber-900">Frontend permissions are stored in browser localStorage. Backend APIs must independently enforce authorization before production deployment.</div></div>}
+            {tab === 'settings' && <div className="space-y-4"><div><h3 className="text-xs font-bold">Role settings</h3><p className="mt-1 text-xs leading-5 text-slate-500">{selectedRole.description}</p></div><label className="block text-xs font-semibold text-slate-600">Selected role<select value={role} onChange={(event) => setRole(event.target.value as AdminRole)} className="mt-2 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-lime-500">{ADMIN_ROLES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label><div className="rounded-xl bg-amber-50 p-3 text-[11px] leading-5 text-amber-900">{isAccessControlApiEnabled() ? 'Role page permissions are persisted by the backend. Protected API routes must enforce the matching permissions.' : 'Demo permissions are stored in this browser. Backend APIs must independently enforce authorization.'}</div></div>}
             {isSuperAdmin && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[10px] leading-4 text-slate-500">Super Administrator has full access and cannot be modified here.</p>}
             {notice && <p role="status" className="mt-3 rounded-lg bg-lime-50 px-3 py-2 text-[10px] leading-4 text-emerald-800">{notice}</p>}
             {saved && <p className="mt-2 text-[10px] font-semibold text-emerald-700"><Check className="mr-1 inline size-3" />Saved successfully</p>}
-            <button onClick={save} disabled={isSuperAdmin} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"><Check className="size-4" />Save Permissions</button>
+            <button onClick={() => void save()} disabled={isSuperAdmin || saving} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-bold text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"><Check className="size-4" />Save Permissions</button>
           </div>
         </aside>
       </section>
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900"><strong>Authorization note:</strong> This project currently stores the permission matrix in browser localStorage and uses it for frontend navigation and route guards. Backend APIs must independently enforce the same permissions before deployment.</div>
+      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900"><strong>Authorization note:</strong> {isAccessControlApiEnabled() ? 'The matrix is stored on the backend, but page-level permissions must still be enforced on each protected API route.' : 'This demo stores permissions in browser localStorage. Backend APIs must independently enforce authorization.'}</div>
     </main>
   );
 }
 
 function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"><div className="flex items-center gap-2 text-slate-500"><span className="grid size-8 place-items-center rounded-xl bg-lime-50 text-emerald-700">{icon}</span><span className="text-[10px] font-medium sm:text-xs">{label}</span></div><p className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">{value}</p></div>;
+}
+
+export function AdminAccessControlPage() {
+  return isAccessControlApiEnabled() ? <AdminAccessGroupsPage /> : <LegacyAdminAccessControlPage />;
 }

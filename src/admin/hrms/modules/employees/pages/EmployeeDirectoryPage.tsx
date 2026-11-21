@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDownToLine,
@@ -13,8 +13,9 @@ import {
   Users,
   X,
 } from "lucide-react";
-
-type EmployeeStatus = "Active" | "On Leave" | "Inactive" | "Resigned";
+import { employeeInitials, employeeName, getEmployeeRecords, type EmployeeRecord, type EmployeeStatus } from "../employeeStore";
+import { isHrmsApiEnabled } from "@/lib/dataMode";
+import { listHrEmployees } from "../hrmsEmployeeApi";
 
 type Employee = {
   id: string;
@@ -30,98 +31,9 @@ type Employee = {
   avatarColor: string;
 };
 
-const employees: Employee[] = [
-  {
-    id: "EMP-1001",
-    employeeCode: "EMP-1001",
-    name: "Ayesha Khan",
-    email: "ayesha.khan@university.edu",
-    phone: "+92 300 1234567",
-    department: "Computer Science",
-    designation: "Assistant Professor",
-    joiningDate: "2021-08-16",
-    status: "Active",
-    initials: "AK",
-    avatarColor: "bg-violet-100 text-violet-700",
-  },
-  {
-    id: "EMP-1002",
-    employeeCode: "EMP-1002",
-    name: "Hamza Ahmed",
-    email: "hamza.ahmed@university.edu",
-    phone: "+92 301 2345678",
-    department: "Human Resources",
-    designation: "HR Officer",
-    joiningDate: "2022-03-07",
-    status: "Active",
-    initials: "HA",
-    avatarColor: "bg-sky-100 text-sky-700",
-  },
-  {
-    id: "EMP-1003",
-    employeeCode: "EMP-1003",
-    name: "Fatima Noor",
-    email: "fatima.noor@university.edu",
-    phone: "+92 302 3456789",
-    department: "Finance",
-    designation: "Accounts Manager",
-    joiningDate: "2019-11-21",
-    status: "On Leave",
-    initials: "FN",
-    avatarColor: "bg-amber-100 text-amber-700",
-  },
-  {
-    id: "EMP-1004",
-    employeeCode: "EMP-1004",
-    name: "Usman Tariq",
-    email: "usman.tariq@university.edu",
-    phone: "+92 303 4567890",
-    department: "Information Technology",
-    designation: "IT Support Engineer",
-    joiningDate: "2023-01-10",
-    status: "Active",
-    initials: "UT",
-    avatarColor: "bg-emerald-100 text-emerald-700",
-  },
-  {
-    id: "EMP-1005",
-    employeeCode: "EMP-1005",
-    name: "Zainab Malik",
-    email: "zainab.malik@university.edu",
-    phone: "+92 304 5678901",
-    department: "Admissions",
-    designation: "Admissions Coordinator",
-    joiningDate: "2020-06-01",
-    status: "Inactive",
-    initials: "ZM",
-    avatarColor: "bg-rose-100 text-rose-700",
-  },
-  {
-    id: "EMP-1006",
-    employeeCode: "EMP-1006",
-    name: "Bilal Hussain",
-    email: "bilal.hussain@university.edu",
-    phone: "+92 305 6789012",
-    department: "Computer Science",
-    designation: "Lab Engineer",
-    joiningDate: "2024-02-12",
-    status: "Active",
-    initials: "BH",
-    avatarColor: "bg-indigo-100 text-indigo-700",
-  },
-  {
-    id: "EMP-1007",
-    employeeCode: "EMP-1007",
-    name: "Maryam Shah",
-    email: "maryam.shah@university.edu",
-    phone: "+92 306 7890123",
-    department: "Student Affairs",
-    designation: "Student Affairs Officer",
-    joiningDate: "2022-09-19",
-    status: "Resigned",
-    initials: "MS",
-    avatarColor: "bg-pink-100 text-pink-700",
-  },
+const avatarColors = [
+  "bg-primary-soft text-primary",
+  "bg-slate-100 text-slate-700",
 ];
 
 const departments = [
@@ -134,7 +46,7 @@ const departments = [
   "Student Affairs",
 ];
 
-const statusStyles: Record<EmployeeStatus, string> = {
+const statusStyles: Partial<Record<EmployeeStatus, string>> = {
   Active: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   "On Leave": "bg-amber-50 text-amber-700 ring-amber-600/20",
   Inactive: "bg-slate-100 text-slate-600 ring-slate-500/20",
@@ -149,7 +61,23 @@ function formatDate(date: string) {
   }).format(new Date(`${date}T00:00:00`));
 }
 
-export default function EmployeeDirectoryPage() {
+function DemoEmployeeDirectoryPage() {
+  const [employees] = useState<Employee[]>(() => getEmployeeRecords().map((record, index) => {
+    const name = employeeName(record);
+    return {
+      id: record.id,
+      employeeCode: record.employeeCode,
+      name,
+      email: record.email,
+      phone: record.phone,
+      department: record.department,
+      designation: record.designation,
+      joiningDate: record.joiningDate,
+      status: record.status,
+      initials: employeeInitials(name),
+      avatarColor: avatarColors[index % avatarColors.length],
+    };
+  }));
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All Status");
   const [department, setDepartment] = useState("All Departments");
@@ -535,4 +463,73 @@ export default function EmployeeDirectoryPage() {
       </section>
     </main>
   );
+}
+
+function ApiEmployeeDirectoryPage() {
+  const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("All Status");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    listHrEmployees(search).then((records) => {
+      if (active) { setEmployees(records); setError(""); }
+    }).catch((reason: unknown) => {
+      if (active) setError(reason instanceof Error ? reason.message : "Unable to load employees from HRMS.");
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [search]);
+
+  const filtered = employees.filter((employee) => status === "All Status" || employee.status === status);
+  const activeCount = employees.filter((employee) => employee.status === "Active").length;
+  const onLeaveCount = employees.filter((employee) => employee.status === "On Leave").length;
+
+  return <main className="space-y-5 pb-8">
+    <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div><p className="text-xs font-semibold uppercase tracking-wider text-primary">HRMS / Employee Management</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Employee directory</h1><p className="mt-1 text-sm text-slate-500">Live employee records from the HRMS backend.</p></div>
+      <Link to="/admin/hrms/employees/add-employee" className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"><CirclePlus size={16}/> Create employee</Link>
+    </header>
+    {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
+    <div className="grid gap-3 sm:grid-cols-3">
+      <MetricCard label="Employees returned" value={employees.length}/>
+      <MetricCard label="Active" value={activeCount}/>
+      <MetricCard label="On leave" value={onLeaveCount}/>
+    </div>
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div><h2 className="font-semibold text-slate-900">Staff records</h2><p className="mt-1 text-xs text-slate-500">{loading ? "Loading…" : `${filtered.length} records`}</p></div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or employee number" className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm sm:w-72"/></div>
+          <select aria-label="Employment status" value={status} onChange={(event) => setStatus(event.target.value)} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"><option>All Status</option>{["Candidate","Onboarding","Active","On Leave","Suspended","Notice","Separated","Retired","Archived"].map((item)=><option key={item}>{item}</option>)}</select>
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[850px] text-left text-sm">
+          <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr>{["S/N","Employee","Department","Designation","Joining date","Status","Actions"].map((heading)=><th key={heading} className="px-4 py-3">{heading}</th>)}</tr></thead>
+          <tbody className="divide-y divide-slate-100">{filtered.map((employee,index)=><tr key={employee.id} className="hover:bg-slate-50/70">
+            <td className="px-4 py-3 tabular-nums text-slate-500">{index+1}</td>
+            <td className="px-4 py-3"><Link to={`/admin/hrms/employees/employee-profile/${employee.id}`} className="font-semibold text-slate-800 hover:text-primary">{employeeName(employee)}</Link><p className="text-xs text-slate-500">{employee.employeeCode} · {employee.email}</p></td>
+            <td className="px-4 py-3 text-slate-600">{employee.department}</td><td className="px-4 py-3 text-slate-600">{employee.designation}</td>
+            <td className="px-4 py-3 text-slate-600">{employee.joiningDate ? formatDate(employee.joiningDate) : "—"}</td>
+            <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[employee.status] ?? "bg-slate-100 text-slate-600 ring-slate-500/20"}`}>{employee.status}</span></td>
+            <td className="px-4 py-3"><div className="flex gap-2"><Link to={`/admin/hrms/employees/employee-profile/${employee.id}`} className="text-xs font-semibold text-primary">View</Link><Link to={`/admin/hrms/employees/edit-employee/${employee.id}`} className="text-xs font-semibold text-primary">Edit</Link></div></td>
+          </tr>)}
+          {!loading && filtered.length===0 && <tr><td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">No backend employee records match these filters.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p className="text-xs text-slate-500">The API does not include appointment designation or employee document upload in this directory contract; those are not represented as saved here.</p>
+  </main>;
+}
+
+function MetricCard({ label, value }: { label: string; value: number }) {
+  return <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-2xl font-bold text-slate-900">{value}</p></div>;
+}
+
+export default function EmployeeDirectoryPage() {
+  return isHrmsApiEnabled ? <ApiEmployeeDirectoryPage/> : <DemoEmployeeDirectoryPage/>;
 }

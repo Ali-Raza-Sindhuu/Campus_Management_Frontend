@@ -11,8 +11,6 @@ import { useAppDispatch, useAppSelector } from "@/apps/campus-erp/store";
 import { Field, Pick } from "../step1/common";
 import { fees } from "../step3/calc";
 
-const DEMO: [string, string, string][] = [["Ayesha Siddiqui", "BSCS", "35202-4412907-2"], ["Usman Ghani", "BSCS", "35201-7783120-5"], ["Fatima Noor", "BSCS", "35202-9051836-4"],
-  ["Hassan Raza", "BSCS", "35200-3318472-9"], ["Maryam Iqbal", "BBA", "35202-2267419-0"], ["Bilal Ahmed", "BBA", "35201-5590283-7"]];
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function Step4() {
@@ -31,11 +29,6 @@ export default function Step4() {
     dispatch(setSection({ id: a.id, section: s }));
     if (s && !enrol[a.id]) dispatch(setEnrol({ id: a.id, codes: sem1(a.programCode) }));
   };
-  const seed = () => DEMO.forEach(([name, programCode, cnic], i) => {
-    const id = "D" + i + Date.now(), a: Applicant = { id, name, cnic, mobile: "0300-0000000", programCode, shift: "Morning", hsscPct: 75, date: today(), docs: [true, true, true, true], admission: "Regular", status: "Applied", fee: fees(st, programCode, "")! };
-    dispatch(addApplicant(a)); dispatch(issueVoucher({ id, voucherNo: "99" + i + "0000000" })); dispatch(payVoucher(id));
-  });
-
   const courseOpts = [...new Set(students.flatMap((s) => enrol[s.id] ?? []))];
   const cur = courseOpts.includes(course) ? course : courseOpts[0] ?? "";
   const key = `${cur}|${sec}|${date}`;
@@ -59,7 +52,6 @@ export default function Step4() {
     <div className="space-y-3 rounded-3xl bg-white shadow-sm ring-1 ring-ink/5 p-6">
       <h1 className="text-xl font-semibold">Student lifecycle, sections & attendance</h1>
       <p className="text-sm text-ink/60">No enrolled students yet. Students appear here once their fee voucher is paid in Step 3.</p>
-      <Button variant="outline" onClick={seed}>Add 6 demo students</Button>
     </div>);
 
   return (

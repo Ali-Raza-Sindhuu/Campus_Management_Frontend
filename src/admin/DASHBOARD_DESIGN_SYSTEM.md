@@ -2,12 +2,10 @@
 
 All administrative module dashboards should use the same visual language as the Home Workspace:
 
-- Typography: Inter Variable (already imported globally from `@fontsource-variable/inter`).
-- Canvas: `#F7F8FA` / Tailwind slate-50.
-- Surfaces: white cards with `slate-200` borders, rounded-2xl corners and restrained shadows.
-- Primary: emerald (`emerald-700` / `#187A59`).
-- Accent: lime (`lime-300` / `#B7F23B`) for primary actions and important highlights.
-- Text: slate-900 headings, slate-500 supporting copy, slate-400 metadata.
-- Layout: responsive grids, consistent spacing, clear section headers and compact status pills.
+- Typography: Manrope Variable headings and DM Sans Variable body text.
+- Canvas and surfaces: shared light/dark neutral tokens with restrained borders and shadows.
+- Primary: NorthBridge crimson (`#881337`, dark-mode accent `#FB7185`).
+- Text: shared foreground and muted-foreground tokens for light and dark mode.
+- Layout: compact responsive cards, consistent table separators, aligned actions, and status pills.
 
-Module-specific colors should be used only for semantic status (warning, danger, information), not as a separate brand palette. Dashboard figures must be identified as sample/demo data unless backed by live APIs.
+Semantic colors are reserved for statuses. Dashboard figures must be identified as sample/demo data unless backed by live APIs.

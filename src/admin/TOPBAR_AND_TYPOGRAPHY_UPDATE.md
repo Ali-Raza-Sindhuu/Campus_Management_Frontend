@@ -9,10 +9,10 @@
 - Search results display the page and its navigation section/module context.
 
 ## Typography
-- Plus Jakarta Sans 600/700 for headings.
-- Inter 400/500/600 for body text, navigation, forms, buttons and tables.
+- Manrope Variable for headings.
+- DM Sans Variable for body text, navigation, forms, buttons and tables.
 - JetBrains Mono 400/500 for monospace/data-oriented content.
-- Google Fonts stylesheet uses display=swap and both Google Fonts preconnect hints are added at application startup.
+- Fonts are loaded locally through Fontsource variable-font packages.
 - Public site base size remains 16px; dense admin/student/teacher portal base size is 14px.
 - Tabular numerals are enabled for tables and data-oriented elements.
 

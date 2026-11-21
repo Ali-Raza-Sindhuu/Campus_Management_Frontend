@@ -54,3 +54,11 @@ Report rows are illustrative demo records. They validate report navigation, acce
 ## Security limitation
 
 This is frontend-only access control. Page visibility is enforced by the route guard and navigation filter. The report catalog and CSV export honor view/export permissions. Create, edit and delete permissions are stored in the role matrix but are not yet universally wired to every CRUD control. This is not a security boundary. Production authorization must be enforced by the backend on every API request, including record ownership and field-level rules.
+
+## Backend access-control API mode
+
+Set `VITE_ACCESS_CONTROL_API_ENABLED=true` and `VITE_SIS_API_BASE_URL=http://localhost:8000/api` in the frontend `.env` to use the backend-backed Admin login, staff account list/create/activate/suspend/password reset, role permission matrix, and access audit log. The frontend `.env` is local-only; use `.env.example` for development templates and `.env.production` for deployment placeholders.
+
+The backend exposes the access-control endpoints under `/api/v1/admin/access-control`. Requests require an authenticated `ADMIN` or `SUPER_ADMIN` session. Staff passwords are hashed by the server, account actions revoke sessions when needed, and successful changes are recorded in `audit_logs`.
+
+The registered-page catalog remains frontend metadata. The saved page/action matrix is persisted in backend permission tables and can drive frontend navigation, but existing business API routers still need explicit page-permission middleware before those matrix entries enforce CRUD/export rights server-side. Do not treat frontend checks as authorization.

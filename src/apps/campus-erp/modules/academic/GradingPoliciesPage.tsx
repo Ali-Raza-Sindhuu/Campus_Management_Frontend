@@ -7,7 +7,7 @@ const label = "mb-1 block text-xs font-medium text-slate-600";
 export default function GradingPoliciesPage() {
   const data = useAppSelector((s) => s.grading); const dispatch = useAppDispatch(); const readOnly = useReadOnly();
   const [editing, setEditing] = useState<GradeBand | null>(null);
-  const [attempts, setAttempts] = useState([{ id: "sample-1", course: "Course 1", marks: 82, credits: 3 }, { id: "sample-2", course: "Course 2", marks: 74, credits: 3 }]);
+  const [attempts, setAttempts] = useState<{ id: string; course: string; marks: number; credits: number }[]>([]);
   const ordered = useMemo(() => [...data.bands].sort((a, b) => b.min - a.min), [data.bands]);
   const issues = ordered.filter((band, index) => band.min > band.max || (index > 0 && band.max >= ordered[index - 1].min));
   const gradeRows = attempts.map((attempt) => ({ ...attempt, band: ordered.find((band) => attempt.marks >= band.min && attempt.marks <= band.max) }));

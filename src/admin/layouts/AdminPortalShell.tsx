@@ -16,6 +16,7 @@ import {
   Search,
   Settings2,
   ShieldCheck,
+  UserRound,
   X,
   BriefcaseBusiness,
   Landmark,
@@ -30,7 +31,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { NavItem, NavSection } from '@/config/sidebarCatalog';
 import { paths } from '@/routes/paths';
 import type { CurrentUser } from '@/services/authService';
-import { type AdminRole } from '@/admin/access/adminAccess';
+import { ADMIN_ROLES, type AdminRole } from '@/admin/access/adminAccess';
 import { useTheme } from '@/lib/theme-provider';
 import '@/admin/styles/admin.css';
 import '@/admin/styles/admin-shell.css';
@@ -43,6 +44,7 @@ interface AdminPortalShellProps {
   notificationContent: ReactNode;
   onLogout: () => void | Promise<void>;
   activeRole: AdminRole;
+  canChangeRole: boolean;
   onRoleChange: (role: AdminRole) => void;
   children: ReactNode;
 }
@@ -59,6 +61,27 @@ function hasActiveChild(items: NavItem[], pathname: string): boolean {
   return items.some((item) => item.kind === 'link'
     ? pathname === item.path || (item.path !== '/admin' && item.path !== '/admin/dashboard' && pathname.startsWith(`${item.path}/`))
     : hasActiveChild(item.children, pathname));
+}
+
+function simplifySingleChildGroups(items: NavItem[]): NavItem[] {
+  return items.reduce<NavItem[]>((simplified, item) => {
+    if (item.kind === 'link') {
+      simplified.push(item);
+      return simplified;
+    }
+
+    const children = simplifySingleChildGroups(item.children);
+    if (children.length !== 1) {
+      simplified.push({ ...item, children });
+      return simplified;
+    }
+
+    const [child] = children;
+    simplified.push(child.kind === 'link'
+      ? { ...child, id: item.id, label: item.label, icon: item.icon ?? child.icon }
+      : child);
+    return simplified;
+  }, []);
 }
 
 function filterItems(items: NavItem[], query: string): NavItem[] {
@@ -87,11 +110,12 @@ function getPageTitle(sections: NavSection[], pathname: string): string {
 
 function SidebarItems({ items, depth = 0, onNavigate }: { items: NavItem[]; depth?: number; onNavigate: () => void }) {
   const location = useLocation();
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
+  const displayItems = simplifySingleChildGroups(items);
 
   return (
     <div className="nb-sidebar-items">
-      {items.map((item) => {
+      {displayItems.map((item) => {
         if (item.kind === 'link') {
           const Icon = item.icon;
           return (
@@ -112,13 +136,13 @@ function SidebarItems({ items, depth = 0, onNavigate }: { items: NavItem[]; dept
 
         const Icon = item.icon;
         const isActive = hasActiveChild(item.children, location.pathname);
-        const open = expanded[item.id] ?? isActive;
+        const open = expandedGroup === item.id || (expandedGroup === null && isActive);
         return (
           <div key={item.id} className="nb-sidebar-group">
             <button
               type="button"
               aria-expanded={open}
-              onClick={() => setExpanded((current) => ({ ...current, [item.id]: !open }))}
+              onClick={() => setExpandedGroup((current) => current === item.id ? null : item.id)}
               className={`nb-sidebar-group-trigger ${isActive ? 'is-active' : ''} ${depth ? 'nb-sidebar-link-nested' : ''}`}
             >
               {Icon ? <Icon className="size-4 shrink-0" /> : <span className="size-4 shrink-0" />}
@@ -160,11 +184,12 @@ function readSidebarCollapsed(): boolean {
   }
 }
 
-export function AdminPortalShell({ navGroups, user, userError, pendingApplications, notificationContent, activeRole, onLogout, children }: AdminPortalShellProps) {
+export function AdminPortalShell({ navGroups, user, userError, pendingApplications, notificationContent, activeRole, canChangeRole, onRoleChange, onLogout, children }: AdminPortalShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => readSidebarCollapsed());
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
   const [hoveredDockId, setHoveredDockId] = useState<string | null>(null);
+  const [hoveredDockTop, setHoveredDockTop] = useState(12);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [commandSearch, setCommandSearch] = useState('');
@@ -173,6 +198,8 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const isDark = resolvedTheme === 'dark';
   const toggleDarkMode = () => setPreference(isDark ? 'light' : 'dark');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -199,6 +226,8 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   });
   const navigate = useNavigate();
   const location = useLocation();
+  const isHomePage = location.pathname === '/admin' || location.pathname === paths.admin.dashboard;
+  const hideSecondarySidebar = isHomePage || location.pathname === '/admin/profile' || location.pathname === '/admin/settings';
 
   useEffect(() => {
     const refreshInstitutionName = () => {
@@ -247,33 +276,41 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
         setCommandSearch('');
         setSearchOpen((open) => !open);
       }
-      if (event.key === 'Escape') setSearchOpen(false);
+      if (event.key === 'Escape') {
+        setSearchOpen(false);
+        setProfileOpen(false);
+      }
     };
     window.addEventListener('keydown', handleShortcut);
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
+  useEffect(() => {
+    if (!profileOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [profileOpen]);
+
   const sidebarPanel = (
     <div className="nb-sidebar-panel">
       <div className="nb-sidebar-heading">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700"><BookOpen className="size-4" /></div>
+          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary"><BookOpen className="size-4" /></div>
           <div className="min-w-0">
             <p className="truncate text-[13px] font-semibold text-slate-800">{activeRootLabel}</p>
             <p className="truncate text-[10px] text-slate-400">{institutionName}</p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setSidebarCollapsed(true)} className="nb-collapse-button hidden lg:grid" aria-label="Collapse sidebar" title="Collapse sidebar">
-            <PanelLeftClose className="size-4" />
-          </button>
-          <button type="button" onClick={() => setMobileOpen(false)} className="nb-mobile-close lg:hidden" aria-label="Close navigation" title="Close navigation"><X className="size-4" /></button>
-        </div>
       </div>
 
       <div className="nb-sidebar-search">
         <Search className="size-3.5 shrink-0 text-slate-400" />
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Filter navigation" aria-label="Filter navigation" />
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Filter navigation" />
         {search ? <button type="button" onClick={() => setSearch('')} aria-label="Clear navigation filter"><X className="size-3.5" /></button> : null}
       </div>
 
@@ -285,7 +322,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
           </>
         ) : (
           <>
-            <p className="nb-sidebar-section-label">Workspace</p>
+            {/* <p className="nb-sidebar-section-label">Workspace</p> */}
             <SidebarItems items={filterItems(sidebarItems, search.trim().toLowerCase())} onNavigate={() => setMobileOpen(false)} />
             <div className="nb-sidebar-note">
               <Settings2 className="size-4" />
@@ -310,7 +347,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
     <div className={`admin-theme nb-admin-frame ${isDark ? 'nb-dark-mode' : ''}`} data-theme={isDark ? 'dark' : 'light'}>
       {mobileOpen ? <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="nb-mobile-backdrop lg:hidden" /> : null}
 
-      <div className={`nb-navigation ${mobileOpen ? 'is-mobile-open' : ''} ${sidebarCollapsed ? 'is-collapsed' : ''}`}>
+      <div className={`nb-navigation ${mobileOpen ? 'is-mobile-open' : ''} ${sidebarCollapsed ? 'is-collapsed' : ''} ${hideSecondarySidebar ? 'is-home' : ''}`}>
         <aside className="nb-app-rail">
           <button type="button" className="nb-brand-mark" title={institutionName} onClick={() => navigate(paths.admin.dashboard)}>
             <GraduationCap className="size-5" />
@@ -324,7 +361,17 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
                 : hasActiveChild(item.children, location.pathname);
               const target = item.kind === 'link' ? item.path : firstPath(item.children);
               return (
-                <div key={item.id} className="nb-rail-entry" onMouseEnter={() => setHoveredDockId(item.id)} onMouseLeave={() => setHoveredDockId(null)}>
+                <div
+                  key={item.id}
+                  className="nb-rail-entry"
+                  onMouseEnter={(event) => {
+                    setHoveredDockId(item.id);
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    const flyoutHeight = Math.min(window.innerHeight * 0.76, 680) + 60;
+                    setHoveredDockTop(Math.max(12, Math.min(rect.top - 4, window.innerHeight - flyoutHeight - 12)));
+                  }}
+                  onMouseLeave={() => setHoveredDockId(null)}
+                >
                   <button
                     type="button"
                     title={item.label}
@@ -337,7 +384,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
                     <span>{item.shortLabel ?? item.label}</span>
                   </button>
                   {sidebarCollapsed && hoveredDockId === item.id && item.kind === 'group' ? (
-                    <div className="nb-rail-flyout" onMouseEnter={() => setHoveredDockId(item.id)}>
+                    <div className="nb-rail-flyout" style={{ top: hoveredDockTop }} onMouseEnter={() => setHoveredDockId(item.id)}>
                       <div className="nb-rail-flyout-heading">{item.label}</div>
                       <div className="nb-rail-flyout-content"><SidebarItems items={item.children} onNavigate={() => { setMobileOpen(false); setHoveredDockId(null); }} /></div>
                     </div>
@@ -347,11 +394,19 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
             })}
           </div>
           <div className="nb-rail-bottom">
-            <button type="button" title="All workspaces" aria-label="All workspaces" onClick={() => navigate(paths.admin.dashboard)} className="nb-rail-item"><LayoutGrid className="size-[18px]" /><span>All apps</span></button>
-            <div className="nb-rail-avatar">{initials || 'SA'}</div>
+            <button
+              type="button"
+              title="My profile"
+              aria-label="My profile"
+              onClick={() => navigate('/admin/profile')}
+              className="nb-rail-item nb-rail-profile-button"
+            >
+              <UserRound className="size-[18px]" />
+              <span>Profile</span>
+            </button>
           </div>
         </aside>
-        {sidebarPanel}
+        {!hideSecondarySidebar ? sidebarPanel : null}
       </div>
 
       <div className="nb-main-column">
@@ -375,20 +430,34 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
             {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
           <div className="min-w-0 flex-1">
-            <div className="nb-breadcrumb"><span>NorthBridge</span><ChevronRight className="size-3" /><span>{activeRootLabel}</span><ChevronRight className="size-3" /><span className="text-slate-700">{title}</span></div>
             <h1 className="nb-page-title">{title}</h1>
           </div>
 
-          <button type="button" className="nb-global-search-trigger" onClick={() => { setCommandSearch(''); setSearchOpen(true); }} aria-label="Open page search">
-            <Search className="size-4 shrink-0" />
-            <span>Search modules and pages...</span>
-            <kbd><Command className="size-3" /> K</kbd>
+          <button
+            type="button"
+            className="nb-topbar-icon"
+            onClick={() => { setCommandSearch(''); setSearchOpen(true); }}
+            aria-label="Open page search"
+            title="Search modules and pages (Ctrl+K)"
+          >
+            <Search className="size-[17px]" />
           </button>
 
-          <div className="nb-accessor-badge" title={`Access role: ${activeRole.replaceAll('_', ' ')}`}>
-            <ShieldCheck className="size-4" />
-            <span>{activeRole.replaceAll('_', ' ')}</span>
-          </div>
+          {canChangeRole ? (
+            <label className="nb-role-switch" title="Change administrator role">
+              <span>Administrator</span>
+              <select
+                aria-label="Change administrator role"
+                value={activeRole}
+                onChange={(event) => {
+                  const role = ADMIN_ROLES.find((item) => item.id === event.target.value)?.id;
+                  if (role) onRoleChange(role);
+                }}
+              >
+                {ADMIN_ROLES.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
+              </select>
+            </label>
+          ) : null}
 
           <button type="button" className="nb-topbar-icon" onClick={toggleDarkMode} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}>
             {isDark ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}
@@ -402,7 +471,60 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
             {notificationsOpen ? <div className="nb-notification-popover"><div className="mb-3 flex items-center justify-between"><p className="text-sm font-semibold text-slate-800">Notifications</p>{pendingApplications > 0 ? <span className="nb-sidebar-count">{pendingApplications}</span> : null}</div>{notificationContent}</div> : null}
           </div>
 
-          <button type="button" onClick={() => navigate('/admin/profile')} className="nb-topbar-profile rounded-xl text-left transition hover:bg-slate-50" aria-label="Open my profile" title="My profile"><div className="nb-profile-avatar">{initials || 'SA'}</div><div className="hidden min-w-0 xl:block"><p className="max-w-32 truncate text-[11px] font-semibold text-slate-800">{displayName}</p><p className="text-[10px] text-slate-400">{activeRole.replaceAll('_', ' ')}</p></div></button>
+          <div className="relative" ref={profileMenuRef}>
+            <button
+              type="button"
+              onClick={() => setProfileOpen((value) => !value)}
+              className="nb-topbar-profile"
+              aria-haspopup="menu"
+              aria-expanded={profileOpen}
+              aria-label="Open profile menu"
+              title="My profile"
+            >
+              <div className="nb-profile-avatar">{initials || 'SA'}</div>
+            </button>
+
+            {profileOpen ? (
+              <div
+                role="menu"
+                aria-label="Profile menu"
+                className="absolute right-0 top-[calc(100%+8px)] z-50 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
+              >
+                <div className="border-b border-slate-100 px-4 py-3">
+                  <p className="truncate text-sm font-semibold text-slate-800">{displayName}</p>
+                </div>
+                <nav className="py-1.5">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setProfileOpen(false); navigate('/admin/profile'); }}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50"
+                  >
+                    <UserRound className="size-4 text-slate-400" />
+                    Profile
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setProfileOpen(false); navigate('/admin/settings'); }}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50"
+                  >
+                    <Settings2 className="size-4 text-slate-400" />
+                    Settings
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => { setProfileOpen(false); void onLogout(); }}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-rose-600 transition hover:bg-rose-50"
+                  >
+                    <LogOut className="size-4" />
+                    Logout
+                  </button>
+                </nav>
+              </div>
+            ) : null}
+          </div>
         </header>
 
         {userError ? <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-xs text-amber-800">{userError}</div> : null}

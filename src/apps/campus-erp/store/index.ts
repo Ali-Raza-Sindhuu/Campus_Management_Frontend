@@ -1,6 +1,6 @@
-import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore, createAction, type UnknownAction } from "@reduxjs/toolkit";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
-import erp, { DEFAULT_PROGRAMS } from "./erpSlice";
+import erp from "./erpSlice";
 import admissions from "./admissionsSlice";
 import sis from "./sisSlice";
 import org, { initialOrgState } from "./orgSlice";
@@ -25,14 +25,16 @@ import sisAttendance from "./sisAttendanceSlice";
 import sisOperations from "./sisOperationsSlice";
 import finance from "./financeSlice";
 import financeWorkspace from "@/apps/finance/store/financeWorkspaceSlice";
-import { mergeProgramRecords, toLegacyProgram } from "./programModel";
 
 const reducer = combineReducers({ erp, admissions, sis, hr, lms, library, dues, org, batches, degrees, programMaster, sections, institution, academicSessions, grading, timetable, admissionManagement, sisRecords, sisEnrollment, sisAcademicRecords, sisProgression, sisAttendance, sisOperations, financeWorkspace, finance });
 type AppState = ReturnType<typeof reducer>;
+export const hydrateModuleWorkspace = createAction<Partial<AppState>>("moduleWorkspace/hydrate");
+const rootReducer = (state: AppState | undefined, action: UnknownAction): AppState => {
+  const next = reducer(state, action);
+  return hydrateModuleWorkspace.match(action) ? { ...next, ...action.payload } : next;
+};
 type StoredState = Partial<AppState> & {
-  erp?: Partial<AppState["erp"]>;
-  org?: Partial<AppState["org"]>;
-  programMaster?: Partial<AppState["programMaster"]>;
+  [key: string]: unknown;
 };
 
 const readStoredState = (): StoredState | undefined => {
@@ -40,6 +42,11 @@ const readStoredState = (): StoredState | undefined => {
   try {
     const parsed = JSON.parse(window.localStorage.getItem("northbridge-campus-erp-standalone-v1") || "null") as (StoredState & { finance?: unknown }) | undefined;
     if (parsed && "finance" in parsed) delete parsed.finance;
+    if (parsed) {
+      for (const key of ["erp", "org", "batches", "degrees", "programMaster", "sections", "institution", "academicSessions", "grading", "timetable", "sis", "sisRecords", "sisEnrollment", "sisAcademicRecords", "sisProgression", "sisAttendance", "sisOperations", "admissions", "admissionManagement"]) {
+        delete parsed[key];
+      }
+    }
     return parsed;
   } catch {
     return undefined;
@@ -47,28 +54,41 @@ const readStoredState = (): StoredState | undefined => {
 };
 
 const stored = readStoredState();
-const legacyPrograms = Array.isArray(stored?.erp?.programs) ? stored.erp.programs : DEFAULT_PROGRAMS;
-const storedMasterPrograms = Array.isArray(stored?.programMaster?.list) ? stored.programMaster.list : [];
-const masterPrograms = Array.isArray(stored?.programMaster?.list) ? storedMasterPrograms : [];
-const departments = stored?.org?.depts ?? [];
-const canonicalPrograms = mergeProgramRecords(legacyPrograms, masterPrograms, departments);
+const preloadedState = stored ? { ...stored } : undefined;
 
-const preloadedState = stored
-  ? {
-      ...stored,
-      org: { ...initialOrgState, ...stored.org, buildings: stored.org?.buildings ?? initialOrgState.buildings, blocks: stored.org?.blocks ?? initialOrgState.blocks, services: stored.org?.services ?? initialOrgState.services },
-      erp: { ...stored.erp, programs: canonicalPrograms.map(toLegacyProgram) },
-      programMaster: { ...stored.programMaster, list: canonicalPrograms },
+export function emptyModuleWorkspaceState(): Partial<AppState> {
+  const initial = reducer(undefined, { type: "@@moduleWorkspace/init" });
+  return {
+    erp: { ...initial.erp, session: "", campus: "", programs: [], courses: [], scheme: {}, calendar: { admissionsOpen: "", classesCommence: "", addDropDeadline: "", midtermWeek: "", finalExams: "" }, policy: { minAttendance: 0, probationCGPA: 0 } },
+    org: { ...initialOrgState, faculties: [], depts: [], buildings: [], blocks: [], services: [], rooms: [] },
+    batches: { list: [] },
+    degrees: { list: [] },
+    programMaster: { list: [] },
+    sections: { list: [] },
+    institution: { name: "", shortName: "", code: "", type: "", email: "", phone: "", website: "", address: "", city: "", country: "", status: "Active" },
+    academicSessions: { list: [], activeSessionId: "" },
+    grading: { scaleName: "", bands: [], policy: { minAttendance: 0, probationCGPA: 0, maximumCGPA: 0, maximumSemesterCredits: 0, repeatPolicy: "Highest attempt", rounding: 2 } },
+    timetable: { entries: [] },
+    sis: { section: {}, enrol: {}, sessions: [] },
+    sisRecords: { records: [] },
+    sisEnrollment: { offerings: [], registrations: [] },
+    sisAcademicRecords: { records: [] },
+    sisProgression: { events: [] },
+    sisAttendance: { records: [], minimumAttendancePercent: null },
+    sisOperations: { documents: [], disciplineCases: [], graduationRequirements: [], clearances: [], graduationApplications: [], studentNumberPrefix: "" },
+  };
+}
+
+export const store = configureStore({ reducer: rootReducer as typeof reducer, preloadedState: preloadedState as Partial<AppState> | undefined });
+if (typeof window !== "undefined") store.subscribe(() => {
+  try {
+    const state = { ...store.getState() } as Partial<AppState>;
+    for (const key of ["erp", "org", "batches", "degrees", "programMaster", "sections", "institution", "academicSessions", "grading", "timetable", "sis", "sisRecords", "sisEnrollment", "sisAcademicRecords", "sisProgression", "sisAttendance", "sisOperations", "admissions", "admissionManagement"]) {
+      delete state[key as keyof AppState];
     }
-  : masterPrograms.length
-    ? {
-        erp: { programs: canonicalPrograms.map(toLegacyProgram) },
-        programMaster: { list: canonicalPrograms },
-      }
-    : undefined;
-
-export const store = configureStore({ reducer, preloadedState: preloadedState as Partial<AppState> | undefined });
-if (typeof window !== "undefined") store.subscribe(() => { try { window.localStorage.setItem("northbridge-campus-erp-standalone-v1", JSON.stringify(store.getState())); } catch { /* storage is optional */ } });
+    window.localStorage.setItem("northbridge-campus-erp-standalone-v1", JSON.stringify(state));
+  } catch { /* storage is optional */ }
+});
 export type RootState = ReturnType<typeof store.getState>;
 export const useAppDispatch = () => useDispatch<typeof store.dispatch>();
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

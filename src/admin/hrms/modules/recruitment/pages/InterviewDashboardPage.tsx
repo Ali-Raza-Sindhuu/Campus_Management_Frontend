@@ -1,11 +1,73 @@
-import { CalendarDays, Users, Clock3, CheckCircle2, Video, MapPin, ArrowUpRight } from "lucide-react";
-const interviews=[
-{name:"Dr. Ayesha Malik",role:"Assistant Professor · Computer Science",stage:"Technical panel",date:"18 Nov 2026",time:"10:00 AM",mode:"On campus",status:"Confirmed"},
-{name:"Hassan Raza",role:"Lecturer · Software Engineering",stage:"HR interview",date:"18 Nov 2026",time:"12:30 PM",mode:"Video call",status:"Awaiting confirmation"},
-{name:"Sara Ahmed",role:"Assistant Professor · Mathematics",stage:"Research seminar",date:"19 Nov 2026",time:"11:00 AM",mode:"On campus",status:"Confirmed"},
-{name:"Maham Tariq",role:"Assistant Professor · Computer Science",stage:"Teaching demonstration",date:"20 Nov 2026",time:"09:30 AM",mode:"On campus",status:"Confirmed"},
+import { CalendarDays, Users, Clock3, Video, MapPin, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+const interviews = [
+  { name: "Dr. Ayesha Malik", role: "Assistant Professor · Computer Science", stage: "Technical panel", date: "18 Nov 2026", time: "10:00 AM", mode: "On campus", status: "Confirmed" },
+  { name: "Hassan Raza", role: "Lecturer · Software Engineering", stage: "HR interview", date: "18 Nov 2026", time: "12:30 PM", mode: "Video call", status: "Awaiting confirmation" },
+  { name: "Sara Ahmed", role: "Assistant Professor · Mathematics", stage: "Research seminar", date: "19 Nov 2026", time: "11:00 AM", mode: "On campus", status: "Confirmed" },
+  { name: "Maham Tariq", role: "Assistant Professor · Computer Science", stage: "Teaching demonstration", date: "20 Nov 2026", time: "09:30 AM", mode: "On campus", status: "Confirmed" },
 ];
-export default function InterviewDashboardPage(){return <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8"><div className="mx-auto max-w-7xl space-y-5"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-blue-600">Recruitment / Interviews</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Interview dashboard</h1><p className="mt-1 text-sm text-slate-500">Track upcoming interviews, panel activity, and evaluation progress.</p></div><button className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Schedule interview</button></div>
- <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["Upcoming interviews","8",CalendarDays],["Candidates this week","14",Users],["Awaiting feedback","3",Clock3],["Evaluations completed","11",CheckCircle2]].map(([a,b,I])=><div key={String(a)} className="rounded-xl border bg-white p-5"><div className="flex justify-between text-sm text-slate-500"><span>{String(a)}</span><I size={18}/></div><p className="mt-2 text-3xl font-bold text-slate-900">{String(b)}</p><p className="mt-1 text-xs text-slate-400">Current recruitment cycle</p></div>)}</div>
- <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]"><section className="rounded-xl border bg-white"><div className="flex items-center justify-between border-b p-5"><div><h2 className="font-semibold text-slate-900">Upcoming interviews</h2><p className="mt-1 text-sm text-slate-500">Next scheduled candidate sessions</p></div><button className="text-sm font-semibold text-blue-600">View calendar</button></div><div className="divide-y">{interviews.map(x=><div key={x.name} className="flex flex-wrap items-center justify-between gap-3 p-5"><div className="min-w-0"><p className="font-semibold text-slate-800">{x.name}</p><p className="mt-1 text-sm text-slate-500">{x.role}</p><p className="mt-2 text-xs text-emerald-700">{x.stage}</p></div><div className="sm:text-right"><p className="text-sm font-semibold text-slate-800">{x.date} · {x.time}</p><p className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500">{x.mode==="Video call"?<Video size={13}/>:<MapPin size={13}/>} {x.mode}</p><p className={`mt-2 text-xs font-semibold ${x.status==="Confirmed"?"text-emerald-700":"text-amber-700"}`}>{x.status}</p></div></div>)}</div></section>
- <section className="space-y-5"><div className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-900">Interview stages</h2><div className="mt-5 space-y-4">{[["HR interview",12,16],["Technical panel",8,12],["Teaching demonstration",5,8],["Research seminar",3,6]].map(([a,b,c])=><div key={String(a)}><div className="flex justify-between text-sm"><span className="font-medium text-slate-700">{String(a)}</span><span className="text-slate-500">{b}/{c}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600" style={{width:`${Number(b)/Number(c)*100}%`}}/></div></div>)}</div></div><div className="rounded-xl border border-emerald-100 bg-blue-50 p-5"><p className="font-semibold text-blue-900">Panel action required</p><p className="mt-2 text-sm leading-6 text-emerald-800/80">Three interview evaluations are still awaiting panel feedback. Follow up before the selection board meeting.</p><button className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">Review pending feedback <ArrowUpRight size={15}/></button></div></section></div></div></div>}
+
+export default function InterviewDashboardPage() {
+  const awaitingConfirmation = interviews.filter((interview) => interview.status === "Awaiting confirmation").length;
+  const onCampus = interviews.filter((interview) => interview.mode === "On campus").length;
+  const videoCalls = interviews.filter((interview) => interview.mode === "Video call").length;
+  const stageData = Object.entries(interviews.reduce<Record<string, number>>((counts, interview) => {
+    counts[interview.stage] = (counts[interview.stage] ?? 0) + 1;
+    return counts;
+  }, {})).map(([stage, count]) => ({ stage, count }));
+  const stats = [
+    { label: "Scheduled interviews", value: interviews.length, icon: CalendarDays },
+    { label: "Awaiting confirmation", value: awaitingConfirmation, icon: Clock3 },
+    { label: "On-campus sessions", value: onCampus, icon: Users },
+    { label: "Video interviews", value: videoCalls, icon: Video },
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-7xl space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-sm font-medium text-primary">Recruitment / Interviews</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Interview dashboard</h1><p className="mt-1 text-sm text-slate-500">Track scheduled candidate sessions and panel activity.</p></div>
+          <Link to="/admin/hrms/recruitment/schedule-interview" className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover">Schedule interview</Link>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map(({ label, value, icon: Icon }) => <div key={label} className="rounded-xl border bg-white p-5"><div className="flex justify-between text-sm text-slate-500"><span>{label}</span><Icon size={18} className="text-primary" /></div><p className="mt-2 text-3xl font-bold text-slate-900">{value}</p><p className="mt-1 text-xs text-slate-400">Current sample interview records</p></div>)}
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-[1.4fr_.8fr]">
+          <section className="rounded-xl border bg-white">
+            <div className="flex items-center justify-between border-b p-5"><div><h2 className="font-semibold text-slate-900">Upcoming interviews</h2><p className="mt-1 text-sm text-slate-500">Candidate sessions in the current sample schedule</p></div><Link to="/admin/hrms/recruitment/schedule-interview" className="text-sm font-semibold text-primary">View schedule</Link></div>
+            <div className="divide-y">{interviews.map((interview) => <div key={interview.name} className="flex flex-wrap items-center justify-between gap-3 p-5">
+              <div className="min-w-0"><p className="font-semibold text-slate-800">{interview.name}</p><p className="mt-1 text-sm text-slate-500">{interview.role}</p><p className="mt-2 text-xs text-primary">{interview.stage}</p></div>
+              <div className="sm:text-right"><p className="text-sm font-semibold text-slate-800">{interview.date} · {interview.time}</p><p className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500">{interview.mode === "Video call" ? <Video size={13} /> : <MapPin size={13} />} {interview.mode}</p><p className={`mt-2 text-xs font-semibold ${interview.status === "Confirmed" ? "text-emerald-700" : "text-amber-700"}`}>{interview.status}</p></div>
+            </div>)}</div>
+          </section>
+
+          <section className="rounded-xl border bg-white p-5">
+            <h2 className="font-semibold text-slate-900">Sessions by interview stage</h2>
+            <p className="mt-1 text-xs text-slate-500">Counts from the current sample schedule</p>
+            <div className="mt-4 h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={stageData} layout="vertical" margin={{ top: 4, right: 12, bottom: 0, left: 18 }}>
+                  <CartesianGrid horizontal={false} stroke="var(--color-line)" />
+                  <XAxis type="number" allowDecimals={false} tick={{ fill: "var(--color-ink-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="stage" width={132} tick={{ fill: "var(--color-ink-muted)", fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ backgroundColor: "var(--color-surface)", border: "1px solid var(--color-line)", borderRadius: 10, color: "var(--color-ink)", fontSize: 12 }} />
+                  <Bar dataKey="count" name="Sessions" fill="var(--color-primary)" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <p className="font-semibold text-slate-900">Confirmation follow-up</p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">{awaitingConfirmation} interview{awaitingConfirmation === 1 ? "" : "s"} awaiting confirmation in the sample schedule.</p>
+              <Link to="/admin/hrms/recruitment/interview-evaluation" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">Open interview evaluations <ArrowUpRight size={15} /></Link>
+            </div>
+          </section>
+        </div>
+        <p className="text-xs text-slate-500">Interview figures are sample HRMS data and are not connected to the backend.</p>
+      </div>
+    </div>
+  );
+}

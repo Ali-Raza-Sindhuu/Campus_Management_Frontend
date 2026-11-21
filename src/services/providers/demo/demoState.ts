@@ -736,7 +736,7 @@ export const demoAdmission = {
 };
 
 function matchesFilters(application: StudentApplication, filters: ApplicationFilters): boolean {
-  const term = filters.search.trim().toLowerCase();
+  const term = (filters.search ?? '').trim().toLowerCase();
   const submittedDate = application.submittedAt?.slice(0, 10) ?? '';
   return (!term || [application.applicationNumber, listName(application), application.student?.email].some((value) => value?.toLowerCase().includes(term)))
     && (!filters.applicationStatus || application.applicationStatus === filters.applicationStatus)
