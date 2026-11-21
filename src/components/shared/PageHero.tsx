@@ -18,18 +18,17 @@ export function PageHero({ title, description, subtitle, actions, eyebrow, backg
   const text = subtitle ?? description ?? '';
 
   return (
-    <section className="relative isolate overflow-hidden bg-ink text-white">
+    <section className="relative isolate overflow-hidden bg-[#30353d] text-white">
       {backgroundImage && (
         <UniversityImage
           fill
           src={backgroundImage}
           alt=""
-          className="w-full bg-ink"
-          imageClassName="opacity-30"
+          className="w-full bg-[#30353d]"
           loading="eager"
         />
       )}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/40" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#30353d]/65 via-[#30353d]/30 to-[#30353d]/15" />
       <div className="public-container relative py-16 md:py-24">
         <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-1.5 text-xs text-white/65">
           <Link to={paths.home} className="min-h-11 inline-flex items-center hover:text-white">Home</Link>

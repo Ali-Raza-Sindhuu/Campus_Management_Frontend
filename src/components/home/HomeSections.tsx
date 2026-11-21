@@ -98,10 +98,9 @@ export function Hero() {
   }
 
   return (
-    <section className="relative isolate min-h-[680px] w-full overflow-hidden bg-ink text-white md:min-h-[740px]">
-      <UniversityImage fill src={publicImages.hero} alt="Students walking through the NorthBridge campus" className="w-full bg-ink" imageClassName="object-center" loading="eager" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-black/5" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+    <section className="relative isolate min-h-[680px] w-full overflow-hidden bg-[#30353d] text-white md:min-h-[740px]">
+      <UniversityImage fill src={publicImages.hero} alt="Students walking through the NorthBridge campus" className="w-full bg-[#30353d]" imageClassName="object-center" loading="eager" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#30353d]/55 via-[#30353d]/25 to-transparent" />
       <div className="relative mx-auto flex min-h-[680px] w-full max-w-[1440px] flex-col justify-center px-4 sm:px-8 lg:px-12 pb-36 pt-20 md:min-h-[740px] md:pb-44">
         <Reveal className="max-w-3xl">
           <p className="mb-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
@@ -119,7 +118,7 @@ export function Hero() {
           </div>
         </Reveal>
         <div className="absolute bottom-6 left-1/2 w-[min(calc(100%-2rem),1120px)] -translate-x-1/2 md:bottom-8 z-20">
-          <form onSubmit={search} className="grid gap-3 rounded-2xl border border-white/20 bg-white/95 p-4 text-ink shadow-2xl backdrop-blur-md sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-5">
+          <form onSubmit={search} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-ink shadow-lg sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-5">
             <div>
               <label htmlFor="quick-programme" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Programme</label>
               <select id="quick-programme" value={programme} onChange={(event) => setProgramme(event.target.value)} className="h-11 w-full rounded-lg border border-line bg-white px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
@@ -204,7 +203,7 @@ export function WhyChooseUs() {
     { Icon: HeartHandshake, title: 'Support that listens', copy: 'Get guidance from people who are invested in your next step.' },
   ];
   return (
-    <section className="bg-primary-soft py-20 md:py-24">
+    <section className="bg-slate-50 py-20 md:py-24">
       <div className="public-container">
         <SectionTitle label="The NorthBridge difference" title="A place to become more you." description="An ambitious education is more than a qualification. It is the people, practice, and perspective you carry into whatever comes next." />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -301,11 +300,11 @@ export function FacultiesGrid() {
           {facultiesData.map((faculty) => {
             const photo = facultyImages[faculty.id] ?? publicImages.campusWalk;
             return (
-              <Link key={faculty.id} to={paths.departments} className="public-lift group relative min-h-80 overflow-hidden rounded-2xl border border-slate-200/90 bg-ink text-white shadow-md hover:border-primary/40 hover:shadow-xl transition-all">
+              <Link key={faculty.id} to={paths.departments} className="public-lift group relative min-h-80 overflow-hidden rounded-2xl border border-slate-200/90 bg-[#30353d] text-white shadow-md hover:border-primary/40 hover:shadow-xl transition-all">
                 <UniversityImage fill src={photo} alt={`${faculty.name} academic spaces`} imageClassName="transition-transform duration-700 group-hover:scale-108" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#30353d]/75 via-[#30353d]/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6">
-                  <span className="inline-block rounded-full bg-white/20 backdrop-blur-xs px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                  <span className="inline-block rounded-full border border-white/20 bg-[#30353d]/70 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
                     {faculty.departmentsCount} departments
                   </span>
                   <h3 className="mt-2 text-xl font-bold leading-snug">{faculty.name}</h3>
@@ -331,14 +330,14 @@ export function CampusLifeBento() {
     { src: publicImages.graduation, alt: 'Graduates celebrating together', title: 'Celebrate every step', className: '' },
   ];
   return (
-    <section className="bg-primary-soft py-20 md:py-24">
+    <section className="bg-slate-50 py-20 md:py-24">
       <div className="public-container">
         <SectionTitle label="Life at NorthBridge" title="There is room to make it yours." description="From a late study session to a new society, campus is where small moments become lasting connections." action={<ActionLink to={paths.campusLife}>Explore campus life</ActionLink>} />
         <div className="grid auto-rows-[190px] gap-4 sm:grid-cols-4 sm:auto-rows-[200px]">
           {tiles.map((tile) => (
-            <article key={tile.title} className={`group relative overflow-hidden rounded-2xl border border-white/60 bg-ink shadow-sm hover:shadow-lg transition-all ${tile.className}`}>
+            <article key={tile.title} className={`group relative overflow-hidden rounded-2xl border border-white/60 bg-[#30353d] shadow-sm hover:shadow-lg transition-all ${tile.className}`}>
               <UniversityImage fill src={tile.src} alt={tile.alt} imageClassName="transition-transform duration-700 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#30353d]/65 via-[#30353d]/15 to-transparent" />
               <h3 className="absolute bottom-5 left-5 text-lg font-bold text-white drop-shadow-xs">{tile.title}</h3>
             </article>
           ))}
@@ -450,7 +449,7 @@ export function StudentStories() {
 
 export function ScholarshipsBand() {
   return (
-    <section className="bg-slate-900 py-20 text-white md:py-24 border-y border-slate-800">
+    <section className="bg-[#30353d] py-20 text-white md:py-24 border-y border-[#414750]">
       <div className="public-container grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-400">Support for your ambition</p>

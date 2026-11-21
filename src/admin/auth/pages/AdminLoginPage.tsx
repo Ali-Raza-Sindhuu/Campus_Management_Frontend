@@ -60,7 +60,7 @@ export function AdminLoginPage() {
   }
 
   const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20';
+    'w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20';
 
   return (
     // Fixed, non-scrolling full-screen layer (scroll only as a fallback on very small phones).

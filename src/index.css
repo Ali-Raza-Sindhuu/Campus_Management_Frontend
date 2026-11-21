@@ -513,32 +513,6 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
   --color-muted-ink: var(--nb-coral-ink-muted);
 }
 
-.dark .public-site {
-  --color-primary: var(--nb-coral-dark-primary);
-  --color-primary-hover: var(--nb-coral-dark-primary);
-  --color-primary-soft: var(--nb-coral-dark-active-nav);
-  --color-secondary: var(--nb-coral-dark-primary);
-
-  --color-ink: var(--nb-coral-dark-ink);
-  --color-ink-muted: var(--nb-coral-dark-ink-muted);
-  --color-ink-subtle: var(--nb-coral-dark-ink-muted);
-  --color-page: var(--nb-coral-dark-bg);
-  --color-surface: var(--nb-coral-dark-surface);
-  --color-surface-elevated: var(--nb-coral-dark-elevated);
-  --color-line: var(--nb-coral-dark-line);
-  --color-frame: var(--nb-coral-dark-active-nav);
-  --color-active-nav: var(--nb-coral-dark-active-nav);
-
-  --color-cta: var(--nb-coral-dark-primary);
-  --color-cta-hover: var(--nb-coral-dark-primary);
-
-  --color-brand: var(--nb-coral-dark-primary);
-  --color-brand-dark: var(--nb-coral-dark-primary);
-  --color-brand-soft: var(--nb-coral-dark-active-nav);
-  --color-canvas: var(--nb-coral-dark-bg);
-  --color-muted-ink: var(--nb-coral-dark-ink-muted);
-}
-
 :is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) table {
   width: 100%;
   border-collapse: separate;
