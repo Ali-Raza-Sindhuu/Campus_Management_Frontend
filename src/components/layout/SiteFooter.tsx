@@ -47,7 +47,7 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="bg-slate-950 text-slate-100 border-t border-slate-800/80">
+    <footer className="bg-[#30353d] text-slate-100 border-t border-[#414750]">
       <div className="public-container py-16 md:py-20">
         <div className="grid gap-12 border-b border-white/10 pb-12 lg:grid-cols-[1.25fr_2fr]">
           <div>

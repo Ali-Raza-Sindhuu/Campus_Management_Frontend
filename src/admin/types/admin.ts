@@ -72,6 +72,12 @@ export interface ApplicationRow {
     paymentTiming?: string;
     program?: { name: string };
   };
+  voucher?: {
+    voucherNumber: string;
+    amount: string | number;
+    currency?: string;
+    status: string;
+  } | null;
 }
 
 export interface ApplicationDetail extends ApplicationRow {
@@ -127,7 +133,7 @@ export interface ApplicationDetail extends ApplicationRow {
     paymentStatus: string;
     transactionReference: string | null;
   }>;
-  voucher?: { voucherNumber: string; amount: string | number; status: string };
+  voucher?: { voucherNumber: string; amount: string | number; currency?: string; status: string };
   applicantProfile?: {
     firstName?: string | null;
     lastName?: string | null;

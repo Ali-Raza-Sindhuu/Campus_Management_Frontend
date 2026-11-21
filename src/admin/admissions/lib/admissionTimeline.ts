@@ -4,6 +4,8 @@ export interface AdmissionTimelineInput {
   applicationStatus: string;
   paymentStatus: string;
   documentStatuses: string[];
+  requiredDocumentStatuses?: string[];
+  paymentTiming?: 'BEFORE_SUBMISSION' | 'AFTER_SUBMISSION';
   submittedAt?: string | null;
 }
 
@@ -92,35 +94,44 @@ export function getAdmissionTimelineItems({
   applicationStatus,
   paymentStatus,
   documentStatuses,
+  requiredDocumentStatuses,
+  paymentTiming = 'AFTER_SUBMISSION',
   submittedAt,
 }: AdmissionTimelineInput): RoadmapItem[] {
   const submitted = applicationStatus !== 'DRAFT';
   const documentReviewNeeded = submitted;
-  const documentsVerified = documentStatuses.length > 0
-    && documentStatuses.every((status) => status === 'VERIFIED');
-  const hasRejectedDocument = documentStatuses.some((status) => ['REJECTED', 'CORRECTION_REQUIRED'].includes(status));
+  const documentsToCheck = requiredDocumentStatuses ?? documentStatuses;
+  const documentsVerified = documentsToCheck.length > 0
+    && documentsToCheck.every((status) => status === 'VERIFIED');
+  const hasRejectedDocument = documentsToCheck.some((status) => ['REJECTED', 'CORRECTION_REQUIRED'].includes(status));
   const paymentComplete = ['PAID', 'WAIVED'].includes(paymentStatus);
-  const reviewStarted = ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_CORRECTION', 'VERIFIED', 'OFFERED', ...eligibilityStatuses].includes(applicationStatus);
+  const paymentInProgress = paymentStatus === 'PENDING_VERIFICATION'
+    || (!paymentComplete && paymentStatus === 'UNPAID'
+      && (paymentTiming === 'BEFORE_SUBMISSION' || documentsVerified));
+  const reviewStarted = ['UNDER_REVIEW', 'NEEDS_CORRECTION', 'VERIFIED', 'OFFERED', ...eligibilityStatuses].includes(applicationStatus);
   const reviewComplete = ['VERIFIED', 'OFFERED', ...eligibilityStatuses].includes(applicationStatus);
   const decisionMade = finalStatuses.has(applicationStatus);
-  return [
-    {
+  const submissionStep: RoadmapItem = {
       quarter: submitted ? (submittedAt ? new Date(submittedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Complete') : 'Pending',
       title: 'Submit application',
       description: submitted ? 'Application received by admissions' : 'Complete the application and submit it',
       status: submitted ? 'done' : 'upcoming',
-    },
-    {
+  };
+  const paymentStep: RoadmapItem = {
       quarter: paymentComplete ? 'Complete' : paymentStatus === 'PENDING_VERIFICATION' ? 'Under review' : 'Pending',
       title: 'Pay application fee',
       description: paymentComplete
         ? 'Fee payment confirmed'
         : paymentStatus === 'PENDING_VERIFICATION'
           ? 'Payment reference awaiting confirmation'
-          : 'Submit payment details for verification',
-      status: paymentComplete ? 'done' : paymentStatus === 'PENDING_VERIFICATION' ? 'in-progress' : 'upcoming',
-    },
-    {
+          : paymentTiming === 'BEFORE_SUBMISSION'
+            ? 'Payment is required before application submission'
+            : documentsVerified
+              ? 'Next step: submit payment details for verification'
+              : 'Submit payment details after your documents are verified',
+      status: paymentComplete ? 'done' : paymentInProgress ? 'in-progress' : 'upcoming',
+  };
+  const documentsStep: RoadmapItem = {
       quarter: documentsVerified ? 'Complete' : hasRejectedDocument ? 'Action needed' : documentReviewNeeded ? 'Under review' : 'Pending',
       title: 'Verify documents',
       description: documentsVerified
@@ -131,22 +142,22 @@ export function getAdmissionTimelineItems({
             ? 'Admissions staff are checking submitted documents'
             : 'Documents are checked after submission',
       status: documentsVerified ? 'done' : documentReviewNeeded ? 'in-progress' : 'upcoming',
-    },
-    {
+  };
+  const reviewStep: RoadmapItem = {
       quarter: reviewComplete ? 'Complete' : reviewStarted ? 'In progress' : 'Pending',
       title: 'Application review',
       description: applicationStatus === 'NEEDS_CORRECTION'
         ? 'Update the requested information and resubmit'
         : applicationStatus === 'SUBMITTED'
-          ? 'Awaiting an admissions officer to begin review'
+          ? 'Begins after required documents and payment are verified'
         : reviewComplete
           ? 'Application review completed'
           : reviewStarted
             ? 'Admissions staff are reviewing your application'
             : 'Begins after submission',
       status: reviewComplete ? 'done' : reviewStarted ? 'in-progress' : 'upcoming',
-    },
-    {
+  };
+  const eligibilityStep: RoadmapItem = {
       quarter: eligibilityStatuses.has(applicationStatus) ? 'Complete' : 'Pending',
       title: 'Eligibility decision',
       description: applicationStatus === 'ELIGIBLE'
@@ -157,12 +168,14 @@ export function getAdmissionTimelineItems({
             ? 'Eligibility decision recorded'
             : 'Recorded after application review',
       status: eligibilityStatuses.has(applicationStatus) ? 'done' : 'upcoming',
-    },
-    {
+  };
+  const decisionStep: RoadmapItem = {
       quarter: decisionMade ? 'Complete' : 'Pending',
       title: 'Admission decision',
       description: decisionMade ? getApplicationStatusLabel(applicationStatus) : 'Admission outcome has not been recorded',
       status: decisionMade ? 'done' : 'upcoming',
-    },
-  ];
+  };
+  return paymentTiming === 'BEFORE_SUBMISSION'
+    ? [paymentStep, submissionStep, documentsStep, reviewStep, eligibilityStep, decisionStep]
+    : [submissionStep, documentsStep, paymentStep, reviewStep, eligibilityStep, decisionStep];
 }

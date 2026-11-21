@@ -130,6 +130,23 @@ export function StudentApplicationDetailsPage() {
   const canSubmitPaymentEvidence = ['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'NEEDS_CORRECTION'].includes(application.applicationStatus)
     && application.paymentStatus === 'UNPAID'
     && currentVoucher?.status === 'UNPAID';
+  const requiredDocumentTypes = [...new Set([
+    'PHOTOGRAPH',
+    'SIGNATURE',
+    ...(application.programAdmissionSession?.requiredDocuments ?? [])
+      .filter((document) => document.required)
+      .map((document) => document.documentType),
+  ])];
+  const requiredDocumentStatuses = requiredDocumentTypes.map((documentType) =>
+    [...(application.documents ?? [])]
+      .reverse()
+      .find((document) => document.documentType === documentType)
+      ?.verificationStatus ?? 'MISSING',
+  );
+  const requiredDocumentsVerified = requiredDocumentStatuses.every((status) => status === 'VERIFIED');
+  const applicationFeeAmount = Number(
+    application.voucher?.amount ?? application.programAdmissionSession?.applicationFee ?? 0,
+  );
 
   // Student display name and photo — adjust the field names below if your
   // StudentApplication type exposes them under different keys.
@@ -149,6 +166,8 @@ export function StudentApplicationDetailsPage() {
     applicationStatus: application.applicationStatus,
     paymentStatus: application.paymentStatus,
     documentStatuses: (application.documents ?? []).map((document) => document.verificationStatus),
+    requiredDocumentStatuses,
+    paymentTiming: application.programAdmissionSession?.paymentTiming,
     submittedAt: application.submittedAt,
   });
 
@@ -216,6 +235,41 @@ export function StudentApplicationDetailsPage() {
       <div className="mt-6">
         <RoadmapCard title="Admission progress" description="Track each stage from submission through your admission decision" items={timelineItems} />
       </div>
+
+      {application.applicationStatus !== 'DRAFT' && (
+        <Card className="mt-6 border-primary/20 p-5">
+          <CardTitle>Next step</CardTitle>
+          {!requiredDocumentsVerified ? (
+            <p className="mt-2 text-sm text-slate-600">
+              Admissions staff must verify your required documents. Once verification is complete, the next step is to pay the application fee, if one is due.
+            </p>
+          ) : applicationFeeAmount <= 0 || ['PAID', 'WAIVED'].includes(application.paymentStatus) ? (
+            <p className="mt-2 text-sm text-slate-600">
+              Your documents are verified{applicationFeeAmount > 0 ? ' and your application fee is confirmed' : ' and no application fee is due'}. Admissions review is the next step.
+            </p>
+          ) : application.paymentStatus === 'PENDING_VERIFICATION' ? (
+            <p role="status" className="mt-2 text-sm text-amber-800">
+              Your documents are verified. Your payment receipt is awaiting administrator verification; admissions review continues after it is approved.
+            </p>
+          ) : canSubmitPaymentEvidence ? (
+            <>
+              <p className="mt-2 text-sm text-slate-600">
+                Your documents are verified. Submit your application fee payment now; admissions review continues after payment is confirmed.
+              </p>
+              <Link
+                to={paths.student.checkout(application.id)}
+                className="mt-4 inline-flex rounded-full bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
+              >
+                Pay application fee
+              </Link>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-slate-600">
+              Your documents are verified. Contact the admissions office for the next payment step.
+            </p>
+          )}
+        </Card>
+      )}
 
       {/* Details modal — holds everything that used to be the Application,
           Uploaded documents, Fee voucher and Payments cards */}

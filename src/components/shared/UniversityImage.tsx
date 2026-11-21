@@ -27,7 +27,7 @@ export function UniversityImage({
   }, [src]);
 
   return (
-    <div className={`${fill ? 'absolute inset-0' : 'relative'} overflow-hidden bg-gradient-to-br from-primary-soft via-white to-neutral-soft ${className}`}>
+    <div className={`${fill ? 'absolute inset-0' : 'relative'} overflow-hidden bg-slate-100 ${className}`}>
       {!failed && (
         <img
           src={imageSource}

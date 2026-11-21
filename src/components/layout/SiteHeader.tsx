@@ -101,7 +101,7 @@ export function SiteHeader() {
   return (
     <div ref={rootRef} className="relative z-40">
       {announcementVisible && (
-        <div className="bg-slate-900 text-slate-100 border-b border-slate-800">
+        <div className="bg-[#30353d] text-slate-100 border-b border-[#414750]">
           <div className="public-container flex min-h-10 items-center justify-between gap-3 py-1.5 text-xs sm:text-sm">
             <p className="truncate">
               <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
@@ -124,7 +124,7 @@ export function SiteHeader() {
         </div>
       )}
 
-      <header className={`sticky top-0 border-b border-line bg-white/95 backdrop-blur-xl transition-shadow ${compact ? 'shadow-md' : 'shadow-sm'}`}>
+      <header className="sticky top-0 border-b border-line bg-white shadow-sm">
         <div className={`public-container flex items-center justify-between gap-3 transition-[height] duration-200 ${compact ? 'h-16' : 'h-[76px]'}`}>
           <Link to={paths.home} className="flex min-w-0 items-center gap-2.5" aria-label="NorthBridge University home">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
@@ -273,9 +273,9 @@ export function SiteHeader() {
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setSearchOpen(false);
           }}
-          className="fixed inset-0 z-[60] flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex items-start justify-center bg-[#30353d]/65 px-4 pt-[12vh]"
         >
-          <form onSubmit={submitSearch} role="search" className="w-full max-w-2xl rounded-2xl bg-white p-4 shadow-2xl sm:p-6">
+          <form onSubmit={submitSearch} role="search" className="w-full max-w-2xl rounded-2xl bg-white p-4 shadow-lg sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <label htmlFor="site-search" className="text-lg font-semibold">What would you like to study?</label>
               <Button type="button" variant="ghost" size="icon-sm" aria-label="Close search" onClick={() => setSearchOpen(false)}><X className="h-4 w-4" /></Button>
