@@ -1,7 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 
 export interface RoadmapItem {
   quarter: string;
@@ -22,7 +21,7 @@ export function RoadmapCard({
   items,
 }: RoadmapCardProps) {
   return (
-    <Card className="w-full max-w-4xl shadow-xl hover:shadow-lg transition-all duration-300">
+    <Card className="w-full max-w-4xl rounded-none border-0 bg-transparent shadow-none">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -32,11 +31,11 @@ export function RoadmapCard({
           {/* Timeline Line */}
           <div className="absolute left-0 right-0 top-4 h-px bg-border" />
 
-          <div className="flex justify-between gap-4" style={{ minWidth: items.length > 4 ? `${items.length * 160}px` : undefined }}>
+          <div className="flex justify-between gap-4" style={{ minWidth: items.length > 4 ? `${items.length * 120}px` : undefined }}>
             {items.map((item, index) => (
               <motion.div
                 key={index}
-                className="relative pt-8 text-center w-1/4 min-w-[140px]"
+                className="relative min-w-[110px] flex-1 pt-8 text-center"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: index * 0.15 }}
@@ -54,16 +53,13 @@ export function RoadmapCard({
                 </motion.div>
 
                 {/* Quarter / date */}
-                <Badge
-                  variant={
-                    item.status === "done" || item.status === "in-progress"
-                      ? "default"
-                      : "outline"
-                  }
-                  className="mb-1 text-[11px]"
-                >
+                <p className={`mb-1 text-[11px] font-medium ${
+                  item.status === "done" || item.status === "in-progress"
+                    ? "text-primary"
+                    : "text-muted-foreground"
+                }`}>
                   {item.quarter}
-                </Badge>
+                </p>
 
                 {/* Title + Description */}
                 <h4 className="text-sm font-medium">{item.title}</h4>

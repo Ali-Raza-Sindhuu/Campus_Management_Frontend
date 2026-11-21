@@ -20,6 +20,7 @@ import {
   UserPlus,
   Users,
   UserX,
+  X,
   XCircle,
   AlertCircle,
   ArrowLeft,
@@ -67,7 +68,8 @@ import type {
   ApplicationRow,
   DashboardData
 } from '@/admin/types/admin';
-import { getAdminAdmissionSteps } from '@/admin/admissions/lib/admissionTimeline';
+import { getAdminAdmissionSteps, type AdminAdmissionStepId } from '@/admin/admissions/lib/admissionTimeline';
+import { AdmissionStepCard, AdmissionStepper } from '@/pages/student/admission/AdmissionStepper';
 import { university } from '@/data/university';
 import { paths } from '@/routes/paths';
 
@@ -243,7 +245,13 @@ export function AdminAdmissionWorkspacePage() {
       )}
 
       {/* Content Rendering Switch */}
-      {detailId ? (
+      {detailId && activeModule === 'payments' ? (
+        <PaymentDetailView
+          id={Number(detailId)}
+          onBack={() => navigate('/admin/admission/payments')}
+          notify={(type, message) => setNotice({ type, message })}
+        />
+      ) : detailId ? (
         <ApplicationDetailView
           id={Number(detailId)}
           onBack={() => navigate('/admin/admission/applications')}
@@ -701,6 +709,7 @@ function ApplicationDetailView({
   const [actionLoading, setActionLoading] = useState(false);
   const [walkInPaymentFile, setWalkInPaymentFile] = useState<File>();
   const [walkInPaymentReference, setWalkInPaymentReference] = useState('');
+  const [selectedStep, setSelectedStep] = useState<AdminAdmissionStepId | null>(null);
 
   // Decision inputs
   const [rejectionReason, setRejectionReason] = useState('');
@@ -853,10 +862,12 @@ function ApplicationDetailView({
     enrollmentStatuses: [],
     submittedAt: app.submittedAt,
   });
+  const activeStepId = selectedStep ?? steps.find((step) => step.state === 'current')?.id ?? steps[0].id;
   const applicationFeeAmount = Number(app.programAdmissionSession?.applicationFee ?? 0);
   const paymentBlocksAdmission = applicationFeeAmount > 0
     && !['PAID', 'WAIVED'].includes(app.paymentStatus);
   const documentRequirementsVerified = app.readiness?.checks?.requiredDocumentsVerified === true;
+  const paymentProofs = app.documents?.filter((document) => document.documentType === 'BANK_PAYMENT_PROOF') ?? [];
   const canStartReview = ['SUBMITTED', 'NEEDS_CORRECTION'].includes(app.applicationStatus)
     && !paymentBlocksAdmission;
   const canMarkVerified = app.applicationStatus === 'UNDER_REVIEW'
@@ -939,35 +950,61 @@ function ApplicationDetailView({
 
         {/* Workflow Stepper */}
         <div className="mt-6 border-t border-slate-100 pt-5">
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+          <div role="tablist" aria-label="Admission review stages" className="grid grid-cols-2 gap-2 md:grid-cols-5">
             {steps.map((st, i) => (
-              <div
+              <button
+                type="button"
                 key={st.id}
-                className={`flex items-center gap-2 rounded-xl p-2.5 text-xs ${
-                  st.state === 'done'
+                id={`admission-stage-tab-${st.id}`}
+                role="tab"
+                aria-selected={activeStepId === st.id}
+                aria-controls="admission-stage-panel"
+                tabIndex={activeStepId === st.id ? 0 : -1}
+                onClick={() => setSelectedStep(st.id)}
+                onKeyDown={(event) => {
+                  const currentIndex = steps.findIndex((step) => step.id === st.id);
+                  const nextIndex = event.key === 'ArrowRight'
+                    ? (currentIndex + 1) % steps.length
+                    : event.key === 'ArrowLeft'
+                      ? (currentIndex - 1 + steps.length) % steps.length
+                      : event.key === 'Home'
+                        ? 0
+                        : event.key === 'End'
+                          ? steps.length - 1
+                          : -1;
+                  if (nextIndex < 0) return;
+                  event.preventDefault();
+                  const nextStep = steps[nextIndex];
+                  setSelectedStep(nextStep.id);
+                  document.getElementById(`admission-stage-tab-${nextStep.id}`)?.focus();
+                }}
+                className={`flex items-center gap-2 rounded-xl border p-2.5 text-left text-xs transition-colors ${
+                  activeStepId === st.id
+                    ? 'border-rose-400 bg-rose-50 text-rose-950 font-bold shadow-sm'
+                    : st.state === 'done'
                     ? 'border border-emerald-200 bg-emerald-50/50 text-emerald-900 font-medium'
                     : st.state === 'current'
-                    ? 'border border-rose-300 bg-rose-50 text-rose-950 font-bold shadow-sm'
+                    ? 'border-rose-300 bg-rose-50/50 text-rose-950 font-bold'
                     : st.state === 'blocked'
-                    ? 'border border-rose-200 bg-rose-50 text-rose-700'
-                    : 'border border-slate-100 bg-slate-50 text-slate-400'
+                    ? 'border-rose-200 bg-rose-50 text-rose-700'
+                    : 'border-slate-100 bg-slate-50 text-slate-400'
                 }`}
               >
                 <span className="grid size-5 shrink-0 place-items-center rounded-full bg-white text-[11px] font-bold shadow-sm">
                   {i + 1}
                 </span>
                 <span className="truncate">{st.title}</span>
-              </div>
+              </button>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Main Grid: Details Left, Review Actions Right */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left 2 Cols: Profile & Dossier */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* Profile Card */}
+      {/* Only the selected workflow stage is shown below. */}
+      <div id="admission-stage-panel" role="tabpanel" aria-labelledby={`admission-stage-tab-${activeStepId}`} tabIndex={0}>
+      <div className={activeStepId === 'eligibility' ? 'grid gap-6 lg:grid-cols-3' : 'space-y-6'}>
+        <div className={`space-y-6 ${activeStepId === 'eligibility' ? 'lg:col-span-2' : ''}`}>
+          {activeStepId === 'documents' && (
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="mb-4 font-semibold text-slate-900">Personal & Contact Information</h3>
             <div className="grid gap-4 sm:grid-cols-2 text-xs">
@@ -994,8 +1031,9 @@ function ApplicationDetailView({
               </div>
             )}
           </div>
+          )}
 
-          {/* Academic Records Card */}
+          {activeStepId === 'eligibility' && (
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="mb-4 font-semibold text-slate-900">Academic Background</h3>
             <div className="overflow-x-auto">
@@ -1034,12 +1072,13 @@ function ApplicationDetailView({
               </table>
             </div>
           </div>
+          )}
 
-          {/* Documents Card */}
+          {activeStepId === 'documents' && (
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="mb-4 font-semibold text-slate-900">Uploaded Documents & Verification</h3>
             <div className="space-y-3">
-              {app.documents?.map((doc) => (
+              {app.documents?.filter((doc) => doc.documentType !== 'BANK_PAYMENT_PROOF').map((doc) => (
                 <div
                   key={doc.id}
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5"
@@ -1096,10 +1135,15 @@ function ApplicationDetailView({
                   </div>
                 </div>
               ))}
+              {(!app.documents || app.documents.every((doc) => doc.documentType === 'BANK_PAYMENT_PROOF')) && (
+                <p className="text-xs text-slate-500">No admission documents have been uploaded.</p>
+              )}
             </div>
           </div>
+          )}
 
           {/* Payment & Voucher Information */}
+          {activeStepId === 'payment' && (
           <div id="application-payment-review" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="mb-4 font-semibold text-slate-900">Application Fee & Payments</h3>
             <div className="grid gap-4 sm:grid-cols-2 text-xs">
@@ -1108,6 +1152,12 @@ function ApplicationDetailView({
               <FieldItem label="Voucher Number" value={app.voucher?.voucherNumber ?? 'None generated'} />
               <FieldItem label="Voucher Status" value={app.voucher?.status ?? 'N/A'} />
             </div>
+
+            {app.applicationSource === 'MANUAL' && documentRequirementsVerified && paymentBlocksAdmission && (
+              <p role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                Required walk-in documents are verified. Next: submit the applicant’s bank receipt below, then verify the payment in the transaction history to continue admission review.
+              </p>
+            )}
 
             {canSubmitWalkInPaymentEvidence && (
               <form onSubmit={handleWalkInPaymentEvidence} className="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
@@ -1179,30 +1229,97 @@ function ApplicationDetailView({
                 ))}
               </div>
             )}
+
+            {paymentProofs.length > 0 && (
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <h4 className="mb-3 text-xs font-semibold uppercase text-slate-500">Payment receipt</h4>
+                <div className="space-y-4">
+                  {paymentProofs.map((proof) => {
+                    const proofUrl = getAdminDocumentUrl(proof.id);
+                    const isImage = proof.mimeType?.startsWith('image/')
+                      || /\.(png|jpe?g|gif|webp)$/i.test(proof.originalFilename ?? '');
+                    const isPdf = proof.mimeType === 'application/pdf'
+                      || /\.pdf$/i.test(proof.originalFilename ?? '');
+
+                    return (
+                      <div key={proof.id} className="space-y-2">
+                        <p className="text-xs text-slate-500">{proof.originalFilename ?? 'Uploaded payment receipt'}</p>
+                        {isImage ? (
+                          <img
+                            src={proofUrl}
+                            alt={`Payment receipt ${proof.originalFilename ?? ''}`}
+                            crossOrigin="use-credentials"
+                            className="max-h-[560px] w-full border border-slate-200 object-contain object-left"
+                          />
+                        ) : isPdf ? (
+                          <iframe
+                            src={proofUrl}
+                            title={`Payment receipt ${proof.originalFilename ?? ''}`}
+                            className="h-[560px] w-full border border-slate-200"
+                          />
+                        ) : null}
+                        <a href={proofUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-rose-900 underline">
+                          Open receipt in a new tab
+                        </a>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
+          )}
+
+          {activeStepId === 'offer' && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 font-semibold text-slate-900">Offer status</h3>
+              <div className="grid gap-4 text-xs sm:grid-cols-2">
+                <FieldItem label="Application status" value={app.applicationStatus} />
+                <FieldItem label="Decision" value={app.directAdmissionDecision?.decision ?? 'Not recorded'} />
+              </div>
+            </div>
+          )}
+
+          {activeStepId === 'enrollment' && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="mb-3 font-semibold text-slate-900">Enrollment status</h3>
+              <FieldItem label="Application status" value={app.applicationStatus} />
+              <p className="mt-3 text-xs text-slate-500">
+                Enrollment is available after the applicant accepts the admission offer and submits an enrollment request.
+              </p>
+            </div>
+          )}
         </div>
 
-        {/* Right Col: Administrative Decision Control */}
+        {activeStepId !== 'documents' && activeStepId !== 'payment' && (
         <div className="space-y-6">
           <div className="rounded-2xl border border-rose-900/20 bg-white p-5 shadow-sm">
-            <h3 className="mb-2 font-bold text-slate-900">Admissions Committee Actions</h3>
-            <p className="mb-4 text-xs text-slate-500">Screening, correction requests, decisions, and admissions offers.</p>
+            <h3 className="mb-2 font-bold text-slate-900">
+              {activeStepId === 'eligibility' ? 'Eligibility & Decision' : activeStepId === 'offer' ? 'Admission Offer' : 'Enrollment'}
+            </h3>
+            <p className="mb-4 text-xs text-slate-500">
+              {activeStepId === 'eligibility'
+                ? 'Review academic qualifications and record the eligibility decision.'
+                : activeStepId === 'offer'
+                  ? 'Approve the admission decision and issue the applicant offer.'
+                  : 'Complete the applicant account and enrollment handoff.'}
+            </p>
 
-            {paymentBlocksAdmission && (
+            {activeStepId === 'eligibility' && paymentBlocksAdmission && (
               <div role="status" className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
                 <p className="font-semibold">Verify the application fee before progressing admission review.</p>
                 <p className="mt-1">Current payment status: {app.paymentStatus}.</p>
-                <a href="#application-payment-review" className="mt-2 inline-block font-semibold underline">
+                <button type="button" onClick={() => setSelectedStep('payment')} className="mt-2 font-semibold underline">
                   {app.paymentStatus === 'PENDING_VERIFICATION'
                     ? 'Review submitted payment'
                     : app.applicationSource === 'MANUAL'
                       ? 'Add walk-in payment receipt'
                       : 'View applicant payment details'}
-                </a>
+                </button>
               </div>
             )}
 
-            {needsManualApplicantActivation && (
+            {activeStepId === 'enrollment' && needsManualApplicantActivation && (
               <div className="mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-950">
                 <p className="font-semibold">Walk-in applicant account setup</p>
                 <p className="mt-1">The applicant must activate an account before accepting an offer and requesting enrollment.</p>
@@ -1218,12 +1335,16 @@ function ApplicationDetailView({
             )}
 
             <div className="space-y-3">
+              {activeStepId === 'eligibility' && (
+              <>
               {/* Screening Stage */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                 <span className="text-[11px] font-bold uppercase text-slate-500">Stage 1: Eligibility Screening</span>
                 <p className="text-[11px] leading-5 text-slate-600">
                   {paymentBlocksAdmission
-                    ? 'Verify the application fee before continuing.'
+                    ? documentRequirementsVerified
+                      ? 'Required documents are verified. Submit and verify the application fee to continue.'
+                      : 'Verify the application fee before continuing.'
                     : !documentRequirementsVerified
                       ? 'Verify all required documents before completing screening.'
                       : app.applicationStatus === 'SUBMITTED'
@@ -1277,8 +1398,11 @@ function ApplicationDetailView({
                   Request Correction
                 </button>
               </div>
+              </>
+              )}
 
               {/* Offer Issuance */}
+              {activeStepId === 'offer' && (
               <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-3 space-y-2">
                 <span className="text-[11px] font-bold uppercase text-rose-950">Stage 2: Admission Decision & Offer</span>
                 <p className="text-[11px] text-slate-600">
@@ -1311,8 +1435,10 @@ function ApplicationDetailView({
                   Issue Admission Offer
                 </button>
               </div>
+              )}
 
               {/* Enrollment */}
+              {activeStepId === 'enrollment' && (
               <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-3 space-y-2">
                 <span className="text-[11px] font-bold uppercase text-blue-900">Stage 3: Enrollment</span>
                 <p className="text-[11px] leading-5 text-slate-600">
@@ -1325,8 +1451,10 @@ function ApplicationDetailView({
                   Open Student Enrollments <ArrowUpRight className="size-3.5" />
                 </Link>
               </div>
+              )}
 
               {/* Rejection */}
+              {activeStepId === 'eligibility' && (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                 <span className="text-[11px] font-bold uppercase text-rose-700">Reject Application</span>
                 <input
@@ -1344,9 +1472,12 @@ function ApplicationDetailView({
                   Reject Application
                 </button>
               </div>
+              )}
             </div>
           </div>
         </div>
+        )}
+      </div>
       </div>
     </div>
   );
@@ -1355,16 +1486,86 @@ function ApplicationDetailView({
 /* =========================================================================
    4. MANUAL APPLICATION VIEW (Staff Assisted / Walk-in)
    ========================================================================= */
+const WALK_IN_DOCUMENT_MAX_FILE_BYTES = 5 * 1024 * 1024;
+const WALK_IN_DOCUMENT_ACCEPTED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const walkInDocumentLabels: Record<string, string> = {
+  PHOTOGRAPH: 'Photograph',
+  SIGNATURE: 'Signature',
+  CNIC: 'CNIC / B-Form',
+  GUARDIAN_CNIC: "Father's / Guardian CNIC",
+  MATRIC_CERTIFICATE: 'Matric Certificate',
+  MATRIC_TRANSCRIPT: 'Matric Transcript',
+  INTERMEDIATE_CERTIFICATE: 'Intermediate Certificate',
+  INTERMEDIATE_TRANSCRIPT: 'Intermediate Transcript',
+  PREVIOUS_DEGREE: 'Previous Degree Documents',
+  ADDITIONAL: 'Additional document',
+};
+
+const walkInQualificationLabels: Record<string, string> = {
+  MATRIC: 'Matriculation / O-Level',
+  INTERMEDIATE: 'Higher Secondary / Intermediate / A-Level',
+};
+
+interface WalkInAcademicRecordForm {
+  institutionName: string;
+  board: string;
+  passingYear: string;
+  rollNumber: string;
+  obtainedMarks: string;
+  totalMarks: string;
+}
+
+const emptyWalkInAcademicRecord = (): WalkInAcademicRecordForm => ({
+  institutionName: '',
+  board: '',
+  passingYear: '',
+  rollNumber: '',
+  obtainedMarks: '',
+  totalMarks: '',
+});
+
+interface WalkInDocumentPreview {
+  documentType: string;
+  file: File;
+  url: string;
+}
+
 function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<AdminAdmissionSession[]>([]);
+  const [bankSettings, setBankSettings] = useState<AdmissionBankSettings | null>(null);
+  const [bankSettingsError, setBankSettingsError] = useState('');
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [optionsError, setOptionsError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
   const [draftId, setDraftId] = useState<number>();
   const [documentFiles, setDocumentFiles] = useState<Record<string, File>>({});
+  const [documentPreviewUrls, setDocumentPreviewUrls] = useState<Record<string, string>>({});
+  const [documentErrors, setDocumentErrors] = useState<Record<string, string>>({});
+  const [previewDocument, setPreviewDocument] = useState<WalkInDocumentPreview | null>(null);
   const [bankEvidenceFile, setBankEvidenceFile] = useState<File>();
+  const [bankEvidencePreviewUrl, setBankEvidencePreviewUrl] = useState<string>();
   const [bankReference, setBankReference] = useState('');
+  const [academicRecords, setAcademicRecords] = useState<Record<string, WalkInAcademicRecordForm>>({
+    MATRIC: emptyWalkInAcademicRecord(),
+    INTERMEDIATE: emptyWalkInAcademicRecord(),
+  });
+  const documentObjectUrls = useRef<Record<string, string>>({});
+
+  useEffect(() => () => {
+    Object.values(documentObjectUrls.current).forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  useEffect(() => {
+    if (!bankEvidenceFile || !bankEvidenceFile.type.startsWith('image/')) {
+      setBankEvidencePreviewUrl(undefined);
+      return;
+    }
+    const url = URL.createObjectURL(bankEvidenceFile);
+    setBankEvidencePreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [bankEvidenceFile]);
 
   const [form, setForm] = useState({
     firstName: '',
@@ -1380,11 +1581,6 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
     guardianPhone: '',
     sessionId: 0,
     programOfferingId: 0,
-    institutionName: '',
-    board: '',
-    passingYear: '',
-    obtainedMarks: '',
-    totalMarks: '',
   });
 
   useEffect(() => {
@@ -1422,6 +1618,18 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    getAdmissionBankSettings()
+      .then((settings) => {
+        if (active) setBankSettings(settings);
+      })
+      .catch((error: unknown) => {
+        if (active) setBankSettingsError(getApiErrorMessage(error, 'Bank payment instructions are unavailable.'));
+      });
+    return () => { active = false; };
+  }, []);
+
   const activePrograms = useMemo(() => {
     const sess = sessions.find((s) => s.id === form.sessionId);
     return sess?.programs.filter((program) => program.isAvailable) ?? [];
@@ -1437,8 +1645,198 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
     ])],
     [selectedProgram],
   );
+  const documentTypes = useMemo(
+    () => [...new Set([
+      'PHOTOGRAPH',
+      'SIGNATURE',
+      ...(selectedProgram?.requiredDocuments ?? []).map((document) => document.documentType),
+    ])],
+    [selectedProgram],
+  );
+  const qualificationLevels = useMemo(
+    () => [...new Set(['MATRIC', 'INTERMEDIATE', ...(selectedProgram?.requiredQualifications ?? [])])],
+    [selectedProgram],
+  );
   const requiresPrepayment = selectedProgram?.paymentTiming === 'BEFORE_SUBMISSION'
     && Number(selectedProgram.applicationFee) > 0;
+  const hasApplicationFee = Number(selectedProgram?.applicationFee ?? 0) > 0;
+
+  function handleDocumentSelect(documentType: string, event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    let validationError = '';
+    if (!WALK_IN_DOCUMENT_ACCEPTED_TYPES.includes(file.type)) {
+      validationError = 'Only PDF, JPG or PNG files are accepted.';
+    } else if (file.size > WALK_IN_DOCUMENT_MAX_FILE_BYTES) {
+      validationError = 'File is too large. Maximum size is 5 MB.';
+    }
+    if (validationError) {
+      setDocumentErrors((current) => ({ ...current, [documentType]: validationError }));
+      return;
+    }
+
+    const previousUrl = documentObjectUrls.current[documentType];
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
+    const previewUrl = URL.createObjectURL(file);
+    documentObjectUrls.current[documentType] = previewUrl;
+    setDocumentFiles((current) => ({ ...current, [documentType]: file }));
+    setDocumentPreviewUrls((current) => ({ ...current, [documentType]: previewUrl }));
+    setDocumentErrors((current) => ({ ...current, [documentType]: '' }));
+  }
+
+  function removeDocument(documentType: string) {
+    const previewUrl = documentObjectUrls.current[documentType];
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    delete documentObjectUrls.current[documentType];
+    setDocumentFiles((current) => {
+      const next = { ...current };
+      delete next[documentType];
+      return next;
+    });
+    setDocumentPreviewUrls((current) => {
+      const next = { ...current };
+      delete next[documentType];
+      return next;
+    });
+    setDocumentErrors((current) => ({ ...current, [documentType]: '' }));
+  }
+
+  function handleBankEvidenceSelect(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!WALK_IN_DOCUMENT_ACCEPTED_TYPES.includes(file.type)) {
+      setBankEvidenceFile(undefined);
+      notify('error', 'Payment receipt must be a PDF, JPG, or PNG file.');
+      return;
+    }
+    if (file.size > WALK_IN_DOCUMENT_MAX_FILE_BYTES) {
+      setBankEvidenceFile(undefined);
+      notify('error', 'Payment receipt is too large. Maximum size is 5 MB.');
+      return;
+    }
+    setBankEvidenceFile(file);
+  }
+
+  function updateAcademicRecord(level: string, field: keyof WalkInAcademicRecordForm, value: string) {
+    setAcademicRecords((current) => ({
+      ...current,
+      [level]: { ...(current[level] ?? emptyWalkInAcademicRecord()), [field]: value },
+    }));
+  }
+
+  function validateApplicantDetails(): boolean {
+    const complete = Boolean(
+      selectedProgram &&
+      form.sessionId &&
+      form.firstName.trim() &&
+      form.lastName.trim() &&
+      form.email.trim() &&
+      form.phone.trim() &&
+      form.cnic.trim() &&
+      form.dateOfBirth &&
+      form.address.trim() &&
+      form.guardianName.trim() &&
+      form.relationship.trim() &&
+      form.guardianPhone.trim(),
+    );
+    if (!complete) notify('error', 'Complete the required applicant, guardian, session, and programme fields before continuing.');
+    if (!complete) return false;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      notify('error', 'Enter a valid applicant email address before continuing.');
+      return false;
+    }
+    return true;
+  }
+
+  function buildAcademicPayload(): Array<Record<string, string | number>> | null {
+    if (!selectedProgram) return null;
+    const requiredQualifications = selectedProgram.requiredQualifications ?? [];
+    const academicPayload: Array<Record<string, string | number>> = [];
+    for (const qualificationLevel of qualificationLevels) {
+      const record = academicRecords[qualificationLevel] ?? emptyWalkInAcademicRecord();
+      const isRequired = qualificationLevel === 'INTERMEDIATE'
+        || requiredQualifications.includes(qualificationLevel);
+      const hasAnyValue = Object.values(record).some((value) => value.trim());
+      if (!isRequired && !hasAnyValue) continue;
+
+      const label = walkInQualificationLabels[qualificationLevel] ?? qualificationLevel.replace(/_/g, ' ');
+      if (
+        !record.institutionName.trim() ||
+        !record.board.trim() ||
+        !record.passingYear.trim() ||
+        !record.obtainedMarks.trim() ||
+        !record.totalMarks.trim()
+      ) {
+        notify('error', `Complete all required academic fields for ${label}.`);
+        return null;
+      }
+
+      const passingYear = Number(record.passingYear);
+      const obtainedMarks = Number(record.obtainedMarks);
+      const totalMarks = Number(record.totalMarks);
+      if (
+        !Number.isInteger(passingYear) ||
+        passingYear < 1900 ||
+        passingYear > 2100 ||
+        !Number.isFinite(obtainedMarks) ||
+        !Number.isFinite(totalMarks) ||
+        totalMarks <= 0 ||
+        obtainedMarks < 0 ||
+        obtainedMarks > totalMarks
+      ) {
+        notify('error', `Enter a valid passing year and marks for ${label}; obtained marks cannot exceed total marks.`);
+        return null;
+      }
+
+      academicPayload.push({
+        qualificationLevel,
+        institutionName: record.institutionName.trim(),
+        board: record.board.trim(),
+        passingYear,
+        rollNumber: record.rollNumber.trim(),
+        obtainedMarks,
+        totalMarks,
+      });
+    }
+    return academicPayload;
+  }
+
+  function validateCurrentStep(): boolean {
+    if (currentStep === 1) return validateApplicantDetails();
+    if (currentStep === 2) {
+      const missing = ['PHOTOGRAPH', 'SIGNATURE'].filter((type) => !documentFiles[type]);
+      if (missing.length) {
+        notify('error', `Upload the required files: ${missing.join(', ')}.`);
+        return false;
+      }
+    }
+    if (currentStep === 3 && buildAcademicPayload() === null) return false;
+    if (currentStep === 4 && requiresPrepayment && (!bankEvidenceFile || bankReference.trim().length < 4)) {
+      notify('error', 'This programme requires the bank payment receipt and transaction reference before submission.');
+      return false;
+    }
+    if (currentStep === 5) {
+      const missing = requiredDocumentTypes.filter(
+        (type) => !['PHOTOGRAPH', 'SIGNATURE'].includes(type) && !documentFiles[type],
+      );
+      if (missing.length) {
+        notify('error', `Upload the required files: ${missing.join(', ')}.`);
+        return false;
+      }
+    }
+    if (currentStep === 7 && hasApplicationFee && !requiresPrepayment && (!bankEvidenceFile || bankReference.trim().length < 4)) {
+      notify('error', 'Upload the payment receipt and enter its transaction reference before submitting.');
+      return false;
+    }
+    return true;
+  }
+
+  function handleNextStep() {
+    if (validateCurrentStep()) setCurrentStep((step) => Math.min(step + 1, 7));
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1446,41 +1844,20 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
       notify('error', optionsError || 'Select an available admission session and programme.');
       return;
     }
-    if (
-      !form.firstName.trim() ||
-      !form.lastName.trim() ||
-      !form.email.trim() ||
-      !form.phone.trim() ||
-      !form.cnic.trim() ||
-      !form.dateOfBirth ||
-      !form.address.trim() ||
-      !form.guardianName.trim() ||
-      !form.relationship.trim() ||
-      !form.guardianPhone.trim() ||
-      !form.institutionName.trim() ||
-      !form.board.trim() ||
-      !form.passingYear.trim() ||
-      !form.obtainedMarks.trim() ||
-      !form.totalMarks.trim()
-    ) {
-      notify('error', 'Please complete all required fields.');
-      return;
-    }
-    const obtainedMarks = Number(form.obtainedMarks);
-    const totalMarks = Number(form.totalMarks);
-    if (!Number.isFinite(obtainedMarks) || !Number.isFinite(totalMarks) || totalMarks <= 0 || obtainedMarks < 0 || obtainedMarks > totalMarks) {
-      notify('error', 'Enter valid academic marks; obtained marks cannot exceed total marks.');
-      return;
-    }
+    if (!validateApplicantDetails()) return;
+    const academicPayload = buildAcademicPayload();
+    if (!academicPayload) return;
     const missingFiles = requiredDocumentTypes.filter((type) => !documentFiles[type]);
     if (missingFiles.length) {
       notify('error', `Upload the required files: ${missingFiles.join(', ')}.`);
       return;
     }
-    if (requiresPrepayment && (!bankEvidenceFile || bankReference.trim().length < 4)) {
-      notify('error', 'This programme requires the bank payment receipt and transaction reference before submission.');
+    if (hasApplicationFee && (!bankEvidenceFile || bankReference.trim().length < 4)) {
+      notify('error', 'Submit the application fee receipt and transaction reference in the payment step.');
       return;
     }
+    let submittedApplicationId: number | undefined;
+    let applicationSubmitted = false;
     try {
       setSaving(true);
       const payload = {
@@ -1504,78 +1881,180 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
           phone: form.guardianPhone,
           address: form.address,
         },
-        academics: [
-          {
-            qualificationLevel: 'INTERMEDIATE',
-            institutionName: form.institutionName,
-            board: form.board,
-            passingYear: Number(form.passingYear),
-            obtainedMarks,
-            totalMarks,
-          },
-        ],
+        academics: academicPayload,
       };
 
       const saved = await saveManualApplication(payload);
       setDraftId(saved.id);
+      submittedApplicationId = saved.id;
       const savedDocuments = new Set(
         (saved.documents ?? [])
           .filter((document) => document.verificationStatus !== 'REJECTED')
           .map((document) => document.documentType),
       );
-      for (const documentType of requiredDocumentTypes) {
-        if (!savedDocuments.has(documentType)) {
+      for (const documentType of documentTypes) {
+        if (documentFiles[documentType] && !savedDocuments.has(documentType)) {
           await uploadManualDocument(saved.id, documentType, documentFiles[documentType]);
         }
       }
-      if (requiresPrepayment && bankEvidenceFile) {
+      if (requiresPrepayment && bankEvidenceFile && saved.paymentStatus !== 'PENDING_VERIFICATION') {
         await submitManualBankPaymentEvidence(saved.id, bankEvidenceFile, bankReference.trim());
       }
       await submitManualApplication(saved.id);
+      applicationSubmitted = true;
+      if (hasApplicationFee && !requiresPrepayment && bankEvidenceFile) {
+        await submitManualBankPaymentEvidence(saved.id, bankEvidenceFile, bankReference.trim());
+      }
       notify('success', `Manual application #${saved.applicationNumber} registered successfully!`);
       navigate(`/admin/admission/applications/${saved.id}`);
     } catch (err: unknown) {
       notify('error', err instanceof Error ? err.message : 'Failed to save manual application.');
+      if (applicationSubmitted && submittedApplicationId) {
+        navigate(`/admin/admission/applications/${submittedApplicationId}`);
+      }
     } finally {
       setSaving(false);
     }
   };
 
+  const renderDocumentFields = (types: string[]) => (
+    <div className="space-y-3">
+      {types.map((documentType) => {
+        const label = walkInDocumentLabels[documentType] ?? documentType.replace(/_/g, ' ');
+        const file = documentFiles[documentType];
+        const previewUrl = documentPreviewUrls[documentType];
+        const inputId = `walk-in-document-${documentType}`;
+        const isRequired = requiredDocumentTypes.includes(documentType);
+        return (
+          <div key={documentType} className="flex flex-col gap-3 border border-slate-200 p-3 sm:flex-row sm:items-center">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden border border-slate-200 bg-slate-50">
+              {previewUrl && file?.type !== 'application/pdf'
+                ? <img src={previewUrl} alt={`${label} preview`} className="h-full w-full object-cover" />
+                : <FileText className="size-6 text-rose-900" aria-hidden="true" />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-semibold text-slate-800">{label}</p>
+                <span className={`px-2 py-0.5 text-[10px] font-semibold ${isRequired ? 'bg-rose-50 text-rose-800' : 'bg-slate-100 text-slate-500'}`}>
+                  {isRequired ? 'Required' : 'Optional'}
+                </span>
+              </div>
+              {file ? (
+                <>
+                  <p className="mt-1 truncate text-xs text-slate-600">{file.name}</p>
+                  <p className="text-[11px] text-slate-400">{(file.size / (1024 * 1024)).toFixed(1)} MB</p>
+                </>
+              ) : <p className="mt-1 text-xs text-slate-400">No file selected</p>}
+              {documentErrors[documentType] && (
+                <p role="alert" className="mt-1 text-xs text-red-600">{documentErrors[documentType]}</p>
+              )}
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
+              {file && previewUrl && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewDocument({ documentType, file, url: previewUrl })}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-900 hover:underline"
+                >
+                  <Eye className="size-4" /> Preview
+                </button>
+              )}
+              <label
+                htmlFor={inputId}
+                className="cursor-pointer border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {file ? 'Replace' : 'Choose file'}
+              </label>
+              {file && (
+                <button type="button" onClick={() => removeDocument(documentType)} className="text-xs font-medium text-slate-500 hover:text-slate-800">
+                  Remove
+                </button>
+              )}
+              <input
+                id={inputId}
+                type="file"
+                accept={WALK_IN_DOCUMENT_ACCEPTED_TYPES.join(',')}
+                onChange={(event) => handleDocumentSelect(documentType, event)}
+                className="sr-only"
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const renderPaymentEvidenceFields = () => (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <InputField label="Bank transaction reference *" value={bankReference} onChange={setBankReference} required />
+      <label className="block text-xs">
+        <span className="mb-1 block font-medium text-slate-700">Payment receipt (PDF, JPG, PNG) *</span>
+        <input
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          required
+          onChange={handleBankEvidenceSelect}
+          className="block w-full border border-slate-200 p-2 text-xs"
+        />
+        {bankEvidenceFile && (
+          <span className="mt-1 block text-slate-500">{bankEvidenceFile.name}</span>
+        )}
+        {bankEvidencePreviewUrl && (
+          <img
+            src={bankEvidencePreviewUrl}
+            alt="Payment receipt preview"
+            className="mt-3 max-h-48 border border-slate-200 object-contain"
+          />
+        )}
+      </label>
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-6 border-b border-slate-100 pb-4">
-        <h2 className="text-xl font-bold text-slate-900">Walk-in & Staff-Assisted Application Desk</h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Capture the applicant profile, academic credentials, required documents, and any pre-submission payment evidence in the backend.
-        </p>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-slate-900">Walk-in & Staff-Assisted Application</h2>
+        <p className="mt-1 text-sm text-slate-500">Complete the applicant record one step at a time, following the online admission flow.</p>
       </div>
 
       {optionsError && (
-        <div role="alert" className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div role="alert" className="border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           {optionsError}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Personal Info */}
+      <div className="overflow-x-auto border border-slate-200 bg-white px-4 py-2">
+        <AdmissionStepper currentStep={currentStep} />
+      </div>
+
+      <form
+        onSubmit={currentStep === 7 ? handleSubmit : (event) => {
+          event.preventDefault();
+          handleNextStep();
+        }}
+        className="space-y-6"
+      >
+        {currentStep === 1 && (
+        <AdmissionStepCard icon={<Users className="size-5" />} title="Applicant Profile" description="Enter the applicant, guardian, and admission programme details.">
+        <div className="space-y-6">
         <div>
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">1. Applicant Identity</h3>
+        <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">Applicant identity</h3>
           <div className="grid gap-3 sm:grid-cols-2 text-xs">
             <InputField label="First Name *" value={form.firstName} onChange={(v) => setForm({ ...form, firstName: v })} required />
             <InputField label="Last Name *" value={form.lastName} onChange={(v) => setForm({ ...form, lastName: v })} required />
             <InputField label="Email Address *" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} required />
             <InputField label="Contact Number *" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} required />
             <InputField label="CNIC / B-Form *" value={form.cnic} onChange={(v) => setForm({ ...form, cnic: v })} placeholder="35202-XXXXXXX-X" required />
-            <InputField label="Date of Birth" type="date" value={form.dateOfBirth} onChange={(v) => setForm({ ...form, dateOfBirth: v })} />
+            <InputField label="Date of Birth *" type="date" value={form.dateOfBirth} onChange={(v) => setForm({ ...form, dateOfBirth: v })} required />
             <div className="sm:col-span-2">
-              <InputField label="Residential Address" value={form.address} onChange={(v) => setForm({ ...form, address: v })} />
+              <InputField label="Residential Address *" value={form.address} onChange={(v) => setForm({ ...form, address: v })} required />
             </div>
           </div>
         </div>
 
         {/* Academic Program Choice */}
         <div className="border-t border-slate-100 pt-5">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">2. Target Programme & Intake Session</h3>
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">Target programme & intake session</h3>
           <div className="grid gap-3 sm:grid-cols-2 text-xs">
             <label className="block">
               <span className="mb-1 block font-medium text-slate-700">Admission Session *</span>
@@ -1619,87 +2098,266 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
           </div>
         </div>
 
+        <div className="border-t border-slate-100 pt-5">
+          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">Guardian / emergency contact</h3>
+          <div className="grid gap-3 sm:grid-cols-3 text-xs">
+            <InputField label="Guardian Name *" value={form.guardianName} onChange={(v) => setForm({ ...form, guardianName: v })} required />
+            <InputField label="Relationship *" value={form.relationship} onChange={(v) => setForm({ ...form, relationship: v })} required />
+            <InputField label="Guardian Phone *" value={form.guardianPhone} onChange={(v) => setForm({ ...form, guardianPhone: v })} required />
+          </div>
+        </div>
+        </div>
+        </AdmissionStepCard>
+        )}
+
+        {currentStep === 3 && (
+        <AdmissionStepCard icon={<GraduationCap className="size-5" />} title="Academic History" description="Enter education records; programme requirements determine which credentials are mandatory.">
         {/* Academic History */}
         <div className="border-t border-slate-100 pt-5">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">3. Previous Academic Records (HSSC / Intermediate)</h3>
-          <div className="grid gap-3 sm:grid-cols-2 text-xs">
-            <InputField label="College / Institution Name *" value={form.institutionName} onChange={(v) => setForm({ ...form, institutionName: v })} required />
-            <InputField label="Education Board *" value={form.board} onChange={(v) => setForm({ ...form, board: v })} required />
-            <InputField label="Passing Year *" value={form.passingYear} onChange={(v) => setForm({ ...form, passingYear: v })} required />
-            <div className="grid grid-cols-2 gap-2">
-              <InputField label="Obtained Marks *" value={form.obtainedMarks} onChange={(v) => setForm({ ...form, obtainedMarks: v })} required />
-              <InputField label="Total Marks *" value={form.totalMarks} onChange={(v) => setForm({ ...form, totalMarks: v })} required />
-            </div>
+          <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-rose-900">Education records</h3>
+          <p className="mb-4 text-xs text-slate-500">Enter Matriculation and Higher Secondary details. Mark requirements follow the selected programme.</p>
+          <div className="space-y-4">
+            {qualificationLevels.map((level) => {
+              const record = academicRecords[level] ?? emptyWalkInAcademicRecord();
+              const required = level === 'INTERMEDIATE' || (selectedProgram?.requiredQualifications ?? []).includes(level);
+              const obtainedMarks = Number(record.obtainedMarks);
+              const totalMarks = Number(record.totalMarks);
+              const percentage = Number.isFinite(obtainedMarks) && Number.isFinite(totalMarks)
+                && totalMarks > 0 && obtainedMarks >= 0 && obtainedMarks <= totalMarks
+                ? `${((obtainedMarks / totalMarks) * 100).toFixed(2)}%`
+                : 'Enter marks to calculate';
+              const label = walkInQualificationLabels[level] ?? level.replace(/_/g, ' ');
+              return (
+                <section key={level} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-semibold text-slate-900">{label}</h4>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {level === 'MATRIC' ? 'Secondary School Certificate or equivalent' : 'Higher Secondary School Certificate or equivalent'}
+                      </p>
+                    </div>
+                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${required ? 'bg-rose-50 text-rose-800' : 'bg-slate-100 text-slate-500'}`}>
+                      {required ? 'Required' : 'Optional'}
+                    </span>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                    <InputField label="School / College / Institution" value={record.institutionName} onChange={(value) => updateAcademicRecord(level, 'institutionName', value)} required={required} />
+                    <InputField label="Education Board / University" value={record.board} onChange={(value) => updateAcademicRecord(level, 'board', value)} required={required} />
+                    <InputField label="Passing Year" type="number" value={record.passingYear} onChange={(value) => updateAcademicRecord(level, 'passingYear', value)} required={required} />
+                    <InputField label="Roll Number (optional)" value={record.rollNumber} onChange={(value) => updateAcademicRecord(level, 'rollNumber', value)} />
+                    <InputField label="Obtained Marks" type="number" value={record.obtainedMarks} onChange={(value) => updateAcademicRecord(level, 'obtainedMarks', value)} required={required} />
+                    <InputField label="Total Marks" type="number" value={record.totalMarks} onChange={(value) => updateAcademicRecord(level, 'totalMarks', value)} required={required} />
+                  </div>
+                  <p className="mt-3 text-xs text-slate-600">Calculated percentage: <span className="font-semibold text-slate-900">{percentage}</span></p>
+                </section>
+              );
+            })}
           </div>
         </div>
+        </AdmissionStepCard>
+        )}
 
-        {/* Guardian Information */}
-        <div className="border-t border-slate-100 pt-5">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">4. Guardian / Emergency Contact</h3>
-          <div className="grid gap-3 sm:grid-cols-3 text-xs">
-            <InputField label="Guardian Name" value={form.guardianName} onChange={(v) => setForm({ ...form, guardianName: v })} />
-            <InputField label="Relationship" value={form.relationship} onChange={(v) => setForm({ ...form, relationship: v })} />
-            <InputField label="Guardian Phone" value={form.guardianPhone} onChange={(v) => setForm({ ...form, guardianPhone: v })} />
-          </div>
-        </div>
+        {currentStep === 2 && (
+        <AdmissionStepCard icon={<FileCheck2 className="size-5" />} title="Photo & Signature" description="Upload the applicant photograph and signature required for every application.">
+          {renderDocumentFields(documentTypes.filter((type) => ['PHOTOGRAPH', 'SIGNATURE'].includes(type)))}
+        </AdmissionStepCard>
+        )}
 
-        <div className="border-t border-slate-100 pt-5">
-          <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-rose-900">5. Required Applicant Documents</h3>
-          <p className="mb-3 text-xs text-slate-500">Files are uploaded to the backend and remain attached to this draft if submission needs to be retried.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {requiredDocumentTypes.map((documentType) => (
-              <label key={documentType} className="block text-xs">
-                <span className="mb-1 block font-medium text-slate-700">{documentType.replace(/_/g, ' ')} *</span>
-                <input
-                  type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  required={!draftId || !documentFiles[documentType]}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) setDocumentFiles((current) => ({ ...current, [documentType]: file }));
-                  }}
-                  className="block w-full rounded-lg border border-slate-200 p-2 text-xs"
-                />
-              </label>
-            ))}
-          </div>
-        </div>
+        {currentStep === 5 && (
+        <AdmissionStepCard icon={<FileText className="size-5" />} title="Supporting Documents" description="PDF, JPG, or PNG files up to 5 MB each. Files are uploaded when the application is submitted.">
+          {renderDocumentFields(documentTypes.filter((type) => !['PHOTOGRAPH', 'SIGNATURE'].includes(type)))}
+        </AdmissionStepCard>
+        )}
 
-        {requiresPrepayment && (
-          <div className="border-t border-slate-100 pt-5">
-            <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-rose-900">6. Pre-submission Bank Payment</h3>
-            <p className="mb-3 text-xs text-slate-500">The payment will remain pending until an administrator verifies the receipt.</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <InputField label="Bank transaction reference *" value={bankReference} onChange={setBankReference} required />
-              <label className="block text-xs">
-                <span className="mb-1 block font-medium text-slate-700">Payment receipt *</span>
-                <input
-                  type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  required
-                  onChange={(event) => setBankEvidenceFile(event.target.files?.[0])}
-                  className="block w-full rounded-lg border border-slate-200 p-2 text-xs"
-                />
-              </label>
+        {previewDocument && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Preview ${walkInDocumentLabels[previewDocument.documentType] ?? previewDocument.documentType}`}
+            onClick={() => setPreviewDocument(null)}
+          >
+            <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-semibold text-slate-900">{previewDocument.file.name}</h3>
+                  <p className="text-xs text-slate-500">Document preview</p>
+                </div>
+                <button type="button" onClick={() => setPreviewDocument(null)} className="rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Close preview">
+                  <X className="size-5" />
+                </button>
+              </div>
+              <div className="flex min-h-[55vh] items-center justify-center overflow-auto bg-slate-100 p-4">
+                {previewDocument.file.type === 'application/pdf'
+                  ? <iframe src={previewDocument.url} title={previewDocument.file.name} className="h-[70vh] w-full rounded border border-slate-200 bg-white" />
+                  : <img src={previewDocument.url} alt={previewDocument.file.name} className="max-h-[70vh] max-w-full rounded object-contain shadow" />}
+              </div>
             </div>
           </div>
         )}
 
-        <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+        {currentStep === 4 && (
+          <AdmissionStepCard icon={<CreditCard className="size-5" />} title="Programme & Fee" description="Review the selected programme and follow its configured application-fee timing.">
+            {selectedProgram ? (
+              <>
+                <div className="grid gap-4 text-sm sm:grid-cols-2">
+                  <FieldItem label="Admission session" value={sessions.find((session) => session.id === form.sessionId)?.name ?? '—'} />
+                  <FieldItem label="Programme" value={selectedProgram.program?.name ?? '—'} />
+                  <FieldItem label="Application fee" value={`PKR ${selectedProgram.applicationFee}`} />
+                  <FieldItem label="Payment timing" value={!hasApplicationFee ? 'No application fee' : requiresPrepayment ? 'Before application submission' : 'After application submission'} />
+                </div>
+                <p className="mt-4 text-xs text-slate-500">
+                  Application fee only; semester tuition is handled separately. Submitted receipts remain pending until an administrator verifies them.
+                </p>
+                {hasApplicationFee && (
+                  <div className="mt-4 border border-slate-200 bg-slate-50 p-4">
+                    <h3 className="text-xs font-semibold text-slate-800">Bank transfer details</h3>
+                    {bankSettings ? (
+                      <>
+                        <div className="mt-3 grid gap-3 text-xs sm:grid-cols-2">
+                          <FieldItem label="Bank" value={bankSettings.bankName || 'Not configured'} />
+                          <FieldItem label="Account title" value={bankSettings.accountTitle || 'Not configured'} />
+                          <FieldItem label="Account number" value={bankSettings.accountNumber || 'Not configured'} />
+                          <FieldItem label="IBAN" value={bankSettings.iban || 'Not provided'} />
+                        </div>
+                        {bankSettings.instructions && <p className="mt-3 whitespace-pre-wrap text-xs text-slate-600">{bankSettings.instructions}</p>}
+                      </>
+                    ) : (
+                      <p role="status" className="mt-2 text-xs text-amber-800">
+                        {bankSettingsError || 'Loading bank instructions…'}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {!hasApplicationFee && (
+                  <p role="status" className="mt-4 border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+                    No application processing fee is configured for this programme.
+                  </p>
+                )}
+                {hasApplicationFee && requiresPrepayment && (
+                  <div className="mt-5 space-y-4 border-t border-slate-100 pt-5">
+                    <p className="text-sm font-medium text-slate-800">Submit bank receipt evidence before the application is submitted.</p>
+                    {renderPaymentEvidenceFields()}
+                  </div>
+                )}
+                {hasApplicationFee && !requiresPrepayment && (
+                  <p className="mt-4 border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                    The voucher is generated after submission. Bank receipt and reference are collected in the final payment step.
+                  </p>
+                )}
+              </>
+            ) : (
+              <p role="status" className="text-sm text-slate-500">Select an available programme in the Applicant Profile step to view its fee.</p>
+            )}
+          </AdmissionStepCard>
+        )}
+
+        {currentStep === 6 && (
+          <AdmissionStepCard icon={<Eye className="size-5" />} title="Review Application" description="Check the applicant details, academic records, uploaded files, and fee before registering.">
+            <div className="grid gap-4 text-xs sm:grid-cols-2">
+              <FieldItem label="Applicant" value={`${form.firstName} ${form.lastName}`.trim() || '—'} />
+              <FieldItem label="Email" value={form.email || '—'} />
+              <FieldItem label="Contact" value={form.phone || '—'} />
+              <FieldItem label="CNIC / B-Form" value={form.cnic || '—'} />
+              <FieldItem label="Guardian" value={form.guardianName || '—'} />
+              <FieldItem label="Admission session" value={sessions.find((session) => session.id === form.sessionId)?.name ?? '—'} />
+              <FieldItem label="Programme" value={selectedProgram?.program?.name ?? '—'} />
+              <FieldItem label="Application fee" value={selectedProgram ? `PKR ${selectedProgram.applicationFee}` : '—'} />
+              <FieldItem label="Payment timing" value={!hasApplicationFee ? 'No application fee' : requiresPrepayment ? 'Before submission' : 'After submission'} />
+            </div>
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-600">Academic records</h3>
+              <ul className="space-y-2 text-xs">
+                {qualificationLevels.map((level) => {
+                  const record = academicRecords[level] ?? emptyWalkInAcademicRecord();
+                  const hasRecord = Object.values(record).some((value) => value.trim());
+                  if (!hasRecord) return null;
+                  return (
+                    <li key={level} className="flex flex-wrap justify-between gap-2">
+                      <span>{walkInQualificationLabels[level] ?? level.replace(/_/g, ' ')}</span>
+                      <span className="text-slate-600">{record.institutionName} · {record.board} · {record.passingYear}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-600">Uploaded files</h3>
+              <ul className="space-y-2 text-xs">
+                {documentTypes.map((type) => (
+                  <li key={type} className="flex flex-wrap justify-between gap-2">
+                    <span>{walkInDocumentLabels[type] ?? type.replace(/_/g, ' ')}</span>
+                    <span className={documentFiles[type] ? 'font-medium text-emerald-700' : requiredDocumentTypes.includes(type) ? 'font-medium text-rose-700' : 'text-slate-500'}>
+                      {documentFiles[type]?.name ?? (requiredDocumentTypes.includes(type) ? 'Required — not uploaded' : 'Not provided')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {hasApplicationFee && (
+              <div className="mt-5 border-t border-slate-100 pt-4 text-xs">
+                <h3 className="mb-2 font-semibold text-slate-700">Payment evidence</h3>
+                <p>Reference: {bankReference || 'Not entered'}</p>
+                <p className="mt-1">Receipt: {bankEvidenceFile?.name ?? 'Not uploaded'}</p>
+              </div>
+            )}
+          </AdmissionStepCard>
+        )}
+
+        {currentStep === 7 && (
+          <AdmissionStepCard icon={<Send className="size-5" />} title="Submit Application" description="Final confirmation and payment evidence.">
+            <p className="text-sm leading-6 text-slate-600">
+              Registering this walk-in application submits it to admissions. Application-fee payments remain pending until approved by an administrator.
+            </p>
+            {hasApplicationFee && !requiresPrepayment ? (
+              <div className="mt-5 space-y-4 border-t border-slate-100 pt-5">
+                <div>
+                  <h3 className="font-semibold text-slate-900">Application fee payment</h3>
+                  <p className="mt-1 text-sm text-slate-600">
+                    Voucher amount: PKR {selectedProgram?.applicationFee}. The voucher will be generated when the application is submitted, then this receipt will be linked to it for administrator approval.
+                  </p>
+                </div>
+                {renderPaymentEvidenceFields()}
+              </div>
+            ) : hasApplicationFee ? (
+              <p role="status" className="mt-5 border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                The pre-submission receipt was provided in the Programme & Fee step. It will be linked to the application voucher before submission.
+              </p>
+            ) : (
+              <p role="status" className="mt-5 border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+                No application fee payment is required for the selected programme.
+              </p>
+            )}
+          </AdmissionStepCard>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
           <button
             type="button"
-            onClick={() => navigate('/admin/admission/applications')}
-            className="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            onClick={() => currentStep === 1 ? navigate('/admin/admission/applications') : setCurrentStep((step) => step - 1)}
+            disabled={saving}
+            className="border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
-            Cancel
+            {currentStep === 1 ? 'Cancel' : 'Previous'}
           </button>
-          <button
-            type="submit"
-            disabled={saving || loadingOptions || !selectedProgram}
-            className="rounded-xl bg-rose-900 px-6 py-2.5 text-xs font-bold text-white shadow transition hover:bg-rose-800 disabled:opacity-40"
-          >
-            {saving ? 'Registering Application...' : 'Submit & Register Application'}
-          </button>
+          {currentStep < 7 ? (
+            <button
+              type="button"
+              onClick={handleNextStep}
+              disabled={saving || loadingOptions}
+              className="bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Continue
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={saving || loadingOptions || !selectedProgram}
+              className="bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {saving ? 'Registering application…' : 'Submit & Register Application'}
+            </button>
+          )}
         </div>
       </form>
     </div>
@@ -2039,7 +2697,205 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
 }
 
 /* =========================================================================
-   8. PAYMENTS VERIFICATION VIEW
+   8. PAYMENT REVIEW DETAIL
+   ========================================================================= */
+function PaymentDetailView({
+  id,
+  onBack,
+  notify,
+}: {
+  id: number;
+  onBack: () => void;
+  notify: (type: 'success' | 'error', message: string) => void;
+}) {
+  const [application, setApplication] = useState<ApplicationDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const loadApplication = async () => {
+    try {
+      setLoading(true);
+      setLoadError(null);
+      setApplication(await getAdminApplication(id));
+    } catch (error: unknown) {
+      const message = getApiErrorMessage(error, 'Unable to retrieve payment details.');
+      setLoadError(message);
+      notify('error', message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadApplication();
+  }, [id]);
+
+  const handlePaymentAction = async (paymentId: number, action: 'verify' | 'reject') => {
+    try {
+      setActionLoading(true);
+      await runReviewCommand({
+        kind: 'payment',
+        id: paymentId,
+        action,
+        reason: action === 'reject' ? 'Payment could not be verified.' : undefined,
+      });
+      notify('success', `Payment ${action === 'verify' ? 'verified' : 'rejected'}.`);
+      await loadApplication();
+    } catch (error: unknown) {
+      notify('error', getApiErrorMessage(error, 'Payment review action failed.'));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[240px] items-center justify-center border border-slate-200 bg-white p-8">
+        <div className="flex items-center gap-3 text-slate-500">
+          <RefreshCw className="size-5 animate-spin text-rose-900" />
+          <span className="text-sm font-medium">Loading payment voucher…</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!application) {
+    return (
+      <div className="space-y-4 border border-slate-200 bg-white p-6">
+        <button type="button" onClick={onBack} className="text-sm font-semibold text-rose-900 hover:underline">
+          Back to Payment Verification
+        </button>
+        <p role="alert" className="text-sm text-rose-800">{loadError ?? 'Payment details are unavailable.'}</p>
+        <button type="button" onClick={() => void loadApplication()} className="text-sm font-semibold text-slate-700 hover:underline">
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  const paymentProofs = application.documents?.filter((document) => document.documentType === 'BANK_PAYMENT_PROOF') ?? [];
+  const payments = application.payments ?? [];
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          <ArrowLeft className="size-4" />
+          Back to Payment Verification
+        </button>
+        <div className="text-right">
+          <h2 className="text-lg font-bold text-slate-900">Payment Voucher Review</h2>
+          <p className="text-xs text-slate-500">
+            {getApplicantName(application)} · {application.applicationNumber ?? `Application #${application.id}`}
+          </p>
+        </div>
+      </div>
+
+      <section className="border border-slate-200 bg-white p-5">
+        <h3 className="mb-4 text-sm font-semibold text-slate-900">Voucher details</h3>
+        <div className="grid gap-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+          <FieldItem label="Voucher Number" value={application.voucher?.voucherNumber ?? 'No voucher'} />
+          <FieldItem
+            label="Voucher Amount"
+            value={`${application.voucher?.currency ?? 'PKR'} ${application.voucher?.amount ?? application.programAdmissionSession?.applicationFee ?? '—'}`}
+          />
+          <FieldItem label="Voucher Status" value={application.voucher?.status ?? 'N/A'} />
+          <FieldItem label="Payment Status" value={application.paymentStatus} />
+          <FieldItem label="Programme" value={getProgramName(application)} />
+          <FieldItem label="Admission Session" value={getSessionName(application)} />
+        </div>
+      </section>
+
+      <section className="border border-slate-200 bg-white p-5">
+        <h3 className="mb-4 text-sm font-semibold text-slate-900">Submitted payment</h3>
+        {payments.length > 0 ? (
+          <div className="divide-y divide-slate-100">
+            {payments.map((payment) => (
+              <div key={payment.id} className="flex flex-wrap items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                <div className="grid flex-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                  <FieldItem label="Amount" value={`PKR ${payment.amount}`} />
+                  <FieldItem label="Method" value={payment.paymentMethod} />
+                  <FieldItem label="Transaction Reference" value={payment.transactionReference ?? '—'} />
+                  <FieldItem label="Status" value={payment.paymentStatus} />
+                </div>
+                {payment.paymentStatus === 'PENDING_VERIFICATION' && (
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handlePaymentAction(payment.id, 'verify')}
+                      disabled={actionLoading}
+                      className="bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                    >
+                      {actionLoading ? 'Processing…' : 'Verify payment'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handlePaymentAction(payment.id, 'reject')}
+                      disabled={actionLoading}
+                      className="bg-rose-700 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500">No payment transaction is attached to this voucher.</p>
+        )}
+      </section>
+
+      <section className="border border-slate-200 bg-white p-5">
+        <h3 className="mb-4 text-sm font-semibold text-slate-900">Payment receipt</h3>
+        {paymentProofs.length > 0 ? (
+          <div className="space-y-5">
+            {paymentProofs.map((proof) => {
+              const proofUrl = getAdminDocumentUrl(proof.id);
+              const isImage = proof.mimeType?.startsWith('image/')
+                || /\.(png|jpe?g|gif|webp)$/i.test(proof.originalFilename ?? '');
+              const isPdf = proof.mimeType === 'application/pdf'
+                || /\.pdf$/i.test(proof.originalFilename ?? '');
+
+              return (
+                <div key={proof.id} className="space-y-2">
+                  <p className="text-xs text-slate-500">{proof.originalFilename ?? 'Uploaded payment receipt'}</p>
+                  {isImage ? (
+                    <img
+                      src={proofUrl}
+                      alt={`Payment receipt ${proof.originalFilename ?? ''}`}
+                      crossOrigin="use-credentials"
+                      className="max-h-[560px] w-full border border-slate-200 object-contain object-left"
+                    />
+                  ) : isPdf ? (
+                    <iframe
+                      src={proofUrl}
+                      title={`Payment receipt ${proof.originalFilename ?? ''}`}
+                      className="h-[560px] w-full border border-slate-200"
+                    />
+                  ) : null}
+                  <a href={proofUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-xs font-semibold text-rose-900 underline">
+                    Open receipt in a new tab
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500">No receipt image was submitted for this payment.</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/* =========================================================================
+   9. PAYMENTS VERIFICATION VIEW
    ========================================================================= */
 function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
   const [applications, setApplications] = useState<ApplicationRow[]>([]);
@@ -2065,7 +2921,7 @@ function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'erro
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div className="border-b border-slate-100 bg-slate-50/50 p-4">
         <h3 className="font-bold text-slate-900">Pending Application Fee Verifications</h3>
-        <p className="text-xs text-slate-500">Bank transfer receipts and voucher reconciliation queue.</p>
+        <p className="text-xs text-slate-500">Review demo-card submissions and bank receipts against their application vouchers.</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
@@ -2074,6 +2930,7 @@ function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'erro
               <th className="px-4 py-3">App #</th>
               <th className="px-4 py-3">Applicant Name</th>
               <th className="px-4 py-3">Programme</th>
+              <th className="px-4 py-3">Voucher / Amount</th>
               <th className="px-4 py-3">Payment Status</th>
               <th className="px-4 py-3 text-right">Action</th>
             </tr>
@@ -2084,6 +2941,11 @@ function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'erro
                 <td className="px-4 py-3 font-mono font-bold text-slate-900">{app.applicationNumber}</td>
                 <td className="px-4 py-3 font-medium text-slate-900">{getApplicantName(app)}</td>
                 <td className="px-4 py-3 text-slate-600">{getProgramName(app)}</td>
+                <td className="px-4 py-3 text-slate-600">
+                  {app.voucher
+                    ? <><span className="font-mono">{app.voucher.voucherNumber}</span><span className="block">{app.voucher.currency ?? 'PKR'} {app.voucher.amount}</span></>
+                    : 'No voucher'}
+                </td>
                 <td className="px-4 py-3">
                   <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900">
                     {app.paymentStatus}
@@ -2091,7 +2953,7 @@ function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'erro
                 </td>
                 <td className="px-4 py-3 text-right">
                   <Link
-                    to={`/admin/admission/applications/${app.id}`}
+                    to={`/admin/admission/payments/${app.id}`}
                     className="rounded-lg bg-rose-900 px-3 py-1.5 font-semibold text-white hover:bg-rose-800"
                   >
                     Review payment
@@ -2101,7 +2963,7 @@ function PaymentsVerificationView({ notify }: { notify: (type: 'success' | 'erro
             ))}
             {applications.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
+                <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
                   All submitted payments are up-to-date and verified!
                 </td>
               </tr>

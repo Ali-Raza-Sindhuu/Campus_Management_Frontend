@@ -131,7 +131,7 @@ export async function simulateAdmissionCardPayment(applicationId: number): Promi
   }
   const response = await localDataClient.post<ApiResponse<ApplicationPayment>>(
     endpoints.student.applicationSimulatedCardPayment(applicationId),
-    { option: 'DEMO_CARD_SUCCESS' },
+    { option: 'DEMO_CARD_PENDING_REVIEW' },
   );
   return response.data.data;
 }

@@ -1,8 +1,16 @@
 import { ReactNode, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, BookOpen, CalendarDays, GraduationCap, Layers, RefreshCw, School, ShieldCheck } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { getAcademicStructureOverview } from "@/services/academicStructureService";
 import type { AcademicOverview } from "@/types/academicStructure";
+
+const chartAxis = { tick: { fill: "var(--color-ink-muted)", fontSize: 11 }, axisLine: false, tickLine: false } as const;
+const chartTooltip = {
+  contentStyle: { backgroundColor: "var(--color-surface)", border: "1px solid var(--color-line)", borderRadius: 10, color: "var(--color-ink)", fontSize: 12 },
+  labelStyle: { color: "var(--color-ink)" },
+};
+const chartColors = ["#2563eb", "#0f766e", "#d97706", "#7c3aed", "#db2777", "#0891b2"];
 
 const Card = ({ i, dark, className = "", children }: { i: number; dark?: boolean; className?: string; children: ReactNode }) => (
   <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
@@ -43,6 +51,23 @@ export default function Dashboard() {
     { label: "Academic years", value: counts.academicYears, icon: CalendarDays },
     { label: "Curricula", value: counts.curricula, icon: ShieldCheck },
   ];
+  const structureData = [
+    { name: "Academic units", count: counts.academicUnits ?? 0 },
+    { name: "Departments", count: counts.departments ?? 0 },
+    { name: "Programmes", count: counts.programmes ?? 0 },
+    { name: "Courses", count: counts.courses ?? 0 },
+    { name: "Curricula", count: counts.curricula ?? 0 },
+  ];
+  const academicYearData = overview.terms.map((term) => ({
+    year: term.name,
+    semesters: term.semesters.length,
+    status: term.status,
+  }));
+  const degreeTypeData = Object.entries(overview.degreeTypes.reduce<Record<string, number>>((totals, degreeType) => {
+    const level = degreeType.awardLevel?.replaceAll("_", " ") ?? "Unspecified";
+    totals[level] = (totals[level] ?? 0) + 1;
+    return totals;
+  }, {})).map(([level, count]) => ({ level, count }));
 
   return (
     <div className="space-y-4 pb-6">
@@ -64,6 +89,59 @@ export default function Dashboard() {
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card i={6} className="border border-slate-200/80 bg-white">
+          <h2 className="font-bold text-slate-900">Academic structure</h2>
+          <p className="mt-1 text-xs text-slate-500">Live counts of core academic records</p>
+          {structureData.some((item) => item.count > 0) ? (
+            <div className="mt-4 h-64" role="img" aria-label="Bar chart showing counts of academic units, departments, programmes, courses, and curricula">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={structureData} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 16 }}>
+                  <CartesianGrid horizontal={false} stroke="var(--color-line)" />
+                  <XAxis type="number" allowDecimals={false} {...chartAxis} />
+                  <YAxis type="category" dataKey="name" width={112} {...chartAxis} />
+                  <Tooltip {...chartTooltip} />
+                  <Bar dataKey="count" name="Records" fill="var(--color-primary)" radius={[0, 5, 5, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <p className="py-16 text-center text-sm text-slate-500">Academic structure counts will appear here when records are available.</p>}
+        </Card>
+        <Card i={7} className="border border-slate-200/80 bg-white">
+          <h2 className="font-bold text-slate-900">Semesters by academic year</h2>
+          <p className="mt-1 text-xs text-slate-500">Configured semesters in each academic year</p>
+          {academicYearData.length ? (
+            <div className="mt-4 h-64" role="img" aria-label="Bar chart showing configured semesters in each academic year">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={academicYearData} margin={{ top: 8, right: 12, bottom: 4, left: -12 }}>
+                  <CartesianGrid vertical={false} stroke="var(--color-line)" />
+                  <XAxis dataKey="year" {...chartAxis} />
+                  <YAxis allowDecimals={false} {...chartAxis} />
+                  <Tooltip {...chartTooltip} />
+                  <Bar dataKey="semesters" name="Semesters" fill="var(--color-primary)" radius={[5, 5, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <p className="py-16 text-center text-sm text-slate-500">Academic years will appear here when configured.</p>}
+        </Card>
+        <Card i={8} className="border border-slate-200/80 bg-white">
+          <h2 className="font-bold text-slate-900">Degree types by award level</h2>
+          <p className="mt-1 text-xs text-slate-500">Distribution of configured degree types</p>
+          {degreeTypeData.length ? (
+            <div className="mt-4 h-64" role="img" aria-label="Pie chart showing degree types grouped by award level">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={degreeTypeData} dataKey="count" nameKey="level" cx="50%" cy="48%" innerRadius={56} outerRadius={90} paddingAngle={3}>
+                    {degreeTypeData.map((item, index) => <Cell key={item.level} fill={chartColors[index % chartColors.length]} />)}
+                  </Pie>
+                  <Tooltip {...chartTooltip} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <p className="py-16 text-center text-sm text-slate-500">Degree types will appear here when configured.</p>}
+        </Card>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card i={9} className="border border-slate-200/80 bg-white">
           <h2 className="font-bold text-slate-900">Current academic years</h2>
           <ul className="mt-3 divide-y divide-slate-100">
             {overview.terms.length === 0 && <li className="py-5 text-sm text-slate-500">No academic years are configured in the backend.</li>}
@@ -73,7 +151,7 @@ export default function Dashboard() {
             </li>)}
           </ul>
         </Card>
-        <Card i={7} className="border border-slate-200/80 bg-white">
+        <Card i={10} className="border border-slate-200/80 bg-white">
           <h2 className="flex items-center gap-2 font-bold text-slate-900"><AlertTriangle className="size-4 text-amber-600" />Items needing attention</h2>
           <ul className="mt-3 divide-y divide-slate-100">
             {overview.attention.length === 0 && <li className="py-5 text-sm text-emerald-700">No academic structure issues were reported by the backend.</li>}
