@@ -204,6 +204,7 @@ export function SiteHeader() {
                 <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-line bg-white p-2 shadow-xl">
                   <Link onClick={() => setLoginOpen(false)} to={paths.student.portalLogin} className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-primary-soft hover:text-primary">Student login</Link>
                   <Link onClick={() => setLoginOpen(false)} to={paths.teacher.login} className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-primary-soft hover:text-primary">Teacher login</Link>
+                  <Link onClick={() => setLoginOpen(false)} to={paths.admin.login} className="block min-h-11 rounded-lg px-3 py-3 text-sm font-medium hover:bg-primary-soft hover:text-primary">Admin login</Link>
                 </div>
               )}
             </div>
@@ -252,9 +253,10 @@ export function SiteHeader() {
               ))}
               <section className="grid gap-2 pt-4">
                 <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Portal login</p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <Link to={paths.student.portalLogin} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg border border-line text-sm font-medium">Student</Link>
                   <Link to={paths.teacher.login} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg border border-line text-sm font-medium">Teacher</Link>
+                  <Link to={paths.admin.login} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg border border-line text-sm font-medium">Admin</Link>
                 </div>
                 <Link to={paths.admissionsApply} onClick={() => setMobileOpen(false)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white">
                   Apply now<ArrowRight className="h-4 w-4" />
