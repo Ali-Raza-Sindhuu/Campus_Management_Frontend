@@ -79,6 +79,19 @@ export function emptyModuleWorkspaceState(): Partial<AppState> {
   };
 }
 
+const workspaceStateFor = (state: Partial<AppState>, keys: readonly (keyof AppState)[]): Partial<AppState> =>
+  Object.fromEntries(keys.map((key) => [key, state[key]])) as Partial<AppState>;
+
+export function emptyAcademicWorkspaceState(): Partial<AppState> {
+  const state = emptyModuleWorkspaceState();
+  return workspaceStateFor(state, ["erp", "org", "batches", "degrees", "programMaster", "sections", "institution", "academicSessions", "grading", "timetable"]);
+}
+
+export function emptySisWorkspaceState(): Partial<AppState> {
+  const state = emptyModuleWorkspaceState();
+  return workspaceStateFor(state, ["sis", "sisRecords", "sisEnrollment", "sisAcademicRecords", "sisProgression", "sisAttendance", "sisOperations"]);
+}
+
 export const store = configureStore({ reducer: rootReducer as typeof reducer, preloadedState: preloadedState as Partial<AppState> | undefined });
 if (typeof window !== "undefined") store.subscribe(() => {
   try {
@@ -92,5 +105,5 @@ if (typeof window !== "undefined") store.subscribe(() => {
 export type RootState = ReturnType<typeof store.getState>;
 export const useAppDispatch = () => useDispatch<typeof store.dispatch>();
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
-export const useReadOnly = () => useAppSelector((s) => s.erp.role) !== "Super Admin";
+export const useReadOnly = () => !["Super Admin", "Academic Manager", "Academic Officer", "Faculty Dean", "Department Head"].includes(useAppSelector((s) => s.erp.role));
 export const useFinanceReadOnly = () => !["Super Admin", "Finance Officer"].includes(useAppSelector((s) => s.erp.role));

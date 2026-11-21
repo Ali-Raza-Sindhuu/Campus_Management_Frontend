@@ -3,19 +3,19 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { getCurrentStudent } from '@/services/authService';
 import { paths } from '@/routes/paths';
-import { isDemoMode } from '@/lib/dataMode';
+import { isAdmissionDemoMode } from '@/lib/dataMode';
 import { demoAuth } from '@/services/providers/demo/demoState';
 
 export function StudentGuestLayout() {
   const location = useLocation();
-  const [checking, setChecking] = useState(() => (isDemoMode ? false : true));
+  const [checking, setChecking] = useState(() => !isAdmissionDemoMode);
   const [authenticated, setAuthenticated] = useState(() =>
-    isDemoMode ? demoAuth.getUser()?.role === 'STUDENT' : false
+    isAdmissionDemoMode ? demoAuth.getUser()?.role === 'STUDENT' : false
   );
 
   useEffect(() => {
     let active = true;
-    if (!isDemoMode) {
+    if (!isAdmissionDemoMode) {
       setChecking(true);
       getCurrentStudent()
         .then(() => {

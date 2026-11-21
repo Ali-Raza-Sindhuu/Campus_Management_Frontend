@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { getCurrentAdmission, getCurrentStudent, getCurrentTeacher, getCurrentAdmin } from '@/services/authService';
 import { paths } from '@/routes/paths';
-import { isDemoMode } from '@/lib/dataMode';
+import { isAdmissionApiEnabled, isDemoMode } from '@/lib/dataMode';
 import { demoAuth } from '@/services/providers/demo/demoState';
 import { isAccessControlApiEnabled } from '@/admin/access/adminAccessApi';
 
@@ -13,9 +13,16 @@ interface ProtectedRouteProps {
   loginPath?: string;
 }
 
+function usesDemoSession(role: ProtectedRouteProps['role']): boolean {
+  if (role === 'ADMIN') return isDemoMode && !isAccessControlApiEnabled();
+  if (role === 'ADMISSION') return false;
+  if (role === 'STUDENT') return !isAdmissionApiEnabled;
+  return isDemoMode;
+}
+
 export function ProtectedRoute({ children, role, loginPath }: ProtectedRouteProps) {
   const [status, setStatus] = useState<'loading' | 'authenticated' | 'unauthenticated'>(() => {
-    if (isDemoMode && !(isAccessControlApiEnabled() && role === 'ADMIN')) {
+    if (usesDemoSession(role)) {
       return (role === 'ADMISSION' ? demoAuth.hasAdmissionSession() : demoAuth.getUser()?.role === role) ? 'authenticated' : 'unauthenticated';
     }
     return 'loading';
@@ -26,7 +33,7 @@ export function ProtectedRoute({ children, role, loginPath }: ProtectedRouteProp
     let active = true;
 
     async function checkAuth() {
-      if (isDemoMode && !(isAccessControlApiEnabled() && role === 'ADMIN')) {
+      if (usesDemoSession(role)) {
         if (active) {
           setStatus((role === 'ADMISSION' ? demoAuth.hasAdmissionSession() : demoAuth.getUser()?.role === role) ? 'authenticated' : 'unauthenticated');
         }

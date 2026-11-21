@@ -1,14 +1,27 @@
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/apps/campus-erp/components/ui/button";
 import { Input } from "@/apps/campus-erp/components/ui/input";
 import { Badge } from "@/apps/campus-erp/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/apps/campus-erp/components/ui/table";
-import { CATEGORIES, Course, crHrs, deleteCourse, upsertCourse } from "@/apps/campus-erp/store/erpSlice";
+import { CATEGORIES, Course, crHrs, replaceCourses } from "@/apps/campus-erp/store/erpSlice";
 import { useAppDispatch, useAppSelector, useReadOnly } from "@/apps/campus-erp/store";
 import { Field, Pick } from "../step1/common";
 import { PAGE_SIZE, Pager } from "../org/OrgShared";
+import {
+  AcademicCourseDetail,
+  addAcademicCourseCorequisite,
+  addAcademicCoursePrerequisite,
+  createAcademicCourse,
+  createAcademicCourseCategory,
+  getAcademicCourseCategories,
+  getAcademicCourses,
+  removeAcademicCourseCorequisite,
+  removeAcademicCoursePrerequisite,
+  setAcademicCourseActive,
+  updateAcademicCourse,
+} from "@/services/academicStructureService";
 
 const closure = (code: string, map: Map<string, Course>, seen = new Set<string>()) => {
   for (const p of map.get(code)?.prereqs ?? []) if (!seen.has(p)) { seen.add(p); closure(p, map, seen); }
@@ -28,12 +41,36 @@ function MultiPick({ label, all, value, onChange, exclude }: { label: string; al
 const Chips = ({ list }: { list: string[] }): ReactNode => list.length ? <span className="flex flex-wrap gap-1">{list.map((c) => <Badge key={c} variant="secondary">{c}</Badge>)}</span> : <span className="text-slate-400">None</span>;
 
 export default function CourseCatalog() {
-  const courses = useAppSelector((s) => s.erp.courses), scheme = useAppSelector((s) => s.erp.scheme), enrol = useAppSelector((s) => s.sis.enrol);
+  const courses = useAppSelector((s) => s.erp.courses);
   const dispatch = useAppDispatch(), ro = useReadOnly();
   const [f, setF] = useState<Course | null>(null), [isNew, setIsNew] = useState(false), [note, setNote] = useState("");
+  const [apiCourses, setApiCourses] = useState<AcademicCourseDetail[]>([]);
+  const [apiCategories, setApiCategories] = useState<Awaited<ReturnType<typeof getAcademicCourseCategories>>>([]);
+  const [loading, setLoading] = useState(true);
+  const [apiReady, setApiReady] = useState(false);
   const [cat, setCat] = useState("All categories"), [pre, setPre] = useState("All prefixes"), [q, setQ] = useState(""), [page, setPage] = useState(1);
   const formRef = useRef<HTMLElement>(null);
   const map = new Map(courses.map((c) => [c.code, c]));
+  const reload = useCallback(async () => {
+    const [categories, records] = await Promise.all([getAcademicCourseCategories(), getAcademicCourses()]);
+    setApiCategories(categories);
+    setApiCourses(records);
+    setApiReady(true);
+    const byId = new Map(records.map((course) => [course.id, course.code]));
+    dispatch(replaceCourses(records.filter((course) => course.status === "ACTIVE").map((course) => ({
+      code: course.code,
+      title: course.name,
+      theory: course.theoryCreditHours,
+      lab: course.practicalCreditHours,
+      type: categories.find((category) => category.id === course.categoryId)?.name ?? (CATEGORIES.includes(course.courseType) ? course.courseType : "Core"),
+      prereqs: (course.prerequisites ?? []).map((item) => item.prerequisiteCourse?.code ?? byId.get(item.prerequisiteCourseId)).filter((code): code is string => !!code),
+      coreqs: (course.corequisites ?? []).map((item) => item.corequisiteCourse?.code ?? byId.get(item.corequisiteCourseId)).filter((code): code is string => !!code),
+    }))));
+  }, [dispatch]);
+  useEffect(() => {
+    void reload().catch((error: unknown) => setNote(error instanceof Error ? error.message : "Unable to load courses from the backend."))
+      .finally(() => setLoading(false));
+  }, [reload]);
   const prefixes = [...new Set(courses.map((c) => c.code.split("-")[0]))];
   const shown = courses.filter((c) => (cat === "All categories" || c.type === cat) && (pre === "All prefixes" || c.code.startsWith(pre + "-")) && (c.code + c.title).toLowerCase().includes(q.toLowerCase()));
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
@@ -52,21 +89,82 @@ export default function CourseCatalog() {
     : f.prereqs.includes(f.code) || f.coreqs.includes(f.code) ? "A course cannot reference itself."
     : f.prereqs.some((code) => f.coreqs.includes(code)) ? "A course cannot be both a pre-requisite and a co-requisite."
     : circularReference ? `Circular chain: ${circularReference} already depends on ${f.code}.`
-    : f.minCredits !== undefined && !(Number.isFinite(f.minCredits) && f.minCredits >= 1 && f.minCredits <= 200) ? "Minimum earned credit hours must be between 1 and 200." : "";
+    : f.minCredits !== undefined && !(Number.isFinite(f.minCredits) && f.minCredits >= 1 && f.minCredits <= 200) ? "Minimum earned credit hours must be between 1 and 200."
+    : f.minCredits !== undefined ? "The backend course API does not support a minimum earned-credit threshold. Clear this value before saving." : "";
   const openNew = () => { setIsNew(true); setF({ ...blank }); setNote(""); };
   const openEdit = (course: Course) => { setIsNew(false); setF({ ...course, prereqs: [...course.prereqs], coreqs: [...course.coreqs] }); setNote(""); };
-  const save = () => {
+  const save = async () => {
     if (!f || err || ro) return;
     const c = { ...f, code: f.code.trim().toUpperCase(), title: f.title.trim() };
-    dispatch(upsertCourse(c));
-    courses.forEach((o) => { const has = o.coreqs.includes(c.code), want = c.coreqs.includes(o.code); if (o.code !== c.code && has !== want) dispatch(upsertCourse({ ...o, coreqs: want ? [...o.coreqs, c.code] : o.coreqs.filter((x) => x !== c.code) })); });
-    setF(null); setQ(""); setPage(1); setNote(`${isNew ? "Created" : "Updated"} course ${c.code}.`);
+    try {
+      let category = apiCategories.find((item) => item.name === c.type);
+      if (!category) {
+        category = await createAcademicCourseCategory({ code: c.type.toUpperCase().replace(/[^A-Z0-9]+/g, "_"), name: c.type, isActive: true });
+        setApiCategories((current) => [...current, category!]);
+      }
+      const current = apiCourses.find((item) => item.code === c.code);
+      const input = {
+        code: c.code,
+        name: c.title,
+        categoryId: category.id,
+        creditHours: crHrs(c),
+        theoryCreditHours: c.theory,
+        practicalCreditHours: c.lab,
+        courseType: c.theory === 0 ? "LAB" : c.lab === 0 ? "THEORY" : "THEORY_LAB",
+        isCreditBearing: true,
+        status: "ACTIVE" as const,
+      };
+      const saved = current
+        ? await updateAcademicCourse(current.id, input)
+        : await createAcademicCourse(input);
+      const targetIds = new Map(apiCourses.map((item) => [item.code, item.id]));
+      targetIds.set(c.code, saved.id);
+      const previousPrerequisites = current?.prerequisites ?? [];
+      await Promise.all([
+        ...previousPrerequisites.filter((item) => !c.prereqs.some((code) => targetIds.get(code) === item.prerequisiteCourseId)).map((item) => removeAcademicCoursePrerequisite(item.id)),
+        ...c.prereqs.filter((code) => !previousPrerequisites.some((item) => targetIds.get(code) === item.prerequisiteCourseId)).map((code) => {
+          const prerequisiteCourseId = targetIds.get(code);
+          if (!prerequisiteCourseId) throw new Error(`Course ${code} is missing from the backend.`);
+          return addAcademicCoursePrerequisite(saved.id, prerequisiteCourseId);
+        }),
+      ]);
+      const previousCorequisites = current?.corequisites ?? [];
+      const currentCourseId = saved.id;
+      const corequisiteUpdates = c.coreqs.flatMap((code) => {
+        const targetId = targetIds.get(code);
+        if (!targetId) throw new Error(`Course ${code} is missing from the backend.`);
+        const target = apiCourses.find((item) => item.id === targetId);
+        const ownRelation = previousCorequisites.find((item) => item.corequisiteCourseId === targetId);
+        const reverseRelation = target?.corequisites?.find((item) => item.corequisiteCourseId === currentCourseId);
+        return [
+          ...(!ownRelation ? [addAcademicCourseCorequisite(currentCourseId, targetId)] : []),
+          ...(!reverseRelation ? [addAcademicCourseCorequisite(targetId, currentCourseId)] : []),
+        ];
+      });
+      await Promise.all([
+        ...previousCorequisites.filter((item) => !c.coreqs.some((code) => targetIds.get(code) === item.corequisiteCourseId)).flatMap((item) => {
+          const reverse = apiCourses.find((course) => course.id === item.corequisiteCourseId)?.corequisites?.find((relation) => relation.corequisiteCourseId === currentCourseId);
+          return [removeAcademicCourseCorequisite(item.id), ...(reverse ? [removeAcademicCourseCorequisite(reverse.id)] : [])];
+        }),
+        ...corequisiteUpdates,
+      ]);
+      await reload();
+      setF(null); setQ(""); setPage(1); setNote(`${isNew ? "Created" : "Updated"} course ${c.code} in the backend.`);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : "Unable to save course to the backend.");
+    }
   };
-  const del = (c: Course) => {
-    const dependentCourses = courses.filter((o) => o.code !== c.code && (o.prereqs.includes(c.code) || o.coreqs.includes(c.code)));
-    const why = [Object.entries(scheme).filter(([, sems]) => Object.values(sems).flat().includes(c.code)).map(([p]) => `${p} study scheme`).join(", "), dependentCourses.length > 0 && `referenced by ${dependentCourses.map((course) => course.code).join(", ")} as a pre-requisite or co-requisite`, Object.values(enrol).some((l) => l.includes(c.code)) && "student enrollments"].filter(Boolean);
-    if (why.length) return setNote(`Cannot delete ${c.code}: used in ${why.join("; ")}.`);
-    if (confirm(`Delete ${c.code}?`)) { dispatch(deleteCourse(c.code)); setNote(`${c.code} deleted.`); }
+  const del = async (c: Course) => {
+    const current = apiCourses.find((item) => item.code === c.code);
+    if (!current) return setNote(`Cannot deactivate ${c.code}: it is not present in the backend.`);
+    if (!confirm(`Deactivate ${c.code}? It will remain in historical curricula but no longer be active.`)) return;
+    try {
+      await setAcademicCourseActive(current.id, false);
+      await reload();
+      setNote(`${c.code} deactivated in the backend.`);
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : `Unable to deactivate ${c.code}.`);
+    }
   };
 
   return <div className="space-y-4">
@@ -74,8 +172,8 @@ export default function CourseCatalog() {
       <div className="w-full sm:w-48"><Pick v={cat} set={(v) => { setCat(v); setPage(1); }} opts={["All categories", ...CATEGORIES]} /></div>
       <div className="w-full sm:w-40"><Pick v={pre} set={(v) => { setPre(v); setPage(1); }} opts={["All prefixes", ...prefixes]} /></div>
       <Input className="w-full sm:w-56" placeholder="Search code or title" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-      <p className="text-xs text-slate-500">{shown.length} courses · {courses.filter((c) => c.prereqs.length).length} with pre-requisites · {courses.filter((c) => c.minCredits).length} with credit thresholds</p>
-      <Button className="w-full sm:ml-auto sm:w-auto" disabled={ro} onClick={openNew}><Plus className="mr-1 size-4" />Add course</Button>
+      <p className="text-xs text-slate-500">{loading ? "Loading backend courses…" : `${shown.length} courses · ${courses.filter((c) => c.prereqs.length).length} with pre-requisites · ${courses.filter((c) => c.minCredits).length} with credit thresholds`}</p>
+      <Button className="w-full sm:ml-auto sm:w-auto" disabled={ro || !apiReady} onClick={openNew}><Plus className="mr-1 size-4" />Add course</Button>
     </div>
     {note && <p role="status" className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">{note}</p>}
     <AnimatePresence mode="wait" initial={false}>
@@ -101,7 +199,7 @@ export default function CourseCatalog() {
             <TableHeader><TableRow className="bg-slate-50 hover:bg-slate-50">{["Code", "Title", "Cr. Hrs", "Category", "Pre-requisites", "Co-requisites", "Min. earned Cr. Hrs", ""].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
             <TableBody>
               {rows.length === 0 && <TableRow><TableCell colSpan={8} className="py-10 text-center text-slate-500">No courses match these filters.</TableCell></TableRow>}
-              {rows.map((c) => { const all = [...closure(c.code, map)].filter((x) => !c.prereqs.includes(x)); return <TableRow key={c.code}><TableCell className="font-semibold text-slate-800">{c.code}</TableCell><TableCell>{c.title}</TableCell><TableCell>{c.theory}+{c.lab} <span className="text-slate-400">({crHrs(c)})</span></TableCell><TableCell><Badge variant="secondary">{c.type}</Badge></TableCell><TableCell><Chips list={c.prereqs} />{all.length > 0 && <span className="mt-1 block text-xs text-slate-500">Chain also needs {all.join(", ")}</span>}</TableCell><TableCell><Chips list={c.coreqs} /></TableCell><TableCell>{c.minCredits ? <Badge className="bg-amber-100 text-amber-800">{c.minCredits} Cr. Hrs</Badge> : <span className="text-slate-400">-</span>}</TableCell><TableCell className="text-right"><Button size="icon" variant="ghost" disabled={ro} aria-label="Edit course" onClick={() => openEdit(c)}><Pencil className="size-4" /></Button><Button size="icon" variant="ghost" disabled={ro} aria-label="Delete course" onClick={() => del(c)}><Trash2 className="size-4" /></Button></TableCell></TableRow>; })}
+              {rows.map((c) => { const all = [...closure(c.code, map)].filter((x) => !c.prereqs.includes(x)); return <TableRow key={c.code}><TableCell className="font-semibold text-slate-800">{c.code}</TableCell><TableCell>{c.title}</TableCell><TableCell>{c.theory}+{c.lab} <span className="text-slate-400">({crHrs(c)})</span></TableCell><TableCell><Badge variant="secondary">{c.type}</Badge></TableCell><TableCell><Chips list={c.prereqs} />{all.length > 0 && <span className="mt-1 block text-xs text-slate-500">Chain also needs {all.join(", ")}</span>}</TableCell><TableCell><Chips list={c.coreqs} /></TableCell><TableCell>{c.minCredits ? <Badge className="bg-amber-100 text-amber-800">{c.minCredits} Cr. Hrs</Badge> : <span className="text-slate-400">-</span>}</TableCell>              <TableCell className="text-right"><Button size="icon" variant="ghost" disabled={ro || !apiReady} aria-label="Edit course" onClick={() => openEdit(c)}><Pencil className="size-4" /></Button><Button size="icon" variant="ghost" disabled={ro || !apiReady} aria-label="Deactivate course" onClick={() => del(c)}><Trash2 className="size-4" /></Button></TableCell></TableRow>; })}
             </TableBody>
           </Table>
           <Pager page={currentPage} pageCount={pageCount} total={shown.length} onPage={setPage} />

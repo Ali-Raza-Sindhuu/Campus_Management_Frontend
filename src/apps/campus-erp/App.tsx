@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, GraduationCap, LayoutDashboard, Menu, Search, Settings2, Users, X } from "lucide-react";
+import { ChevronDown, GraduationCap, LayoutDashboard, Menu, Search, Settings2, Users, X } from "lucide-react";
 import { useAppSelector } from "@/apps/campus-erp/store";
 import Dashboard from "@/apps/campus-erp/modules/dashboard/Dashboard";
 import Step1 from "@/apps/campus-erp/modules/step1/Step1";
@@ -62,13 +62,14 @@ function NavList({ page, go, id }: { page: string; go: (k: string) => void; id: 
 const Logo = () => (<div className="mb-6 flex items-center gap-2.5 px-2"><span className="grid size-9 place-items-center rounded-xl bg-ink text-brand"><GraduationCap className="size-5" /></span><span className="font-semibold tracking-tight">Academic Management</span></div>);
 
 export default function App() {
-  const { role, programs, courses } = useAppSelector((s) => s.erp);
+  const { role, courses } = useAppSelector((s) => s.erp);
+  const programs = useAppSelector((s) => s.programMaster.list);
   const [page, setPage] = useState(() => typeof window !== "undefined" && LEAVES.some((x) => x.key === window.location.hash.slice(1)) ? window.location.hash.slice(1) : "dash"), [open, setOpen] = useState(false), [q, setQ] = useState("");
   useEffect(() => { const onHash = () => { const key = window.location.hash.slice(1); if (LEAVES.some((x) => x.key === key)) setPage(key); }; window.addEventListener("hashchange", onHash); return () => window.removeEventListener("hashchange", onHash); }, []);
   const cur = LEAVES.find((i) => i.key === page)!;
   const go = (k: string) => { setPage(k); window.location.hash = k; setOpen(false); };
   const hits = useMemo(() => q.trim().length < 2 ? [] : [
-    ...programs.filter((p) => (p.code + p.title).toLowerCase().includes(q.toLowerCase())).map((p) => `Program · ${p.code} ${p.title}`),
+    ...programs.filter((p) => (p.code + p.name).toLowerCase().includes(q.toLowerCase())).map((p) => `Program · ${p.code} ${p.name}`),
     ...courses.filter((c) => (c.code + c.title).toLowerCase().includes(q.toLowerCase())).map((c) => `Course · ${c.code} ${c.title}`),
   ].slice(0, 6), [q, programs, courses]);
   const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -87,8 +88,7 @@ export default function App() {
           <div className="relative ml-auto w-full max-w-xs sm:w-72"><Search className="absolute left-3.5 top-3 size-4 text-ink/50" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search programs, courses" className="h-10 w-full rounded-full bg-white pl-10 pr-4 text-sm shadow-sm outline-none ring-1 ring-ink/5 focus:ring-brand" />
             {hits.length > 0 && <ul className="absolute z-30 mt-2 w-full rounded-2xl bg-white p-1.5 text-sm shadow-lg ring-1 ring-ink/5">{hits.map((h) => <li key={h} className="rounded-full px-3 py-1.5 hover:bg-ink/5">{h}</li>)}</ul>}</div>
-          <Link to="/admin/dashboard" className="inline-flex h-10 items-center rounded-full bg-white px-4 text-xs font-semibold text-ink shadow-sm ring-1 ring-ink/5 transition hover:bg-ink/5">All applications</Link>
-          <button aria-label="Notifications" className="relative grid size-10 place-items-center rounded-full bg-white shadow-sm ring-1 ring-ink/5"><Bell className="size-4" /><span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-brand" /></button>
+          <Link to="/admin/admission/applications" className="inline-flex h-10 items-center rounded-full bg-white px-4 text-xs font-semibold text-ink shadow-sm ring-1 ring-ink/5 transition hover:bg-ink/5">Admissions queue</Link>
           <span className="grid size-10 place-items-center rounded-full bg-ink text-xs font-semibold text-white">{role.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
         </header>
         <AnimatePresence mode="wait"><motion.main key={page} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>{cur.page}</motion.main></AnimatePresence>

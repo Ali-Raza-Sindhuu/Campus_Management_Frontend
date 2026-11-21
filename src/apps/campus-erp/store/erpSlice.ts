@@ -12,7 +12,7 @@ export type Program = { code: string; title: string; dept: string; faculty: stri
 export type Course = { code: string; title: string; theory: number; lab: number; type: string; prereqs: string[]; coreqs: string[]; minCredits?: number };
 export const CATEGORIES = ["Core", "Major Elective", "General Education", "Supporting"];
 export type Calendar = { admissionsOpen: string; classesCommence: string; addDropDeadline: string; midtermWeek: string; finalExams: string };
-export type Role = "Super Admin" | "Admission Counselor" | "Finance Officer" | "Faculty";
+export type Role = "Super Admin" | "Academic Manager" | "Academic Officer" | "Faculty Dean" | "Department Head" | "Admission Counselor" | "Finance Officer" | "Faculty";
 export const crHrs = (c: Course) => c.theory + c.lab;
 export const FACULTIES = ["Faculty of Information Technology", "Faculty of Management Sciences"];
 
@@ -113,6 +113,7 @@ const erpSlice = createSlice({
     upsertProgram: (s, a: PayloadAction<Program>) => upsert(s.programs, a.payload),
     deleteProgram: (s, a: PayloadAction<string>) => { s.programs = s.programs.filter((p) => p.code !== a.payload); delete s.scheme[a.payload]; },
     upsertCourse: (s, a: PayloadAction<Course>) => upsert(s.courses, a.payload),
+    replaceCourses: (s, a: PayloadAction<Course[]>) => { s.courses = a.payload; },
     deleteCourse: (s, a: PayloadAction<string>) => { s.courses = s.courses.filter((c) => c.code !== a.payload); },
     assignCourse: (s, a: PayloadAction<{ prog: string; sem: number; code: string }>) => {
       const { prog, sem, code } = a.payload;
@@ -161,5 +162,5 @@ const erpSlice = createSlice({
     });
   },
 });
-export const { upsertProgram, deleteProgram, upsertCourse, deleteCourse, assignCourse, unassignCourse, setCalendar, setPolicy, setRole } = erpSlice.actions;
+export const { upsertProgram, deleteProgram, upsertCourse, replaceCourses, deleteCourse, assignCourse, unassignCourse, setCalendar, setPolicy, setRole } = erpSlice.actions;
 export default erpSlice.reducer;

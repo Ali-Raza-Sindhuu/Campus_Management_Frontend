@@ -15,7 +15,7 @@ const blank = (dept: string): Program => ({ code: "", title: "", dept, faculty: 
 
 export default function ProgramList() {
   const { programs, scheme } = useAppSelector((s) => s.erp), { depts, faculties } = useAppSelector((s) => s.org);
-  const batches = useAppSelector((s) => s.batches.list), applicants = useAppSelector((s) => s.admissions.list);
+  const batches = useAppSelector((s) => s.batches.list);
   const dispatch = useAppDispatch(), ro = useReadOnly();
   const [f, setF] = useState<Program | null>(null), [isNew, setIsNew] = useState(false), [note, setNote] = useState("");
   const [lvl, setLvl] = useState("All levels"), [q, setQ] = useState("");
@@ -30,8 +30,8 @@ export default function ProgramList() {
     : !(f.minPct >= 0 && f.minPct <= 100) ? "Minimum eligibility % must be between 0 and 100."
     : !f.shifts.length ? "Choose at least one shift." : !(f.seats >= 1) ? "Maximum seat intake must be at least 1." : "";
   const del = (p: Program) => {
-    const nb = batches.filter((b) => b.program === p.code).length, na = applicants.filter((a) => a.programCode === p.code).length, nc = Object.values(scheme[p.code] ?? {}).flat().length;
-    if (nb || na || nc) return setNote(`Cannot delete ${p.code}: ${[nb && `${nb} batch(es)`, na && `${na} applicant(s)`, nc && `${nc} study scheme course(s)`].filter(Boolean).join(", ")} depend on it.`);
+    const nb = batches.filter((b) => b.program === p.code).length, nc = Object.values(scheme[p.code] ?? {}).flat().length;
+    if (nb || nc) return setNote(`Cannot delete ${p.code}: ${[nb && `${nb} batch(es)`, nc && `${nc} study scheme course(s)`].filter(Boolean).join(", ")} depend on it.`);
     if (confirm(`Delete ${p.title}?`)) { dispatch(deleteProgram(p.code)); setNote(""); }
   };
   const save = () => { const d = depts.find((x) => x.code === f!.dept)!; dispatch(upsertProgram({ ...f!, code: f!.code.trim(), title: f!.title.trim(), hecCode: f!.hecCode.trim(), faculty: faculties.find((x) => x.id === d.facultyId)?.name ?? "" })); setF(null); };

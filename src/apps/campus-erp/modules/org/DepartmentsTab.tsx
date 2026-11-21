@@ -6,10 +6,17 @@ import { Textarea } from "@/apps/campus-erp/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/apps/campus-erp/components/ui/dialog";
 import { Badge } from "@/apps/campus-erp/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/apps/campus-erp/components/ui/table";
-import { Dept, deleteDept, upsertDept } from "@/apps/campus-erp/store/orgSlice";
+import { Dept, replaceAcademicOrganization } from "@/apps/campus-erp/store/orgSlice";
 import { useAppDispatch, useAppSelector, useReadOnly } from "@/apps/campus-erp/store";
 import { Field } from "../step1/common";
-import { ConfirmDelete, Detail, NoticeState, Notice, PAGE_SIZE, Pager, StaffPicker, StatusBadge, StatusToggle, eligibleStaff, fmtDate } from "./OrgShared";
+import { ConfirmDelete, Detail, NoticeState, Notice, PAGE_SIZE, Pager, StatusBadge, StatusToggle, fmtDate } from "./OrgShared";
+import { getApiErrorMessage } from "@/services/apiErrors";
+import {
+  createAcademicDepartment,
+  deleteAcademicDepartment,
+  getAcademicOrganization,
+  updateAcademicDepartment,
+} from "@/services/academicStructureService";
 
 const blankDept = (): Dept =>
   ({ code: "", name: "", shortName: "", facultyId: "", hodId: "", hod: "", description: "", establishedDate: "", status: "Active", createdAt: 0 });
@@ -17,19 +24,20 @@ const blankDept = (): Dept =>
 export default function DepartmentsTab() {
   const { faculties, depts } = useAppSelector((s) => s.org);
   const programs = useAppSelector((s) => s.programMaster.list);
-  const people = useAppSelector((s) => s.hr.people);
   const dispatch = useAppDispatch(), ro = useReadOnly();
 
   const [form, setForm] = useState<Dept>(blankDept());
   const [editingCode, setEditingCode] = useState<string | null>(null);
   const [notice, setNotice] = useState<NoticeState>(null);
+  const [apiError, setApiError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [viewing, setViewing] = useState<Dept | null>(null);
   const [deleting, setDeleting] = useState<Dept | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
-  const hodName = (d: Dept) => people.find((p) => p.id === d.hodId)?.name || d.hod || "—";
+  const hodName = (d: Dept) => d.hod.trim() || "—";
   const facName = (id: string) => faculties.find((f) => f.id === id)?.name ?? "";
 
   // Newest first, then filtered by the search box.
@@ -49,26 +57,71 @@ export default function DepartmentsTab() {
 
   const resetForm = () => { setForm(blankDept()); setEditingCode(null); };
   const editRow = (d: Dept) => {
-    setForm({ ...d }); setEditingCode(d.code); setNotice(null);
+    setForm({ ...d, hodId: "", hod: d.hod || "" }); setEditingCode(d.code); setNotice(null);
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  const save = () => {
-    if (fErr) return;
+  const refreshOrganization = async () => {
+    dispatch(replaceAcademicOrganization(await getAcademicOrganization()));
+  };
+  const save = async () => {
+    if (fErr || saving) return;
     const isNew = !editingCode;
-    dispatch(upsertDept({ ...form, code, shortName, name, createdAt: isNew ? Date.now() : form.createdAt }));
-    resetForm();
-    if (isNew) { setQ(""); setPage(1); } // make sure the new record is visible at the top of the table
-    setNotice({ kind: "ok", text: isNew ? `Department ${code} created.` : `Department ${code} updated.` });
+    const existing = isNew ? undefined : depts.find((department) => department.code === editingCode);
+    setSaving(true);
+    setApiError("");
+    try {
+      const input = {
+        code,
+        shortName,
+        name,
+        description: form.description.trim() || null,
+        headName: form.hod.trim() || null,
+        establishedOn: form.establishedDate || null,
+        academicUnitId: existing?.facultyId ? Number(existing.facultyId) : null,
+        headEmployeeId: existing?.hodId ? Number(existing.hodId) : null,
+        isActive: form.status === "Active",
+      };
+      if (isNew) {
+        await createAcademicDepartment(input);
+      } else if (existing?.apiId != null) {
+        await updateAcademicDepartment(existing.apiId, input);
+      } else {
+        throw new Error("The department no longer has a backend record. Reload the page before editing.");
+      }
+      await refreshOrganization();
+      resetForm();
+      if (isNew) { setQ(""); setPage(1); }
+      setNotice({ kind: "ok", text: isNew ? `Department ${code} created.` : `Department ${code} updated.` });
+    } catch (requestError) {
+      const message = getApiErrorMessage(requestError, "Unable to save the department.");
+      try {
+        await refreshOrganization();
+        setApiError(message);
+      } catch (refreshError) {
+        setApiError(`${message} The latest server data could not be reloaded: ${getApiErrorMessage(refreshError, "refresh failed.")}`);
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   const progCount = deleting ? programs.filter((p) => p.departmentId === deleting.code).length : 0;
   const delFac = deleting ? facName(deleting.facultyId) : "";
-  const confirmDelete = () => {
-    if (!deleting || progCount) return;
-    dispatch(deleteDept(deleting.code));
-    if (editingCode === deleting.code) resetForm();
-    setNotice({ kind: "ok", text: `Department ${deleting.code} deleted.` });
-    setDeleting(null);
+  const confirmDelete = async () => {
+    if (!deleting || progCount || deleting.apiId == null || saving) return;
+    setSaving(true);
+    setApiError("");
+    try {
+      await deleteAcademicDepartment(deleting.apiId);
+      await refreshOrganization();
+      if (editingCode === deleting.code) resetForm();
+      setNotice({ kind: "ok", text: `Department ${deleting.code} deleted.` });
+      setDeleting(null);
+    } catch (requestError) {
+      setApiError(getApiErrorMessage(requestError, "Unable to delete the department."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -94,14 +147,8 @@ export default function DepartmentsTab() {
             <Field l="Department Name *">
               <Input placeholder="e.g. Department of Computer Science" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </Field>
-            <Field l="HOD Name">
-              <StaffPicker
-                value={form.hodId}
-                legacyLabel={form.hod}
-                placeholder="Select HOD"
-                people={eligibleStaff(people, form.hodId)}
-                onChange={(id) => setForm({ ...form, hodId: id, hod: "" })}
-              />
+            <Field l="Head of Department">
+              <Input placeholder="Enter academic lead name" value={form.hod} onChange={(e) => setForm({ ...form, hod: e.target.value })} />
             </Field>
             <Field l="Establishment Date">
               <Input type="date" value={form.establishedDate} onChange={(e) => setForm({ ...form, establishedDate: e.target.value })} />
@@ -118,9 +165,10 @@ export default function DepartmentsTab() {
             <MapPin className="size-3.5 shrink-0" />Campus: Main Campus (fixed). Assign this department to a faculty from the Faculties tab.
           </p>
           {dirty && fErr && <p className="text-sm text-amber-700">{fErr}</p>}
+          {apiError && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{apiError}</p>}
 
           <div className="flex items-center gap-2">
-            <Button disabled={ro || !!fErr} onClick={save}><Check className="mr-1 size-4" />{editingCode ? "Update Department" : "Save Department"}</Button>
+            <Button disabled={ro || !!fErr || saving} onClick={save}><Check className="mr-1 size-4" />{saving ? "Saving…" : editingCode ? "Update Department" : "Save Department"}</Button>
             {editingCode && <Button variant="outline" onClick={() => { resetForm(); setNotice(null); }}><X className="mr-1 size-4" />Cancel</Button>}
             <p className="ml-auto text-xs text-ink/40">* Mandatory fields</p>
           </div>

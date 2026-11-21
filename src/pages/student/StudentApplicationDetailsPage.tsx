@@ -127,7 +127,7 @@ export function StudentApplicationDetailsPage() {
     issueDate: '',
     dueDate: '',
   } : undefined);
-  const canSimulatePayment = ['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'NEEDS_CORRECTION'].includes(application.applicationStatus)
+  const canSubmitPaymentEvidence = ['DRAFT', 'SUBMITTED', 'UNDER_REVIEW', 'NEEDS_CORRECTION'].includes(application.applicationStatus)
     && application.paymentStatus === 'UNPAID'
     && currentVoucher?.status === 'UNPAID';
 
@@ -284,11 +284,11 @@ export function StudentApplicationDetailsPage() {
                 </ul>
               ) : <p className="text-sm text-slate-500">No payment has been recorded.</p>}
 
-              {canSimulatePayment && (
+              {canSubmitPaymentEvidence && (
                 <div className="mt-4">
-                  <p className="mb-3 text-sm text-slate-600">Use the configured bank instructions and submit a receipt for verification, or use the existing simulated checkout.</p>
+                  <p className="mb-3 text-sm text-slate-600">Use the configured bank instructions and submit a transfer receipt for administrator verification.</p>
                   <Link to={paths.student.checkout(application.id)} className="inline-flex rounded-full bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover">
-                    Pay with dummy card
+                    Submit bank payment evidence
                   </Link>
                 </div>
               )}

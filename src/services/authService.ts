@@ -41,20 +41,10 @@ export async function registerStudent(registration: StudentRegistration): Promis
 }
 
 export async function loginAdmission(credentials: Credentials): Promise<void> {
-  if (isAdmissionApiEnabled) {
-    await localDataClient.post(endpoints.auth.admissionLogin, credentials);
-    return;
-  }
-  if (isDemoMode) { demoAuth.loginAdmission(credentials); return; }
   await localDataClient.post(endpoints.auth.admissionLogin, credentials);
 }
 
 export async function registerAdmission(registration: AdmissionRegistration): Promise<void> {
-  if (isAdmissionApiEnabled) {
-    await localDataClient.post(endpoints.auth.admissionRegister, registration);
-    return;
-  }
-  if (isDemoMode) { demoAuth.registerAdmission(registration); return; }
   await localDataClient.post(endpoints.auth.admissionRegister, registration);
 }
 
@@ -83,13 +73,13 @@ export async function loginAdmin(credentials: Credentials): Promise<void> {
   await localDataClient.post(endpoints.auth.adminLogin, credentials);
 }
 
-export async function logout(): Promise<void> {
-  if (isAccessControlApiEnabled()) {
+export async function logout(role: 'ADMIN' | 'ADMISSION' | 'STUDENT' = 'ADMIN'): Promise<void> {
+  if (role === 'ADMIN' && isAccessControlApiEnabled()) {
     await adminApiLogout();
     clearAdminAccountSession();
     return;
   }
-  if (isAdmissionApiEnabled) {
+  if (role === 'ADMISSION' || (role === 'STUDENT' && isAdmissionApiEnabled)) {
     await localDataClient.post(endpoints.auth.logout);
     return;
   }
@@ -121,14 +111,6 @@ export async function getCurrentStudent(): Promise<CurrentUserResponse> {
 }
 
 export async function getCurrentAdmission(): Promise<{ account: { id: number; name: string; email: string; phone: string | null } }> {
-  if (isAdmissionApiEnabled) {
-    const response = await localDataClient.get<ApiResponse<{ account: { id: number; name: string; email: string; phone: string | null } }>>(endpoints.auth.admissionMe);
-    return response.data.data;
-  }
-  if (isDemoMode) {
-    const current = demoAuth.currentAdmission();
-    return { account: { id: current.user.id, name: current.user.name, email: current.user.email ?? '', phone: current.user.phone } };
-  }
   const response = await localDataClient.get<ApiResponse<{ account: { id: number; name: string; email: string; phone: string | null } }>>(endpoints.auth.admissionMe);
   return response.data.data;
 }

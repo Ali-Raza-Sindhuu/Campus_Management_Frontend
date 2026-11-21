@@ -6,7 +6,7 @@ import { getCurrentAdmission, logout } from '@/services/authService';
 import { getApiErrorMessage, isUnauthorizedError } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
 import type { AdmissionOption, ApplicantProfile, Guardian } from '@/types/admission';
-import { AdmissionStepCard, AdmissionStepper } from './AdmissionStepper';
+import { AdmissionStepCard, AdmissionStepper, admissionFieldStyles } from './AdmissionStepper';
 
 interface AdditionalProfileFields {
   firstName: string;
@@ -93,9 +93,8 @@ function LogoutIcon() {
   );
 }
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30';
-const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700';
+const inputClass = admissionFieldStyles.control;
+const labelClass = admissionFieldStyles.label;
 
 export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draftId?: number }) {
   const navigate = useNavigate();
@@ -116,7 +115,7 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
     setSigningOut(true);
     setFormError('');
     try {
-      await logout();
+      await logout('ADMISSION');
       navigate(paths.student.login);
     } catch (requestError) {
       if (isUnauthorizedError(requestError)) navigate(paths.student.login);
@@ -329,7 +328,7 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
             <div className="grid gap-5 border-b border-slate-200 pb-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="admissionSession" className={labelClass}>Admission Session *</label>
-                <select id="admissionSession" className={inputClass} value={admissionSessionId} onChange={(event) => { setAdmissionSessionId(event.target.value); setProgramAdmissionSessionId(''); }}>
+                <select id="admissionSession" className={admissionFieldStyles.select} value={admissionSessionId} onChange={(event) => { setAdmissionSessionId(event.target.value); setProgramAdmissionSessionId(''); }}>
                   <option value="">Select session</option>
                   {options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
@@ -337,7 +336,7 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
               </div>
               <div>
                 <label htmlFor="programme" className={labelClass}>Programme *</label>
-                <select id="programme" className={inputClass} value={programAdmissionSessionId} onChange={(event) => setProgramAdmissionSessionId(event.target.value)} disabled={!selectedSession}>
+                <select id="programme" className={admissionFieldStyles.select} value={programAdmissionSessionId} onChange={(event) => setProgramAdmissionSessionId(event.target.value)} disabled={!selectedSession}>
                   <option value="">Select programme</option>
                   {selectedSession?.programs.map((item) => <option key={item.id} value={item.id}>{item.program?.name ?? `Programme ${item.id}`}</option>)}
                 </select>
@@ -393,12 +392,12 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
                 <label htmlFor="email" className={labelClass}>
                   Email Address <span className="text-primary">*</span>
                 </label>
-                <div className="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
+                <div className={admissionFieldStyles.shell} aria-invalid={Boolean(fieldErrors.email)}>
                   <MailIcon />
                   <input
                     id="email"
                     type="email"
-                    className="w-full text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
                     value={extra.email}
                     onChange={(e) => updateExtra('email', e.target.value)}
                     aria-invalid={Boolean(fieldErrors.email)}
@@ -410,12 +409,12 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
                 <label htmlFor="phone" className={labelClass}>
                   Phone Number <span className="text-primary">*</span>
                 </label>
-                <div className="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
+                <div className={admissionFieldStyles.shell} aria-invalid={Boolean(fieldErrors.phone)}>
                   <PhoneIcon />
                   <input
                     id="phone"
                     type="tel"
-                    className="w-full text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
                     value={extra.phone}
                     onChange={(e) => updateExtra('phone', e.target.value)}
                     aria-invalid={Boolean(fieldErrors.phone)}
@@ -430,12 +429,12 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
                 <label htmlFor="dateOfBirth" className={labelClass}>
                   Date of Birth <span className="text-primary">*</span>
                 </label>
-                <div className="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
+                <div className={admissionFieldStyles.shell} aria-invalid={Boolean(fieldErrors.dateOfBirth)}>
                   <CalendarIcon />
                   <input
                     id="dateOfBirth"
                     type="date"
-                    className="w-full text-sm text-slate-900 focus:outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 focus:outline-none"
                     value={profile.dateOfBirth}
                     onChange={(e) => updateProfile('dateOfBirth', e.target.value)}
                     aria-invalid={Boolean(fieldErrors.dateOfBirth)}
@@ -449,7 +448,7 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
                 </label>
                 <select
                   id="gender"
-                  className={inputClass}
+                  className={admissionFieldStyles.select}
                   value={extra.gender}
                   onChange={(e) => updateExtra('gender', e.target.value)}
                   aria-invalid={Boolean(fieldErrors.gender)}
@@ -496,14 +495,14 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
               <label htmlFor="address" className={labelClass}>
                 Present Address <span className="text-primary">*</span>
               </label>
-              <div className="flex items-start gap-2 rounded-md border border-slate-300 px-3 py-2 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20">
+              <div className={`${admissionFieldStyles.shell} items-start`} aria-invalid={Boolean(fieldErrors.address)}>
                 <span className="mt-0.5">
                   <PinIcon />
                 </span>
                 <textarea
                   id="address"
                   rows={2}
-                  className="w-full resize-none text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                  className="min-w-0 flex-1 resize-y bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
                   value={profile.address}
                   onChange={(e) => updateProfile('address', e.target.value)}
                   aria-invalid={Boolean(fieldErrors.address)}
@@ -519,7 +518,7 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
               <textarea
                 id="permanentAddress"
                 rows={2}
-                className={`${inputClass} resize-none`}
+                className={`${admissionFieldStyles.textarea}`}
                 value={extra.permanentAddress}
                 onChange={(e) => updateExtra('permanentAddress', e.target.value)}
                 placeholder="Leave blank if same as present address"

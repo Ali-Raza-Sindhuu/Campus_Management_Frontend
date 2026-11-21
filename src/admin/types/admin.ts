@@ -19,6 +19,9 @@ export interface DashboardApplication {
   applicationNumber: string | null;
   applicationSource: string;
   applicationStatus: string;
+  paymentStatus?: string | null;
+  createdAt?: string | null;
+  submittedAt?: string | null;
   student?: { name?: string | null; email?: string | null } | null;
   applicantProfile?: {
     firstName?: string | null;
@@ -44,6 +47,7 @@ export interface DashboardData {
 
 export interface ApplicationRow {
   id: number;
+  admissionAccountId?: number | null;
   applicationNumber: string | null;
   applicationSource: string;
   applicationStatus: string;

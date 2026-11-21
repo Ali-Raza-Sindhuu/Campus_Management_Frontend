@@ -5,7 +5,9 @@ export type AdminRole =
   | 'SUPER_ADMIN'
   | 'ADMIN'
   | 'ADMISSIONS_OFFICER'
+  | 'ACADEMIC_MANAGER'
   | 'ACADEMIC_OFFICER'
+  | 'FACULTY_DEAN'
   | 'FINANCE_OFFICER'
   | 'FINANCE_MANAGER'
   | 'TREASURER'
@@ -36,7 +38,9 @@ export const ADMIN_ROLES: Array<{ id: AdminRole; label: string; description: str
   { id: 'SUPER_ADMIN', label: 'Super Administrator', description: 'Full access to every administrative module and permission setting.' },
   { id: 'ADMIN', label: 'Administrator', description: 'Broad access to university operations.' },
   { id: 'ADMISSIONS_OFFICER', label: 'Admissions Officer', description: 'Admissions, applicant processing and admissions reports.' },
+  { id: 'ACADEMIC_MANAGER', label: 'Academic Manager', description: 'Academic planning, curriculum and academic operations.' },
   { id: 'ACADEMIC_OFFICER', label: 'Academic Officer', description: 'Academic structure, curriculum, timetable, attendance and examinations.' },
+  { id: 'FACULTY_DEAN', label: 'Faculty Dean', description: 'Faculty academic planning, programmes and academic oversight.' },
   { id: 'FINANCE_OFFICER', label: 'Finance Officer', description: 'Student billing, payment verification and daily finance operations.' },
   { id: 'FINANCE_MANAGER', label: 'Finance Manager', description: 'Finance operations, expense review and financial management.' },
   { id: 'TREASURER', label: 'Finance Director / Treasurer', description: 'Final financial approvals, oversight and financial reporting.' },
@@ -263,7 +267,10 @@ function defaultPermission(role: AdminRole, page: AdminPageDescriptor): PagePerm
       : noAccess();
   }
   if (module === 'Academic Management') {
-    return ['ACADEMIC_OFFICER', 'FACULTY'].includes(role) ? readOnly() : noAccess();
+    if (['ACADEMIC_MANAGER', 'ACADEMIC_OFFICER', 'FACULTY_DEAN', 'DEPARTMENT_HEAD'].includes(role)) {
+      return { view: true, create: true, edit: true, delete: false, export: true };
+    }
+    return role === 'FACULTY' ? readOnly() : noAccess();
   }
   if (module === 'Student Services') {
     return role === 'STUDENT_SERVICES' ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();

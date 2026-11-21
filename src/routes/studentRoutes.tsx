@@ -9,7 +9,7 @@ import { StudentLoginPage } from '@/pages/student/StudentLoginPage';
 import { StudentPortalLoginPage } from '@/pages/student/StudentPortalLoginPage';
 import { StudentRegisterPage } from '@/pages/student/StudentRegisterPage';
 import { AdmissionWizard } from '@/pages/student/admission/AdmissionWizard';
-import { AdmissionCheckoutPage } from '@/pages/student/admission/AdmissionCheckoutPage';
+import { AdmissionBankPaymentPage } from '@/pages/student/admission/AdmissionBankPaymentPage';
 import { StudentApplicationDetailsPage } from '@/pages/student/StudentApplicationDetailsPage';
 import { InternationalApplicationPage } from '@/pages/student/InternationalApplicationPage';
 import { StudentPortalWorkspace } from '@/apps/student-portal/StudentPortalWorkspace';
@@ -25,7 +25,7 @@ export const studentRoutes: RouteObject[] = [
     children: [
       { path: 'student/applications', element: <Navigate to="/student/applications/new/1" replace /> },
       { path: 'student/applications/new/:step', element: <AdmissionWizard /> },
-      { path: 'student/applications/checkout', element: <AdmissionCheckoutPage /> },
+      { path: 'student/applications/checkout', element: <AdmissionBankPaymentPage /> },
       { path: 'student/applications/:id', element: <StudentApplicationDetailsPage /> },
       { path: 'student/international-application', element: <InternationalApplicationPage /> },
     ],

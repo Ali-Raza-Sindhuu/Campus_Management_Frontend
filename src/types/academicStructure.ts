@@ -24,10 +24,14 @@ export interface AcademicUnit {
   id: number;
   code: string;
   name: string;
+  shortName: string | null;
   unitType: 'FACULTY' | 'SCHOOL' | 'INSTITUTE' | 'COLLEGE' | 'CENTER' | 'OTHER';
   parentId: number | null;
   description: string | null;
+  headName: string | null;
+  establishedOn: string | null;
   isActive: boolean;
+  createdAt?: string | Date;
   children?: AcademicUnit[];
   departments?: AcademicDepartment[];
 }
@@ -35,9 +39,15 @@ export interface AcademicDepartment {
   id: number;
   name: string;
   code: string;
+  shortName: string | null;
   description: string | null;
   academicUnitId: number | null;
+  headName: string | null;
+  establishedOn: string | null;
+  headEmployeeId: number | null;
   isActive: boolean;
+  createdAt?: string | Date;
+  academicUnit?: Pick<AcademicUnit, 'id' | 'code' | 'name'> | null;
 }
 export interface DegreeType {
   id: number;
@@ -65,7 +75,14 @@ export interface Programme {
   degreeId: number;
   name: string;
   code: string;
+  shortName: string | null;
+  hecCode: string | null;
+  academicLevel: string | null;
+  studyMode: 'Regular' | 'Morning' | 'Evening' | 'Weekend' | 'Distance Learning' | 'Online' | null;
+  minimumPercentage: number | null;
+  allowedShifts: Array<'Morning' | 'Evening' | 'Weekend'> | null;
   description: string | null;
+  duration: string | null;
   totalSemesters: number | null;
   minimumSemesters: number | null;
   maximumSemesters: number | null;
@@ -73,12 +90,16 @@ export interface Programme {
   durationValue: number | null;
   durationUnit: 'YEARS' | 'SEMESTERS' | 'MONTHS' | 'WEEKS' | 'HOURS' | null;
   totalContactHours: number | null;
+  approvedIntakeCapacity: number | null;
   isCreditBearing: boolean;
   entryRequirement: string | null;
   accreditationBody: string | null;
   programmeStatus: ProgrammeStatus;
   deliveryMode: 'ON_CAMPUS' | 'ONLINE' | 'HYBRID';
   intakeTerms: Array<'FALL' | 'SPRING' | 'SUMMER'> | null;
+  isActive: boolean;
+  createdAt?: string | Date;
+  updatedAt?: string | Date;
   department?: AcademicDepartment;
   degree?: Degree;
 }
@@ -163,6 +184,7 @@ export interface AcademicCourse {
   isCreditBearing: boolean;
   isSummerEligible: boolean;
   status: string;
+  isActive?: boolean;
 }
 export interface CurriculumVersion {
   id: number;

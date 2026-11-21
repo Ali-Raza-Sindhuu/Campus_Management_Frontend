@@ -13,6 +13,7 @@ export type Faculty = {
   createdAt: number; // used only to list the newest record first
 };
 export type Dept = {
+  apiId?: number;
   code: string;
   name: string;
   shortName: string;
@@ -102,6 +103,10 @@ const up = <T,>(list: T[], x: T, same: (a: T) => boolean) => { const i = list.fi
 const slice = createSlice({
   name: "org", initialState: initialOrgState,
   reducers: {
+    replaceAcademicOrganization: (s, a: PayloadAction<{ faculties: Faculty[]; departments: Dept[] }>) => {
+      s.faculties = a.payload.faculties;
+      s.depts = a.payload.departments;
+    },
     upsertFaculty: (s, a: PayloadAction<Faculty>) => up(s.faculties, a.payload, (f) => f.id === a.payload.id),
     // Saves the faculty and its department assignments in one step. A department can belong to only one faculty,
     // so a department already held by another faculty is never taken over here.
@@ -192,5 +197,5 @@ const slice = createSlice({
     deleteRoom: (s, a: PayloadAction<string>) => { s.rooms = s.rooms.filter((r) => r.no !== a.payload); },
   },
 });
-export const { upsertFaculty, saveFacultyWithDepts, deleteFaculty, upsertDept, deleteDept, upsertBuilding, deleteBuilding, upsertBlock, deleteBlock, upsertCampusService, deleteCampusService, upsertRoom, deleteRoom } = slice.actions;
+export const { replaceAcademicOrganization, upsertFaculty, saveFacultyWithDepts, deleteFaculty, upsertDept, deleteDept, upsertBuilding, deleteBuilding, upsertBlock, deleteBlock, upsertCampusService, deleteCampusService, upsertRoom, deleteRoom } = slice.actions;
 export default slice.reducer;

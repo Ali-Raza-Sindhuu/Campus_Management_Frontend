@@ -4,7 +4,7 @@ import { getApplication, saveApplicationDraft } from '@/services/studentAdmissio
 import { getApiErrorMessage, isUnauthorizedError } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
 import type { AcademicRecord } from '@/types/admission';
-import { AdmissionStepCard, AdmissionStepper } from './AdmissionStepper';
+import { AdmissionStepCard, AdmissionStepper, admissionFieldStyles } from './AdmissionStepper';
 
 const academicFields = [
   ['institutionName', 'Institution Name'],
@@ -64,9 +64,8 @@ function TrashIcon() {
   );
 }
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30';
-const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700';
+const inputClass = admissionFieldStyles.control;
+const labelClass = admissionFieldStyles.label;
 
 export function Step3AcademicDetailsPage({ draftId }: { draftId: number | undefined }) {
   const navigate = useNavigate();
@@ -305,6 +304,7 @@ export function Step3AcademicDetailsPage({ draftId }: { draftId: number | undefi
                     readOnly
                     aria-readonly="true"
                     placeholder="Enter obtained and total marks"
+                    disabled
                   />
                 </div>
               </div>

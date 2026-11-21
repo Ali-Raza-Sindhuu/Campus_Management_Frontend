@@ -64,7 +64,7 @@ export function AdminLayout() {
       user={currentUser.data?.user ?? null}
       userError={currentUser.error ? getApiErrorMessage(currentUser.error, 'Unable to load your account details.') : undefined}
       pendingApplications={0}
-      notificationContent={<p className="text-xs text-ink-muted">No new notifications in this demo workspace.</p>}
+      notificationContent={<p className="text-xs text-ink-muted">No new notifications.</p>}
       activeRole={activeRole}
       canChangeRole={currentUser.data?.user.role === 'SUPER_ADMIN'}
       onRoleChange={handleRoleChange}

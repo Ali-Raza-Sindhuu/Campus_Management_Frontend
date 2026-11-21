@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAppSelector } from "@/apps/campus-erp/store";
 import { canAccessAdminPath, getActiveAdminRole } from "@/admin/access/adminAccess";
+import { getAdminDashboard } from "@/admin/admissions/services/adminAdmissionService";
+import type { DashboardData } from "@/admin/types/admin";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowUpRight, FileCheck2, GraduationCap, ShieldCheck, Users } from "lucide-react";
 
@@ -23,32 +24,42 @@ function useLiveClock() {
 export function AdminDashboardPage() {
   const role = getActiveAdminRole();
   const now = useLiveClock();
-  const applications = useAppSelector((state) => state.admissionManagement.applications);
-  const students = useAppSelector((state) => state.sisRecords.records);
-  const programs = useAppSelector((state) => state.programMaster.list);
-  const pendingPayments = useAppSelector((state) => state.financeWorkspace.payments.filter((payment) => payment.status === "Pending Verification").length);
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [dashboardError, setDashboardError] = useState("");
 
-  const applicationStatuses = useMemo(() => ["Draft", "Submitted", "Under review", "Offer issued", "Enrolled", "Rejected"].map((status) => ({
-    status,
-    count: applications.filter((application) => application.applicationStatus === status).length,
-  })), [applications]);
-  const studentsByProgram = useMemo(() => Object.entries(students.reduce<Record<string, number>>((counts, student) => {
-    const program = student.programCode.trim() || "Unassigned";
-    counts[program] = (counts[program] ?? 0) + 1;
-    return counts;
-  }, {})).map(([program, count]) => ({ program, count })).sort((a, b) => b.count - a.count).slice(0, 8), [students]);
-  const recentApplications = useMemo(() => [...applications].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 6), [applications]);
-  const pendingApplications = applications.filter((application) => ["Submitted", "Under review"].includes(application.applicationStatus)).length;
+  useEffect(() => {
+    let active = true;
+    getAdminDashboard()
+      .then((result) => { if (active) setDashboard(result); })
+      .catch((error: unknown) => {
+        if (active) setDashboardError(error instanceof Error ? error.message : "Unable to load dashboard data.");
+      });
+    return () => { active = false; };
+  }, []);
+
+  const applicationStatuses = useMemo(() => {
+    if (!dashboard) return [];
+    const metrics = dashboard.metrics;
+    return [
+      { status: "Under review", count: metrics.underReview },
+      { status: "Eligible", count: metrics.eligibleApplicants },
+      { status: "Selected", count: metrics.selectedApplicants },
+      { status: "Enrolled", count: metrics.enrolledStudents },
+      { status: "Rejected", count: metrics.rejectedApplicants },
+    ];
+  }, [dashboard]);
+  const applicationsByProgram = dashboard?.byProgram ?? [];
+  const recentApplications = dashboard?.recentApplications ?? [];
   const time = new Intl.DateTimeFormat("en-PK", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", hour12: true }).format(now);
   const date = new Intl.DateTimeFormat("en-PK", { timeZone: "Asia/Karachi", weekday: "long", day: "numeric", month: "short", year: "numeric" }).format(now);
   const canViewReports = canAccessAdminPath("/admin/reports", "view", role);
   const canViewSIS = canAccessAdminPath("/admin/sis", "view", role);
 
   const stats = [
-    { label: "Student records", value: students.length, note: "Current workspace data", icon: Users },
-    { label: "Admission applications", value: applications.length, note: `${pendingApplications} awaiting review`, icon: FileCheck2 },
-    { label: "Degree programmes", value: programs.length, note: "Configured in this workspace", icon: GraduationCap },
-    { label: "Payments to verify", value: pendingPayments, note: "Current finance queue", icon: ShieldCheck },
+    { label: "Enrolled students", value: dashboard?.metrics.enrolledStudents ?? "—", note: "Backend admissions data", icon: Users },
+    { label: "Admission applications", value: dashboard?.metrics.totalApplications ?? "—", note: `${dashboard?.metrics.underReview ?? 0} awaiting review`, icon: FileCheck2 },
+    { label: "Programmes with applications", value: dashboard?.byProgram.length ?? "—", note: "Backend admissions data", icon: GraduationCap },
+    { label: "Payments to verify", value: dashboard?.metrics.pendingPayments ?? "—", note: "Backend admissions dashboard", icon: ShieldCheck },
   ];
 
   return (
@@ -96,8 +107,9 @@ export function AdminDashboardPage() {
       <section className="grid gap-5 xl:grid-cols-2">
         <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
           <h2 className="text-sm font-bold text-slate-900">Admissions pipeline</h2>
-          <p className="mt-1 text-xs text-slate-500">Application counts by current workflow status</p>
-          {applications.length ? <div className="mt-4 h-72">
+          <p className="mt-1 text-xs text-slate-500">Application counts from the backend dashboard</p>
+          {dashboardError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{dashboardError}</p>}
+          {dashboard ? <div className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={applicationStatuses} margin={{ top: 6, right: 12, bottom: 0, left: -12 }}>
                 <CartesianGrid vertical={false} stroke="var(--color-line)" />
@@ -107,29 +119,29 @@ export function AdminDashboardPage() {
                 <Bar dataKey="count" name="Applications" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
-          </div> : <p className="py-16 text-center text-sm text-slate-500">Applications will appear here when available.</p>}
+          </div> : !dashboardError && <p className="py-16 text-center text-sm text-slate-500">Loading admission data…</p>}
         </article>
 
         <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <h2 className="text-sm font-bold text-slate-900">Student records by programme</h2>
-          <p className="mt-1 text-xs text-slate-500">Current student count by programme code</p>
-          {studentsByProgram.length ? <div className="mt-4 h-72">
+          <h2 className="text-sm font-bold text-slate-900">Applications by programme</h2>
+          <p className="mt-1 text-xs text-slate-500">Backend application totals by programme</p>
+          {applicationsByProgram.length ? <div className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={studentsByProgram} layout="vertical" margin={{ top: 4, right: 12, bottom: 0, left: 18 }}>
+              <BarChart data={applicationsByProgram} layout="vertical" margin={{ top: 4, right: 12, bottom: 0, left: 18 }}>
                 <CartesianGrid horizontal={false} stroke="var(--color-line)" />
                 <XAxis type="number" allowDecimals={false} {...chartAxis} />
-                <YAxis type="category" dataKey="program" width={90} {...chartAxis} />
+                <YAxis type="category" dataKey="name" width={140} {...chartAxis} />
                 <Tooltip {...chartTooltip} />
-                <Bar dataKey="count" name="Students" fill="var(--color-primary)" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" name="Applications" fill="var(--color-primary)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
-          </div> : <p className="py-16 text-center text-sm text-slate-500">Student records will appear here when available.</p>}
+          </div> : <p className="py-16 text-center text-sm text-slate-500">No backend programme application data available.</p>}
         </article>
       </section>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 p-4">
-          <div><h2 className="text-sm font-bold text-slate-900">Recent applications</h2><p className="mt-1 text-xs text-slate-500">Latest records in the current workspace</p></div>
+          <div><h2 className="text-sm font-bold text-slate-900">Recent applications</h2><p className="mt-1 text-xs text-slate-500">Latest records from the backend</p></div>
           <Link to="/admin/admission/applications" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover">Open queue <ArrowUpRight size={14} /></Link>
         </div>
         <div className="overflow-x-auto">
@@ -138,21 +150,21 @@ export function AdminDashboardPage() {
             <tbody>
               {recentApplications.map((application) => (
                 <tr key={application.id}>
-                  <td className="font-semibold">{application.applicantName}</td>
-                  <td>{application.programCode}</td>
+                  <td className="font-semibold">{application.student?.name || [application.applicantProfile?.firstName, application.applicantProfile?.lastName].filter(Boolean).join(" ") || "—"}</td>
+                  <td>{application.programAdmissionSession?.program?.name ?? "—"}</td>
                   <td><span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{application.applicationStatus}</span></td>
-                  <td>{application.feeStatus}</td>
-                  <td>{application.createdAt ? new Date(application.createdAt).toLocaleDateString() : "—"}</td>
+                  <td>{application.paymentStatus ?? "—"}</td>
+                  <td>{application.createdAt || application.submittedAt ? new Date(application.createdAt ?? application.submittedAt ?? "").toLocaleDateString() : "—"}</td>
                 </tr>
               ))}
-              {recentApplications.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-slate-500">No admission applications available yet.</td></tr>}
+              {recentApplications.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-slate-500">{dashboardError || "No backend admission applications available."}</td></tr>}
             </tbody>
           </table>
         </div>
       </section>
 
       <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
-        Dashboard figures reflect records saved in the current frontend workspace. Backend synchronization is not connected yet.
+        Dashboard figures are read from the backend admissions dashboard.
       </p>
     </div>
   );
