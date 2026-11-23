@@ -1,3 +1,58 @@
-import { ArrowLeft, Download, Mail, CalendarDays, Wallet, UserRound, CheckCircle2, Clock3 } from "lucide-react";
-export default function JobOfferDetailsPage(){return <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8"><div className="mx-auto max-w-6xl space-y-5"><div className="flex flex-wrap items-end justify-between gap-3"><div><button className="mb-3 inline-flex items-center gap-2 text-sm text-slate-500"><ArrowLeft size={16}/> Job offers</button><p className="text-sm font-medium text-blue-600">Recruitment / Offers</p><div className="mt-1 flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold text-slate-900">Offer OFR-2026-021</h1><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Sent</span></div><p className="mt-1 text-sm text-slate-500">Issued to Dr. Ayesha Malik on 12 November 2026.</p></div><div className="flex gap-2"><button className="inline-flex items-center gap-2 rounded-lg border bg-white px-4 py-2.5 text-sm font-medium text-slate-700"><Download size={16}/> Download offer</button><button className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white"><Mail size={16}/> Resend offer</button></div></div>
-<div className="grid gap-5 lg:grid-cols-[1fr_320px]"><main className="space-y-5"><section className="rounded-xl border bg-white p-5 sm:p-6"><h2 className="font-semibold text-slate-900">Employment offer</h2><div className="mt-5 grid gap-5 sm:grid-cols-2">{[["Candidate","Dr. Ayesha Malik",UserRound],["Position","Assistant Professor · Computer Science",UserRound],["Department","Faculty of Computing and AI",UserRound],["Employment type","Permanent",UserRound],["Monthly salary","PKR 220,000",Wallet],["Proposed joining date","01 Jan 2027",CalendarDays],["Offer issued","12 Nov 2026",CalendarDays],["Response deadline","26 Nov 2026",Clock3]].map(([a,b,I])=><div key={String(a)} className="flex gap-3"><I size={18} className="mt-0.5 text-slate-400"/><div><p className="text-xs text-slate-500">{String(a)}</p><p className="mt-1 text-sm font-semibold text-slate-800">{String(b)}</p></div></div>)}</div><div className="mt-6 rounded-lg bg-slate-50 p-4"><p className="text-sm font-semibold text-slate-800">Additional terms</p><p className="mt-2 text-sm leading-6 text-slate-600">Employment is subject to verification of original credentials, institutional policy, and completion of the required joining formalities.</p></div></section><section className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-900">Offer activity</h2><div className="mt-5 space-y-5"><div className="flex gap-3"><CheckCircle2 size={18} className="text-emerald-600"/><div><p className="text-sm font-semibold text-slate-800">Offer approved</p><p className="text-xs text-slate-500">11 Nov 2026 · HR Director</p></div></div><div className="flex gap-3"><Mail size={18} className="text-blue-600"/><div><p className="text-sm font-semibold text-slate-800">Offer sent to candidate</p><p className="text-xs text-slate-500">12 Nov 2026 · 09:30 AM</p></div></div><div className="flex gap-3"><Clock3 size={18} className="text-amber-600"/><div><p className="text-sm font-semibold text-slate-800">Awaiting candidate response</p><p className="text-xs text-slate-500">Response due 26 Nov 2026</p></div></div></div></section></main><aside className="h-fit space-y-4"><section className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-900">Candidate response</h2><p className="mt-3 text-sm text-slate-600">No response has been recorded yet.</p><div className="mt-4 grid gap-2"><button className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white">Record acceptance</button><button className="rounded-lg border border-rose-200 px-3 py-2.5 text-sm font-semibold text-rose-700">Record decline</button></div></section><section className="rounded-xl border border-amber-100 bg-amber-50 p-4"><p className="text-sm font-semibold text-amber-900">Demo information</p><p className="mt-2 text-sm leading-6 text-amber-900/80">Offer details and activity are sample data. Do not use this screen as a legally issued employment offer.</p></section></aside></div></div></div>}
+import { Link, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, CalendarDays, CheckCircle2, Clock3, FileText, UserRound, Wallet } from 'lucide-react';
+import { getCandidate, listCandidates, listOffers } from '../recruitmentApi';
+
+function dateTime(value?: string | null) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
+
+export default function JobOfferDetailsPage() {
+  const [searchParams] = useSearchParams();
+  const offerId = Number(searchParams.get('offerId'));
+  const offersQuery = useQuery({ queryKey: ['hr-recruitment-offers'], queryFn: () => listOffers() });
+  const candidatesQuery = useQuery({ queryKey: ['hr-recruitment-candidates'], queryFn: () => listCandidates() });
+  const offer = offersQuery.data?.find((row) => row.id === offerId);
+  const candidateQuery = useQuery({
+    queryKey: ['hr-recruitment-candidate', offer?.candidateId],
+    queryFn: () => getCandidate(offer!.candidateId),
+    enabled: Boolean(offer?.candidateId),
+  });
+  const candidate = candidateQuery.data ?? candidatesQuery.data?.rows.find((row) => row.id === offer?.candidateId);
+  const events = offer ? [
+    { title: 'Offer draft created', at: offer.createdAt },
+    { title: 'Offer approved', at: offer.approvedAt },
+    { title: 'Offer issued', at: offer.issuedAt },
+    { title: offer.status === 'ACCEPTED' ? 'Candidate accepted' : offer.status === 'DECLINED' ? 'Candidate declined' : offer.status === 'EXPIRED' ? 'Offer expired' : offer.status === 'WITHDRAWN' ? 'Offer withdrawn' : '', at: offer.decisionAt },
+  ].filter((event) => Boolean(event.title) && Boolean(event.at)) : [];
+
+  if (offersQuery.isPending) return <p role="status" className="p-8 text-sm text-slate-500">Loading offer details…</p>;
+  if (offersQuery.isError) return <p role="alert" className="m-8 rounded-lg bg-red-50 p-4 text-sm text-red-700">{offersQuery.error.message}</p>;
+  if (!offer) return <div className="m-8 rounded-xl border bg-white p-8 text-center"><h1 className="text-lg font-semibold">Offer not found</h1><p className="mt-2 text-sm text-slate-500">Choose an offer from the offer register to view its details.</p><Link to="/admin/hrms/recruitment/job-offers" className="mt-4 inline-flex text-sm font-semibold text-blue-700">Back to job offers</Link></div>;
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-6xl space-y-5">
+        <div><Link to="/admin/hrms/recruitment/job-offers" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"><ArrowLeft size={16} /> Job offers</Link><p className="mt-4 text-sm font-medium text-blue-600">Recruitment / Offers</p><div className="mt-1 flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold text-slate-900">Offer OFR-{offer.id}</h1><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">{offer.status.replaceAll('_', ' ')}</span></div><p className="mt-1 text-sm text-slate-500">Offer details and persisted approval and candidate decision history.</p></div>
+        <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+          <main className="space-y-5">
+            <section className="rounded-xl border bg-white p-5 sm:p-6"><h2 className="font-semibold text-slate-900">Employment offer</h2><div className="mt-5 grid gap-5 sm:grid-cols-2">
+              {([
+                ['Candidate', candidate ? `${candidate.firstName} ${candidate.lastName}` : `Candidate ${offer.candidateId}`, UserRound],
+                ['Designation', `Designation ID ${offer.designationId}`, FileText],
+                ['Grade', offer.gradeId == null ? 'Not specified' : `Grade ID ${offer.gradeId}`, FileText],
+                ['Monthly salary', offer.proposedSalary == null ? 'Not specified' : `PKR ${Number(offer.proposedSalary).toLocaleString()}`, Wallet],
+                ['Proposed joining date', offer.startDate, CalendarDays],
+                ['Response deadline', offer.expiresOn, Clock3],
+              ] as const).map(([label, value, Icon]) => <div key={label} className="flex gap-3"><Icon size={18} className="mt-0.5 text-slate-400" /><div><p className="text-xs text-slate-500">{label}</p><p className="mt-1 text-sm font-semibold text-slate-800">{value}</p></div></div>)}
+            </div>{offer.approvalRemarks && <div className="mt-6 rounded-lg bg-slate-50 p-4"><p className="text-sm font-semibold text-slate-800">Approval remarks</p><p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{offer.approvalRemarks}</p></div>}{offer.decisionRemarks && <div className="mt-4 rounded-lg bg-slate-50 p-4"><p className="text-sm font-semibold text-slate-800">Decision remarks</p><p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{offer.decisionRemarks}</p></div>}</section>
+            <section className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-900">Offer activity</h2>{events.length ? <div className="mt-5 space-y-5">{events.map((event) => <div key={`${event.title}-${event.at}`} className="flex gap-3"><CheckCircle2 size={18} className="text-emerald-600" /><div><p className="text-sm font-semibold text-slate-800">{event.title}</p><p className="text-xs text-slate-500">{dateTime(event.at)}</p></div></div>)}</div> : <p className="mt-4 text-sm text-slate-500">No offer actions have been recorded yet.</p>}</section>
+          </main>
+          <aside className="h-fit space-y-4"><section className="rounded-xl border bg-white p-5"><h2 className="font-semibold text-slate-900">Candidate response</h2><p className="mt-3 text-sm text-slate-600">{offer.status === 'ACCEPTED' ? 'The candidate accepted this offer.' : offer.status === 'DECLINED' ? 'The candidate declined this offer.' : offer.status === 'EXPIRED' ? 'The response deadline passed.' : offer.status === 'WITHDRAWN' ? 'This offer was withdrawn.' : offer.status === 'ISSUED' ? 'Awaiting the candidate’s decision.' : 'The offer has not yet been issued.'}</p>{candidateQuery.isError && <p role="alert" className="mt-3 text-xs text-red-700">{candidateQuery.error.message}</p>}</section><section className="rounded-xl border border-blue-100 bg-blue-50 p-4"><p className="text-sm font-semibold text-blue-900">Decision token security</p><p className="mt-2 text-sm leading-5 text-blue-900/80">The decision token is only shown once at issue time. It is not stored in readable form and cannot be resent from this page.</p></section></aside>
+        </div>
+      </div>
+    </div>
+  );
+}

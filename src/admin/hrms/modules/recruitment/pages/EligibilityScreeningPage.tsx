@@ -1,27 +1,65 @@
-import { useMemo, useState } from "react";
-import { Search, Filter, CheckCircle2, AlertCircle, Clock3, ClipboardCheck, ChevronRight } from "lucide-react";
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertCircle, CheckCircle2, ClipboardCheck, Clock3, Search } from 'lucide-react';
+import { listCandidates, screenCandidate } from '../recruitmentApi';
 
-type Candidate = { id: string; name: string; vacancy: string; qualification: string; experience: number; documents: string; score: number; status: "Pending" | "Eligible" | "Not eligible" };
-const seed: Candidate[] = [
-  { id: "APP-0148", name: "Dr. Ayesha Malik", vacancy: "Assistant Professor · Computer Science", qualification: "PhD Computer Science", experience: 5, documents: "4/5 verified", score: 82, status: "Pending" },
-  { id: "APP-0142", name: "Hassan Raza", vacancy: "Lecturer · Software Engineering", qualification: "MS Software Engineering", experience: 4, documents: "3/4 verified", score: 76, status: "Pending" },
-  { id: "APP-0139", name: "Sara Ahmed", vacancy: "Assistant Professor · Mathematics", qualification: "PhD Mathematics", experience: 7, documents: "5/5 verified", score: 91, status: "Eligible" },
-  { id: "APP-0132", name: "Bilal Shah", vacancy: "Lecturer · Computer Science", qualification: "BS Computer Science", experience: 1, documents: "2/4 verified", score: 48, status: "Not eligible" },
-];
 export default function EligibilityScreeningPage() {
-  const [rows, setRows] = useState(seed);
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("All");
-  const [selected, setSelected] = useState<string | null>(seed[0].id);
-  const [notes, setNotes] = useState("");
-  const current = rows.find((row) => row.id === selected);
-  const visible = useMemo(() => rows.filter((row) => (filter === "All" || row.status === filter) && `${row.name} ${row.id} ${row.vacancy}`.toLowerCase().includes(query.toLowerCase())), [rows, filter, query]);
-  const decide = (status: Candidate["status"]) => setRows((old) => old.map((row) => row.id === selected ? { ...row, status } : row));
-  return <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8"><div className="mx-auto max-w-7xl space-y-5">
-    <div><p className="text-sm font-medium text-blue-600">Recruitment / Screening</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Eligibility screening</h1><p className="mt-1 text-sm text-slate-500">Assess applications against the minimum criteria defined for each vacancy.</p></div>
-    <div className="grid gap-4 sm:grid-cols-3">{([["Pending", rows.filter(x=>x.status==="Pending").length, Clock3],["Eligible",rows.filter(x=>x.status==="Eligible").length,CheckCircle2],["Not eligible",rows.filter(x=>x.status==="Not eligible").length,AlertCircle]] as const).map(([label,value,Icon])=><div key={String(label)} className="rounded-xl border border-slate-200 bg-white p-5"><div className="flex items-center justify-between text-sm text-slate-500"><span>{String(label)}</span><Icon size={18}/></div><p className="mt-2 text-3xl font-bold text-slate-900">{String(value)}</p></div>)}</div>
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="flex flex-wrap items-center justify-between gap-3 border-b p-4"><h2 className="font-semibold text-slate-900">Applications to screen</h2><span className="text-xs text-slate-500">{visible.length} candidates</span></div><div className="flex flex-col gap-2 border-b p-4 sm:flex-row"><div className="flex flex-1 items-center gap-2 rounded-lg border px-3"><Search size={16} className="text-slate-400"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search candidates..." className="h-10 w-full text-sm outline-none"/></div><select value={filter} onChange={e=>setFilter(e.target.value)} className="h-10 rounded-lg border px-3 text-sm"><option>All</option><option>Pending</option><option>Eligible</option><option>Not eligible</option></select></div><div className="divide-y">{visible.map(row=><button key={row.id} onClick={()=>setSelected(row.id)} className={`flex w-full items-center justify-between gap-3 p-4 text-left hover:bg-slate-50 ${selected===row.id?"bg-blue-50/70":""}`}><div className="min-w-0"><p className="font-semibold text-slate-800">{row.name}</p><p className="mt-1 truncate text-xs text-slate-500">{row.vacancy}</p><p className="mt-1 text-xs text-slate-400">{row.id} · {row.documents}</p></div><div className="flex items-center gap-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${row.status==="Eligible"?"bg-emerald-50 text-emerald-700":row.status==="Not eligible"?"bg-rose-50 text-rose-700":"bg-amber-50 text-amber-700"}`}>{row.status}</span><ChevronRight size={16} className="text-slate-400"/></div></button>)}</div></section>
-      <section className="rounded-xl border border-slate-200 bg-white p-5"><div className="flex items-center gap-2"><ClipboardCheck className="text-blue-600"/><h2 className="font-semibold text-slate-900">Screening assessment</h2></div>{current?<><p className="mt-4 text-lg font-bold text-slate-900">{current.name}</p><p className="text-sm text-slate-500">{current.id}</p><div className="mt-5 space-y-4">{[["Minimum qualification",current.qualification],["Relevant experience",`${current.experience} years`],["Document verification",current.documents],["Preliminary score",`${current.score}/100`]].map(([a,b])=><div key={a}><p className="text-xs font-medium text-slate-500">{a}</p><p className="mt-1 text-sm font-semibold text-slate-800">{b}</p></div>)}</div><label className="mt-5 block text-xs font-semibold text-slate-600">Screening notes</label><textarea value={notes} onChange={e=>setNotes(e.target.value)} rows={4} placeholder="Record evidence and reasons for the decision..." className="mt-2 w-full rounded-lg border p-3 text-sm outline-none focus:border-blue-500"/><div className="mt-4 grid grid-cols-2 gap-2"><button onClick={()=>decide("Eligible")} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white">Mark eligible</button><button onClick={()=>decide("Not eligible")} className="rounded-lg bg-rose-600 px-3 py-2.5 text-sm font-semibold text-white">Not eligible</button></div><p className="mt-3 text-xs leading-5 text-slate-400">Demo only: decisions and notes are not persisted to a server.</p></>:<p className="py-10 text-center text-sm text-slate-500">Select an application to review.</p>}</section>
-    </div></div></div>;
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  const queryClient = useQueryClient();
+  const candidatesQuery = useQuery({ queryKey: ['hr-recruitment-candidates'], queryFn: () => listCandidates() });
+  const rows = candidatesQuery.data?.rows ?? [];
+  const selected = rows.find((candidate) => candidate.id === selectedId) ?? rows[0] ?? null;
+  const visible = useMemo(() => rows.filter((candidate) => {
+    const matchesStatus = statusFilter === 'ALL' || candidate.status === statusFilter;
+    const term = query.trim().toLowerCase();
+    return matchesStatus && `${candidate.firstName} ${candidate.lastName} ${candidate.applicationNumber}`.toLowerCase().includes(term);
+  }), [rows, statusFilter, query]);
+  const screenMutation = useMutation({
+    mutationFn: screenCandidate,
+    onSuccess: async () => {
+      setError('');
+      await queryClient.invalidateQueries({ queryKey: ['hr-recruitment-candidates'] });
+    },
+    onError: (reason) => setError(reason.message),
+  });
+  const pending = rows.filter((candidate) => !candidate.eligibilityResult).length;
+  const eligible = rows.filter((candidate) => candidate.status === 'ELIGIBLE').length;
+  const screenedOut = rows.filter((candidate) => candidate.status === 'SCREENED_OUT').length;
+  const criteria = selected?.eligibilityResult?.criteria ?? [];
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-7xl space-y-5">
+        <div><p className="text-sm font-medium text-blue-600">Recruitment / Screening</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Eligibility screening</h1><p className="mt-1 text-sm text-slate-500">Evaluate candidate qualifications, verified experience, and publications against the published rank criteria.</p></div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {([
+            ['Pending screening', pending, Clock3],
+            ['Eligible', eligible, CheckCircle2],
+            ['Screened out', screenedOut, AlertCircle],
+          ] as const).map(([label, count, Icon]) => <div key={label} className="rounded-xl border bg-white p-5"><div className="flex items-center justify-between text-sm text-slate-500"><span>{label}</span><Icon size={18} /></div><p className="mt-2 text-3xl font-bold text-slate-900">{count}</p></div>)}
+        </div>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <section className="overflow-hidden rounded-xl border bg-white">
+            <div className="border-b p-4"><h2 className="font-semibold text-slate-900">Applications to screen</h2><div className="mt-3 flex flex-col gap-2 sm:flex-row"><div className="flex flex-1 items-center gap-2 rounded-lg border px-3"><Search size={16} className="text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search candidates…" className="h-10 w-full text-sm outline-none" /></div><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="h-10 rounded-lg border bg-white px-3 text-sm"><option value="ALL">All stages</option><option value="APPLIED">Applied</option><option value="SCREENED_OUT">Screened out</option><option value="ELIGIBLE">Eligible</option></select></div></div>
+            {candidatesQuery.isPending && <p role="status" className="p-8 text-sm text-slate-500">Loading applications…</p>}
+            {candidatesQuery.isError && <p role="alert" className="p-8 text-sm text-red-700">{candidatesQuery.error.message}</p>}
+            {!candidatesQuery.isPending && !candidatesQuery.isError && !visible.length && <p className="p-8 text-sm text-slate-500">No applications match this filter.</p>}
+            <div className="divide-y">{visible.map((candidate) => <button key={candidate.id} type="button" onClick={() => setSelectedId(candidate.id)} className={`flex w-full items-center justify-between gap-3 p-4 text-left hover:bg-slate-50 ${selected?.id === candidate.id ? 'bg-blue-50/70' : ''}`}><span className="min-w-0"><span className="block font-semibold text-slate-800">{candidate.firstName} {candidate.lastName}</span><span className="mt-1 block text-xs text-slate-500">{candidate.applicationNumber} · Requisition {candidate.requisitionId}</span></span><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{candidate.status.replaceAll('_', ' ')}</span></button>)}</div>
+          </section>
+          <section className="rounded-xl border bg-white p-5">
+            <div className="flex items-center gap-2"><ClipboardCheck className="text-blue-600" /><h2 className="font-semibold text-slate-900">Screening assessment</h2></div>
+            {selected ? <>
+              <p className="mt-4 text-lg font-bold text-slate-900">{selected.firstName} {selected.lastName}</p><p className="text-sm text-slate-500">{selected.applicationNumber}</p>
+              <div className="mt-5 space-y-3">{criteria.map((criterion) => <div key={criterion.criterion} className="rounded-lg border p-3"><div className="flex justify-between gap-2"><p className="text-sm font-semibold text-slate-800">{criterion.criterion.replaceAll('_', ' ')}</p><span className={`text-xs font-semibold ${criterion.status === 'PASS' ? 'text-emerald-700' : criterion.status === 'FAIL' ? 'text-rose-700' : 'text-amber-700'}`}>{criterion.status}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{criterion.message}</p></div>)}</div>
+              {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+              <button type="button" onClick={() => { setError(''); screenMutation.mutate(selected.id); }} disabled={screenMutation.isPending || !['APPLIED', 'SCREENED_OUT'].includes(selected.status)} className="mt-5 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{screenMutation.isPending ? 'Evaluating…' : 'Run eligibility screening'}</button>
+            </> : <p className="py-10 text-center text-sm text-slate-500">Select an application to review.</p>}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
 }

@@ -19,6 +19,7 @@ import { CampusFacilitiesPage } from '@/pages/public/CampusFacilitiesPage';
 import { NewsAnnouncementsPage } from '@/pages/public/NewsAnnouncementsPage';
 import { EventsPage } from '@/pages/public/EventsPage';
 import { CareersPage } from '@/pages/public/CareersPage';
+import { CareerOfferDecisionPage } from '@/pages/public/CareerOfferDecisionPage';
 import { JobDetailsPage } from '@/pages/public/JobDetailsPage';
 import { ContactPage } from '@/pages/public/ContactPage';
 import { FaqPage } from '@/pages/public/FaqPage';
@@ -53,6 +54,7 @@ export const publicRoutes: RouteObject[] = [
       { path: 'news-announcements', element: <NewsAnnouncementsPage /> },
       { path: 'events', element: <EventsPage /> },
       { path: 'careers', element: <CareersPage /> },
+      { path: 'careers/offers/:token', element: <CareerOfferDecisionPage /> },
       { path: 'careers/:id', element: <JobDetailsPage /> },
       { path: 'contact', element: <ContactPage /> },
       { path: 'faqs', element: <FaqPage /> },
