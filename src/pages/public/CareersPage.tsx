@@ -3,6 +3,7 @@ import { useVacancies } from '@/hooks/useVacancies';
 import { isAcceptingApplications } from '@/lib/dates';
 import type { Vacancy } from '@/types/careers';
 import { VacancyCard } from '@/components/careers/VacancyCard';
+import { ApplicationTrackingPanel } from '@/components/careers/ApplicationTrackingPanel';
 import { VacancyFilters, type VacancyFilterValues } from '@/components/careers/VacancyFilters';
 import { WhyWorkWithUs } from '@/components/careers/WhyWorkWithUs';
 import { PageHero } from '@/components/shared/PageHero';
@@ -56,6 +57,7 @@ export function CareersPage() {
       <PageHero eyebrow="Careers" title="Shape the future of education." description="Join a community of educators, researchers, and professionals committed to inspiring minds and creating meaningful impact." actions={<a href="#current-opportunities" className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">Explore opportunities</a>} />
 
       <WhyWorkWithUs />
+      <ApplicationTrackingPanel />
 
       <section id="current-opportunities" aria-labelledby="opportunities-heading" className="scroll-mt-24 bg-portal-paper">
         <div className="public-container py-20 md:py-24">
@@ -63,7 +65,7 @@ export function CareersPage() {
             Current opportunities
           </h2>
           <p className="mt-3 max-w-2xl text-ink-muted">
-            Demonstration vacancies only. These are not real openings.
+            Explore current university vacancies and submit an application online.
           </p>
 
           <div className="mt-10">

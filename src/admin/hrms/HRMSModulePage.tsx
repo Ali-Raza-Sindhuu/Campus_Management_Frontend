@@ -62,6 +62,9 @@ import HRMS_recruitment_ResearchSeminarEvaluationPage from './modules/recruitmen
 import HRMS_recruitment_ScheduleInterviewPage from './modules/recruitment/pages/ScheduleInterviewPage';
 import HRMS_recruitment_SelectionBoardPage from './modules/recruitment/pages/SelectionBoardPage';
 import HRMS_recruitment_TeachingDemonstrationEvaluationPage from './modules/recruitment/pages/TeachingDemonstrationEvaluationPage';
+import StaffingRequisitionPage from './modules/recruitment/pages/StaffingRequisitionPage';
+import ApprovalInboxPage from './modules/recruitment/pages/ApprovalInboxPage';
+import HrQaDashboardPage from './modules/reports-settings/pages/HrQaDashboardPage';
 import HRMS_reports_settings_AuditLogsPage from './modules/reports-settings/pages/AuditLogsPage';
 import HRMS_reports_settings_NotificationSettingsPage from './modules/reports-settings/pages/NotificationSettingsPage';
 import HRMS_reports_settings_OrganizationSettingsPage from './modules/reports-settings/pages/OrganizationSettingsPage';
@@ -147,6 +150,10 @@ const pages: Record<string, ComponentType> = {
   'recruitment/schedule-interview': HRMS_recruitment_ScheduleInterviewPage,
   'recruitment/selection-board': HRMS_recruitment_SelectionBoardPage,
   'recruitment/teaching-demonstration-evaluation': HRMS_recruitment_TeachingDemonstrationEvaluationPage,
+  'recruitment/staffing-requisitions': StaffingRequisitionPage,
+  'recruitment/approval-inbox': ApprovalInboxPage,
+  'recruitment/requisition-details': StaffingRequisitionPage,
+  'reports-settings/hr-qa-dashboard': HrQaDashboardPage,
   'reports-settings/audit-logs': HRMS_reports_settings_AuditLogsPage,
   'reports-settings/notification-settings': HRMS_reports_settings_NotificationSettingsPage,
   'reports-settings/organization-settings': HRMS_reports_settings_OrganizationSettingsPage,
@@ -173,8 +180,11 @@ export function HRMSModulePage() {
 
   const usesDedicatedEmployeeApi = module === 'employees'
     && ['add-employee', 'edit-employee', 'employee-directory', 'employee-documents', 'employee-profile'].includes(page);
+  const usesDedicatedRecruitmentPage = module === 'recruitment'
+    && ['staffing-requisitions', 'requisition-details', 'approval-inbox', 'candidate-shortlisting', 'eligibility-screening', 'interview-dashboard', 'schedule-interview', 'interview-evaluation', 'research-seminar-evaluation', 'teaching-demonstration-evaluation', 'selection-board', 'job-offers', 'job-offer-details', 'create-job-offer', 'employee-onboarding'].includes(page);
+  const usesDedicatedQaPage = module === 'reports-settings' && page === 'hr-qa-dashboard';
   if (isHrmsApiEnabled && module === 'reports-settings' && page === 'roles-permissions') return <HrmsRolePermissionsPage />;
-  if (isHrmsApiEnabled && Page && !usesDedicatedEmployeeApi) return <HrmsApiWorkspacePage />;
+  if (isHrmsApiEnabled && Page && !usesDedicatedEmployeeApi && !usesDedicatedRecruitmentPage && !usesDedicatedQaPage) return <HrmsApiWorkspacePage />;
 
   if (!Page) {
     return (
