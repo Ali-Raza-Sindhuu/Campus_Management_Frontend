@@ -115,7 +115,16 @@ export type RequisitionInput = {
   remarks?: string | null;
 };
 
-export type OptionRecord = { id: number; name?: string; title?: string; code?: string };
+export type OptionRecord = {
+  id: number;
+  name?: string;
+  title?: string;
+  code?: string;
+  sanctionedHeadcount?: number;
+  filledCount?: number;
+  reservedCount?: number;
+  availableHeadcount?: number;
+};
 export type ApprovalScopeType = 'UNIVERSITY' | 'DEPARTMENT' | 'ACADEMIC_UNIT' | 'DESIGNATION';
 export type ApprovalChainStage = { stageNo: number; roleName: string };
 export type ApprovalChainRecord = ApprovalChainStage & { id: number; scopeType: ApprovalScopeType; scopeId: number | null; isActive: boolean };

@@ -27,6 +27,8 @@ type Employee = {
   designation: string;
   joiningDate: string;
   status: EmployeeStatus;
+  isTemporaryDemo?: boolean;
+  recruitmentRole?: string;
   initials: string;
   avatarColor: string;
 };
@@ -40,6 +42,8 @@ const departments = [
   "All Departments",
   "Admissions",
   "Computer Science",
+  "Faculty of Computing & Information Technology",
+  "Central HR",
   "Finance",
   "Human Resources",
   "Information Technology",
@@ -74,6 +78,8 @@ function DemoEmployeeDirectoryPage() {
       designation: record.designation,
       joiningDate: record.joiningDate,
       status: record.status,
+      isTemporaryDemo: record.isTemporaryDemo,
+      recruitmentRole: record.recruitmentRole,
       initials: employeeInitials(name),
       avatarColor: avatarColors[index % avatarColors.length],
     };
@@ -356,6 +362,7 @@ function DemoEmployeeDirectoryPage() {
                           {employee.name}
                         </Link>
                         <p className="mt-0.5 text-xs text-slate-500">{employee.employeeCode}</p>
+                        {employee.isTemporaryDemo && <span className="mt-1 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Temporary Demo · {employee.recruitmentRole}</span>}
                         <p className="text-xs text-slate-400">{employee.email}</p>
                       </div>
                     </div>
@@ -407,6 +414,7 @@ function DemoEmployeeDirectoryPage() {
                         {employee.name}
                       </Link>
                       <p className="mt-0.5 text-xs text-slate-500">{employee.employeeCode}</p>
+                      {employee.isTemporaryDemo && <span className="mt-1 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Temporary Demo · {employee.recruitmentRole}</span>}
                     </div>
                     <span
                       className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${statusStyles[employee.status]}`}
@@ -508,10 +516,10 @@ function ApiEmployeeDirectoryPage() {
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[850px] text-left text-sm">
-          <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr>{["S/N","Employee","Department","Designation","Joining date","Status","Actions"].map((heading)=><th key={heading} className="px-4 py-3">{heading}</th>)}</tr></thead>
+          <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500"><tr>{["S/N","Employee","Department","Role / designation","Joining date","Status","Actions"].map((heading)=><th key={heading} className="px-4 py-3">{heading}</th>)}</tr></thead>
           <tbody className="divide-y divide-slate-100">{filtered.map((employee,index)=><tr key={employee.id} className="hover:bg-slate-50/70">
             <td className="px-4 py-3 tabular-nums text-slate-500">{index+1}</td>
-            <td className="px-4 py-3"><Link to={`/admin/hrms/employees/employee-profile/${employee.id}`} className="font-semibold text-slate-800 hover:text-primary">{employeeName(employee)}</Link><p className="text-xs text-slate-500">{employee.employeeCode} · {employee.email}</p></td>
+            <td className="px-4 py-3"><Link to={`/admin/hrms/employees/employee-profile/${employee.id}`} className="font-semibold text-slate-800 hover:text-primary">{employeeName(employee)}</Link><p className="text-xs text-slate-500">{employee.employeeCode} · {employee.email}</p>{employee.isTemporaryDemo && <span className="mt-1 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Temporary Demo · {employee.recruitmentRole}</span>}</td>
             <td className="px-4 py-3 text-slate-600">{employee.department}</td><td className="px-4 py-3 text-slate-600">{employee.designation}</td>
             <td className="px-4 py-3 text-slate-600">{employee.joiningDate ? formatDate(employee.joiningDate) : "—"}</td>
             <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${statusStyles[employee.status] ?? "bg-slate-100 text-slate-600 ring-slate-500/20"}`}>{employee.status}</span></td>
@@ -522,7 +530,7 @@ function ApiEmployeeDirectoryPage() {
         </table>
       </div>
     </section>
-    <p className="text-xs text-slate-500">The API does not include appointment designation or employee document upload in this directory contract; those are not represented as saved here.</p>
+    <p className="text-xs text-slate-500">The API does not include appointment designation or employee document upload; temporary demo roles are shown from the shared identity dataset.</p>
   </main>;
 }
 

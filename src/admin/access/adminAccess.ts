@@ -217,6 +217,7 @@ const hrmsPages: AdminPageDescriptor[] = [
   { id: 'hrms-recruitment-candidate-shortlisting-page', label: 'Candidate Shortlisting', path: '/admin/hrms/recruitment/candidate-shortlisting', module: 'HRMS', section: 'HRMS' },
   { id: 'hrms-recruitment-staffing-requisitions-page', label: 'Staffing Requisitions', path: '/admin/hrms/recruitment/staffing-requisitions', module: 'HRMS', section: 'HRMS' },
   { id: 'hrms-recruitment-approval-inbox-page', label: 'HR Approval Inbox', path: '/admin/hrms/recruitment/approval-inbox', module: 'HRMS', section: 'HRMS' },
+  { id: 'hrms-recruitment-vacancy-publishing-page', label: 'Vacancy Publishing', path: '/admin/hrms/recruitment/vacancy-publishing', module: 'HRMS', section: 'HRMS' },
   { id: 'hrms-recruitment-create-job-offer-page', label: 'Create Job Offer', path: '/admin/hrms/recruitment/create-job-offer', module: 'HRMS', section: 'HRMS' },
   { id: 'hrms-recruitment-eligibility-screening-page', label: 'Eligibility Screening', path: '/admin/hrms/recruitment/eligibility-screening', module: 'HRMS', section: 'HRMS' },
   { id: 'hrms-recruitment-employee-onboarding-page', label: 'Employee Onboarding', path: '/admin/hrms/recruitment/employee-onboarding', module: 'HRMS', section: 'HRMS' },

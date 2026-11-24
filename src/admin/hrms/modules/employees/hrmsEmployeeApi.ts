@@ -1,6 +1,8 @@
 import { apiDataClient } from '@/services/apiClient';
 import { endpoints } from '@/services/endpoints';
 import type { EmployeeRecord, EmployeeStatus } from './employeeStore';
+import { TEMPORARY_HRMS_IDENTITIES } from '@/shared/temporaryHrmsIdentities';
+import { TEMPORARY_CSE_ASSISTANT_PROFESSORS } from '@/shared/temporaryCseStaffing';
 
 type ApiEnvelope<T> = { success: boolean; message: string; data: T; meta?: { total?: number } };
 
@@ -58,6 +60,14 @@ function departmentMap(tree: OrgTree): Map<number, string> {
 
 export function mapHrEmployee(record: HrEmployeeApiRecord, departments: Map<number, string> = new Map()): EmployeeRecord {
   const nameParts = record.fullName.trim().split(/\s+/);
+  const demoIdentity = TEMPORARY_HRMS_IDENTITIES.find((identity) =>
+    identity.employeeId === record.employeeNumber
+    && identity.email === record.officialEmail?.toLowerCase(),
+  );
+  const demoStaffingEmployee = TEMPORARY_CSE_ASSISTANT_PROFESSORS.find((employee) =>
+    employee.employeeId === record.employeeNumber
+    && employee.email === record.officialEmail?.toLowerCase(),
+  );
   return {
     id: String(record.id),
     employeeCode: record.employeeNumber,
@@ -78,16 +88,18 @@ export function mapHrEmployee(record: HrEmployeeApiRecord, departments: Map<numb
     emergencyPhone: '',
     department: record.primaryDepartmentId
       ? departments.get(record.primaryDepartmentId) ?? `Department #${record.primaryDepartmentId}`
-      : 'Not assigned',
-    designation: 'Not assigned',
+      : demoIdentity?.departmentName ?? 'Not assigned',
+    designation: demoIdentity?.responsibility ?? demoStaffingEmployee?.designation ?? 'Not assigned',
     employmentType: record.employmentType,
     joiningDate: day(record.joiningDate),
-    workLocation: record.primaryOfficeId ? `Office #${record.primaryOfficeId}` : '',
+    workLocation: record.primaryOfficeId ? demoIdentity?.officeName ?? `Office #${record.primaryOfficeId}` : demoIdentity?.officeName ?? '',
     manager: '',
     status: formatStatus(record.status),
     basicSalary: '',
     category: record.category,
     primaryDepartmentId: record.primaryDepartmentId,
+    recruitmentRole: demoIdentity?.responsibility ?? demoStaffingEmployee?.designation,
+    isTemporaryDemo: Boolean(demoIdentity || demoStaffingEmployee),
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   };

@@ -1,3 +1,6 @@
+import { TEMPORARY_HRMS_IDENTITIES } from "@/shared/temporaryHrmsIdentities";
+import { TEMPORARY_CSE_ASSISTANT_PROFESSORS } from "@/shared/temporaryCseStaffing";
+
 export type EmployeeStatus = "Active" | "On Leave" | "Inactive" | "Resigned" | "Candidate" | "Onboarding" | "Suspended" | "Notice" | "Separated" | "Retired" | "Archived";
 export type EmployeeDocumentStatus = "Verified" | "Pending Review" | "Rejected";
 
@@ -29,6 +32,8 @@ export interface EmployeeRecord {
   basicSalary: string;
   category?: "FACULTY" | "ADMINISTRATIVE" | "TECHNICAL" | "SUPPORT" | "MANAGEMENT";
   primaryDepartmentId?: number | null;
+  recruitmentRole?: string;
+  isTemporaryDemo?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -167,6 +172,65 @@ export const initialEmployees: EmployeeRecord[] = [
     designation: "Student Affairs Officer", employmentType: "Full-time", joiningDate: "2022-09-19",
     workLocation: "Main Campus", manager: "", status: "Resigned", basicSalary: "",
   },
+  ...TEMPORARY_HRMS_IDENTITIES.map((identity): EmployeeRecord => ({
+    id: identity.employeeId,
+    employeeCode: identity.employeeId,
+    firstName: identity.firstName,
+    lastName: identity.lastName,
+    fullName: identity.fullName,
+    email: identity.email,
+    phone: "",
+    dateOfBirth: "",
+    gender: "",
+    maritalStatus: "",
+    nationality: "",
+    nationalId: "",
+    address: "",
+    city: "",
+    emergencyName: "",
+    emergencyRelationship: "",
+    emergencyPhone: "",
+    department: identity.departmentName,
+    designation: identity.designation,
+    employmentType: "Temporary Demo",
+    joiningDate: "",
+    workLocation: identity.officeName ?? "Main Campus",
+    manager: "",
+    status: "Active",
+    basicSalary: "",
+    category: identity.category,
+    recruitmentRole: identity.roleName,
+    isTemporaryDemo: true,
+  })),
+  ...TEMPORARY_CSE_ASSISTANT_PROFESSORS.map((employee): EmployeeRecord => ({
+    id: employee.employeeId,
+    employeeCode: employee.employeeId,
+    firstName: employee.firstName,
+    lastName: employee.lastName,
+    fullName: employee.fullName,
+    email: employee.email,
+    phone: "",
+    dateOfBirth: "",
+    gender: "",
+    maritalStatus: "",
+    nationality: "",
+    nationalId: "",
+    address: "",
+    city: "",
+    emergencyName: "",
+    emergencyRelationship: "",
+    emergencyPhone: "",
+    department: employee.departmentName,
+    designation: employee.designation,
+    employmentType: "Permanent / Regular",
+    joiningDate: employee.joiningDate,
+    workLocation: "Computer Science Department (Temporary Demo)",
+    manager: "Dr. Kamran Siddiqui",
+    status: "Active",
+    basicSalary: "",
+    category: "FACULTY",
+    isTemporaryDemo: true,
+  })),
 ];
 
 export const initialEmployeeDocuments: EmployeeDocument[] = [
@@ -248,6 +312,10 @@ function normalizeEmployee(value: Partial<EmployeeRecord> & Record<string, unkno
     manager: String(value.manager ?? ""),
     status: isEmployeeStatus(value.status) ? value.status : "Active",
     basicSalary: String(value.basicSalary ?? ""),
+    category: value.category === "FACULTY" || value.category === "ADMINISTRATIVE" || value.category === "TECHNICAL" || value.category === "SUPPORT" || value.category === "MANAGEMENT" ? value.category : undefined,
+    primaryDepartmentId: typeof value.primaryDepartmentId === "number" ? value.primaryDepartmentId : null,
+    recruitmentRole: typeof value.recruitmentRole === "string" ? value.recruitmentRole : undefined,
+    isTemporaryDemo: value.isTemporaryDemo === true,
     createdAt: value.createdAt ? String(value.createdAt) : undefined,
     updatedAt: value.updatedAt ? String(value.updatedAt) : undefined,
   };
@@ -260,10 +328,31 @@ export function getEmployeeRecords(): EmployeeRecord[] {
   if (!Array.isArray(parsed)) throw new Error("Saved employee records have an invalid format.");
 
   const records = new Map(initialEmployees.map((employee) => [employee.employeeCode, structuredClone(employee)]));
+  const temporaryEmployees = new Map(initialEmployees
+    .filter((employee) => employee.isTemporaryDemo)
+    .map((employee) => [employee.employeeCode, employee]));
   for (const value of parsed) {
     if (!value || typeof value !== "object") continue;
     const employee = normalizeEmployee(value as Partial<EmployeeRecord> & Record<string, unknown>);
-    if (employee) records.set(employee.employeeCode, employee);
+    if (employee) {
+      const fixedIdentity = temporaryEmployees.get(employee.employeeCode);
+      records.set(employee.employeeCode, fixedIdentity ? {
+        ...employee,
+        id: fixedIdentity.id,
+        employeeCode: fixedIdentity.employeeCode,
+        firstName: fixedIdentity.firstName,
+        lastName: fixedIdentity.lastName,
+        fullName: fixedIdentity.fullName,
+        email: fixedIdentity.email,
+        department: fixedIdentity.department,
+        designation: fixedIdentity.designation,
+        employmentType: fixedIdentity.employmentType,
+        status: fixedIdentity.status,
+        category: fixedIdentity.category,
+        recruitmentRole: fixedIdentity.recruitmentRole,
+        isTemporaryDemo: true,
+      } : employee);
+    }
   }
   return Array.from(records.values());
 }
@@ -275,6 +364,22 @@ export function getEmployeeRecord(id: string | undefined): EmployeeRecord | unde
 
 export function saveEmployeeRecord(employee: EmployeeRecord, previousId?: string): void {
   const records = getEmployeeRecords();
+  const existing = records.find((record) =>
+    record.employeeCode === previousId || record.id === previousId
+    || record.employeeCode === employee.employeeCode || record.id === employee.id,
+  );
+  if (existing?.isTemporaryDemo && (
+    employee.employeeCode !== existing.employeeCode
+    || employee.firstName !== existing.firstName
+    || employee.lastName !== existing.lastName
+    || employee.fullName !== existing.fullName
+    || employee.email !== existing.email
+    || employee.department !== existing.department
+    || employee.designation !== existing.designation
+    || employee.status !== existing.status
+  )) {
+    throw new Error("Temporary demo identity details and status cannot be changed in the employee directory.");
+  }
   const next = records.filter((record) =>
     record.employeeCode !== employee.employeeCode
     && record.id !== employee.id

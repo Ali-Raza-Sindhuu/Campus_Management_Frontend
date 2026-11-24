@@ -210,6 +210,18 @@ export async function hireCandidate(id: number, createAccount: boolean) {
   return response.data.data;
 }
 
+export async function runRecruitmentProgressReport() {
+  const response = await apiDataClient.get<Envelope<{
+    key: 'RECRUITMENT_PROGRESS';
+    available: boolean;
+    reason?: string;
+    rows: Array<Record<string, unknown>>;
+    generatedAt: string;
+  }>>('/admin/hr/reports/RECRUITMENT_PROGRESS');
+  if (!response.data.success) throw new Error(response.data.message);
+  return response.data.data;
+}
+
 export async function listOnboardingTemplates() {
   const response = await apiDataClient.get<Envelope<OnboardingTemplateOption[]>>('/admin/hr/onboarding/templates');
   if (!response.data.success) throw new Error(response.data.message);

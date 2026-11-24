@@ -5,7 +5,7 @@ import admissions from "./admissionsSlice";
 import sis from "./sisSlice";
 import org, { initialOrgState } from "./orgSlice";
 import batches from "./batchSlice";
-import hr from "./hrSlice";
+import hr, { reconcileTemporaryHrPeople, type Person } from "./hrSlice";
 import lms from "./lmsSlice";
 import library from "./librarySlice";
 import dues from "./duesSlice";
@@ -45,6 +45,9 @@ const readStoredState = (): StoredState | undefined => {
     if (parsed) {
       for (const key of ["erp", "org", "batches", "degrees", "programMaster", "sections", "institution", "academicSessions", "grading", "timetable", "sis", "sisRecords", "sisEnrollment", "sisAcademicRecords", "sisProgression", "sisAttendance", "sisOperations", "admissions", "admissionManagement"]) {
         delete parsed[key];
+      }
+      if (parsed.hr && typeof parsed.hr === "object") {
+        parsed.hr = reconcileTemporaryHrPeople(parsed.hr as { people?: Person[]; assign?: Record<string, string> });
       }
     }
     return parsed;
