@@ -1,4 +1,5 @@
 import type { PayrollRun, SalaryStructure, EmployeeCompensation, PayrollComponent, Payslip, TaxRule } from "./types";
+import { temporaryHrmsIdentityFor } from "@/shared/temporaryHrmsIdentities";
 
 export const payrollRuns: PayrollRun[] = [
   { id: "PR-2026-10", period: "October 2026", payDate: "2026-10-31", employees: 248, gross: 28450000, deductions: 4210000, net: 24240000, status: "Completed" },
@@ -17,7 +18,7 @@ export const salaryStructures: SalaryStructure[] = [
 export const employeeCompensation: EmployeeCompensation[] = [
   { employeeId: "EMP-1001", employeeName: "Ayesha Khan", department: "Computer Science", designation: "Assistant Professor", structureId: "SS-01", basicSalary: 85000, effectiveDate: "2026-07-01", paymentMethod: "Bank Transfer", bankLabel: "Bank account ending 4821" },
   { employeeId: "EMP-1002", employeeName: "Usman Tariq", department: "Finance", designation: "Finance Officer", structureId: "SS-03", basicSalary: 68000, effectiveDate: "2026-04-01", paymentMethod: "Bank Transfer", bankLabel: "Bank account ending 1904" },
-  { employeeId: "EMP-1003", employeeName: "Hira Malik", department: "Human Resources", designation: "HR Manager", structureId: "SS-02", basicSalary: 112000, effectiveDate: "2026-01-01", paymentMethod: "Bank Transfer", bankLabel: "Bank account ending 6630" },
+  { employeeId: temporaryHrmsIdentityFor("HR_MANAGER").employeeId, employeeName: temporaryHrmsIdentityFor("HR_MANAGER").fullName, department: temporaryHrmsIdentityFor("HR_MANAGER").departmentName, designation: temporaryHrmsIdentityFor("HR_MANAGER").responsibility, structureId: "SS-02", basicSalary: 112000, effectiveDate: "2026-01-01", paymentMethod: "Bank Transfer", bankLabel: "Demo account ending 6630" },
   { employeeId: "EMP-1004", employeeName: "Hamza Ali", department: "Electrical Engineering", designation: "Lab Engineer", structureId: "SS-03", basicSalary: 68000, effectiveDate: "2026-08-01", paymentMethod: "Bank Transfer", bankLabel: "Bank account ending 7742" },
   { employeeId: "EMP-1005", employeeName: "Sara Ahmed", department: "Admissions", designation: "Admission Officer", structureId: "SS-03", basicSalary: 68000, effectiveDate: "2026-03-01", paymentMethod: "Cheque", bankLabel: "Cheque payment" },
   { employeeId: "EMP-1006", employeeName: "Bilal Shah", department: "Computer Science", designation: "Lecturer", structureId: "SS-01", basicSalary: 85000, effectiveDate: "2026-06-01", paymentMethod: "Bank Transfer", bankLabel: "Bank account ending 2188" }
@@ -35,7 +36,7 @@ export const payrollComponents: PayrollComponent[] = [
 export const payslips: Payslip[] = [
   { id: "PS-2026-11001", employeeId: "EMP-1001", employeeName: "Ayesha Khan", department: "Computer Science", period: "November 2026", gross: 125000, deductions: 12500, net: 112500, paymentStatus: "Paid" },
   { id: "PS-2026-11002", employeeId: "EMP-1002", employeeName: "Usman Tariq", department: "Finance", period: "November 2026", gross: 96000, deductions: 11200, net: 84800, paymentStatus: "Pending" },
-  { id: "PS-2026-11003", employeeId: "EMP-1003", employeeName: "Hira Malik", department: "Human Resources", period: "November 2026", gross: 164000, deductions: 21000, net: 143000, paymentStatus: "Paid" },
+  { id: "PS-2026-11003", employeeId: temporaryHrmsIdentityFor("HR_MANAGER").employeeId, employeeName: temporaryHrmsIdentityFor("HR_MANAGER").fullName, department: temporaryHrmsIdentityFor("HR_MANAGER").departmentName, period: "November 2026", gross: 164000, deductions: 21000, net: 143000, paymentStatus: "Paid" },
   { id: "PS-2026-11004", employeeId: "EMP-1004", employeeName: "Hamza Ali", department: "Electrical Engineering", period: "November 2026", gross: 96000, deductions: 9800, net: 86200, paymentStatus: "Failed" },
   { id: "PS-2026-11005", employeeId: "EMP-1005", employeeName: "Sara Ahmed", department: "Admissions", period: "November 2026", gross: 96000, deductions: 10500, net: 85500, paymentStatus: "Pending" },
   { id: "PS-2026-11006", employeeId: "EMP-1006", employeeName: "Bilal Shah", department: "Computer Science", period: "November 2026", gross: 125000, deductions: 12500, net: 112500, paymentStatus: "Paid" }

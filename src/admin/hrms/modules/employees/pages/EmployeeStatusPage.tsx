@@ -14,6 +14,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { TEMPORARY_HRMS_IDENTITIES } from "@/shared/temporaryHrmsIdentities";
 
 type EmployeeStatus = "Active" | "On Leave" | "Suspended" | "Resigned" | "Retired" | "Terminated";
 
@@ -31,14 +32,24 @@ type EmployeeStatusRecord = {
 };
 
 const initialRecords: EmployeeStatusRecord[] = [
-  { id: "EMP-1001", employeeId: "EMP-1001", name: "Dr. Ahmed Raza", designation: "Dean, Faculty of Computing", department: "Computer Science", status: "Active", effectiveDate: "2018-08-01", lastWorkingDay: "", reason: "Currently serving.", reference: "APPT/2018/041" },
+  ...TEMPORARY_HRMS_IDENTITIES.map((identity): EmployeeStatusRecord => ({
+    id: identity.employeeId,
+    employeeId: identity.employeeId,
+    name: identity.fullName,
+    designation: identity.responsibility,
+    department: identity.departmentName,
+    status: "Active",
+    effectiveDate: "",
+    lastWorkingDay: "",
+    reason: "Temporary fictional identity for development workflow verification.",
+    reference: `DEMO-${identity.employeeId}`,
+  })),
   { id: "EMP-1002", employeeId: "EMP-1002", name: "Dr. Sana Malik", designation: "Associate Professor", department: "Computer Science", status: "Active", effectiveDate: "2019-02-11", lastWorkingDay: "", reason: "Currently serving.", reference: "APPT/2019/023" },
   { id: "EMP-1003", employeeId: "EMP-1003", name: "Usman Tariq", designation: "Assistant Professor", department: "Computer Science", status: "On Leave", effectiveDate: "2026-10-20", lastWorkingDay: "", reason: "Approved annual leave.", reference: "LEAVE/2026/118" },
   { id: "EMP-1004", employeeId: "EMP-1004", name: "Ayesha Noor", designation: "Lecturer", department: "Computer Science", status: "Active", effectiveDate: "2024-06-01", lastWorkingDay: "", reason: "Probation completed and confirmed.", reference: "CONF/2024/019" },
   { id: "EMP-1005", employeeId: "EMP-1005", name: "Bilal Hassan", designation: "Lab Coordinator", department: "Computer Science", status: "On Leave", effectiveDate: "2026-11-01", lastWorkingDay: "", reason: "Medical leave approved.", reference: "LEAVE/2026/126" },
   { id: "EMP-1006", employeeId: "EMP-1006", name: "Dr. Farah Iqbal", designation: "Dean, Business School", department: "Business Administration", status: "Active", effectiveDate: "2017-09-04", lastWorkingDay: "", reason: "Currently serving.", reference: "APPT/2017/057" },
   { id: "EMP-1007", employeeId: "EMP-1007", name: "Hammad Ali", designation: "Assistant Professor", department: "Business Administration", status: "Suspended", effectiveDate: "2026-10-15", lastWorkingDay: "", reason: "Temporary suspension pending an administrative review.", reference: "HR/2026/044" },
-  { id: "EMP-1008", employeeId: "EMP-1008", name: "Mariam Shah", designation: "HR Manager", department: "Human Resources", status: "Resigned", effectiveDate: "2026-08-01", lastWorkingDay: "2026-08-31", reason: "Resignation accepted by the university.", reference: "RES/2026/022" },
   { id: "EMP-1009", employeeId: "EMP-1009", name: "Zain Abbas", designation: "HR Officer", department: "Human Resources", status: "Active", effectiveDate: "2022-03-14", lastWorkingDay: "", reason: "Currently serving.", reference: "APPT/2022/015" },
   { id: "EMP-1010", employeeId: "EMP-1010", name: "Nida Javed", designation: "IT Support Officer", department: "Information Technology", status: "Retired", effectiveDate: "2025-12-31", lastWorkingDay: "2025-12-31", reason: "Retired upon completion of service.", reference: "RET/2025/009" },
 ];

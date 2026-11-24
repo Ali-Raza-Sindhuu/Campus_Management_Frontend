@@ -1,6 +1,8 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { TEMPORARY_HRMS_IDENTITIES, temporaryHrmsIdentityFor } from "@/shared/temporaryHrmsIdentities";
+import { TEMPORARY_CSE_ASSISTANT_PROFESSORS } from "@/shared/temporaryCseStaffing";
 
-type Base = { id: string; name: string; kind: "Faculty" | "Staff"; designation: string; dept: string; qualification: string; email: string; maxLoad: number };
+type Base = { id: string; name: string; kind: "Faculty" | "Staff"; designation: string; dept: string; qualification: string; email: string; maxLoad: number; recruitmentRole?: string; isTemporaryDemo?: boolean };
 export type Extras = {
   empId: string; fatherName: string; cnic: string; cnicExpiry: string; dob: string; gender: string; marital: string; blood: string; domicile: string;
   mobile: string; personalEmail: string; address: string; permAddress: string; emergencyName: string; emergencyRelation: string; emergencyMobile: string;
@@ -28,12 +30,10 @@ export const nextEmpId = (people: Person[], year: string) =>
   `EMP-${year}-${Math.max(100, ...people.map((p) => +(p.empId ?? "").split("-")[2] || 0)) + 1}`;
 
 // id|name|designation|department|qualification|specialization|type|joined|status|extras (key=value;...)
-const ROWS = `F1|Dr. Imran Shahzad|Professor|Department of Artificial Intelligence|PhD|Machine Learning|Permanent / Regular|2012-08-15|Active|
-F2|Dr. Sadia Anwar|Associate Professor|Department of Software Engineering|PhD|Requirements Engineering|Permanent / Regular|2015-09-01|Active|
+const ROWS = `F2|Dr. Sadia Anwar|Associate Professor|Department of Software Engineering|PhD|Requirements Engineering|Permanent / Regular|2015-09-01|Active|
 F3|Mr. Kamran Butt|Lecturer|Department of Computer Science|MS/MPhil|Web Technologies|Permanent / Regular|2019-02-11|Active|
 F4|Ms. Hina Farooq|Lecturer|Department of Business Administration|MS/MPhil|Marketing|Permanent / Regular|2020-01-20|Active|
 F5|Dr. Zubair Hussain|Assistant Professor|Department of Business Administration|PhD|Strategic Management|Permanent / Regular|2018-09-03|Active|
-E101|Dr. Kamran Siddiqui|Professor|Department of Computer Science|PhD|Data Mining|Permanent / Regular|2010-02-01|Active|
 E102|Dr. Ayesha Tariq|Associate Professor|Department of Computer Science|PhD|Information Security|Permanent / Regular|2014-08-18|Active|
 E103|Mr. Bilal Ahmed|Lecturer|Department of Computer Science|MS/MPhil|Programming and Algorithms|Permanent / Regular|2021-03-08|Active|
 E104|Dr. Naveed Akhtar|Professor|Department of Information Technology|PhD|Computer Networks|Permanent / Regular|2011-01-17|Active|
@@ -84,7 +84,64 @@ const seed = (r: string, i: number): Person => {
   };
 };
 const seeded = ROWS.split("\n").map(seed);
-const people = seeded.map((p) => ({ ...p, reportsTo: p.id === "S1" ? "" : p.kind === "Staff" ? "S1" : seeded.find((q) => q.dept === p.dept && q.id !== p.id && q.kind === "Faculty" && rank(q) < rank(p))?.id ?? "" }));
+const temporaryPeople: Person[] = TEMPORARY_HRMS_IDENTITIES.map((identity) => ({
+  id: identity.employeeId,
+  name: identity.fullName,
+  kind: identity.roleName === "HR_MANAGER" ? "Staff" : "Faculty",
+  designation: identity.designation,
+  dept: identity.roleName === "DEPARTMENT_HEAD" ? "Department of Computer Science" : identity.departmentName,
+  qualification: "",
+  email: identity.email,
+  maxLoad: identity.roleName === "HR_MANAGER" ? 0 : LOAD.Professor,
+  empId: identity.employeeId,
+  employmentType: "Temporary Demo",
+  status: "Active",
+  supervisor: identity.roleName !== "HR_MANAGER",
+  recruitmentRole: identity.roleName,
+  isTemporaryDemo: true,
+}));
+const temporaryCseFaculty: Person[] = TEMPORARY_CSE_ASSISTANT_PROFESSORS.map((employee) => ({
+  id: employee.employeeId,
+  empId: employee.employeeId,
+  name: employee.fullName,
+  kind: "Faculty",
+  designation: employee.designation,
+  dept: "Department of Computer Science",
+  qualification: "",
+  email: employee.email,
+  maxLoad: LOAD[employee.designation] ?? 0,
+  employmentType: "Permanent / Regular",
+  joiningDate: employee.joiningDate,
+  status: "Active",
+  specialization: "Temporary fictional staffing record",
+  supervisor: false,
+  recruitmentRole: employee.designation,
+  isTemporaryDemo: true,
+}));
+const allPeople = [...seeded, ...temporaryPeople, ...temporaryCseFaculty];
+const temporaryHeadId = temporaryHrmsIdentityFor("DEPARTMENT_HEAD").employeeId;
+const temporaryDeanId = temporaryHrmsIdentityFor("DEAN").employeeId;
+const temporaryHrManagerId = temporaryHrmsIdentityFor("HR_MANAGER").employeeId;
+const people = allPeople.map((p) => ({
+  ...p,
+  reportsTo: p.id === "S1" || p.id === temporaryHrManagerId ? ""
+    : p.id === temporaryHeadId ? temporaryDeanId
+      : p.kind === "Staff" ? "S1"
+        : allPeople.find((q) => q.dept === p.dept && q.id !== p.id && q.kind === "Faculty" && rank(q) < rank(p))?.id ?? "",
+}));
+const canonicalTemporaryPeople = people.filter((person) => person.isTemporaryDemo);
+
+export function reconcileTemporaryHrPeople(state: { people?: Person[]; assign?: Record<string, string> }) {
+  const legacyIds: Record<string, string> = {
+    F1: temporaryDeanId,
+    E101: temporaryHeadId,
+  };
+  const currentPeople = (state.people ?? []).filter((person) => !(person.id in legacyIds));
+  const reconciledPeople = new Map(currentPeople.map((person) => [person.id, person]));
+  for (const person of canonicalTemporaryPeople) reconciledPeople.set(person.id, person);
+  const assign = Object.fromEntries(Object.entries(state.assign ?? {}).map(([key, personId]) => [key, legacyIds[personId] ?? personId]));
+  return { ...state, people: [...reconciledPeople.values()], assign };
+}
 
 const slice = createSlice({
   name: "hr",

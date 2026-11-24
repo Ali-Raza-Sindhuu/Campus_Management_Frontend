@@ -12,6 +12,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { temporaryHrmsIdentityFor } from "@/shared/temporaryHrmsIdentities";
 
 type EmployeeNode = {
   id: string;
@@ -24,15 +25,16 @@ type EmployeeNode = {
 };
 
 const initialEmployees: EmployeeNode[] = [
-  { id: "EMP-1001", name: "Dr. Ahmed Raza", title: "Dean, Faculty of Computing", department: "Computer Science", email: "ahmed.raza@university.edu", managerId: null, status: "Active" },
-  { id: "EMP-1002", name: "Dr. Sana Malik", title: "Associate Professor", department: "Computer Science", email: "sana.malik@university.edu", managerId: "EMP-1001", status: "Active" },
+  { id: temporaryHrmsIdentityFor("DEAN").employeeId, name: temporaryHrmsIdentityFor("DEAN").fullName, title: temporaryHrmsIdentityFor("DEAN").responsibility, department: temporaryHrmsIdentityFor("DEAN").departmentName, email: temporaryHrmsIdentityFor("DEAN").email, managerId: null, status: "Active" },
+  { id: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").employeeId, name: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").fullName, title: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").responsibility, department: "Computer Science", email: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").email, managerId: temporaryHrmsIdentityFor("DEAN").employeeId, status: "Active" },
+  { id: "EMP-1002", name: "Dr. Sana Malik", title: "Associate Professor", department: "Computer Science", email: "sana.malik@university.edu", managerId: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").employeeId, status: "Active" },
   { id: "EMP-1003", name: "Usman Tariq", title: "Assistant Professor", department: "Computer Science", email: "usman.tariq@university.edu", managerId: "EMP-1002", status: "Active" },
   { id: "EMP-1004", name: "Ayesha Noor", title: "Lecturer", department: "Computer Science", email: "ayesha.noor@university.edu", managerId: "EMP-1002", status: "Active" },
-  { id: "EMP-1005", name: "Bilal Hassan", title: "Lab Coordinator", department: "Computer Science", email: "bilal.hassan@university.edu", managerId: "EMP-1001", status: "On Leave" },
+  { id: "EMP-1005", name: "Bilal Hassan", title: "Lab Coordinator", department: "Computer Science", email: "bilal.hassan@university.edu", managerId: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").employeeId, status: "On Leave" },
   { id: "EMP-1006", name: "Dr. Farah Iqbal", title: "Dean, Business School", department: "Business Administration", email: "farah.iqbal@university.edu", managerId: null, status: "Active" },
   { id: "EMP-1007", name: "Hammad Ali", title: "Assistant Professor", department: "Business Administration", email: "hammad.ali@university.edu", managerId: "EMP-1006", status: "Active" },
-  { id: "EMP-1008", name: "Mariam Shah", title: "HR Manager", department: "Human Resources", email: "mariam.shah@university.edu", managerId: null, status: "Active" },
-  { id: "EMP-1009", name: "Zain Abbas", title: "HR Officer", department: "Human Resources", email: "zain.abbas@university.edu", managerId: "EMP-1008", status: "Active" },
+  { id: temporaryHrmsIdentityFor("HR_MANAGER").employeeId, name: temporaryHrmsIdentityFor("HR_MANAGER").fullName, title: temporaryHrmsIdentityFor("HR_MANAGER").responsibility, department: temporaryHrmsIdentityFor("HR_MANAGER").departmentName, email: temporaryHrmsIdentityFor("HR_MANAGER").email, managerId: null, status: "Active" },
+  { id: "EMP-1009", name: "Zain Abbas", title: "HR Officer", department: "Central HR", email: "zain.abbas@university.edu", managerId: temporaryHrmsIdentityFor("HR_MANAGER").employeeId, status: "Active" },
   { id: "EMP-1010", name: "Nida Javed", title: "IT Support Officer", department: "Information Technology", email: "nida.javed@university.edu", managerId: null, status: "Active" },
 ];
 
@@ -47,7 +49,7 @@ export default function ReportingHierarchyPage() {
   const [employees, setEmployees] = useState<EmployeeNode[]>(initialEmployees);
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All Departments");
-  const [selectedId, setSelectedId] = useState("EMP-1001");
+  const [selectedId, setSelectedId] = useState(temporaryHrmsIdentityFor("DEAN").employeeId);
   const [editing, setEditing] = useState<EmployeeNode | null>(null);
   const [managerId, setManagerId] = useState("");
   const [notice, setNotice] = useState("");
@@ -76,7 +78,7 @@ export default function ReportingHierarchyPage() {
       return;
     }
     const manager = employees.find((employee) => employee.id === managerId);
-    if (manager && manager.department !== editing.department) {
+    if (manager && manager.department !== editing.department && !manager.title.toLowerCase().includes("dean")) {
       setNotice("Choose a manager from the same department in this demo.");
       return;
     }

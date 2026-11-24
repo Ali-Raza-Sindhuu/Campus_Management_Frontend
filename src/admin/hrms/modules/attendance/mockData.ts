@@ -1,20 +1,25 @@
 import type { AttendanceRecord, Shift, LeavePolicy, LeaveApplication, LeaveBalance, LeaveType } from "./types";
+import { TEMPORARY_HRMS_IDENTITIES, temporaryHrmsIdentityFor } from "@/shared/temporaryHrmsIdentities";
 
 export const employees = [
   { id: "EMP-1001", name: "Ayesha Khan", department: "Computer Science" },
   { id: "EMP-1002", name: "Usman Tariq", department: "Finance" },
-  { id: "EMP-1003", name: "Hira Malik", department: "Human Resources" },
   { id: "EMP-1004", name: "Hamza Ali", department: "Electrical Engineering" },
   { id: "EMP-1005", name: "Sara Ahmed", department: "Admissions" },
   { id: "EMP-1006", name: "Bilal Shah", department: "Computer Science" },
   { id: "EMP-1007", name: "Maham Raza", department: "Library" },
-  { id: "EMP-1008", name: "Zain Abbas", department: "Finance" }
+  { id: "EMP-1008", name: "Zain Abbas", department: "Finance" },
+  ...TEMPORARY_HRMS_IDENTITIES.map((identity) => ({
+    id: identity.employeeId,
+    name: identity.fullName,
+    department: identity.departmentName,
+  })),
 ];
 
 export const attendanceRecords: AttendanceRecord[] = [
   { id: "ATT-001", employeeId: "EMP-1001", employeeName: "Ayesha Khan", department: "Computer Science", date: "2026-11-14", checkIn: "08:52", checkOut: "17:04", hours: 8.2, status: "Present" },
   { id: "ATT-002", employeeId: "EMP-1002", employeeName: "Usman Tariq", department: "Finance", date: "2026-11-14", checkIn: "09:18", checkOut: "17:02", hours: 7.7, status: "Late" },
-  { id: "ATT-003", employeeId: "EMP-1003", employeeName: "Hira Malik", department: "Human Resources", date: "2026-11-14", checkIn: "08:59", checkOut: "13:05", hours: 4.1, status: "Half Day" },
+  { id: "ATT-003", employeeId: temporaryHrmsIdentityFor("HR_MANAGER").employeeId, employeeName: temporaryHrmsIdentityFor("HR_MANAGER").fullName, department: temporaryHrmsIdentityFor("HR_MANAGER").departmentName, date: "2026-11-14", checkIn: "08:59", checkOut: "13:05", hours: 4.1, status: "Half Day" },
   { id: "ATT-004", employeeId: "EMP-1004", employeeName: "Hamza Ali", department: "Electrical Engineering", date: "2026-11-14", checkIn: "—", checkOut: "—", hours: 0, status: "Absent" },
   { id: "ATT-005", employeeId: "EMP-1005", employeeName: "Sara Ahmed", department: "Admissions", date: "2026-11-14", checkIn: "—", checkOut: "—", hours: 0, status: "On Leave" },
   { id: "ATT-006", employeeId: "EMP-1006", employeeName: "Bilal Shah", department: "Computer Science", date: "2026-11-14", checkIn: "08:43", checkOut: "17:11", hours: 8.5, status: "Present" },

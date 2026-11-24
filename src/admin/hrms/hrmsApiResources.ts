@@ -35,10 +35,8 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
   if (module === 'employees') {
     if (page === 'designations-positions') return {
       title: 'Designations and positions',
-      endpoint: endpoints.admin.hrDesignations,
-      createEndpoint: endpoints.admin.hrDesignations,
-      fields: [{ key: 'code', label: 'Designation code', required: true }, { key: 'title', label: 'Title', required: true }, { key: 'category', label: 'Category', type: 'select', required: true, options: ['FACULTY', 'ADMINISTRATIVE', 'TECHNICAL', 'SUPPORT', 'MANAGEMENT'] }, { key: 'academicRank', label: 'Academic rank', type: 'select', options: ['LECTURER', 'ASSISTANT_PROFESSOR', 'ASSOCIATE_PROFESSOR', 'PROFESSOR', 'INSTRUCTOR', 'LAB_ENGINEER', 'RESEARCH_ASSOCIATE', 'TEACHING_ASSISTANT', 'VISITING_FACULTY', 'ADJUNCT_FACULTY'] }, { key: 'isTeaching', label: 'Teaching designation', type: 'boolean' }],
-      note: 'Designations and position assignments are maintained by the HR organization API.',
+      endpoint: endpoints.admin.hrPositions,
+      note: 'Position capacity is read from the authoritative HR organization API. Filled positions count approved or active appointments; reserved positions count submitted, approved, and open requisitions less hired candidates.',
     };
     if (page === 'reporting-hierarchy') return { title: 'Reporting hierarchy', endpoint: endpoints.admin.hrOrgTree };
     if (page === 'employee-status') return {

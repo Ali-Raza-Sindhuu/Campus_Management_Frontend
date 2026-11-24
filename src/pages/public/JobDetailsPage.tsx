@@ -47,6 +47,7 @@ export function JobDetailsPage() {
   return (
     <>
     <PageHero eyebrow={vacancy.department} title={vacancy.title} description={vacancy.overview} />
+    {vacancy.attachments?.find((item) => item.type === 'BANNER') && <img src={vacancy.attachments.find((item) => item.type === 'BANNER')?.url} alt="" className="mx-auto max-h-80 w-full max-w-6xl object-cover px-6 pt-8" />}
     <article className="public-container py-16 md:py-24">
       <Link to="/careers" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -62,10 +63,14 @@ export function JobDetailsPage() {
               <Briefcase className="h-4 w-4" aria-hidden="true" />
               {vacancy.employmentType} · {vacancy.positionType}
             </li>
+            {vacancy.positionCode && <li className="flex items-center gap-2">Position: {vacancy.positionCode}</li>}
+            {vacancy.facultyName && <li className="flex items-center gap-2">Faculty: {vacancy.facultyName}</li>}
+            {vacancy.vacancyCount != null && <li className="flex items-center gap-2">{vacancy.vacancyCount} {vacancy.vacancyCount === 1 ? 'position' : 'positions'}</li>}
             <li className="flex items-center gap-2">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               {vacancy.location}
             </li>
+            {vacancy.preferredJoiningDate && <li className="flex items-center gap-2">Preferred joining date {formatDeadline(vacancy.preferredJoiningDate)}</li>}
             <li className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
               Closes {formatDeadline(vacancy.deadline)}
@@ -80,7 +85,11 @@ export function JobDetailsPage() {
           <Section title="Responsibilities" items={vacancy.responsibilities} />
           <Section title="Required qualifications" items={vacancy.qualifications} />
           <Section title="Required experience" items={vacancy.experience} />
+          <Section title="Required skills" items={vacancy.requiredSkills} />
           <Section title="Preferred qualifications" items={vacancy.preferredQualifications} />
+          {vacancy.salaryInformation && <section className="border-t border-ink/15 py-8"><h2 className="font-semibold text-lg">Salary information</h2><p className="mt-4 text-ink-muted">{vacancy.salaryInformation}</p></section>}
+          {vacancy.requiredDocuments && <section className="border-t border-ink/15 py-8"><h2 className="font-semibold text-lg">Required documents</h2><p className="mt-4 whitespace-pre-line text-ink-muted">{vacancy.requiredDocuments}</p></section>}
+          {vacancy.attachments?.filter((item) => item.type !== 'BANNER').length ? <section className="border-t border-ink/15 py-8"><h2 className="font-semibold text-lg">Public documents</h2><ul className="mt-4 space-y-2">{vacancy.attachments.filter((item) => item.type !== 'BANNER').map((item) => <li key={item.id}><a className="text-primary underline" href={item.url} target="_blank" rel="noreferrer">{item.name}</a></li>)}</ul></section> : null}
         </div>
 
         <div className="lg:col-span-5">

@@ -126,14 +126,14 @@ export function HrmsEmployeeApiProfile() {
     ['Gender', employee.gender || '—'],
     ['Nationality', employee.nationality || '—'],
     ['Department', employee.department],
-    ['Designation', employee.designation],
+    [employee.isTemporaryDemo ? 'Demo role / position' : 'Designation', employee.designation],
     ['Employment type', employee.employmentType],
     ['Joining date', employee.joiningDate || '—'],
     ['Lifecycle status', employee.status],
   ];
   return <main className="mx-auto max-w-5xl space-y-5 pb-8">
     <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-      <div><Link to="/admin/hrms/employees/employee-directory" className="inline-flex items-center gap-2 text-xs font-semibold text-primary"><ArrowLeft className="size-3.5"/> Employee directory</Link><p className="mt-3 text-xs font-semibold uppercase tracking-wider text-primary">HRMS / Employee Profile</p><h1 className="mt-1 text-2xl font-bold text-slate-900">{employee.fullName}</h1><p className="mt-1 text-sm text-slate-500">Live backend employee record · {employee.employeeCode}</p></div>
+      <div><Link to="/admin/hrms/employees/employee-directory" className="inline-flex items-center gap-2 text-xs font-semibold text-primary"><ArrowLeft className="size-3.5"/> Employee directory</Link><p className="mt-3 text-xs font-semibold uppercase tracking-wider text-primary">HRMS / Employee Profile</p><h1 className="mt-1 text-2xl font-bold text-slate-900">{employee.fullName}</h1><p className="mt-1 text-sm text-slate-500">Live backend employee record · {employee.employeeCode}</p>{employee.isTemporaryDemo && <span className="mt-2 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">Temporary Demo · {employee.recruitmentRole}</span>}</div>
       <Link to={`/admin/hrms/employees/edit-employee/${employee.id}`} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover">Edit supported fields</Link>
     </header>
     {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}

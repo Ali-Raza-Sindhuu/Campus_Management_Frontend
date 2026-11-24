@@ -16,6 +16,9 @@ export function VacancyCard({ vacancy }: { vacancy: Vacancy }) {
             <Briefcase className="h-4 w-4" aria-hidden="true" />
             {vacancy.employmentType} · {vacancy.positionType}
           </li>
+          {vacancy.vacancyCount != null && (
+            <li>{vacancy.vacancyCount} {vacancy.vacancyCount === 1 ? 'position' : 'positions'}</li>
+          )}
           <li className="flex items-center gap-2">
             <MapPin className="h-4 w-4" aria-hidden="true" />
             {vacancy.location}

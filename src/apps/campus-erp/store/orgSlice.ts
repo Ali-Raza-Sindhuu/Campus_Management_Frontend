@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { FACULTIES } from "./erpSlice";
+import { temporaryHrmsIdentityFor } from "@/shared/temporaryHrmsIdentities";
 
 export type Faculty = {
   id: string;
@@ -57,13 +58,13 @@ const J = "J Block (Main Academic)", IT = "IT Block", AB = "A Block (Arts & Mana
 
 export const initialOrgState = {
   faculties: [
-    Fac("FIT", "FIT", FACULTIES[0], "FIT", "F1", "Computing, software and information technology programs.", "2005-09-01"),
+    Fac("FIT", "FIT", FACULTIES[0], "FIT", temporaryHrmsIdentityFor("DEAN").employeeId, "Computing, software and information technology programs.", "2005-09-01"),
     Fac("FMS", "FMS", FACULTIES[1], "FMS", "F5", "Business, accounting and management programs.", "2006-09-01"),
     Fac("FSSH", "FSSH", "Faculty of Social Sciences & Humanities", "FSSH", "", "Social sciences, languages and humanities programs.", "2010-09-01"),
   ] as Faculty[],
   depts: [
-    D("CS", "Department of Computer Science", "FIT", "E101"), D("SE", "Department of Software Engineering", "FIT", "F2"),
-    D("AI", "Department of Artificial Intelligence", "FIT", "F1"), D("IT", "Department of Information Technology", "FIT", "E104"),
+    D("CS", "Department of Computer Science", "FIT", temporaryHrmsIdentityFor("DEPARTMENT_HEAD").employeeId), D("SE", "Department of Software Engineering", "FIT", "F2"),
+    D("AI", "Department of Artificial Intelligence", "FIT", ""), D("IT", "Department of Information Technology", "FIT", "E104"),
     D("BA", "Department of Business Administration", "FMS", "F5"), D("AF", "Department of Accounting & Finance", "FMS", "E105"),
     D("ENG", "Department of English", "FSSH", "E106"), D("MTH", "Department of Mathematics", "FSSH", "E107"),
     D("PSY", "Department of Psychology", "FSSH", "E108"),

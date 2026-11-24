@@ -7,9 +7,11 @@ import type {
   TeachingAssignment,
   PromotionRecord,
 } from "./types";
+import { temporaryHrmsIdentityFor } from "@/shared/temporaryHrmsIdentities";
+import { TEMPORARY_CSE_ASSISTANT_PROFESSORS } from "@/shared/temporaryCseStaffing";
 
 export const facultyMembers: FacultyMember[] = [
-  { id: "FAC-001", employeeId: "EMP-1001", name: "Dr. Ahmed Raza", designation: "Dean, Faculty of Computing", academicRank: "Professor", department: "Computer Science", faculty: "Faculty of Computing", email: "ahmed.raza@university.edu", phone: "+92 300 1112233", specialization: "Artificial Intelligence", highestQualification: "PhD Computer Science", status: "Active", joiningDate: "2018-08-01", office: "Block A, Room 204" },
+  { id: "FAC-001", employeeId: temporaryHrmsIdentityFor("DEAN").employeeId, name: temporaryHrmsIdentityFor("DEAN").fullName, designation: "Dean, Faculty of Computing & Information Technology", academicRank: "Professor", department: "Computer Science", faculty: temporaryHrmsIdentityFor("DEAN").facultyName ?? "", email: temporaryHrmsIdentityFor("DEAN").email, phone: "", specialization: "Artificial Intelligence", highestQualification: "PhD Computer Science", status: "Active", joiningDate: "2018-08-01", office: "Faculty Office (Temporary Demo)" },
   { id: "FAC-002", employeeId: "EMP-1002", name: "Dr. Sana Malik", designation: "Associate Professor", academicRank: "Associate Professor", department: "Computer Science", faculty: "Faculty of Computing", email: "sana.malik@university.edu", phone: "+92 300 2223344", specialization: "Data Science", highestQualification: "PhD Data Science", status: "Active", joiningDate: "2019-02-11", office: "Block A, Room 208" },
   { id: "FAC-003", employeeId: "EMP-1003", name: "Usman Tariq", designation: "Assistant Professor", academicRank: "Assistant Professor", department: "Computer Science", faculty: "Faculty of Computing", email: "usman.tariq@university.edu", phone: "+92 300 3334455", specialization: "Software Engineering", highestQualification: "MS Software Engineering", status: "Active", joiningDate: "2022-03-01", office: "Block A, Room 211" },
   { id: "FAC-004", employeeId: "EMP-1004", name: "Ayesha Noor", designation: "Lecturer", academicRank: "Lecturer", department: "Computer Science", faculty: "Faculty of Computing", email: "ayesha.noor@university.edu", phone: "+92 300 4445566", specialization: "Human-Computer Interaction", highestQualification: "MS Computer Science", status: "On Leave", joiningDate: "2024-06-01", office: "Block A, Room 215" },
@@ -19,6 +21,23 @@ export const facultyMembers: FacultyMember[] = [
   { id: "FAC-008", employeeId: "EMP-1011", name: "Dr. Rabia Khan", designation: "Associate Professor", academicRank: "Associate Professor", department: "Electrical Engineering", faculty: "Faculty of Engineering", email: "rabia.khan@university.edu", phone: "+92 300 8889900", specialization: "Power Systems", highestQualification: "PhD Electrical Engineering", status: "Visiting", joiningDate: "2023-09-01", office: "Engineering Block, Room 115" },
   { id: "FAC-009", employeeId: "EMP-1012", name: "Omar Siddiqui", designation: "Lecturer", academicRank: "Lecturer", department: "Mathematics", faculty: "Faculty of Natural Sciences", email: "omar.siddiqui@university.edu", phone: "+92 300 9990011", specialization: "Applied Mathematics", highestQualification: "MS Mathematics", status: "Active", joiningDate: "2022-08-15", office: "Science Block, Room 102" },
   { id: "FAC-010", employeeId: "EMP-1013", name: "Dr. Hira Shah", designation: "Assistant Professor", academicRank: "Assistant Professor", department: "Physics", faculty: "Faculty of Natural Sciences", email: "hira.shah@university.edu", phone: "+92 300 1110022", specialization: "Materials Physics", highestQualification: "PhD Physics", status: "Inactive", joiningDate: "2019-11-01", office: "Science Block, Room 118" },
+  { id: "FAC-011", employeeId: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").employeeId, name: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").fullName, designation: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").responsibility, academicRank: "Professor", department: "Computer Science", faculty: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").facultyName ?? "", email: temporaryHrmsIdentityFor("DEPARTMENT_HEAD").email, phone: "", specialization: "", highestQualification: "", status: "Active", joiningDate: "", office: "Computer Science Department (Temporary Demo)" },
+  ...TEMPORARY_CSE_ASSISTANT_PROFESSORS.map((employee, index): FacultyMember => ({
+    id: `FAC-DEMO-${String(index + 1).padStart(2, "0")}`,
+    employeeId: employee.employeeId,
+    name: employee.fullName,
+    designation: employee.designation,
+    academicRank: employee.designation,
+    department: employee.departmentName,
+    faculty: employee.facultyName,
+    email: employee.email,
+    phone: "",
+    specialization: "Temporary fictional staffing record",
+    highestQualification: "",
+    status: "Active",
+    joiningDate: employee.joiningDate,
+    office: "Computer Science Department (Temporary Demo)",
+  })),
 ];
 
 export const qualifications: Qualification[] = [

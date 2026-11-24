@@ -19,7 +19,7 @@ export const scheduledReports: ScheduledReport[] = [
 
 export const auditEvents: AuditEvent[] = [
   { id: "AUD-1001", actor: "Ali Raza", action: "Updated employee profile", module: "Employees", target: "EMP-1001 · Ayesha Khan", timestamp: "2026-11-14 09:42:18", ipAddress: "10.10.2.14", result: "Success" },
-  { id: "AUD-1002", actor: "Hira Malik", action: "Approved contract renewal", module: "Contracts", target: "CON-2026-002", timestamp: "2026-11-14 09:18:03", ipAddress: "10.10.2.21", result: "Success" },
+  { id: "AUD-1002", actor: temporaryHrmsIdentityFor("HR_MANAGER").fullName, action: "Approved contract renewal", module: "Contracts", target: "CON-2026-002", timestamp: "2026-11-14 09:18:03", ipAddress: "10.10.2.21", result: "Success" },
   { id: "AUD-1003", actor: "Usman Tariq", action: "Attempted payroll export", module: "Payroll", target: "Payroll Register", timestamp: "2026-11-14 08:55:41", ipAddress: "10.10.3.08", result: "Failed" },
   { id: "AUD-1004", actor: "Sara Ahmed", action: "Created job requisition", module: "Recruitment", target: "REQ-2026-031", timestamp: "2026-11-13 16:30:12", ipAddress: "10.10.4.11", result: "Success" },
   { id: "AUD-1005", actor: "HR Admin", action: "Changed notification preferences", module: "Settings", target: "Notification preferences", timestamp: "2026-11-13 15:04:55", ipAddress: "10.10.2.14", result: "Success" },
@@ -52,3 +52,5 @@ export const organizationSettings: OrganizationSettings = {
   dateFormat: "DD/MM/YYYY",
   fiscalYearStart: "07-01"
 };
+import { temporaryHrmsIdentityFor } from "@/shared/temporaryHrmsIdentities";
+
