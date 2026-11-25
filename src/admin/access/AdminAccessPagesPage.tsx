@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Search, ShieldCheck, Download, ExternalLink, Activity } from 'lucide-react';
-import { ADMIN_PAGE_REGISTRY, ADMIN_ROLES, getRolePermissions, getActiveAdminRole, setServerRolePermissions, type PermissionAction } from './adminAccess';
-import { getAccessRolePermissions, isAccessControlApiEnabled } from './adminAccessApi';
+import { ADMIN_PAGE_REGISTRY, ADMIN_ROLES, getActiveAdminRole, type PermissionAction } from './adminAccess';
+import { getAccessRolePermissions } from './adminAccessApi';
 
 const actions: PermissionAction[] = ['view', 'create', 'edit', 'delete', 'export'];
 
@@ -11,17 +11,12 @@ export function AdminAccessPagesPage() {
   const [module, setModule] = useState('All modules');
   const role = getActiveAdminRole();
   const roleLabel = ADMIN_ROLES.find((item) => item.id === role)?.label ?? role;
-  const [permissions, setPermissions] = useState(() => getRolePermissions(role));
+  const [permissions, setPermissions] = useState<Record<string, Record<PermissionAction, boolean>>>({});
   const [error, setError] = useState('');
   useEffect(() => {
-    if (!isAccessControlApiEnabled()) {
-      setPermissions(getRolePermissions(role));
-      return;
-    }
     setError('');
     getAccessRolePermissions(role).then((serverPermissions) => {
-      setServerRolePermissions(role, serverPermissions);
-      setPermissions(getRolePermissions(role));
+      setPermissions(serverPermissions);
     }).catch((reason: unknown) => {
       setError(reason instanceof Error ? reason.message : 'Unable to load registered-page permissions.');
     });

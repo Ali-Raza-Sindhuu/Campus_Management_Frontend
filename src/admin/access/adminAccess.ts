@@ -57,11 +57,9 @@ export const ADMIN_ROLES: Array<{ id: AdminRole; label: string; description: str
   { id: 'AUDITOR', label: 'Auditor', description: 'Read and export access without changing operational records.' },
 ];
 
-const STORAGE_KEY = 'northbridge-admin-access-matrix-v1';
-const ACTIVE_ROLE_KEY = 'northbridge-admin-active-role-v1';
-const AUDIT_LOG_KEY = 'northbridge-admin-access-audit-v1';
 const serverPermissionCache = new Map<AdminRole, Record<string, PagePermissions>>();
 let serverUserPermissions: Record<string, PagePermissions> | null = null;
+let activeAdminRole: AdminRole = 'ADMIN';
 
 export function setServerRolePermissions(role: AdminRole, permissions: Record<string, PagePermissions>): void {
   serverPermissionCache.set(role, permissions);
@@ -69,23 +67,6 @@ export function setServerRolePermissions(role: AdminRole, permissions: Record<st
 
 export function setServerUserPermissions(permissions: Record<string, PagePermissions> | null): void {
   serverUserPermissions = permissions;
-}
-
-export interface AccessAuditEvent {
-  id: string; actor: string; role: string; action: string; module: string; target: string; timestamp: string; result: 'Success' | 'Failed'; details?: string;
-}
-
-export function getAccessAuditEvents(): AccessAuditEvent[] {
-  if (typeof window === 'undefined') return [];
-  try { const value = JSON.parse(window.localStorage.getItem(AUDIT_LOG_KEY) ?? '[]'); return Array.isArray(value) ? value : []; } catch { return []; }
-}
-
-export function recordAccessAuditEvent(event: Omit<AccessAuditEvent, 'id' | 'timestamp'>): void {
-  if (typeof window === 'undefined') return;
-  const entry: AccessAuditEvent = { ...event, id: `ACL-${Date.now().toString(36).toUpperCase()}`, timestamp: new Date().toISOString() };
-  const events = [entry, ...getAccessAuditEvents()].slice(0, 500);
-  window.localStorage.setItem(AUDIT_LOG_KEY, JSON.stringify(events));
-  window.dispatchEvent(new CustomEvent('northbridge-access-audit-updated'));
 }
 
 function flatten(items: NavItem[] = [], section: string): AdminPageDescriptor[] {
@@ -246,109 +227,15 @@ export const ADMIN_PAGE_REGISTRY: AdminPageDescriptor[] = [...basePages, ...extr
   .filter((page, index, all) => all.findIndex((candidate) => candidate.path === page.path) === index)
   .sort((a, b) => a.module.localeCompare(b.module) || a.label.localeCompare(b.label));
 
-const allAllowed = (): PagePermissions => ({ view: true, create: true, edit: true, delete: true, export: true });
-const readOnly = (): PagePermissions => ({ view: true, create: false, edit: false, delete: false, export: true });
 const noAccess = (): PagePermissions => ({ view: false, create: false, edit: false, delete: false, export: false });
-
-function defaultPermission(role: AdminRole, page: AdminPageDescriptor): PagePermissions {
-  if (role === 'SUPER_ADMIN' || role === 'ADMIN') return allAllowed();
-  if (page.path === '/admin/dashboard') return readOnly();
-  if (role === 'AUDITOR') return readOnly();
-  const module = page.module;
-  if (module === 'Finance') {
-    if (role === 'FINANCE_OFFICER') return { view: true, create: true, edit: true, delete: false, export: true };
-    if (role === 'FINANCE_MANAGER' || role === 'TREASURER') return { view: true, create: true, edit: true, delete: false, export: true };
-    if (role === 'ACCOUNTS_OFFICER') return page.path === '/admin/finance' ? readOnly() : /chart-of-accounts|general-ledger|journal-entries|bank-accounts|financial-periods|reports|audit-trail/.test(page.path)
-      ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-    if (role === 'PROCUREMENT_OFFICER') return page.path === '/admin/finance' ? readOnly() : /expenses|vendors/.test(page.path)
-      ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-    if (role === 'DEPARTMENT_HEAD') return page.path === '/admin/finance' ? readOnly() : /expenses/.test(page.path)
-      ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  }
-  if (module === 'SIS') {
-    return ['ACADEMIC_OFFICER', 'STUDENT_SERVICES'].includes(role)
-      ? { view: true, create: true, edit: true, delete: false, export: true }
-      : noAccess();
-  }
-  if (module === 'Academic Management') {
-    if (['ACADEMIC_MANAGER', 'ACADEMIC_OFFICER', 'FACULTY_DEAN', 'DEPARTMENT_HEAD'].includes(role)) {
-      return { view: true, create: true, edit: true, delete: false, export: true };
-    }
-    return role === 'FACULTY' ? readOnly() : noAccess();
-  }
-  if (module === 'Student Services') {
-    return role === 'STUDENT_SERVICES' ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  }
-  const path = page.path;
-  if (module === 'Library') return role === 'LIBRARIAN' ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  if (module === 'Campus Administration') return ['STUDENT_SERVICES', 'FACILITIES_MANAGER'].includes(role) ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  if (module === 'Hostel') return ['STUDENT_SERVICES', 'HOSTEL_WARDEN'].includes(role) ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  if (module === 'Transport') return ['STUDENT_SERVICES', 'TRANSPORT_MANAGER'].includes(role) ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  if (role === 'ADMISSIONS_OFFICER') {
-    return module === 'Admissions' || module === 'Reports' ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  }
-  if (role === 'ACADEMIC_OFFICER') {
-    return ['Academic', 'Academic Operations', 'People', 'Reports'].includes(module)
-      ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  }
-  if (role === 'FINANCE_OFFICER') {
-    return module === 'Finance' || (module === 'Admissions' && /payments|fees|scholarships/.test(path)) || module === 'Reports'
-      ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  }
-  if (role === 'HR_MANAGER') {
-    return module === 'HRMS' || (module === 'People' && !path.includes('/students')) || module === 'Reports'
-      ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  }
-  if (role === 'FACULTY') {
-    return module === 'Academic' || module === 'Academic Operations' || (module === 'HRMS' && /faculty|performance/.test(path))
-      ? readOnly() : noAccess();
-  }
-  if (role === 'LIBRARIAN') {
-    return module === 'Library' || module === 'Reports' ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  }
-  if (role === 'STUDENT_SERVICES') {
-    return (module === 'People' && path.includes('/students'))
-      || module === 'Campus Operations'
-      || module === 'Communications'
-      || module === 'Reports'
-      ? { view: true, create: true, edit: true, delete: false, export: true } : noAccess();
-  }
-  return noAccess();
-}
-
-type StoredMatrix = Partial<Record<AdminRole, Record<string, Partial<PagePermissions>>>>;
-
-function readMatrix(): StoredMatrix {
-  if (typeof window === 'undefined') return {};
-  try {
-    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
-    return parsed && typeof parsed === 'object' ? parsed as StoredMatrix : {};
-  } catch {
-    return {};
-  }
-}
 
 export function getRolePermissions(role: AdminRole): Record<string, PagePermissions> {
   const userPermissions = serverUserPermissions;
-  if (userPermissions) {
-    return Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => [
-      page.path,
-      { ...noAccess(), ...userPermissions[page.path] },
-    ]));
-  }
-  const serverPermissions = serverPermissionCache.get(role);
-  if (serverPermissions) {
-    return Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => [
-      page.path,
-      { ...noAccess(), ...serverPermissions[page.path] },
-    ]));
-  }
-  const saved = readMatrix()[role] ?? {};
-  return Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => {
-    const defaults = defaultPermission(role, page);
-    const override = saved[page.path] ?? {};
-    return [page.path, { ...defaults, ...override }];
-  }));
+  const permissions = userPermissions ?? serverPermissionCache.get(role) ?? {};
+  return Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => [
+    page.path,
+    { ...noAccess(), ...permissions[page.path] },
+  ]));
 }
 
 function matchesPattern(pattern: string, pathname: string): boolean {
@@ -360,36 +247,22 @@ function matchesPattern(pattern: string, pathname: string): boolean {
 }
 
 export function resetRolePermissions(role: AdminRole): Record<string, PagePermissions> {
-  if (typeof window !== 'undefined') {
-    const matrix = readMatrix();
-    delete matrix[role];
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(matrix));
-    recordAccessAuditEvent({ actor: 'Current Administrator', role, action: 'Permissions reset', module: 'Access Control', target: role, result: 'Success', details: 'Role permissions restored to defaults.' });
-    window.dispatchEvent(new CustomEvent('northbridge-permissions-changed', { detail: { role } }));
-  }
-  return Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => [page.path, defaultPermission(role, page)]));
+  const cleared = Object.fromEntries(ADMIN_PAGE_REGISTRY.map((page) => [page.path, noAccess()]));
+  serverPermissionCache.set(role, cleared);
+  return cleared;
 }
 
 export function saveRolePermissions(role: AdminRole, permissions: Record<string, PagePermissions>): void {
-  if (typeof window === 'undefined') return;
-  const matrix = readMatrix();
-  matrix[role] = permissions;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(matrix));
-  recordAccessAuditEvent({ actor: 'Current Administrator', role, action: 'Permissions saved', module: 'Access Control', target: role, result: 'Success', details: 'Role permission matrix updated.' });
-  window.dispatchEvent(new CustomEvent('northbridge-permissions-changed', { detail: { role } }));
+  serverPermissionCache.set(role, permissions);
 }
 
 export function getActiveAdminRole(): AdminRole {
-  if (typeof window === 'undefined') return 'SUPER_ADMIN';
-  const value = window.localStorage.getItem(ACTIVE_ROLE_KEY) as AdminRole | null;
-  return ADMIN_ROLES.some((role) => role.id === value) ? value as AdminRole : 'SUPER_ADMIN';
+  return activeAdminRole;
 }
 
 export function setActiveAdminRole(role: AdminRole): void {
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem(ACTIVE_ROLE_KEY, role);
-    window.dispatchEvent(new CustomEvent('northbridge-permissions-changed', { detail: { role } }));
-  }
+  activeAdminRole = role;
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('northbridge-permissions-changed', { detail: { role } }));
 }
 
 export function canAccessAdminPath(pathname: string, action: PermissionAction = 'view', role = getActiveAdminRole()): boolean {
@@ -411,7 +284,7 @@ export function canAccessAdminPath(pathname: string, action: PermissionAction = 
     .sort((a, b) => b.path.length - a.path.length)[0];
   if (parentMatch) return getRolePermissions(role)[parentMatch.path]?.[action] ?? false;
 
-  return role === 'ADMIN';
+  return false;
 }
 
 export function canPerformAdminAction(pathname: string, action: Exclude<PermissionAction, 'view'>, role = getActiveAdminRole()): boolean {

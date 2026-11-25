@@ -1,33 +1,34 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Clock3, GraduationCap, Layers3 } from 'lucide-react';
-import { PageHero } from '@/components/shared/PageHero';
-import { UniversityImage } from '@/components/shared/UniversityImage';
-import { publicImages } from '@/data/publicImages';
-import { programmes } from '@/data/programmes';
-import { paths } from '@/routes/paths';
-import { NotFoundPage } from '@/pages/public/NotFoundPage';
-
-const semesters = [
-  ['Foundations of the discipline', 'Academic communication', 'Quantitative reasoning', 'Digital tools and practice'],
-  ['Core methods and models', 'Applied project studio', 'Ethics and professional practice', 'Research and evidence'],
-  ['Advanced concepts', 'Collaborative design', 'Industry perspectives', 'Elective study'],
-  ['Specialist options', 'Capstone preparation', 'Community impact', 'Professional development'],
-];
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams } from "react-router-dom";
+import { ArrowRight, Clock3, GraduationCap, Layers3 } from "lucide-react";
+import { PageHero } from "@/components/shared/PageHero";
+import { UniversityImage } from "@/components/shared/UniversityImage";
+import { publicImages } from "@/data/publicImages";
+import { getApiErrorMessage } from "@/services/apiErrors";
+import { getPublicCurriculumOutline, getPublicPrograms } from "@/services/publicContentService";
+import { paths } from "@/routes/paths";
+import { NotFoundPage } from "@/pages/public/NotFoundPage";
 
 export function ProgrammeDetailPage() {
   const { id } = useParams();
-  const programme = programmes.find((item) => item.id === id);
-  const [semester, setSemester] = useState(0);
+  const programmeId = Number(id);
+  const validProgrammeId = Number.isSafeInteger(programmeId) && programmeId > 0;
+  const programmesQuery = useQuery({ queryKey: ["public-programmes"], queryFn: getPublicPrograms, retry: false });
+  const outlineQuery = useQuery({
+    queryKey: ["public-curriculum-outline", programmeId],
+    queryFn: () => getPublicCurriculumOutline(programmeId),
+    enabled: validProgrammeId,
+    retry: false,
+  });
+  const programme = programmesQuery.data?.find((item) => item.id === id);
 
+  if (programmesQuery.isPending) return <p role="status" className="p-8">Loading programme…</p>;
+  if (programmesQuery.isError) return <p role="alert" className="p-8 text-rose-700">{getApiErrorMessage(programmesQuery.error, "Unable to load programmes.")}</p>;
   if (!programme) return <NotFoundPage />;
 
-  const related = programmes.filter((item) => item.id !== programme.id && item.faculty === programme.faculty).slice(0, 3);
-  const careerOptions = programme.faculty.toLowerCase().includes('business')
-    ? ['Business analyst', 'Project coordinator', 'Operations associate']
-    : programme.faculty.toLowerCase().includes('engineering')
-      ? ['Design engineer', 'Systems specialist', 'Technical project lead']
-      : ['Software developer', 'Data analyst', 'Research assistant'];
+  const related = (programmesQuery.data ?? []).filter((item) => item.id !== programme.id && item.faculty === programme.faculty).slice(0, 3);
+  const outline = outlineQuery.data;
+  const selectedVersion = outline?.selectedVersion;
 
   return (
     <>
@@ -40,13 +41,13 @@ export function ProgrammeDetailPage() {
       <section className="bg-white py-12 md:py-16">
         <div className="public-container grid gap-3 sm:grid-cols-3">
           {[
-            { Icon: GraduationCap, label: 'Study level', value: programme.level },
-            { Icon: Clock3, label: 'Typical duration', value: programme.duration },
-            { Icon: Layers3, label: 'Academic community', value: programme.faculty },
+            { Icon: GraduationCap, label: "Study level", value: programme.level },
+            { Icon: Clock3, label: "Typical duration", value: programme.duration },
+            { Icon: Layers3, label: "Academic community", value: programme.faculty },
           ].map(({ Icon, label, value }) => (
             <div key={label} className="flex items-start gap-3 rounded-xl bg-portal-paper p-5">
               <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <div><p className="text-xs text-ink-muted">{label}</p><p className="mt-1 text-sm font-semibold capitalize">{value}</p></div>
+              <div><p className="text-xs text-ink-muted">{label}</p><p className="mt-1 text-sm font-semibold capitalize">{value || "Not specified"}</p></div>
             </div>
           ))}
         </div>
@@ -56,25 +57,58 @@ export function ProgrammeDetailPage() {
           <div>
             <UniversityImage src={publicImages.laboratory} alt={`${programme.name} learning environment`} className="aspect-[16/7] rounded-2xl" />
             <h2 className="mt-9 text-2xl font-semibold">Overview</h2>
-            <p className="mt-4 max-w-3xl leading-7 text-ink-muted">{programme.summary} Students develop a strong foundation through guided study, collaborative projects, and opportunities to connect learning with real-world questions.</p>
+            <p className="mt-4 max-w-3xl leading-7 text-ink-muted">{programme.summary || "Programme information is not available."}</p>
             <div className="mt-12">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Explore the curriculum</p>
-              <h2 className="mt-2 text-2xl font-semibold">A journey across semesters.</h2>
-              <p className="mt-2 text-sm text-ink-muted">Illustrative curriculum outline; confirm approved course plans with the relevant faculty.</p>
-              <div role="tablist" aria-label="Curriculum by semester" className="mt-5 flex flex-wrap gap-2">
-                {semesters.map((_, index) => (
-                  <button key={index} id={`semester-tab-${index}`} role="tab" aria-selected={semester === index} aria-controls="semester-panel" type="button" onClick={() => setSemester(index)} className={`min-h-11 rounded-full border px-4 text-sm font-medium ${semester === index ? 'border-primary bg-primary text-white' : 'border-line bg-white hover:border-primary hover:text-primary'}`}>
-                    Semester {index + 1}
-                  </button>
-                ))}
-              </div>
-              <div id="semester-panel" role="tabpanel" aria-labelledby={`semester-tab-${semester}`} className="mt-4 rounded-2xl border border-line p-6">
-                <ul className="grid gap-3 sm:grid-cols-2">{semesters[semester].map((course) => <li key={course} className="rounded-lg bg-portal-paper px-4 py-3 text-sm">{course}</li>)}</ul>
-              </div>
+              <h2 className="mt-2 text-2xl font-semibold">Published course outline</h2>
+              <p className="mt-2 text-sm text-ink-muted">Courses, credit hours, and prerequisites shown here come from the published curriculum.</p>
+              {outlineQuery.isPending ? (
+                <p role="status" className="mt-4 rounded-2xl border border-line bg-portal-paper p-6 text-sm text-ink-muted">Loading the published curriculum…</p>
+              ) : outlineQuery.isError ? (
+                <div role="alert" className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+                  {getApiErrorMessage(outlineQuery.error, "Unable to load the published curriculum outline.")}
+                  <button type="button" className="ml-2 font-semibold underline" onClick={() => void outlineQuery.refetch()}>Retry</button>
+                </div>
+              ) : !selectedVersion ? (
+                <div className="mt-4 rounded-2xl border border-line bg-portal-paper p-6 text-sm text-ink-muted">No published curriculum is available for this programme yet.</div>
+              ) : (
+                <div className="mt-4 space-y-4">
+                  <div className="rounded-xl bg-primary-soft p-4 text-sm">
+                    <p className="font-semibold">{selectedVersion.name} · Version {selectedVersion.versionNumber}</p>
+                    <p className="mt-1 text-ink-muted">{outline.totals?.totalCredits ?? 0} total credit hours · Effective {selectedVersion.effectiveFrom}</p>
+                  </div>
+                  {selectedVersion.semesters.length === 0 ? (
+                    <p className="rounded-xl border border-line p-5 text-sm text-ink-muted">This published curriculum has no semester outline.</p>
+                  ) : selectedVersion.semesters.map((semester) => (
+                    <section key={`${selectedVersion.id}-${semester.semesterNumber}`} className="rounded-2xl border border-line bg-white p-5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="text-lg font-semibold">Semester {semester.semesterNumber}: {semester.name}</h3>
+                        <p className="text-sm text-ink-muted">{semester.plannedCredits} credits planned{semester.typicalSeason ? ` · ${semester.typicalSeason}` : ""}</p>
+                      </div>
+                      {(semester.minimumCredits != null || semester.maximumCredits != null) && <p className="mt-1 text-xs text-ink-muted">Credit range: {semester.minimumCredits ?? "—"}–{semester.maximumCredits ?? "—"}</p>}
+                      {semester.courses.length === 0 ? <p className="mt-4 text-sm text-ink-muted">No courses are listed for this semester.</p> : (
+                        <ul className="mt-4 divide-y divide-line">
+                          {semester.courses.map((course) => (
+                            <li key={course.allocationId} className="py-4 first:pt-0 last:pb-0">
+                              <div className="flex flex-wrap justify-between gap-2">
+                                <div><p className="font-semibold">{course.code} · {course.name}</p><p className="mt-1 text-xs text-ink-muted">{course.classification}{course.isMandatory ? " · Required" : " · Elective"}{course.electiveGroup ? ` · ${course.electiveGroup.name}` : ""}</p></div>
+                                <p className="text-sm font-medium">{course.credits} credits ({course.theoryCreditHours} theory + {course.practicalCreditHours} lab)</p>
+                              </div>
+                              {course.prerequisites.length > 0 && <p className="mt-2 text-xs text-ink-muted">Prerequisites: {course.prerequisites.map((item) => `${item.code}${item.minimumGrade ? ` (minimum ${item.minimumGrade})` : ""}`).join(", ")}</p>}
+                              {course.corequisites.length > 0 && <p className="mt-1 text-xs text-ink-muted">Corequisites: {course.corequisites.map((item) => item.code).join(", ")}</p>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="mt-12 grid gap-8 sm:grid-cols-2">
-              <div><h2 className="text-xl font-semibold">Where it can take you</h2><p className="mt-2 text-sm leading-6 text-ink-muted">Graduates may pursue a range of roles depending on their interests, experience, and further study.</p><ul className="mt-4 space-y-2 text-sm">{careerOptions.map((career) => <li key={career} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{career}</li>)}</ul></div>
-              <div><h2 className="text-xl font-semibold">Entry guidance</h2><p className="mt-2 text-sm leading-6 text-ink-muted">Entry requirements depend on the programme and applicant background. Review the current admissions guidance and contact the university to confirm details.</p><Link to={paths.admissions} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">Admissions guide<ArrowRight className="h-4 w-4" /></Link></div>
+            <div className="mt-12">
+              <h2 className="text-xl font-semibold">Entry guidance</h2>
+              <p className="mt-2 text-sm leading-6 text-ink-muted">Entry requirements depend on the programme and applicant background. Review the current admissions guidance and contact the university to confirm details.</p>
+              <Link to={paths.admissions} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">Admissions guide<ArrowRight className="h-4 w-4" /></Link>
             </div>
           </div>
           <aside className="h-fit rounded-2xl bg-primary-soft p-6 lg:sticky lg:top-24">

@@ -1,24 +1,19 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { emptyAcademicWorkspaceState, emptySisWorkspaceState, hydrateModuleWorkspace, store, type RootState } from './store';
+import { emptySisWorkspaceState, hydrateModuleWorkspace, store, type RootState } from './store';
 import {
   getModuleWorkspace,
   saveModuleWorkspace,
   type ModuleWorkspaceKey,
   type ModuleWorkspaceState,
 } from '@/services/adminModuleWorkspaceService';
-import { isAcademicApiEnabled, isSisApiEnabled } from '@/lib/dataMode';
 
-const academicKeys = [
-  'erp', 'org', 'batches', 'degrees', 'programMaster', 'sections', 'institution',
-  'academicSessions', 'grading', 'timetable',
-] as const;
 const sisKeys = [
   'sis', 'sisRecords', 'sisEnrollment', 'sisAcademicRecords', 'sisProgression',
   'sisAttendance', 'sisOperations',
 ] as const;
 
-function snapshotFor(key: ModuleWorkspaceKey, state: RootState): ModuleWorkspaceState {
-  const keys = key === 'academic' ? academicKeys : sisKeys;
+function snapshotFor(_key: ModuleWorkspaceKey, state: RootState): ModuleWorkspaceState {
+  const keys = sisKeys;
   return Object.fromEntries(keys.map((name) => [name, state[name]])) as ModuleWorkspaceState;
 }
 
@@ -30,19 +25,14 @@ export function ModuleWorkspaceSync({ children, workspace }: { children: ReactNo
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
-  const workspaceLabel = workspace === 'academic' ? 'Academic' : 'SIS';
-  const apiEnabled = workspace === 'academic' ? isAcademicApiEnabled : isSisApiEnabled;
+  const workspaceLabel = 'SIS';
 
   const load = useCallback(async () => {
     setStatus('loading');
     setError('');
     try {
-      if (!apiEnabled) {
-        const flag = workspace === 'academic' ? 'VITE_ACADEMIC_API_ENABLED' : 'VITE_SIS_API_ENABLED';
-        throw new Error(`${workspaceLabel} backend sync is disabled. Set ${flag}=true to continue.`);
-      }
       const current = await getModuleWorkspace(workspace);
-      const emptyState = workspace === 'academic' ? emptyAcademicWorkspaceState() : emptySisWorkspaceState();
+      const emptyState = emptySisWorkspaceState();
       const workspaceState: ModuleWorkspaceState = {
         ...emptyState,
         ...current.data,
@@ -77,7 +67,7 @@ export function ModuleWorkspaceSync({ children, workspace }: { children: ReactNo
       setError(loadError instanceof Error ? loadError.message : 'Unable to load module data.');
       setStatus('error');
     }
-  }, [workspace, workspaceLabel, apiEnabled]);
+  }, [workspace, workspaceLabel]);
 
   useEffect(() => {
     let dispose: (() => void) | undefined;

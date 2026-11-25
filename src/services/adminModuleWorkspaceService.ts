@@ -12,7 +12,6 @@ export type ModuleWorkspaceState = Partial<Pick<
   | 'sections'
   | 'institution'
   | 'academicSessions'
-  | 'grading'
   | 'timetable'
   | 'sis'
   | 'sisRecords'

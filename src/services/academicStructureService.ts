@@ -218,6 +218,7 @@ export async function updateAcademicDegree(id: number, input: Partial<Pick<Degre
 
 export interface AcademicCourseCategory {
   id: number;
+  version: number;
   code: string;
   name: string;
   description: string | null;
@@ -225,10 +226,25 @@ export interface AcademicCourseCategory {
 }
 export type AcademicCourseCategoryInput = Pick<AcademicCourseCategory, 'code' | 'name'> &
   Partial<Pick<AcademicCourseCategory, 'description' | 'isActive'>>;
+export type AcademicCourseCategoryUpdate = Partial<AcademicCourseCategoryInput> & { version: number };
 
 export interface AcademicCourseDetail extends AcademicCourse {
+  category?: Pick<AcademicCourseCategory, 'id' | 'name'> | null;
   prerequisites?: Array<{ id: number; prerequisiteCourseId: number; prerequisiteCourse?: Pick<AcademicCourse, 'id' | 'code' | 'name'> }>;
   corequisites?: Array<{ id: number; corequisiteCourseId: number; corequisiteCourse?: Pick<AcademicCourse, 'id' | 'code' | 'name'> }>;
+  equivalencies?: Array<{ id: number; equivalentCourseId: number; equivalencyType: 'EXACT' | 'REPLACEMENT'; description: string | null; equivalentCourse?: Pick<AcademicCourse, 'id' | 'code' | 'name'> }>;
+}
+
+export interface AcademicCoursePage {
+  items: AcademicCourseDetail[];
+  total: number;
+}
+
+export interface AcademicCourseQuery {
+  q?: string;
+  status?: 'ACTIVE' | 'INACTIVE';
+  limit?: number;
+  offset?: number;
 }
 
 export type AcademicCourseInput = Pick<AcademicCourse,
@@ -248,23 +264,38 @@ export async function createAcademicCourseCategory(input: AcademicCourseCategory
   return response.data.data;
 }
 
-export async function getAcademicCourses(): Promise<AcademicCourseDetail[]> {
-  const firstPage = await apiDataClient.get<AcademicApiEnvelope<AcademicCourse[]> & { meta: { total: number; limit: number; offset: number } }>(
+export async function updateAcademicCourseCategory(id: number, input: AcademicCourseCategoryUpdate): Promise<AcademicCourseCategory> {
+  const response = await apiDataClient.patch<AcademicApiEnvelope<AcademicCourseCategory>>(endpoints.admin.courseCategory(id), input);
+  return response.data.data;
+}
+
+export async function getAcademicCourses(query: AcademicCourseQuery = {}): Promise<AcademicCoursePage> {
+  const limit = query.limit ?? 25;
+  const offset = query.offset ?? 0;
+  const response = await apiDataClient.get<AcademicApiEnvelope<AcademicCourse[]> & { meta: { total: number } }>(
     endpoints.admin.courses,
-    { params: { limit: 200, offset: 0 } },
+    { params: { ...query, limit, offset } },
   );
-  const courses = [...firstPage.data.data];
-  for (let offset = firstPage.data.meta.limit; offset < firstPage.data.meta.total; offset += firstPage.data.meta.limit) {
-    const page = await apiDataClient.get<AcademicApiEnvelope<AcademicCourse[]> & { meta: { total: number; limit: number; offset: number } }>(
-      endpoints.admin.courses,
-      { params: { limit: firstPage.data.meta.limit, offset } },
-    );
-    courses.push(...page.data.data);
-  }
-  return Promise.all(courses.map(async ({ id }) => {
+  const items = await Promise.all(response.data.data.map(async ({ id }) => {
     const detail = await apiDataClient.get<AcademicApiEnvelope<AcademicCourseDetail>>(endpoints.admin.course(id));
     return detail.data.data;
   }));
+  return { items, total: response.data.meta.total };
+}
+
+export async function getAcademicCourseOptions(): Promise<AcademicCourse[]> {
+  const limit = 200;
+  const result: AcademicCourse[] = [];
+  let total = 0;
+  for (let offset = 0; offset === 0 || offset < total; offset += limit) {
+    const response = await apiDataClient.get<AcademicApiEnvelope<AcademicCourse[]> & { meta: { total: number } }>(
+      endpoints.admin.courses,
+      { params: { limit, offset } },
+    );
+    result.push(...response.data.data);
+    total = response.data.meta.total;
+  }
+  return result;
 }
 
 export async function createAcademicCourse(input: AcademicCourseInput): Promise<AcademicCourse> {
@@ -272,13 +303,13 @@ export async function createAcademicCourse(input: AcademicCourseInput): Promise<
   return response.data.data;
 }
 
-export async function updateAcademicCourse(id: number, input: Partial<AcademicCourseInput>): Promise<AcademicCourse> {
+export async function updateAcademicCourse(id: number, input: Partial<AcademicCourseInput> & { version: number }): Promise<AcademicCourse> {
   const response = await apiDataClient.patch<AcademicApiEnvelope<AcademicCourse>>(endpoints.admin.course(id), input);
   return response.data.data;
 }
 
-export async function setAcademicCourseActive(id: number, isActive: boolean): Promise<AcademicCourse> {
-  return updateAcademicCourse(id, { isActive, status: isActive ? 'ACTIVE' : 'INACTIVE' });
+export async function setAcademicCourseActive(id: number, isActive: boolean, version: number): Promise<AcademicCourse> {
+  return updateAcademicCourse(id, { isActive, status: isActive ? 'ACTIVE' : 'INACTIVE', version });
 }
 
 export async function addAcademicCoursePrerequisite(courseId: number, prerequisiteCourseId: number): Promise<void> {
@@ -295,4 +326,16 @@ export async function addAcademicCourseCorequisite(courseId: number, corequisite
 
 export async function removeAcademicCourseCorequisite(id: number): Promise<void> {
   await apiDataClient.delete(endpoints.admin.courseCorequisite(id));
+}
+
+export async function addAcademicCourseEquivalency(
+  courseId: number,
+  equivalentCourseId: number,
+  equivalencyType: 'EXACT' | 'REPLACEMENT',
+): Promise<void> {
+  await apiDataClient.post(endpoints.admin.courseEquivalencies(courseId), { equivalentCourseId, equivalencyType });
+}
+
+export async function removeAcademicCourseEquivalency(id: number): Promise<void> {
+  await apiDataClient.delete(endpoints.admin.courseEquivalency(id));
 }

@@ -1,129 +1,40 @@
-import { apiDataClient as localDataClient } from './apiClient';
+import { apiDataClient } from './apiClient';
 import { endpoints } from './endpoints';
 import type { ApiResponse } from '@/types/api';
-import { isAdmissionApiEnabled, isDemoMode } from '@/lib/dataMode';
-import { demoAuth } from './providers/demo/demoState';
-import { authenticateAdminAccount, clearAdminAccountSession } from '@/admin/access/adminUsers';
-import { setActiveAdminRole, type AdminRole } from '@/admin/access/adminAccess';
-import { adminApiLogin, adminApiLogout, adminApiMe, isAccessControlApiEnabled } from '@/admin/access/adminAccessApi';
 
-export interface Credentials {
-  email: string;
-  password: string;
-}
-
-export interface StudentRegistration {
-  name: string;
-  email: string;
-  phone: string;
-  password: string;
-  passwordConfirmation: string;
-}
-
+export interface Credentials { email: string; password: string }
+export interface StudentRegistration extends Credentials { name: string; phone: string; passwordConfirmation: string }
 export type AdmissionRegistration = StudentRegistration;
-
-export async function loginStudent(credentials: Credentials): Promise<void> {
-  if (isAdmissionApiEnabled) {
-    await localDataClient.post(endpoints.auth.studentLogin, credentials);
-    return;
-  }
-  if (isDemoMode) { demoAuth.login(credentials, 'STUDENT'); return; }
-  await localDataClient.post(endpoints.auth.studentLogin, credentials);
+export interface CurrentUser { id: number; name: string; email: string | null; phone: string | null; role?: string }
+export interface CurrentUserResponse { user: CurrentUser; profile: Record<string, unknown> | null; mustChangePassword?: boolean }
+export interface AdminMeData {
+  user: CurrentUser & { avatarUrl: string | null; version: number };
+  profile: { avatarUrl: string | null };
+  linkedRecords: {
+    administrationAccount: { id: number; staffNumber: string | null; accountStatus: string } | null;
+    employee: { id: number; employeeNumber: string | null; fullName: string; officialEmail: string | null; status: string } | null;
+  };
 }
-
-export async function registerStudent(registration: StudentRegistration): Promise<void> {
-  if (isAdmissionApiEnabled) {
-    await localDataClient.post(endpoints.auth.studentRegister, registration);
-    return;
-  }
-  if (isDemoMode) { demoAuth.register(registration); return; }
-  await localDataClient.post(endpoints.auth.studentRegister, registration);
+export interface AdminProfileUpdate {
+  version: number;
+  name?: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
 }
-
-export async function loginAdmission(credentials: Credentials): Promise<void> {
-  await localDataClient.post(endpoints.auth.admissionLogin, credentials);
-}
-
-export async function registerAdmission(registration: AdmissionRegistration): Promise<void> {
-  await localDataClient.post(endpoints.auth.admissionRegister, registration);
-}
-
-export async function loginTeacher(credentials: Credentials): Promise<void> {
-  if (isDemoMode) { demoAuth.login(credentials, 'TEACHER'); return; }
-  await localDataClient.post(endpoints.auth.teacherLogin, credentials);
-}
-
-export async function loginAdmin(credentials: Credentials): Promise<void> {
-  if (isAccessControlApiEnabled()) {
-    const user = await adminApiLogin(credentials.email, credentials.password);
-    if (user.role) setActiveAdminRole(user.role as AdminRole);
-    return;
-  }
-  if (isDemoMode) {
-    const assignedAccount = await authenticateAdminAccount(credentials.email, credentials.password);
-    if (assignedAccount) {
-      demoAuth.loginAdminAccount(assignedAccount);
-      setActiveAdminRole(assignedAccount.role);
-      return;
-    }
-    demoAuth.login(credentials, 'ADMIN');
-    setActiveAdminRole('SUPER_ADMIN');
-    return;
-  }
-  await localDataClient.post(endpoints.auth.adminLogin, credentials);
-}
-
-export async function logout(role: 'ADMIN' | 'ADMISSION' | 'STUDENT' = 'ADMIN'): Promise<void> {
-  if (role === 'ADMIN' && isAccessControlApiEnabled()) {
-    await adminApiLogout();
-    clearAdminAccountSession();
-    return;
-  }
-  if (role === 'ADMISSION' || (role === 'STUDENT' && isAdmissionApiEnabled)) {
-    await localDataClient.post(endpoints.auth.logout);
-    return;
-  }
-  if (isDemoMode) { clearAdminAccountSession(); demoAuth.logout(); return; }
-  await localDataClient.post(endpoints.auth.logout);
-}
-
-export interface CurrentUser {
-  id: number;
-  name: string;
-  email: string | null;
-  phone: string | null;
-  role?: string;
-}
-
-export interface CurrentUserResponse {
-  user: CurrentUser;
-  profile: Record<string, unknown> | null;
-}
-
-export async function getCurrentStudent(): Promise<CurrentUserResponse> {
-  if (isAdmissionApiEnabled) {
-    const response = await localDataClient.get<ApiResponse<CurrentUserResponse>>(endpoints.auth.studentMe);
-    return response.data.data;
-  }
-  if (isDemoMode) return demoAuth.current('STUDENT');
-  const response = await localDataClient.get<ApiResponse<CurrentUserResponse>>(endpoints.auth.studentMe);
-  return response.data.data;
-}
-
-export async function getCurrentAdmission(): Promise<{ account: { id: number; name: string; email: string; phone: string | null } }> {
-  const response = await localDataClient.get<ApiResponse<{ account: { id: number; name: string; email: string; phone: string | null } }>>(endpoints.auth.admissionMe);
-  return response.data.data;
-}
-
-export async function getCurrentTeacher(): Promise<CurrentUserResponse> {
-  if (isDemoMode) return demoAuth.current('TEACHER');
-  const response = await localDataClient.get<ApiResponse<CurrentUserResponse>>(endpoints.auth.teacherMe);
-  return response.data.data;
-}
-
-export async function getCurrentAdmin(): Promise<CurrentUserResponse> {
-  if (isAccessControlApiEnabled()) return adminApiMe();
-  if (isDemoMode) return demoAuth.current('ADMIN');
-  const response = await localDataClient.get<ApiResponse<CurrentUserResponse>>(endpoints.auth.adminMe);
-  return response.data.data;
+export interface PasswordChangeInput { currentPassword: string; newPassword: string }
+export const loginStudent = async (credentials: Credentials): Promise<void> => { await apiDataClient.post(endpoints.auth.studentLogin, credentials); };
+export const registerStudent = async (registration: StudentRegistration): Promise<void> => { await apiDataClient.post(endpoints.auth.studentRegister, registration); };
+export const loginAdmission = async (credentials: Credentials): Promise<void> => { await apiDataClient.post(endpoints.auth.admissionLogin, credentials); };
+export const registerAdmission = async (registration: AdmissionRegistration): Promise<void> => { await apiDataClient.post(endpoints.auth.admissionRegister, registration); };
+export const loginTeacher = async (credentials: Credentials): Promise<CurrentUserResponse> => { const response = await apiDataClient.post<ApiResponse<{ user: CurrentUser; mustChangePassword?: boolean }>>(endpoints.auth.teacherLogin, credentials); return { user: response.data.data.user, profile: null, mustChangePassword: response.data.data.mustChangePassword }; };
+export const loginAdmin = async (credentials: Credentials): Promise<void> => { await apiDataClient.post(endpoints.auth.adminLogin, credentials); };
+export const logout = async (role: 'ADMIN' | 'ADMISSION' | 'STUDENT' | 'TEACHER' = 'ADMIN'): Promise<void> => { await apiDataClient.post(role === 'TEACHER' ? endpoints.auth.teacherLogout : endpoints.auth.logout); };
+export async function getCurrentStudent(): Promise<CurrentUserResponse> { const response = await apiDataClient.get<ApiResponse<CurrentUserResponse>>(endpoints.auth.studentMe); return response.data.data; }
+export async function getCurrentAdmission(): Promise<{ account: { id: number; name: string; email: string; phone: string | null } }> { const response = await apiDataClient.get<ApiResponse<{ account: { id: number; name: string; email: string; phone: string | null } }>>(endpoints.auth.admissionMe); return response.data.data; }
+export async function getCurrentTeacher(): Promise<CurrentUserResponse> { const response = await apiDataClient.get<ApiResponse<CurrentUserResponse>>(endpoints.auth.teacherMe); return response.data.data; }
+export async function getCurrentAdmin(): Promise<AdminMeData> { const response = await apiDataClient.get<ApiResponse<AdminMeData>>(endpoints.auth.adminMe); return response.data.data; }
+export async function updateCurrentAdminProfile(input: AdminProfileUpdate): Promise<AdminMeData> { const response = await apiDataClient.patch<ApiResponse<AdminMeData>>(endpoints.auth.adminMe, input); return response.data.data; }
+export async function changeCurrentPassword(role: 'admin' | 'teacher' | 'student', input: PasswordChangeInput): Promise<void> {
+  const endpoint = role === 'admin' ? endpoints.auth.adminChangePassword : role === 'teacher' ? endpoints.auth.teacherChangePassword : endpoints.auth.studentChangePassword;
+  await apiDataClient.post<ApiResponse<null>>(endpoint, input);
 }

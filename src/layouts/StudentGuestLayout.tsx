@@ -3,31 +3,25 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { getCurrentStudent } from '@/services/authService';
 import { paths } from '@/routes/paths';
-import { isAdmissionDemoMode } from '@/lib/dataMode';
-import { demoAuth } from '@/services/providers/demo/demoState';
 
 export function StudentGuestLayout() {
   const location = useLocation();
-  const [checking, setChecking] = useState(() => !isAdmissionDemoMode);
-  const [authenticated, setAuthenticated] = useState(() =>
-    isAdmissionDemoMode ? demoAuth.getUser()?.role === 'STUDENT' : false
-  );
+  const [checking, setChecking] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
 
   useEffect(() => {
     let active = true;
-    if (!isAdmissionDemoMode) {
-      setChecking(true);
-      getCurrentStudent()
-        .then(() => {
-          if (active) setAuthenticated(true);
-        })
-        .catch(() => {
-          if (active) setAuthenticated(false);
-        })
-        .finally(() => {
-          if (active) setChecking(false);
-        });
-    }
+    setChecking(true);
+    getCurrentStudent()
+      .then(() => {
+        if (active) setAuthenticated(true);
+      })
+      .catch(() => {
+        if (active) setAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setChecking(false);
+      });
 
     return () => {
       active = false;

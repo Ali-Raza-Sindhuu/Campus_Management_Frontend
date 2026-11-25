@@ -1,15 +1,17 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Calendar as CalendarIcon, Clock, Tag } from 'lucide-react';
-import { calendarEventsData } from '@/data/universityData';
 import { PageHero } from '@/components/shared/PageHero';
+import { getPublicCalendarEvents } from '@/services/publicContentService';
 
 export function AcademicCalendarPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
-  const categories = ['All', 'Academic', 'Registration', 'Examination', 'Admission'];
+  const eventsQuery = useQuery({ queryKey: ['public-academic-calendar'], queryFn: getPublicCalendarEvents, retry: false });
+  const categories = ['All', ...new Set((eventsQuery.data ?? []).map((event) => event.eventType))];
 
-  const filtered = calendarEventsData.filter(
-    (ev) => selectedCategory === 'All' || ev.category === selectedCategory
+  const filtered = (eventsQuery.data ?? []).filter(
+    (ev) => selectedCategory === 'All' || ev.eventType === selectedCategory
   );
 
   return (
@@ -40,7 +42,7 @@ export function AcademicCalendarPage() {
 
         {/* Timeline / Event Cards */}
         <div className="space-y-4">
-          {filtered.map((event) => (
+          {eventsQuery.isLoading ? <p role="status" className="rounded-2xl bg-white p-6 text-sm">Loading academic calendar…</p> : eventsQuery.isError ? <p role="alert" className="rounded-2xl bg-rose-50 p-6 text-sm text-rose-800">Unable to load the academic calendar.</p> : filtered.length === 0 ? <p className="rounded-2xl bg-white p-6 text-sm text-slate-600">No academic calendar events are published.</p> : filtered.map((event) => (
             <div
               key={event.id}
               className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs hover:border-primary-soft transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -49,11 +51,11 @@ export function AcademicCalendarPage() {
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-0.5 rounded-md bg-primary-soft text-primary text-xs font-semibold flex items-center gap-1">
                     <Tag className="w-3 h-3" />
-                    {event.category}
+                    {event.eventType}
                   </span>
                 </div>
                 <h3 className="text-lg font-bold text-slate-900">{event.title}</h3>
-                <p className="text-sm text-slate-600">{event.description}</p>
+                <p className="text-sm text-slate-600">{event.description ?? '—'}</p>
               </div>
 
               <div className="sm:text-right shrink-0 p-3 sm:p-0 bg-slate-50 sm:bg-transparent rounded-xl">
@@ -62,7 +64,7 @@ export function AcademicCalendarPage() {
                     <CalendarIcon className="w-4 h-4" />
                     <span>Date:</span>
                   </div>
-                  <span className="font-bold text-sm text-slate-900">{event.date}</span>
+                  <span className="font-bold text-sm text-slate-900">{new Date(event.startsOn).toLocaleDateString()}</span>
                 </div>
               </div>
             </div>

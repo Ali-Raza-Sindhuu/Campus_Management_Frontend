@@ -6,7 +6,6 @@ import {
   createAccessGroup,
   getAccessGroupPermissions,
   getAccessGroups,
-  isAccessControlApiEnabled,
   saveAccessGroupPermissions,
   type AccessControlGroup,
 } from './adminAccessApi';
@@ -44,11 +43,6 @@ export function AdminAccessGroupsPage() {
   }
 
   useEffect(() => {
-    if (!isAccessControlApiEnabled()) {
-      setLoading(false);
-      setError('Group-based access control requires the backend Access Control API to be enabled.');
-      return;
-    }
     let active = true;
     getAccessGroups().then((loaded) => {
       if (!active) return;
@@ -154,7 +148,7 @@ export function AdminAccessGroupsPage() {
             <label className="block text-xs font-semibold">Description
               <textarea value={newGroupDescription} onChange={(event) => setNewGroupDescription(event.target.value)} rows={2} maxLength={2000} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-600" placeholder="Optional group purpose" />
             </label>
-            <button type="submit" disabled={!isAccessControlApiEnabled()} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"><Plus className="size-4" />Create group</button>
+            <button type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white"><Plus className="size-4" />Create group</button>
           </form>
         </section>
         <section className="rounded-2xl border border-slate-200 bg-white p-3">

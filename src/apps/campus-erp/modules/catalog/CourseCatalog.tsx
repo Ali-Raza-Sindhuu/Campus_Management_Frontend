@@ -1,210 +1,480 @@
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Badge } from "@/apps/campus-erp/components/ui/badge";
 import { Button } from "@/apps/campus-erp/components/ui/button";
 import { Input } from "@/apps/campus-erp/components/ui/input";
-import { Badge } from "@/apps/campus-erp/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/apps/campus-erp/components/ui/table";
-import { CATEGORIES, Course, crHrs, replaceCourses } from "@/apps/campus-erp/store/erpSlice";
-import { useAppDispatch, useAppSelector, useReadOnly } from "@/apps/campus-erp/store";
-import { Field, Pick } from "../step1/common";
-import { PAGE_SIZE, Pager } from "../org/OrgShared";
+import { canPerformAdminAction, getActiveAdminRole } from "@/admin/access/adminAccess";
+import { ApiError } from "@/services/apiClient";
 import {
-  AcademicCourseDetail,
   addAcademicCourseCorequisite,
+  addAcademicCourseEquivalency,
   addAcademicCoursePrerequisite,
   createAcademicCourse,
   createAcademicCourseCategory,
   getAcademicCourseCategories,
+  getAcademicCourseOptions,
   getAcademicCourses,
   removeAcademicCourseCorequisite,
+  removeAcademicCourseEquivalency,
   removeAcademicCoursePrerequisite,
   setAcademicCourseActive,
   updateAcademicCourse,
+  updateAcademicCourseCategory,
+  type AcademicCourseCategory,
+  type AcademicCourseDetail,
 } from "@/services/academicStructureService";
+import type { AcademicCourse } from "@/types/academicStructure";
 
-const closure = (code: string, map: Map<string, Course>, seen = new Set<string>()) => {
-  for (const p of map.get(code)?.prereqs ?? []) if (!seen.has(p)) { seen.add(p); closure(p, map, seen); }
-  return seen;
+const pageSize = 25;
+const courseSchema = z.object({
+  code: z.string().trim().min(1, "Course code is required.").max(40),
+  name: z.string().trim().min(2, "Course title must contain at least two characters.").max(180),
+  categoryId: z.coerce.number().int().positive("Select a category."),
+  theoryCreditHours: z.coerce.number().int().min(0).max(30),
+  practicalCreditHours: z.coerce.number().int().min(0).max(30),
+  status: z.enum(["ACTIVE", "INACTIVE"]),
+  prerequisiteIds: z.array(z.number().int().positive()),
+  corequisiteIds: z.array(z.number().int().positive()),
+  equivalencyIds: z.array(z.number().int().positive()),
+  equivalencyType: z.enum(["EXACT", "REPLACEMENT"]),
+}).refine((value) => value.theoryCreditHours + value.practicalCreditHours >= 1, {
+  message: "Credit hours must total at least one.",
+  path: ["theoryCreditHours"],
+}).refine((value) => !value.prerequisiteIds.some((id) => value.corequisiteIds.includes(id)), {
+  message: "A course cannot be both a prerequisite and a corequisite.",
+  path: ["corequisiteIds"],
+});
+
+const categorySchema = z.object({
+  code: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(5000),
+  isActive: z.boolean(),
+});
+
+type CourseForm = {
+  code: string;
+  name: string;
+  categoryId: string;
+  theoryCreditHours: number;
+  practicalCreditHours: number;
+  status: "ACTIVE" | "INACTIVE";
+  prerequisiteIds: number[];
+  corequisiteIds: number[];
+  equivalencyIds: number[];
+  equivalencyType: "EXACT" | "REPLACEMENT";
 };
-const blank: Course = { code: "", title: "", theory: 3, lab: 0, type: "Core", prereqs: [], coreqs: [], minCredits: undefined };
+type CategoryForm = { id?: number; code: string; name: string; description: string; isActive: boolean };
+type StatusFilter = "ALL" | "ACTIVE" | "INACTIVE";
 
-function MultiPick({ label, all, value, onChange, exclude }: { label: string; all: Course[]; value: string[]; onChange: (v: string[]) => void; exclude: string }) {
-  const [q, setQ] = useState("");
-  const opts = all.filter((c) => c.code !== exclude && (c.code + c.title).toLowerCase().includes(q.toLowerCase()));
-  return <Field l={label}>
-    <div className="flex min-h-7 flex-wrap gap-1">{value.map((v) => <button key={v} type="button" onClick={() => onChange(value.filter((x) => x !== v))} className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">{v} ×</button>)}</div>
-    <Input placeholder="Search courses to add" value={q} onChange={(e) => setQ(e.target.value)} />
-    <div className="max-h-32 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 text-sm">{opts.map((c) => <label key={c.code} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-blue-50"><input type="checkbox" checked={value.includes(c.code)} onChange={() => onChange(value.includes(c.code) ? value.filter((x) => x !== c.code) : [...value, c.code])} />{c.code} · {c.title}</label>)}{opts.length === 0 && <p className="px-2 py-3 text-xs text-slate-400">No matching courses.</p>}</div>
-  </Field>;
+const emptyCourse: CourseForm = {
+  code: "",
+  name: "",
+  categoryId: "",
+  theoryCreditHours: 3,
+  practicalCreditHours: 0,
+  status: "ACTIVE",
+  prerequisiteIds: [],
+  corequisiteIds: [],
+  equivalencyIds: [],
+  equivalencyType: "EXACT",
+};
+const emptyCategory: CategoryForm = { code: "", name: "", description: "", isActive: true };
+const inputClass = "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm";
+
+async function syncRelations<T>(
+  previous: T[],
+  nextIds: number[],
+  getId: (item: T) => number,
+  add: (id: number) => Promise<void>,
+  remove: (id: number) => Promise<void>,
+  getRelationId: (item: T) => number,
+) {
+  const previousIds = new Set(previous.map(getId));
+  const next = new Set(nextIds);
+  await Promise.all([
+    ...previous.filter((item) => !next.has(getId(item))).map((item) => remove(getRelationId(item))),
+    ...nextIds.filter((id) => !previousIds.has(id)).map(add),
+  ]);
 }
-const Chips = ({ list }: { list: string[] }): ReactNode => list.length ? <span className="flex flex-wrap gap-1">{list.map((c) => <Badge key={c} variant="secondary">{c}</Badge>)}</span> : <span className="text-slate-400">None</span>;
+
+function RelationshipPicker({
+  label,
+  items,
+  value,
+  excludeId,
+  onChange,
+}: {
+  label: string;
+  items: AcademicCourse[];
+  value: number[];
+  excludeId?: number;
+  onChange: (ids: number[]) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const matches = items.filter((item) =>
+    item.id !== excludeId && `${item.code} ${item.name}`.toLowerCase().includes(query.toLowerCase()),
+  );
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-semibold text-slate-700">{label}</legend>
+      <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter courses" />
+      <div className="max-h-36 overflow-y-auto rounded-lg border border-slate-200 p-2">
+        {matches.map((item) => (
+          <label key={item.id} className="flex items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-slate-50">
+            <input
+              type="checkbox"
+              checked={value.includes(item.id)}
+              onChange={() => onChange(value.includes(item.id) ? value.filter((id) => id !== item.id) : [...value, item.id])}
+            />
+            <span>{item.code} · {item.name}</span>
+          </label>
+        ))}
+        {!matches.length && <p className="px-2 py-3 text-xs text-slate-500">No matching courses.</p>}
+      </div>
+    </fieldset>
+  );
+}
+
+function toCourseForm(course: AcademicCourseDetail): CourseForm {
+  return {
+    code: course.code,
+    name: course.name,
+    categoryId: course.categoryId == null ? "" : String(course.categoryId),
+    theoryCreditHours: course.theoryCreditHours,
+    practicalCreditHours: course.practicalCreditHours,
+    status: course.status === "ACTIVE" ? "ACTIVE" : "INACTIVE",
+    prerequisiteIds: (course.prerequisites ?? []).map((item) => item.prerequisiteCourseId),
+    corequisiteIds: (course.corequisites ?? []).map((item) => item.corequisiteCourseId),
+    equivalencyIds: (course.equivalencies ?? []).map((item) => item.equivalentCourseId),
+    equivalencyType: course.equivalencies?.[0]?.equivalencyType ?? "EXACT",
+  };
+}
+
+function courseType(theory: number, practical: number): AcademicCourse["courseType"] {
+  if (theory === 0) return "LAB";
+  if (practical === 0) return "THEORY";
+  return "THEORY_LAB";
+}
 
 export default function CourseCatalog() {
-  const courses = useAppSelector((s) => s.erp.courses);
-  const dispatch = useAppDispatch(), ro = useReadOnly();
-  const [f, setF] = useState<Course | null>(null), [isNew, setIsNew] = useState(false), [note, setNote] = useState("");
-  const [apiCourses, setApiCourses] = useState<AcademicCourseDetail[]>([]);
-  const [apiCategories, setApiCategories] = useState<Awaited<ReturnType<typeof getAcademicCourseCategories>>>([]);
-  const [loading, setLoading] = useState(true);
-  const [apiReady, setApiReady] = useState(false);
-  const [cat, setCat] = useState("All categories"), [pre, setPre] = useState("All prefixes"), [q, setQ] = useState(""), [page, setPage] = useState(1);
-  const formRef = useRef<HTMLElement>(null);
-  const map = new Map(courses.map((c) => [c.code, c]));
-  const reload = useCallback(async () => {
-    const [categories, records] = await Promise.all([getAcademicCourseCategories(), getAcademicCourses()]);
-    setApiCategories(categories);
-    setApiCourses(records);
-    setApiReady(true);
-    const byId = new Map(records.map((course) => [course.id, course.code]));
-    dispatch(replaceCourses(records.filter((course) => course.status === "ACTIVE").map((course) => ({
-      code: course.code,
-      title: course.name,
-      theory: course.theoryCreditHours,
-      lab: course.practicalCreditHours,
-      type: categories.find((category) => category.id === course.categoryId)?.name ?? (CATEGORIES.includes(course.courseType) ? course.courseType : "Core"),
-      prereqs: (course.prerequisites ?? []).map((item) => item.prerequisiteCourse?.code ?? byId.get(item.prerequisiteCourseId)).filter((code): code is string => !!code),
-      coreqs: (course.corequisites ?? []).map((item) => item.corequisiteCourse?.code ?? byId.get(item.corequisiteCourseId)).filter((code): code is string => !!code),
-    }))));
-  }, [dispatch]);
-  useEffect(() => {
-    void reload().catch((error: unknown) => setNote(error instanceof Error ? error.message : "Unable to load courses from the backend."))
-      .finally(() => setLoading(false));
-  }, [reload]);
-  const prefixes = [...new Set(courses.map((c) => c.code.split("-")[0]))];
-  const shown = courses.filter((c) => (cat === "All categories" || c.type === cat) && (pre === "All prefixes" || c.code.startsWith(pre + "-")) && (c.code + c.title).toLowerCase().includes(q.toLowerCase()));
-  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const rows = shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  useEffect(() => { if (f) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [f]);
-  const up = (p: Partial<Course>) => setF((x) => x && { ...x, ...p });
-  const normalizedCode = f?.code.trim().toUpperCase() ?? "";
-  const duplicateCode = courses.some((course) => course.code.toUpperCase() === normalizedCode && course.code !== f?.code);
-  const missingReference = f && [...f.prereqs, ...f.coreqs].find((code) => !map.has(code));
-  const circularReference = f ? f.prereqs.find((code) => closure(code, map).has(f.code) || code === f.code) : undefined;
-  const err = !f ? "" : !normalizedCode || !f.title.trim() ? "Course code and title are required."
-    : duplicateCode ? "This course code already exists."
-    : !(Number.isFinite(f.theory) && Number.isFinite(f.lab) && f.theory >= 0 && f.lab >= 0 && f.theory + f.lab >= 1) ? "Credit hours must be valid numbers and total at least 1."
-    : missingReference ? `Referenced course ${missingReference} does not exist in the catalogue.`
-    : f.prereqs.includes(f.code) || f.coreqs.includes(f.code) ? "A course cannot reference itself."
-    : f.prereqs.some((code) => f.coreqs.includes(code)) ? "A course cannot be both a pre-requisite and a co-requisite."
-    : circularReference ? `Circular chain: ${circularReference} already depends on ${f.code}.`
-    : f.minCredits !== undefined && !(Number.isFinite(f.minCredits) && f.minCredits >= 1 && f.minCredits <= 200) ? "Minimum earned credit hours must be between 1 and 200."
-    : f.minCredits !== undefined ? "The backend course API does not support a minimum earned-credit threshold. Clear this value before saving." : "";
-  const openNew = () => { setIsNew(true); setF({ ...blank }); setNote(""); };
-  const openEdit = (course: Course) => { setIsNew(false); setF({ ...course, prereqs: [...course.prereqs], coreqs: [...course.coreqs] }); setNote(""); };
-  const save = async () => {
-    if (!f || err || ro) return;
-    const c = { ...f, code: f.code.trim().toUpperCase(), title: f.title.trim() };
-    try {
-      let category = apiCategories.find((item) => item.name === c.type);
-      if (!category) {
-        category = await createAcademicCourseCategory({ code: c.type.toUpperCase().replace(/[^A-Z0-9]+/g, "_"), name: c.type, isActive: true });
-        setApiCategories((current) => [...current, category!]);
-      }
-      const current = apiCourses.find((item) => item.code === c.code);
-      const input = {
-        code: c.code,
-        name: c.title,
-        categoryId: category.id,
-        creditHours: crHrs(c),
-        theoryCreditHours: c.theory,
-        practicalCreditHours: c.lab,
-        courseType: c.theory === 0 ? "LAB" : c.lab === 0 ? "THEORY" : "THEORY_LAB",
-        isCreditBearing: true,
-        status: "ACTIVE" as const,
-      };
-      const saved = current
-        ? await updateAcademicCourse(current.id, input)
-        : await createAcademicCourse(input);
-      const targetIds = new Map(apiCourses.map((item) => [item.code, item.id]));
-      targetIds.set(c.code, saved.id);
-      const previousPrerequisites = current?.prerequisites ?? [];
-      await Promise.all([
-        ...previousPrerequisites.filter((item) => !c.prereqs.some((code) => targetIds.get(code) === item.prerequisiteCourseId)).map((item) => removeAcademicCoursePrerequisite(item.id)),
-        ...c.prereqs.filter((code) => !previousPrerequisites.some((item) => targetIds.get(code) === item.prerequisiteCourseId)).map((code) => {
-          const prerequisiteCourseId = targetIds.get(code);
-          if (!prerequisiteCourseId) throw new Error(`Course ${code} is missing from the backend.`);
-          return addAcademicCoursePrerequisite(saved.id, prerequisiteCourseId);
-        }),
-      ]);
-      const previousCorequisites = current?.corequisites ?? [];
-      const currentCourseId = saved.id;
-      const corequisiteUpdates = c.coreqs.flatMap((code) => {
-        const targetId = targetIds.get(code);
-        if (!targetId) throw new Error(`Course ${code} is missing from the backend.`);
-        const target = apiCourses.find((item) => item.id === targetId);
-        const ownRelation = previousCorequisites.find((item) => item.corequisiteCourseId === targetId);
-        const reverseRelation = target?.corequisites?.find((item) => item.corequisiteCourseId === currentCourseId);
-        return [
-          ...(!ownRelation ? [addAcademicCourseCorequisite(currentCourseId, targetId)] : []),
-          ...(!reverseRelation ? [addAcademicCourseCorequisite(targetId, currentCourseId)] : []),
-        ];
-      });
-      await Promise.all([
-        ...previousCorequisites.filter((item) => !c.coreqs.some((code) => targetIds.get(code) === item.corequisiteCourseId)).flatMap((item) => {
-          const reverse = apiCourses.find((course) => course.id === item.corequisiteCourseId)?.corequisites?.find((relation) => relation.corequisiteCourseId === currentCourseId);
-          return [removeAcademicCourseCorequisite(item.id), ...(reverse ? [removeAcademicCourseCorequisite(reverse.id)] : [])];
-        }),
-        ...corequisiteUpdates,
-      ]);
-      await reload();
-      setF(null); setQ(""); setPage(1); setNote(`${isNew ? "Created" : "Updated"} course ${c.code} in the backend.`);
-    } catch (error) {
-      setNote(error instanceof Error ? error.message : "Unable to save course to the backend.");
-    }
-  };
-  const del = async (c: Course) => {
-    const current = apiCourses.find((item) => item.code === c.code);
-    if (!current) return setNote(`Cannot deactivate ${c.code}: it is not present in the backend.`);
-    if (!confirm(`Deactivate ${c.code}? It will remain in historical curricula but no longer be active.`)) return;
-    try {
-      await setAcademicCourseActive(current.id, false);
-      await reload();
-      setNote(`${c.code} deactivated in the backend.`);
-    } catch (error) {
-      setNote(error instanceof Error ? error.message : `Unable to deactivate ${c.code}.`);
-    }
-  };
+  const queryClient = useQueryClient();
+  const role = getActiveAdminRole();
+  const canCreate = canPerformAdminAction("/admin/campus-erp/setup-cat", "create", role);
+  const canEdit = canPerformAdminAction("/admin/campus-erp/setup-cat", "edit", role);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<StatusFilter>("ALL");
+  const [page, setPage] = useState(1);
+  const [courseForm, setCourseForm] = useState<CourseForm | null>(null);
+  const [editingCourse, setEditingCourse] = useState<AcademicCourseDetail | null>(null);
+  const [categoryForm, setCategoryForm] = useState<CategoryForm | null>(null);
+  const [editingCategory, setEditingCategory] = useState<AcademicCourseCategory | null>(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
 
-  return <div className="space-y-4">
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:flex-wrap sm:items-center">
-      <div className="w-full sm:w-48"><Pick v={cat} set={(v) => { setCat(v); setPage(1); }} opts={["All categories", ...CATEGORIES]} /></div>
-      <div className="w-full sm:w-40"><Pick v={pre} set={(v) => { setPre(v); setPage(1); }} opts={["All prefixes", ...prefixes]} /></div>
-      <Input className="w-full sm:w-56" placeholder="Search code or title" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-      <p className="text-xs text-slate-500">{loading ? "Loading backend courses…" : `${shown.length} courses · ${courses.filter((c) => c.prereqs.length).length} with pre-requisites · ${courses.filter((c) => c.minCredits).length} with credit thresholds`}</p>
-      <Button className="w-full sm:ml-auto sm:w-auto" disabled={ro || !apiReady} onClick={openNew}><Plus className="mr-1 size-4" />Add course</Button>
-    </div>
-    {note && <p role="status" className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">{note}</p>}
-    <AnimatePresence mode="wait" initial={false}>
-      {f ? (
-        <motion.section ref={formRef} key="course-form" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 bg-blue-50/70 px-5 py-4"><div><h3 className="font-semibold text-slate-900">{isNew ? "Create course" : `Edit course · ${f.code}`}</h3><p className="mt-0.5 text-xs text-slate-500">Course catalogue information</p></div><Button size="icon" variant="ghost" aria-label="Close course form" onClick={() => setF(null)}><X className="size-4" /></Button></div>
-          <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-            <Field l="Course code *"><Input disabled={!isNew} placeholder="CS-101" value={f.code} onChange={(e) => up({ code: e.target.value.toUpperCase() })} /></Field>
-            <Field l="Category *"><Pick v={f.type} set={(v) => up({ type: v })} opts={CATEGORIES} /></Field>
-            <Field l="Course title *"><Input value={f.title} onChange={(e) => up({ title: e.target.value })} /></Field>
-            <Field l="Theory credit hours *"><Input type="number" min={0} value={f.theory} onChange={(e) => up({ theory: +e.target.value })} /></Field>
-            <Field l="Lab credit hours"><Input type="number" min={0} value={f.lab} onChange={(e) => up({ lab: +e.target.value })} /></Field>
-            <Field l="Minimum earned credit hours"><Input type="number" min={1} max={200} placeholder="Optional" value={f.minCredits ?? ""} onChange={(e) => up({ minCredits: e.target.value === "" ? undefined : +e.target.value })} /></Field>
-            <MultiPick label="Pre-requisite courses" all={courses} exclude={f.code} value={f.prereqs} onChange={(v) => up({ prereqs: v })} />
-            <MultiPick label="Co-requisite courses" all={courses} exclude={f.code} value={f.coreqs} onChange={(v) => up({ coreqs: v })} />
-            {err && <p className="sm:col-span-2 lg:col-span-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{err}</p>}
-            <div className="flex flex-wrap justify-end gap-2 sm:col-span-2 lg:col-span-3"><Button variant="outline" onClick={() => setF(null)}>Cancel</Button><Button disabled={!!err || ro} onClick={save}>{isNew ? "Create course" : "Save changes"}</Button></div>
-          </div>
-        </motion.section>
-      ) : (
-        <motion.div key="course-table" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <Table>
-            <TableHeader><TableRow className="bg-slate-50 hover:bg-slate-50">{["Code", "Title", "Cr. Hrs", "Category", "Pre-requisites", "Co-requisites", "Min. earned Cr. Hrs", ""].map((h) => <TableHead key={h}>{h}</TableHead>)}</TableRow></TableHeader>
-            <TableBody>
-              {rows.length === 0 && <TableRow><TableCell colSpan={8} className="py-10 text-center text-slate-500">No courses match these filters.</TableCell></TableRow>}
-              {rows.map((c) => { const all = [...closure(c.code, map)].filter((x) => !c.prereqs.includes(x)); return <TableRow key={c.code}><TableCell className="font-semibold text-slate-800">{c.code}</TableCell><TableCell>{c.title}</TableCell><TableCell>{c.theory}+{c.lab} <span className="text-slate-400">({crHrs(c)})</span></TableCell><TableCell><Badge variant="secondary">{c.type}</Badge></TableCell><TableCell><Chips list={c.prereqs} />{all.length > 0 && <span className="mt-1 block text-xs text-slate-500">Chain also needs {all.join(", ")}</span>}</TableCell><TableCell><Chips list={c.coreqs} /></TableCell><TableCell>{c.minCredits ? <Badge className="bg-amber-100 text-amber-800">{c.minCredits} Cr. Hrs</Badge> : <span className="text-slate-400">-</span>}</TableCell>              <TableCell className="text-right"><Button size="icon" variant="ghost" disabled={ro || !apiReady} aria-label="Edit course" onClick={() => openEdit(c)}><Pencil className="size-4" /></Button><Button size="icon" variant="ghost" disabled={ro || !apiReady} aria-label="Deactivate course" onClick={() => del(c)}><Trash2 className="size-4" /></Button></TableCell></TableRow>; })}
-            </TableBody>
-          </Table>
-          <Pager page={currentPage} pageCount={pageCount} total={shown.length} onPage={setPage} />
-        </motion.div>
+  const categoriesQuery = useQuery({ queryKey: ["academic-course-categories"], queryFn: getAcademicCourseCategories });
+  const coursesQuery = useQuery({
+    queryKey: ["academic-courses", search, status, page],
+    queryFn: () => getAcademicCourses({
+      q: search.trim() || undefined,
+      status: status === "ALL" ? undefined : status,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    }),
+  });
+  const courseOptionsQuery = useQuery({ queryKey: ["academic-course-options"], queryFn: getAcademicCourseOptions });
+  const categories = categoriesQuery.data ?? [];
+  const courses = coursesQuery.data?.items ?? [];
+  const total = coursesQuery.data?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const availableCourses = useMemo(() => (courseOptionsQuery.data ?? []).filter((course) => course.status === "ACTIVE"), [courseOptionsQuery.data]);
+
+  async function refresh() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["academic-courses"] }),
+      queryClient.invalidateQueries({ queryKey: ["academic-course-options"] }),
+      queryClient.invalidateQueries({ queryKey: ["academic-course-categories"] }),
+    ]);
+  }
+
+  function showRequestError(reason: unknown) {
+    if (reason instanceof ApiError && reason.status === 409) {
+      setError("changed by someone else, reload");
+      void refresh();
+      return;
+    }
+    setError(reason instanceof Error ? reason.message : "The request could not be completed.");
+  }
+
+  async function saveCourse(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!courseForm || (editingCourse ? !canEdit : !canCreate)) return;
+    setError("");
+    setNotice("");
+    const parsed = courseSchema.safeParse(courseForm);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Check the course details.");
+      return;
+    }
+    const value = parsed.data;
+    if ([...value.prerequisiteIds, ...value.corequisiteIds, ...value.equivalencyIds].includes(editingCourse?.id ?? -1)) {
+      setError("A course cannot reference itself.");
+      return;
+    }
+    const input = {
+      code: value.code.toUpperCase(),
+      name: value.name,
+      categoryId: value.categoryId,
+      creditHours: value.theoryCreditHours + value.practicalCreditHours,
+      theoryCreditHours: value.theoryCreditHours,
+      practicalCreditHours: value.practicalCreditHours,
+      courseType: courseType(value.theoryCreditHours, value.practicalCreditHours),
+      isCreditBearing: true,
+      status: value.status,
+      isActive: value.status === "ACTIVE",
+    } as const;
+    try {
+      const saved = editingCourse
+        ? await updateAcademicCourse(editingCourse.id, { ...input, version: editingCourse.version })
+        : await createAcademicCourse(input);
+      const current = editingCourse;
+      const courseId = saved.id;
+      await Promise.all([
+        syncRelations(
+          current?.prerequisites ?? [],
+          value.prerequisiteIds,
+          (item) => item.prerequisiteCourseId,
+          (id) => addAcademicCoursePrerequisite(courseId, id),
+          removeAcademicCoursePrerequisite,
+          (item) => item.id,
+        ),
+        syncRelations(
+          current?.corequisites ?? [],
+          value.corequisiteIds,
+          (item) => item.corequisiteCourseId,
+          (id) => addAcademicCourseCorequisite(courseId, id),
+          removeAcademicCourseCorequisite,
+          (item) => item.id,
+        ),
+        syncRelations(
+          current?.equivalencies ?? [],
+          value.equivalencyIds,
+          (item) => item.equivalentCourseId,
+          (id) => addAcademicCourseEquivalency(courseId, id, value.equivalencyType),
+          removeAcademicCourseEquivalency,
+          (item) => item.id,
+        ),
+      ]);
+      setCourseForm(null);
+      setEditingCourse(null);
+      setNotice(`Course ${input.code} saved.`);
+      await refresh();
+    } catch (reason) {
+      showRequestError(reason);
+      await refresh();
+    }
+  }
+
+  async function saveCategory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!categoryForm) return;
+    if (editingCategory ? !canEdit : !canCreate) return;
+    setError("");
+    setNotice("");
+    const parsed = categorySchema.safeParse(categoryForm);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Check the category details.");
+      return;
+    }
+    try {
+      if (editingCategory) await updateAcademicCourseCategory(editingCategory.id, { ...parsed.data, version: editingCategory.version });
+      else await createAcademicCourseCategory(parsed.data);
+      setCategoryForm(null);
+      setEditingCategory(null);
+      setNotice(`Category ${parsed.data.name} saved.`);
+      await refresh();
+    } catch (reason) {
+      showRequestError(reason);
+      await refresh();
+    }
+  }
+
+  async function toggleCourseStatus(course: AcademicCourseDetail) {
+    const nextActive = course.status !== "ACTIVE";
+    if (!window.confirm(`${nextActive ? "Activate" : "Deactivate"} ${course.code}?`)) return;
+    setError("");
+    try {
+      await setAcademicCourseActive(course.id, nextActive, course.version);
+      setNotice(`Course ${course.code} ${nextActive ? "activated" : "deactivated"}.`);
+      await refresh();
+    } catch (reason) {
+      showRequestError(reason);
+      await refresh();
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="min-w-52 flex-1 text-xs font-semibold text-slate-600">
+            Search courses
+            <div className="relative mt-1">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} className="pl-9" placeholder="Code or course title" />
+            </div>
+          </label>
+          <label className="text-xs font-semibold text-slate-600">
+            Status
+            <select className={`${inputClass} mt-1`} value={status} onChange={(event) => { setStatus(event.target.value as StatusFilter); setPage(1); }}>
+              <option value="ALL">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </label>
+          <Button disabled={!canCreate} onClick={() => { setEditingCourse(null); setCourseForm({ ...emptyCourse, categoryId: categories[0] ? String(categories[0].id) : "" }); }}>
+            <Plus className="mr-1 size-4" />Add course
+          </Button>
+          <Button variant="outline" disabled={!canCreate} onClick={() => { setEditingCategory(null); setCategoryForm({ ...emptyCategory }); }}>
+            <Plus className="mr-1 size-4" />Add category
+          </Button>
+        </div>
+        {categoriesQuery.isError && <p role="alert" className="mt-3 text-sm text-rose-700">Course categories could not be loaded.</p>}
+        {notice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
+        {error && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+      </section>
+
+      {categories.length > 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4">
+          <h2 className="font-semibold text-slate-900">Course categories</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {categories.map((category) => (
+              <li key={category.id} className="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs">
+                <span>{category.name}</span>
+                <span className={category.isActive ? "text-emerald-700" : "text-slate-500"}>{category.isActive ? "Active" : "Inactive"}</span>
+                <button
+                  type="button"
+                  aria-label={`Edit ${category.name}`}
+                  disabled={!canEdit}
+                  onClick={() => { setEditingCategory(category); setCategoryForm({ id: category.id, code: category.code, name: category.name, description: category.description ?? "", isActive: category.isActive }); }}
+                >
+                  <Pencil className="size-3" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-    </AnimatePresence>
-  </div>;
+
+      {courseForm && (
+        <form onSubmit={(event) => void saveCourse(event)} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 className="text-lg font-semibold">{editingCourse ? `Edit ${editingCourse.code}` : "Create course"}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <label className="text-sm font-medium">Course code
+              <Input required disabled={!!editingCourse} value={courseForm.code} onChange={(event) => setCourseForm({ ...courseForm, code: event.target.value })} />
+            </label>
+            <label className="text-sm font-medium">Course name
+              <Input required value={courseForm.name} onChange={(event) => setCourseForm({ ...courseForm, name: event.target.value })} />
+            </label>
+            <label className="text-sm font-medium">Category
+              <select required className={`${inputClass} mt-1`} value={courseForm.categoryId} onChange={(event) => setCourseForm({ ...courseForm, categoryId: event.target.value })}>
+                <option value="">Select category</option>
+                {categories.filter((category) => category.isActive).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </label>
+            <label className="text-sm font-medium">Theory credit hours
+              <Input required type="number" min={0} max={30} value={courseForm.theoryCreditHours} onChange={(event) => setCourseForm({ ...courseForm, theoryCreditHours: Number(event.target.value) })} />
+            </label>
+            <label className="text-sm font-medium">Lab credit hours
+              <Input required type="number" min={0} max={30} value={courseForm.practicalCreditHours} onChange={(event) => setCourseForm({ ...courseForm, practicalCreditHours: Number(event.target.value) })} />
+            </label>
+            <label className="text-sm font-medium">Status
+              <select className={`${inputClass} mt-1`} value={courseForm.status} onChange={(event) => setCourseForm({ ...courseForm, status: event.target.value as CourseForm["status"] })}>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </label>
+          </div>
+          {courseOptionsQuery.isLoading ? <p role="status" className="text-sm text-slate-500">Loading course references…</p>
+            : courseOptionsQuery.isError ? <p role="alert" className="text-sm text-rose-700">Course references could not be loaded.</p>
+              : <div className="grid gap-4 lg:grid-cols-3">
+                <RelationshipPicker label="Prerequisites" items={availableCourses} value={courseForm.prerequisiteIds} excludeId={editingCourse?.id} onChange={(ids) => setCourseForm({ ...courseForm, prerequisiteIds: ids })} />
+                <RelationshipPicker label="Corequisites" items={availableCourses} value={courseForm.corequisiteIds} excludeId={editingCourse?.id} onChange={(ids) => setCourseForm({ ...courseForm, corequisiteIds: ids })} />
+                <div className="space-y-2">
+                  <RelationshipPicker label="Equivalent courses" items={availableCourses} value={courseForm.equivalencyIds} excludeId={editingCourse?.id} onChange={(ids) => setCourseForm({ ...courseForm, equivalencyIds: ids })} />
+                  <label className="text-sm font-medium">Equivalency type
+                    <select className={`${inputClass} mt-1`} value={courseForm.equivalencyType} onChange={(event) => setCourseForm({ ...courseForm, equivalencyType: event.target.value as CourseForm["equivalencyType"] })}>
+                      <option value="EXACT">Exact</option>
+                      <option value="REPLACEMENT">Replacement</option>
+                    </select>
+                  </label>
+                </div>
+              </div>}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => { setCourseForm(null); setEditingCourse(null); }}>Cancel</Button>
+            <Button type="submit" disabled={editingCourse ? !canEdit : !canCreate || courseOptionsQuery.isError}>Save course</Button>
+          </div>
+        </form>
+      )}
+
+      {categoryForm && (
+        <form onSubmit={(event) => void saveCategory(event)} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
+          <h2 className="sm:col-span-2 text-lg font-semibold">{editingCategory ? "Edit category" : "Create category"}</h2>
+          <label className="text-sm font-medium">Category code
+            <Input required disabled={!!editingCategory} value={categoryForm.code} onChange={(event) => setCategoryForm({ ...categoryForm, code: event.target.value })} />
+          </label>
+          <label className="text-sm font-medium">Category name
+            <Input required value={categoryForm.name} onChange={(event) => setCategoryForm({ ...categoryForm, name: event.target.value })} />
+          </label>
+          <label className="text-sm font-medium sm:col-span-2">Description
+            <Input value={categoryForm.description} onChange={(event) => setCategoryForm({ ...categoryForm, description: event.target.value })} />
+          </label>
+          {editingCategory && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={categoryForm.isActive} onChange={(event) => setCategoryForm({ ...categoryForm, isActive: event.target.checked })} />Active</label>}
+          <div className="flex justify-end gap-2 sm:col-span-2">
+            <Button type="button" variant="outline" onClick={() => { setCategoryForm(null); setEditingCategory(null); }}>Cancel</Button>
+            <Button type="submit" disabled={editingCategory ? !canEdit : !canCreate}>Save category</Button>
+          </div>
+          <p className="text-xs text-slate-500 sm:col-span-2">The backend does not expose a category delete endpoint; categories can be deactivated instead.</p>
+        </form>
+      )}
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {coursesQuery.isLoading ? <p role="status" className="p-8 text-center text-slate-500">Loading courses…</p>
+          : coursesQuery.isError ? <p role="alert" className="p-8 text-center text-rose-700">Courses could not be loaded. {coursesQuery.error instanceof Error ? coursesQuery.error.message : ""}</p>
+            : <Table>
+              <TableHeader><TableRow className="bg-slate-50"><TableHead>Code</TableHead><TableHead>Course</TableHead><TableHead>Category</TableHead><TableHead>Credits (Theory + Lab)</TableHead><TableHead>Status</TableHead><TableHead>Prerequisites</TableHead><TableHead>Corequisites</TableHead><TableHead>Equivalencies</TableHead><TableHead /></TableRow></TableHeader>
+              <TableBody>
+                {courses.map((course) => (
+                  <TableRow key={course.id}>
+                    <TableCell className="font-semibold">{course.code}</TableCell>
+                    <TableCell>{course.name}</TableCell>
+                    <TableCell>{course.category?.name ?? "Uncategorized"}</TableCell>
+                    <TableCell>{course.theoryCreditHours} + {course.practicalCreditHours} ({course.creditHours})</TableCell>
+                    <TableCell><Badge variant="secondary">{course.status}</Badge></TableCell>
+                    <TableCell>{(course.prerequisites ?? []).map((item) => item.prerequisiteCourse?.code ?? item.prerequisiteCourseId).join(", ") || "—"}</TableCell>
+                    <TableCell>{(course.corequisites ?? []).map((item) => item.corequisiteCourse?.code ?? item.corequisiteCourseId).join(", ") || "—"}</TableCell>
+                    <TableCell>{(course.equivalencies ?? []).map((item) => item.equivalentCourse?.code ?? item.equivalentCourseId).join(", ") || "—"}</TableCell>
+                    <TableCell className="text-right">
+                      <Button size="icon" variant="ghost" aria-label={`Edit ${course.code}`} disabled={!canEdit} onClick={() => { setEditingCourse(course); setCourseForm(toCourseForm(course)); }}><Pencil className="size-4" /></Button>
+                      <Button size="icon" variant="ghost" aria-label={`${course.status === "ACTIVE" ? "Deactivate" : "Activate"} ${course.code}`} disabled={!canEdit} onClick={() => void toggleCourseStatus(course)}><Trash2 className="size-4" /></Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {!courses.length && <TableRow><TableCell colSpan={9} className="py-10 text-center text-slate-500">No courses match this search and status.</TableCell></TableRow>}
+              </TableBody>
+            </Table>}
+        {!coursesQuery.isLoading && !coursesQuery.isError && <div className="flex items-center justify-between border-t px-4 py-3 text-sm">
+          <span>{total} course{total === 1 ? "" : "s"}</span>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
+            <span>Page {page} of {pageCount}</span>
+            <Button variant="outline" disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)}>Next</Button>
+          </div>
+        </div>}
+      </section>
+    </div>
+  );
 }

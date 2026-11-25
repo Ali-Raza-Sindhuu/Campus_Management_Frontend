@@ -1,0 +1,377 @@
+import { useMemo, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { getApiErrorMessage } from '@/services/apiErrors';
+import { ApiError, apiDataClient } from '@/services/apiClient';
+import { endpoints } from '@/services/endpoints';
+import {
+  useAcademicStructureDelete,
+  useAcademicStructureMutation,
+  useAcademicStructureResources,
+  type StructureKind,
+  type StructureRecord,
+  useCurrentAcademicWindows,
+} from './hooks/useAcademicStructureResources';
+import { ProgrammeGradingAssignmentsPanel } from './ProgrammeGradingAssignmentsPanel';
+
+type FormValue = string | number | boolean | null;
+type FormValues = Record<string, FormValue>;
+type FieldType = 'text' | 'number' | 'date' | 'datetime-local' | 'email' | 'select' | 'checkbox';
+type Field = {
+  name: string;
+  label: string;
+  type?: FieldType;
+  required?: boolean;
+  options?: string[];
+  defaultValue?: FormValue;
+  nullable?: boolean;
+};
+
+const fields: Record<StructureKind, Field[]> = {
+  institution: [
+    { name: 'name', label: 'Institution name', required: true },
+    { name: 'shortName', label: 'Short name', nullable: true },
+    { name: 'code', label: 'Code', required: true },
+    { name: 'institutionType', label: 'Institution type', type: 'select', options: ['UNIVERSITY', 'COLLEGE', 'INSTITUTE'], required: true, defaultValue: 'UNIVERSITY' },
+    { name: 'email', label: 'Email', type: 'email', required: true },
+    { name: 'phone', label: 'Phone', nullable: true },
+    { name: 'website', label: 'Website', nullable: true },
+    { name: 'address', label: 'Address', nullable: true },
+    { name: 'city', label: 'City', nullable: true },
+    { name: 'country', label: 'Country', nullable: true },
+    { name: 'status', label: 'Status', type: 'select', options: ['ACTIVE', 'INACTIVE'], required: true, defaultValue: 'ACTIVE' },
+  ],
+  faculties: [
+    { name: 'code', label: 'Faculty code', required: true },
+    { name: 'name', label: 'Faculty name', required: true },
+    { name: 'unitType', label: 'Unit type', type: 'select', options: ['FACULTY'], required: true, defaultValue: 'FACULTY' },
+    { name: 'shortName', label: 'Short name', nullable: true },
+    { name: 'description', label: 'Description', nullable: true },
+    { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+  ],
+  departments: [
+    { name: 'code', label: 'Department code', required: true },
+    { name: 'name', label: 'Department name', required: true },
+    { name: 'academicUnitId', label: 'Faculty ID', type: 'number', required: true },
+    { name: 'shortName', label: 'Short name', nullable: true },
+    { name: 'description', label: 'Description', nullable: true },
+    { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+  ],
+  degreeTypes: [
+    { name: 'code', label: 'Degree type code', required: true },
+    { name: 'name', label: 'Degree type name', required: true },
+    { name: 'level', label: 'Level', nullable: true },
+    { name: 'awardLevel', label: 'Award level', type: 'select', nullable: true, options: ['SHORT_COURSE', 'CERTIFICATE', 'DIPLOMA', 'ASSOCIATE_DEGREE', 'BACHELOR', 'POST_GRADUATE_DIPLOMA', 'MASTER', 'MPHIL', 'DOCTORATE'] },
+    { name: 'isDegreeGranting', label: 'Degree granting', type: 'checkbox', defaultValue: false },
+    { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+  ],
+  degrees: [
+    { name: 'name', label: 'Degree name', required: true },
+    { name: 'abbreviation', label: 'Abbreviation', required: true },
+    { name: 'degreeTypeId', label: 'Degree type ID', type: 'number', nullable: true },
+    { name: 'typicalDuration', label: 'Typical duration (years)', nullable: true },
+    { name: 'description', label: 'Description', nullable: true },
+    { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+  ],
+  programmes: [
+    { name: 'code', label: 'Programme code', required: true },
+    { name: 'name', label: 'Programme name', required: true },
+    { name: 'departmentId', label: 'Department ID', type: 'number', required: true },
+    { name: 'degreeId', label: 'Degree ID', type: 'number', required: true },
+    { name: 'shortName', label: 'Short name' },
+    { name: 'hecCode', label: 'HEC code' },
+    { name: 'academicLevel', label: 'Academic level' },
+    { name: 'studyMode', label: 'Study mode', type: 'select', options: ['Regular', 'Morning', 'Evening', 'Weekend', 'Distance Learning', 'Online'] },
+    { name: 'minimumPercentage', label: 'Minimum percentage', type: 'number' },
+    { name: 'creditHours', label: 'Credit hours', type: 'number', nullable: true },
+    { name: 'totalSemesters', label: 'Total semesters', type: 'number', nullable: true },
+    { name: 'durationValue', label: 'Duration value', type: 'number', nullable: true },
+    { name: 'durationUnit', label: 'Duration unit', type: 'select', options: ['YEARS', 'SEMESTERS', 'MONTHS', 'WEEKS', 'HOURS'], nullable: true },
+    { name: 'approvedIntakeCapacity', label: 'Approved intake capacity', type: 'number', nullable: true },
+    { name: 'entryRequirement', label: 'Entry requirement', nullable: true },
+    { name: 'description', label: 'Description', nullable: true },
+  ],
+  academicYears: [
+    { name: 'code', label: 'Academic year code', required: true },
+    { name: 'name', label: 'Academic year name', required: true },
+    { name: 'startDate', label: 'Start date', type: 'date', required: true },
+    { name: 'endDate', label: 'End date', type: 'date', required: true },
+    { name: 'status', label: 'Status', type: 'select', options: ['DRAFT', 'UPCOMING', 'ACTIVE', 'COMPLETED', 'ARCHIVED'] },
+    { name: 'isActive', label: 'Active', type: 'checkbox' },
+    { name: 'description', label: 'Description', nullable: true },
+  ],
+  semesters: [
+    { name: 'academicYearId', label: 'Academic year ID', type: 'number', required: true },
+    { name: 'code', label: 'Semester code', required: true },
+    { name: 'name', label: 'Semester name', required: true },
+    { name: 'sequenceNumber', label: 'Sequence number', type: 'number', required: true },
+    { name: 'termType', label: 'Term type', type: 'select', options: ['REGULAR', 'SUMMER'], defaultValue: 'REGULAR' },
+    { name: 'season', label: 'Season', type: 'select', nullable: true, options: ['FALL', 'SPRING', 'SUMMER', 'WINTER'] },
+    { name: 'startDate', label: 'Start date', type: 'date', required: true },
+    { name: 'endDate', label: 'End date', type: 'date', required: true },
+    { name: 'registrationStart', label: 'Registration opens', type: 'date', nullable: true },
+    { name: 'registrationEnd', label: 'Registration closes', type: 'date', nullable: true },
+    { name: 'teachingStart', label: 'Teaching starts', type: 'date', nullable: true },
+    { name: 'teachingEnd', label: 'Teaching ends', type: 'date', nullable: true },
+    { name: 'examinationStart', label: 'Examinations start', type: 'date', nullable: true },
+    { name: 'examinationEnd', label: 'Examinations end', type: 'date', nullable: true },
+    { name: 'status', label: 'Status', type: 'select', options: ['DRAFT', 'UPCOMING', 'ACTIVE', 'COMPLETED', 'ARCHIVED'] },
+    { name: 'isActive', label: 'Active', type: 'checkbox' },
+    { name: 'description', label: 'Description', nullable: true },
+  ],
+  calendarWindows: [
+    { name: 'academicYearId', label: 'Academic year ID', type: 'number', required: true },
+    { name: 'semesterId', label: 'Semester ID', type: 'number', nullable: true },
+    { name: 'title', label: 'Event title', required: true },
+    { name: 'eventType', label: 'Event type', type: 'select', required: true, options: ['ADMISSION_DEADLINE', 'REGISTRATION', 'ORIENTATION', 'CLASSES_BEGIN', 'MIDTERM_EXAM', 'FINAL_EXAM', 'RESULT_ANNOUNCEMENT', 'HOLIDAY', 'UNIVERSITY_EVENT', 'OTHER'] },
+    { name: 'windowType', label: 'Academic window type', type: 'select', nullable: true, options: ['ADMISSION', 'REGISTRATION', 'ADD_DROP', 'FEE_PAYMENT', 'CLASSES', 'MID_EXAMS', 'FINAL_EXAMS', 'RESULT_DECLARATION'] },
+    { name: 'startsAt', label: 'Starts', type: 'datetime-local', required: true },
+    { name: 'endsAt', label: 'Ends', type: 'datetime-local', required: true },
+    { name: 'location', label: 'Location', nullable: true },
+    { name: 'description', label: 'Description', nullable: true },
+    { name: 'isAllDay', label: 'All day', type: 'checkbox', defaultValue: false },
+    { name: 'isPublished', label: 'Published', type: 'checkbox', defaultValue: false },
+    { name: 'visibility', label: 'Visibility', type: 'select', options: ['PUBLIC', 'STUDENTS', 'STAFF', 'ADMIN'] },
+  ],
+  rooms: [
+    { name: 'code', label: 'Room code', required: true },
+    { name: 'name', label: 'Room name', nullable: true },
+    { name: 'block', label: 'Block', required: true },
+    { name: 'floor', label: 'Floor', nullable: true },
+    { name: 'type', label: 'Room type', required: true },
+    { name: 'capacity', label: 'Capacity', type: 'number', required: true },
+    { name: 'equipment', label: 'Equipment', nullable: true },
+    { name: 'area', label: 'Area', type: 'number', nullable: true },
+    { name: 'description', label: 'Description', nullable: true },
+    { name: 'status', label: 'Status', type: 'select', options: ['AVAILABLE', 'UNDER_MAINTENANCE', 'INACTIVE'] },
+  ],
+  cohorts: [
+    { name: 'code', label: 'Cohort code', required: true },
+    { name: 'name', label: 'Cohort name', required: true },
+    { name: 'programId', label: 'Programme ID', type: 'number', required: true },
+    { name: 'curriculumVersionId', label: 'Approved/published curriculum version ID', type: 'number', required: true },
+    { name: 'admissionSessionId', label: 'Admission session ID', type: 'number', nullable: true },
+    { name: 'entrySemesterId', label: 'Entry semester ID', type: 'number', nullable: true },
+    { name: 'startDate', label: 'Start date (if no entry semester)', type: 'date', nullable: true },
+    { name: 'endDate', label: 'End date (if no entry semester)', type: 'date', nullable: true },
+    { name: 'expectedCompletionSemesterId', label: 'Expected completion semester ID', type: 'number', nullable: true },
+    { name: 'intakeCapacity', label: 'Intake capacity', type: 'number', nullable: true },
+    { name: 'status', label: 'Status', type: 'select', options: ['PLANNED', 'ACTIVE', 'COMPLETED', 'CANCELLED'] },
+    { name: 'notes', label: 'Notes', nullable: true },
+  ],
+  admissionSessions: [
+    { name: 'name', label: 'Session name', required: true },
+    { name: 'academicYear', label: 'Academic year label', required: true },
+    { name: 'sessionType', label: 'Session type', type: 'select', required: true, options: ['SPRING', 'FALL', 'SUMMER', 'OTHER'] },
+    { name: 'applicationStartDate', label: 'Application opens', type: 'date', required: true },
+    { name: 'applicationEndDate', label: 'Application closes', type: 'date', required: true },
+    { name: 'academicYearId', label: 'Academic year ID', type: 'number', nullable: true },
+    { name: 'intakeSemesterId', label: 'Intake semester ID', type: 'number', nullable: true },
+    { name: 'description', label: 'Description', nullable: true },
+    { name: 'status', label: 'Status', type: 'select', required: true, options: ['DRAFT', 'UPCOMING', 'OPEN', 'CLOSED', 'ARCHIVED'], defaultValue: 'DRAFT' },
+    { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
+  ],
+  sections: [],
+};
+
+const titles: Record<StructureKind, string> = {
+  institution: 'Institution profile',
+  faculties: 'Faculties',
+  departments: 'Departments',
+  degreeTypes: 'Degree types',
+  degrees: 'Degrees',
+  programmes: 'Programmes',
+  academicYears: 'Academic years',
+  semesters: 'Semesters',
+  calendarWindows: 'Calendar events and windows',
+  rooms: 'Rooms',
+  cohorts: 'Batches and cohorts',
+  admissionSessions: 'Admission sessions',
+  sections: 'Sections',
+};
+
+const formValueSchema = z.union([z.string(), z.number().finite(), z.boolean(), z.null()]);
+
+function schemaFor(kind: StructureKind): z.ZodType<FormValues> {
+  return z.record(formValueSchema).superRefine((values, context) => {
+    for (const field of fields[kind]) {
+      const value = values[field.name];
+      if (field.required && (value === undefined || value === null || value === '')) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: `${field.label} is required.` });
+      }
+      if (field.type === 'number' && value !== undefined && value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: `${field.label} must be a valid number.` });
+      }
+      if (field.type === 'email' && typeof value === 'string' && value && !z.string().email().safeParse(value).success) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: 'Enter a valid email address.' });
+      }
+      if (field.type === 'date' && typeof value === 'string' && value && !z.string().date().safeParse(value).success) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: `${field.label} must be a valid date.` });
+      }
+      if (field.type === 'datetime-local' && typeof value === 'string' && value && !Number.isFinite(new Date(value).getTime())) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: `${field.label} must be a valid date and time.` });
+      }
+      if (field.options && value !== undefined && value !== null && value !== '' && !field.options.includes(String(value))) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: `Choose a valid ${field.label.toLowerCase()}.` });
+      }
+    }
+
+    const startDate = values.startDate;
+    const endDate = values.endDate;
+    if ((kind === 'academicYears' || kind === 'semesters') && typeof startDate === 'string' && typeof endDate === 'string' && endDate < startDate) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['endDate'], message: 'End date must be on or after start date.' });
+    }
+    if (kind === 'calendarWindows' && typeof values.startsAt === 'string' && typeof values.endsAt === 'string' && values.endsAt < values.startsAt) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['endsAt'], message: 'End time must be on or after start time.' });
+    }
+    if (kind === 'admissionSessions' && typeof values.applicationStartDate === 'string' && typeof values.applicationEndDate === 'string' && values.applicationEndDate < values.applicationStartDate) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['applicationEndDate'], message: 'Application close date must be on or after the open date.' });
+    }
+    if (kind === 'cohorts') {
+      const hasEntrySemester = typeof values.entrySemesterId === 'number' && values.entrySemesterId > 0;
+      const hasDateRange = typeof values.startDate === 'string' && Boolean(values.startDate) && typeof values.endDate === 'string' && Boolean(values.endDate);
+      if (!hasEntrySemester && !hasDateRange) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: ['entrySemesterId'], message: 'Select an entry semester or provide both start and end dates.' });
+      }
+      if (typeof values.startDate === 'string' && typeof values.endDate === 'string' && values.startDate && values.endDate && values.endDate < values.startDate) {
+        context.addIssue({ code: z.ZodIssueCode.custom, path: ['endDate'], message: 'Cohort end date must be on or after its start date.' });
+      }
+    }
+  });
+}
+
+function inputValue(field: Field, value: unknown): FormValue {
+  if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    if (field.type === 'datetime-local' && typeof value === 'string' && value) {
+      const date = new Date(value);
+      if (Number.isFinite(date.getTime())) {
+        return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+      }
+    }
+    return value;
+  }
+  return field.defaultValue ?? '';
+}
+
+function requestValues(kind: StructureKind, values: FormValues): StructureRecord {
+  const body: StructureRecord = {};
+  for (const field of fields[kind]) {
+    const value = values[field.name];
+    if (value === undefined || value === '' || value === null) {
+      if (field.nullable) body[field.name] = null;
+      continue;
+    }
+    body[field.name] = field.type === 'datetime-local' && typeof value === 'string'
+      ? new Date(value).toISOString()
+      : value;
+  }
+  return body;
+}
+
+const deletableKinds = new Set<StructureKind>(['faculties', 'departments', 'academicYears']);
+
+export default function AcademicStructureResourcePage({ kind }: { kind: StructureKind }) {
+  const [search, setSearch] = useState('');
+  const [editing, setEditing] = useState<StructureRecord | null>(null);
+  const [gradingProgramme, setGradingProgramme] = useState<StructureRecord | null>(null);
+  const [message, setMessage] = useState('');
+  const query = useAcademicStructureResources(kind, 1, search);
+  const mutation = useAcademicStructureMutation(kind);
+  const remove = useAcademicStructureDelete(kind);
+  const form = useForm<FormValues>({ defaultValues: {} });
+  const activeFields = fields[kind];
+  const rows = query.data?.rows ?? [];
+  const supportsServerSearch = kind === 'rooms';
+  const openForm = (row?: StructureRecord) => {
+    setEditing(row ?? {});
+    form.reset(Object.fromEntries(activeFields.map((field) => [
+      field.name,
+      inputValue(field, row?.[field.name] ?? field.defaultValue ?? (field.type === 'checkbox' ? false : '')),
+    ])));
+    setMessage('');
+  };
+  const save = form.handleSubmit((values) => {
+    const parsed = schemaFor(kind).safeParse(values);
+    if (!parsed.success) {
+      setMessage(parsed.error.issues[0]?.message ?? 'Enter valid values in all required fields.');
+      return;
+    }
+    mutation.mutate(
+      { id: editing?.id, values: requestValues(kind, parsed.data) },
+      {
+        onSuccess: () => { setEditing(null); setMessage('Saved to the academic API.'); },
+        onError: (error) => {
+          setMessage(error instanceof ApiError && error.status === 409
+            ? 'changed by someone else, reload'
+            : getApiErrorMessage(error, 'Unable to save this record.'));
+          if (error instanceof ApiError && error.status === 409) void query.refetch();
+        },
+      },
+    );
+  });
+  const removeRow = (row: StructureRecord) => {
+    if (row.id == null || !window.confirm(`Delete ${String(row.name ?? row.code ?? row.id)}?`)) return;
+    remove.mutate(row.id, {
+      onError: (error) => setMessage(getApiErrorMessage(error, 'The API refused this action.')),
+      onSuccess: () => setMessage('Record deleted.'),
+    });
+  };
+  const columns = useMemo(
+    () => rows.length ? Object.keys(rows[0]).filter((key) => !['createdAt', 'updatedAt'].includes(key)).slice(0, 7) : activeFields.map((field) => field.name),
+    [rows, activeFields],
+  );
+
+  if (kind === 'sections') return <SectionsResourcePage />;
+  return (
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-end gap-3">
+        <div className="flex-1"><h2 className="text-xl font-semibold">{titles[kind]}</h2><p className="text-sm text-slate-600">Records are loaded from the backend; no browser persistence is used.</p></div>
+        {supportsServerSearch && <input className="h-10 rounded-xl border px-3 text-sm" placeholder="Search rooms" value={search} onChange={(event) => setSearch(event.target.value)} />}
+        {kind !== 'institution' && <button className="h-10 rounded-xl bg-slate-900 px-4 text-sm text-white" onClick={() => openForm()}>Add</button>}
+        {kind === 'institution' && <button className="h-10 rounded-xl bg-slate-900 px-4 text-sm text-white" onClick={() => openForm(rows[0])}>{rows.length ? 'Edit profile' : 'Set up profile'}</button>}
+      </header>
+      {kind !== 'institution' && <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{supportsServerSearch ? 'Room search is server-side; pagination is not available on this endpoint.' : 'This endpoint does not support server-side search or pagination yet; showing the records returned by the API.'}</p>}
+      {message && <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{message}</p>}
+      {query.isLoading ? <div role="status" className="rounded-2xl border bg-white p-8 text-sm text-slate-600">Loading {titles[kind].toLowerCase()}…</div>
+        : query.isError ? <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">Unable to load {titles[kind].toLowerCase()}. <button className="font-semibold underline" onClick={() => void query.refetch()}>Retry</button></div>
+          : rows.length === 0 ? <div className="rounded-2xl border bg-white p-8 text-sm text-slate-600">No {titles[kind].toLowerCase()} found.</div>
+            : <div className="overflow-x-auto rounded-2xl border bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50"><tr>{columns.map((column) => <th className="px-4 py-3" key={column}>{column}</th>)}<th className="px-4 py-3">Actions</th></tr></thead><tbody>{rows.map((row, index) => <tr className="border-t" key={String(row.id ?? index)}>{columns.map((column) => <td className="px-4 py-3" key={column}>{typeof row[column] === 'object' ? JSON.stringify(row[column]) : String(row[column] ?? '—')}</td>)}<td className="px-4 py-3">{kind === 'programmes' && row.id != null && <button className="mr-3 text-emerald-700" onClick={() => setGradingProgramme(row)}>Assigned grading system</button>}<button className="mr-3 text-sky-700" onClick={() => openForm(row)}>Edit</button>{deletableKinds.has(kind) && <button className="text-rose-700" onClick={() => removeRow(row)}>Delete</button>}</td></tr>)}</tbody></table></div>}
+      {kind === 'rooms' && <p className="text-sm text-slate-600">{rows.length} room(s) returned by the API.</p>}
+      {kind === 'programmes' && gradingProgramme && typeof gradingProgramme.id === 'number' && <div className="space-y-3"><div className="flex justify-end"><button className="rounded-lg border px-3 py-2 text-sm" onClick={() => setGradingProgramme(null)}>Close assignments</button></div><ProgrammeGradingAssignmentsPanel programId={gradingProgramme.id} programmeName={String(gradingProgramme.name ?? gradingProgramme.code ?? gradingProgramme.id)} /></div>}
+      {editing && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"><form onSubmit={save} className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6"><h3 className="text-lg font-semibold">{editing.id ? 'Edit' : 'Create'} {titles[kind].toLowerCase()}</h3><div className="mt-4 grid gap-3 sm:grid-cols-2">{activeFields.map((field) => <label className="text-sm" key={field.name}><span className="mb-1 block font-medium">{field.label}{field.required ? ' *' : ''}</span>{field.type === 'select' ? <select className="h-10 w-full rounded-xl border px-3" {...form.register(field.name, { required: field.required ? `${field.label} is required` : false })}><option value="">Select…</option>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select> : field.type === 'checkbox' ? <input className="size-4" type="checkbox" {...form.register(field.name)} /> : <input className="h-10 w-full rounded-xl border px-3" type={field.type ?? 'text'} {...form.register(field.name, { required: field.required ? `${field.label} is required` : false, setValueAs: field.type === 'number' ? (value: string) => value === '' ? null : Number(value) : undefined })} />}{form.formState.errors[field.name] && <span className="text-xs text-rose-700">{String(form.formState.errors[field.name]?.message ?? 'Invalid value')}</span>}</label>)}</div>{message && <p role="alert" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">{message}</p>}<div className="mt-5 flex justify-end gap-2"><button type="button" className="rounded-xl border px-4 py-2" onClick={() => setEditing(null)}>Cancel</button><button className="rounded-xl bg-slate-900 px-4 py-2 text-white" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save'}</button></div></form></div>}
+      {kind === 'calendarWindows' && <CalendarWindowsPanel />}
+    </div>
+  );
+}
+
+function SectionsResourcePage() {
+  const client = useQueryClient();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [message, setMessage] = useState('');
+  const query = useAcademicStructureResources('sections', page, search);
+  const rows = query.data?.rows ?? [];
+  const action = useMutation({
+    mutationFn: async ({ id, status }: { id: number | string; status: 'OPEN' | 'CLOSED' | 'CANCELLED' }) => status === 'OPEN'
+      ? apiDataClient.patch(`v1/admin/course-offering-sections/${id}`, { status })
+      : apiDataClient.post(`v1/admin/course-offering-sections/${id}/${status.toLowerCase()}`),
+    onSuccess: () => { setMessage('Section status updated.'); void client.invalidateQueries({ queryKey: ['academic-structure', 'sections'] }); },
+    onError: (error) => {
+      setMessage(error instanceof ApiError && error.status === 409
+        ? 'changed by someone else, reload'
+        : getApiErrorMessage(error, 'The backend refused this status change.'));
+      if (error instanceof ApiError && error.status === 409) void query.refetch();
+    },
+  });
+  if (query.isLoading) return <div role="status" className="rounded-2xl border bg-white p-8 text-sm">Loading sections…</div>;
+  if (query.isError) return <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">Unable to load sections. <button className="font-semibold underline" onClick={() => void query.refetch()}>Retry</button></div>;
+  return <div className="space-y-4"><header className="flex flex-wrap items-end gap-3"><div className="flex-1"><h2 className="text-xl font-semibold">Sections</h2><p className="text-sm text-slate-600">Capacity, enrollment, room, instructor, and backend-controlled status.</p></div><input className="h-10 rounded-xl border px-3 text-sm" placeholder="Search sections" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} /></header>{message && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm">{message}</p>}{rows.length === 0 ? <div className="rounded-2xl border bg-white p-8 text-sm text-slate-600">No sections found. Create one from a course offering.</div> : <div className="overflow-x-auto rounded-2xl border bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50"><tr>{['Section', 'Course', 'Capacity', 'Enrolled', 'Instructor', 'Room', 'Status', 'Actions'].map((heading) => <th className="px-4 py-3" key={heading}>{heading}</th>)}</tr></thead><tbody>{rows.map((row, index) => { const id = row.id; const status = String(row.status ?? ''); return <tr className="border-t" key={String(id ?? index)}><td className="px-4 py-3">{String(row.sectionCode ?? row.sectionName ?? '—')}</td><td className="px-4 py-3">{String(row.courseCode ?? row.courseTitle ?? '—')}</td><td className="px-4 py-3">{String(row.capacity ?? '—')}</td><td className="px-4 py-3">{String(row.enrolledCount ?? '0')}</td><td className="px-4 py-3">{typeof row.instructor === 'object' && row.instructor ? String((row.instructor as StructureRecord).fullName ?? '—') : '—'}</td><td className="px-4 py-3">{typeof row.room === 'object' && row.room ? String((row.room as StructureRecord).code ?? '—') : '—'}</td><td className="px-4 py-3">{status}</td><td className="px-4 py-3">{status === 'OPEN' && <button className="mr-2 text-amber-700" onClick={() => id != null && action.mutate({ id, status: 'CLOSED' })}>Close</button>}{status !== 'CANCELLED' && <button className="text-rose-700" onClick={() => id != null && window.confirm('Cancel this section?') && action.mutate({ id, status: 'CANCELLED' })}>Cancel</button>}</td></tr>; })}</tbody></table></div>}<div className="flex justify-between text-sm"><button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button><span>Page {page}</span><button disabled={rows.length < 25} onClick={() => setPage((value) => value + 1)}>Next</button></div></div>;
+}
+
+function CalendarWindowsPanel() {
+  const [semesterId, setSemesterId] = useState('');
+  const query = useCurrentAcademicWindows(semesterId);
+  const entries = Object.entries(query.data ?? {});
+  return <section className="rounded-2xl border bg-white p-5"><h3 className="font-semibold">Windows open now</h3><div className="mt-3 flex gap-2"><input className="h-10 rounded-xl border px-3" type="number" min="1" placeholder="Semester ID" value={semesterId} onChange={(event) => setSemesterId(event.target.value)} /><span className="self-center text-sm text-slate-600">{query.isLoading ? 'Loading…' : query.isError ? 'Unable to load windows' : `${entries.filter(([, window]) => window.open).length} open window(s)`}</span></div>{query.isError && <p role="alert" className="mt-3 text-sm text-rose-700"><button className="underline" onClick={() => void query.refetch()}>Retry</button></p>}{entries.length === 0 && !query.isLoading && !query.isError && <p className="mt-3 text-sm text-slate-600">No academic windows are open now.</p>}{entries.length > 0 && <ul className="mt-3 grid gap-2 sm:grid-cols-2">{entries.map(([name, window]) => <li className="rounded-xl border p-3 text-sm" key={name}><span className="font-medium">{name}</span><span className="ml-2 text-slate-600">{window.open ? 'Open' : 'Closed'}</span><p className="mt-1 text-xs text-slate-500">{window.startsAt ?? 'No start'} – {window.endsAt ?? 'No end'}</p></li>)}</ul>}</section>;
+}
