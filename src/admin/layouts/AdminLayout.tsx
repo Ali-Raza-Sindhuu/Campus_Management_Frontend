@@ -8,7 +8,7 @@ import { getApiErrorMessage } from '@/services/apiErrors';
 import { getCurrentAdmin, logout } from '@/services/authService';
 import { AdminRouteGuard } from '@/admin/access/AdminRouteGuard';
 import { ADMIN_ROLES, filterAdminNav, getActiveAdminRole, setActiveAdminRole, setServerUserPermissions, type AdminRole } from '@/admin/access/adminAccess';
-import { getMyGroupPermissions, isAccessControlApiEnabled } from '@/admin/access/adminAccessApi';
+import { getMyGroupPermissions } from '@/admin/access/adminAccessApi';
 import { apiDataClient } from '@/services/apiClient';
 import { endpoints } from '@/services/endpoints';
 
@@ -50,7 +50,7 @@ export function AdminLayout() {
   const navGroups = useMemo(() => filterAdminNav(sidebarCatalog, activeRole), [activeRole, permissionRevision]);
 
   useEffect(() => {
-    if (!isAccessControlApiEnabled() || !currentUser.data?.user.role) return;
+    if (!currentUser.data?.user.role) return;
     const role = ADMIN_ROLES.find((item) => item.id === currentUser.data?.user.role)?.id;
     if (!role) return;
     setActiveAdminRole(role);

@@ -1,6 +1,5 @@
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL
-  || import.meta.env.VITE_SIS_API_BASE_URL
   || 'http://localhost:8000/api'
 ).replace(/\/+$/, '');
 
@@ -8,6 +7,10 @@ export interface ApiRequestConfig {
   params?: unknown;
   headers?: HeadersInit;
   onUploadProgress?: (progressEvent: { loaded: number; total?: number }) => void;
+}
+
+export class ApiError extends Error {
+  constructor(public readonly status: number, message: string, public readonly errors: unknown[] = [], public readonly apiMessage: string = message) { super(message); this.name = 'ApiError'; }
 }
 
 function requestUrl(path: string, params?: unknown): string {
@@ -49,7 +52,9 @@ function parseResponse<T>(status: number, responseText: string): { data: T } {
       : typeof response?.error === 'string'
         ? response.error
         : `API request failed (HTTP ${status}).`;
-    throw new Error(message);
+    const errors = response && Array.isArray((response as { errors?: unknown }).errors) ? (response as { errors: unknown[] }).errors : [];
+    const normalized = status === 409 ? 'This record was changed by someone else. Reload and try again.' : message;
+    throw new ApiError(status, normalized, errors, message);
   }
 
   return { data: payload as T };

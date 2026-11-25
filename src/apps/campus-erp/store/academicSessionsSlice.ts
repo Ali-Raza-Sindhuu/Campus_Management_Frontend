@@ -18,27 +18,9 @@ type AcademicSessionsState = { list: AcademicSession[]; activeSessionId: string 
 
 export const academicSessionId = (season: AcademicSeason, year: number) => `${season}-${year}`;
 
-const makeSession = (season: AcademicSeason, year: number, dates: Partial<AcademicSession> = {}): AcademicSession => ({
-  id: academicSessionId(season, year),
-  season,
-  year,
-  academicYear: `${year}-${year + 1}`,
-  startDate: "",
-  endDate: "",
-  registrationStart: "",
-  registrationEnd: "",
-  status: "Planned",
-  ...dates,
-});
-
 const initialState: AcademicSessionsState = {
-  activeSessionId: "Fall-2026",
-  list: [
-    makeSession("Fall", 2026, { startDate: "2026-09-07", endDate: "2027-01-15", registrationStart: "2026-07-01", registrationEnd: "2026-08-31", status: "Active" }),
-    makeSession("Spring", 2027, { startDate: "2027-02-08", endDate: "2027-06-18", registrationStart: "2026-12-01", registrationEnd: "2027-01-31", status: "Planned" }),
-    makeSession("Spring", 2026, { startDate: "2026-02-09", endDate: "2026-06-19", registrationStart: "2025-12-01", registrationEnd: "2026-01-31", status: "Completed" }),
-    makeSession("Fall", 2025, { startDate: "2025-09-08", endDate: "2026-01-16", registrationStart: "2025-07-01", registrationEnd: "2025-08-31", status: "Completed" }),
-  ],
+  activeSessionId: "",
+  list: [],
 };
 
 const slice = createSlice({

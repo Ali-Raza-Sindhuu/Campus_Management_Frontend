@@ -1,6 +1,4 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { FACULTIES } from "./erpSlice";
-import { temporaryHrmsIdentityFor } from "@/shared/temporaryHrmsIdentities";
 
 export type Faculty = {
   id: string;
@@ -47,57 +45,13 @@ export const ROOM_CATEGORIES = ["Seminar Hall", "Classes", "Lab"] as const;
 export const categoryOf = (type: string): string =>
   type === "Seminar Hall" ? "Seminar Hall" : type === "Computer Lab" || type === "Science Lab" ? "Lab" : "Classes";
 
-// Seed records get descending createdAt (0, -1, -2 ...) so they keep their natural order below anything created later.
-let seedFac = 0, seedDept = 0;
-const Fac = (id: string, code: string, name: string, shortName: string, deanId: string, description: string, establishedDate: string, status: Faculty["status"] = "Active"): Faculty =>
-  ({ id, code, name, shortName, deanId, description, establishedDate, status, createdAt: -seedFac++ });
-const D = (code: string, name: string, facultyId: string, hodId: string, hod = ""): Dept =>
-  ({ code, name, shortName: code, facultyId, hodId, hod, description: "", establishedDate: "", status: "Active", createdAt: -seedDept++ });
-const R = (no: string, block: string, type: string, capacity: number, equipment: string): Room => ({ no, block, type, capacity, equipment });
-const J = "J Block (Main Academic)", IT = "IT Block", AB = "A Block (Arts & Management)", SB = "Science Block";
-
 export const initialOrgState = {
-  faculties: [
-    Fac("FIT", "FIT", FACULTIES[0], "FIT", temporaryHrmsIdentityFor("DEAN").employeeId, "Computing, software and information technology programs.", "2005-09-01"),
-    Fac("FMS", "FMS", FACULTIES[1], "FMS", "F5", "Business, accounting and management programs.", "2006-09-01"),
-    Fac("FSSH", "FSSH", "Faculty of Social Sciences & Humanities", "FSSH", "", "Social sciences, languages and humanities programs.", "2010-09-01"),
-  ] as Faculty[],
-  depts: [
-    D("CS", "Department of Computer Science", "FIT", temporaryHrmsIdentityFor("DEPARTMENT_HEAD").employeeId), D("SE", "Department of Software Engineering", "FIT", "F2"),
-    D("AI", "Department of Artificial Intelligence", "FIT", ""), D("IT", "Department of Information Technology", "FIT", "E104"),
-    D("BA", "Department of Business Administration", "FMS", "F5"), D("AF", "Department of Accounting & Finance", "FMS", "E105"),
-    D("ENG", "Department of English", "FSSH", "E106"), D("MTH", "Department of Mathematics", "FSSH", "E107"),
-    D("PSY", "Department of Psychology", "FSSH", "E108"),
-  ] as Dept[],
-  buildings: [
-    { id: "BLD-MAIN", code: "MAIN", name: "Main Academic Building", address: "Main Campus", status: "Active", createdAt: -4 },
-    { id: "BLD-IT", code: "IT", name: "Information Technology Building", address: "Main Campus", status: "Active", createdAt: -3 },
-    { id: "BLD-ARTS", code: "ARTS", name: "Arts & Management Building", address: "Main Campus", status: "Active", createdAt: -2 },
-    { id: "BLD-SCI", code: "SCI", name: "Science Building", address: "Main Campus", status: "Active", createdAt: -1 },
-  ] as CampusBuilding[],
-  blocks: [
-    { id: "BLK-J", buildingId: "BLD-MAIN", code: "J", name: "J Block (Main Academic)", floors: 3, status: "Active", createdAt: -4 },
-    { id: "BLK-IT", buildingId: "BLD-IT", code: "IT", name: "IT Block", floors: 3, status: "Active", createdAt: -3 },
-    { id: "BLK-A", buildingId: "BLD-ARTS", code: "A", name: "A Block (Arts & Management)", floors: 2, status: "Active", createdAt: -2 },
-    { id: "BLK-SCI", buildingId: "BLD-SCI", code: "SCI", name: "Science Block", floors: 2, status: "Active", createdAt: -1 },
-  ] as CampusBlock[],
-  services: [
-    { id: "SVC-SEC", name: "Campus Security", category: "Safety", location: "Main Gate", contact: "Security Office", status: "Available", description: "Campus access control and security assistance.", createdAt: -5 },
-    { id: "SVC-TRANS", name: "Transport Office", category: "Transport", location: "Transport Yard", contact: "Transport Office", status: "Available", description: "Student and staff transport coordination.", createdAt: -4 },
-    { id: "SVC-HEALTH", name: "Health Centre", category: "Health", location: "Student Services Building", contact: "Health Centre Desk", status: "Available", description: "First aid and basic health support.", createdAt: -3 },
-    { id: "SVC-CAF", name: "Cafeteria", category: "Dining", location: "Student Centre", contact: "Cafeteria Manager", status: "Available", description: "Campus food and refreshments.", createdAt: -2 },
-    { id: "SVC-IT", name: "IT Helpdesk", category: "IT Support", location: "IT Building", contact: "IT Support Desk", status: "Available", description: "Campus systems and connectivity support.", createdAt: -1 },
-  ] as CampusService[],
-  rooms: [
-    R("J-301", J, "Seminar Hall", 150, "Projector + PA System"),
-    ...[120, 100, 80, 80, 60, 60].map((c, i) => R(`J-10${i + 1}`, J, "Lecture Hall", c, "Projector")),
-    ...[50, 50, 40, 40].map((c, i) => R(`J-20${i + 1}`, J, "Smart Classroom", c, "Smart Board + Projector")),
-    R("IT-201", IT, "Computer Lab", 40, "40 PCs + Projector"), R("IT-202", IT, "Computer Lab", 40, "40 PCs + Projector"),
-    R("IT-203", IT, "Computer Lab", 30, "30 PCs + Network Kit"), R("IT-204", IT, "Smart Classroom", 45, "Smart Board + Projector"),
-    R("IT-301", IT, "Computer Lab", 40, "40 PCs + Projector"), R("IT-302", IT, "Computer Lab", 35, "30 PCs + Network Kit"),
-    ...[90, 70, 60, 50].map((c, i) => R(`A-10${i + 1}`, AB, "Lecture Hall", c, "Projector")),
-    R("SCI-101", SB, "Science Lab", 30, "Lab Equipment"), R("SCI-102", SB, "Science Lab", 30, "Lab Equipment"), R("SCI-103", SB, "Science Lab", 30, "Lab Equipment"),
-  ] as Room[],
+  faculties: [] as Faculty[],
+  depts: [] as Dept[],
+  buildings: [] as CampusBuilding[],
+  blocks: [] as CampusBlock[],
+  services: [] as CampusService[],
+  rooms: [] as Room[],
 };
 
 const up = <T,>(list: T[], x: T, same: (a: T) => boolean) => { const i = list.findIndex(same); i >= 0 ? (list[i] = x) : list.push(x); };

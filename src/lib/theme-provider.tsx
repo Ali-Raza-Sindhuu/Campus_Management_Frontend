@@ -6,8 +6,8 @@
  *  - the admin-only `darkMode` state + 'northbridge-admin-theme' key
  *    that lived inside AdminPortalShell.tsx
  *
- * It supports 'light' | 'dark' | 'system', persists the choice, restores
- * it on reload, follows the OS preference live when 'system' is picked,
+ * It supports 'light' | 'dark' | 'system' for the current page session,
+ * follows the OS preference live when 'system' is picked,
  * and applies a single `.dark` class + `data-theme` attribute on
  * <html> so every scope in index.css (admin, public site, student/
  * teacher portals, campus-erp) re-themes together.
@@ -29,8 +29,6 @@ import {
 export type ThemePreference = 'light' | 'dark' | 'system';
 type ResolvedTheme = 'light' | 'dark';
 
-const STORAGE_KEY = 'northbridge-theme';
-
 interface ThemeContextValue {
   /** What the user picked: 'light' | 'dark' | 'system'. */
   preference: ThemePreference;
@@ -40,17 +38,6 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-
-function readStoredPreference(): ThemePreference {
-  if (typeof window === 'undefined') return 'system';
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
-  } catch {
-    // storage may be unavailable (private browsing, etc.)
-  }
-  return 'system';
-}
 
 function getSystemTheme(): ResolvedTheme {
   if (typeof window === 'undefined' || !window.matchMedia) return 'light';
@@ -64,7 +51,7 @@ function applyThemeToDocument(resolved: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>(() => readStoredPreference());
+  const [preference, setPreferenceState] = useState<ThemePreference>('system');
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => getSystemTheme());
 
   const resolvedTheme: ResolvedTheme = preference === 'system' ? systemTheme : preference;
@@ -83,27 +70,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => media.removeEventListener('change', handleChange);
   }, []);
 
-  // Keep multiple tabs/windows in sync.
-  useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEY) return;
-      const next = event.newValue;
-      if (next === 'light' || next === 'dark' || next === 'system') {
-        setPreferenceState(next);
-      }
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
-
-  const setPreference = useCallback((next: ThemePreference) => {
-    setPreferenceState(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // ignore storage failures
-    }
-  }, []);
+  const setPreference = useCallback((next: ThemePreference) => setPreferenceState(next), []);
 
   const value = useMemo<ThemeContextValue>(
     () => ({ preference, resolvedTheme, setPreference }),

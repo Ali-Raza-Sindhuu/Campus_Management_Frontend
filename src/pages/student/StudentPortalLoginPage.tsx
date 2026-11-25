@@ -9,21 +9,18 @@ import {
   GraduationCap,
   LockKeyhole,
   Mail,
-  Sparkles,
 } from 'lucide-react';
 import { loginStudent } from '@/services/authService';
 import { getApiErrorMessage } from '@/services/apiErrors';
-import { isAdmissionDemoMode } from '@/lib/dataMode';
 import { paths } from '@/routes/paths';
 import studentLoginBg from '@/assets/student-login.jfif';
 
 export function StudentPortalLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState(isAdmissionDemoMode ? 'student@example.com' : '');
-  const [password, setPassword] = useState(isAdmissionDemoMode ? 'student0129' : '');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [stayLoggedIn, setStayLoggedIn] = useState(true);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -40,12 +37,6 @@ export function StudentPortalLoginPage() {
     } finally {
       setLoading(false);
     }
-  }
-
-  function handleDemoAutofill() {
-    setEmail('student@example.com');
-    setPassword('student0129');
-    setError('');
   }
 
   return (
@@ -94,41 +85,6 @@ export function StudentPortalLoginPage() {
             <p className="mt-2 text-xs text-slate-400 max-w-xs mx-auto">
               Sign in with your university-issued credentials to access timetables, course resources, and grades.
             </p>
-          </div>
-
-          {/* Quick Demo Autofill Helper */}
-          <div className="relative mt-6">
-            {isAdmissionDemoMode ? (
-              <div className="flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
-                <div className="min-w-0 pr-2">
-                  <span className="inline-block rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300 mb-0.5">
-                    Demo Student
-                  </span>
-                  <p className="truncate font-mono text-[11px] text-slate-200">
-                    student@example.com · student0129
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleDemoAutofill}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-700/70 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-600"
-                >
-                  <Sparkles className="size-3 text-amber-300" />
-                  <span>Autofill</span>
-                </button>
-              </div>
-            ) : (
-              import.meta.env.DEV && (
-                <div className="rounded-xl border border-slate-700/60 bg-slate-800/50 p-3 text-xs text-slate-300">
-                  <span className="inline-block rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                    Live Backend Mode
-                  </span>
-                  <p className="mt-1 text-[11px] text-slate-400">
-                    Use your university-issued student credentials.
-                  </p>
-                </div>
-              )
-            )}
           </div>
 
           {/* Error Message */}
@@ -188,18 +144,7 @@ export function StudentPortalLoginPage() {
               </div>
             </div>
 
-            {/* Remember & Forgot Password */}
-            <div className="flex items-center justify-between text-xs pt-0.5">
-              <label htmlFor="portal-stay-logged-in" className="flex cursor-pointer items-center gap-2 text-slate-300">
-                <input
-                  id="portal-stay-logged-in"
-                  type="checkbox"
-                  checked={stayLoggedIn}
-                  onChange={(event) => setStayLoggedIn(event.target.checked)}
-                  className="size-3.5 rounded border-slate-700 bg-slate-950 text-primary accent-primary"
-                />
-                <span>Remember me</span>
-              </label>
+            <div className="flex justify-end text-xs pt-0.5">
               <Link to={paths.contact} className="text-xs font-semibold text-rose-300 hover:text-rose-200 hover:underline">
                 Forgot password?
               </Link>

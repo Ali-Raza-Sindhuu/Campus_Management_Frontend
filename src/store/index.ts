@@ -1,11 +1,2 @@
-import { configureStore } from '@reduxjs/toolkit';
-import uiReducer from './slices/uiSlice';
-
-export const store = configureStore({
-  reducer: {
-    ui: uiReducer,
-  },
-});
-
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export { store, hydrateModuleWorkspace, emptyModuleWorkspaceState, emptyAcademicWorkspaceState, emptySisWorkspaceState, useAppDispatch, useAppSelector, useReadOnly, useFinanceReadOnly } from '@/apps/campus-erp/store';
+export type { RootState, AppDispatch } from '@/apps/campus-erp/store';

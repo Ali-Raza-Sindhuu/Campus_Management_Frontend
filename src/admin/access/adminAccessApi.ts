@@ -62,10 +62,6 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
   return payload.data;
 }
 
-export function isAccessControlApiEnabled(): boolean {
-  return import.meta.env.VITE_ACCESS_CONTROL_API_ENABLED === 'true';
-}
-
 export async function adminApiLogin(email: string, password: string): Promise<{ id: number; name: string; email: string | null; phone: string | null; role?: string }> {
   const response = await fetch(`${API_BASE}/v1/admin/login`, {
     method: 'POST',
@@ -94,11 +90,14 @@ export async function getAccessRoles(): Promise<Array<{ name: AdminRole; userCou
   return request('/roles');
 }
 
-export async function getAccessUsers(query = ''): Promise<AccessControlUser[]> {
-  const params = new URLSearchParams({ page: '1', pageSize: '100' });
+export async function getAccessUsers(query = '', page = 1, pageSize = 25): Promise<{ items: AccessControlUser[]; total: number }> {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (query.trim()) params.set('search', query.trim());
   const result = await request<{ items: Array<Omit<AccessControlUser, 'id'> & { id: number }>; total: number }>(`/users?${params}`);
-  return result.items.map((user) => ({ ...user, id: String(user.id), createdAt: String(user.createdAt) }));
+  return {
+    items: result.items.map((user) => ({ ...user, id: String(user.id), createdAt: String(user.createdAt) })),
+    total: result.total,
+  };
 }
 
 export async function createAccessUser(input: { name: string; email: string; password: string; role: AdminRole; groupIds?: number[] }): Promise<AccessControlUser> {
@@ -150,10 +149,9 @@ export async function saveAccessRolePermissions(role: AdminRole, permissions: Re
   return request(`/roles/${encodeURIComponent(role)}/permissions`, 'PUT', permissions);
 }
 
-export async function getAccessAuditLog(query = ''): Promise<AccessAuditRecord[]> {
-  const params = new URLSearchParams({ page: '1', pageSize: '100' });
+export async function getAccessAuditLog(query = '', page = 1, pageSize = 25): Promise<{ items: AccessAuditRecord[]; total: number }> {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (query.trim()) params.set('search', query.trim());
-  const result = await request<{ items: AccessAuditRecord[] }>(`/audit-log?${params}`);
-  return result.items;
+  return request<{ items: AccessAuditRecord[]; total: number }>(`/audit-log?${params}`);
 }
 

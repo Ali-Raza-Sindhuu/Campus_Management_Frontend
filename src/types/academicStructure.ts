@@ -169,6 +169,7 @@ export interface AcademicSemester {
 }
 export interface AcademicCourse {
   id: number;
+  version: number;
   categoryId: number | null;
   departmentId: number | null;
   code: string;

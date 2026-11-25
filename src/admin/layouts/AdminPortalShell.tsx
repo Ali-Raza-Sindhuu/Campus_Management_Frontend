@@ -173,20 +173,9 @@ function getDockIcon(item: NavItem) {
   return item.icon ?? LayoutGrid;
 }
 
-const SIDEBAR_COLLAPSED_KEY = 'northbridge-admin-sidebar-collapsed';
-
-function readSidebarCollapsed(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
 export function AdminPortalShell({ navGroups, user, userError, pendingApplications, notificationContent, activeRole, canChangeRole, onRoleChange, onLogout, children }: AdminPortalShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => readSidebarCollapsed());
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
   const [hoveredDockId, setHoveredDockId] = useState<string | null>(null);
   const [hoveredDockTop, setHoveredDockTop] = useState(12);
@@ -202,49 +191,17 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(sidebarCollapsed));
-    } catch {
-      // ignore
-    }
-  }, [sidebarCollapsed]);
-
-  useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 1024);
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-  const [institutionName, setInstitutionName] = useState(() => {
-    try {
-      const stored = JSON.parse(window.localStorage.getItem('northbridge-campus-erp-standalone-v1') || 'null');
-      return stored?.institution?.name || 'NorthBridge University';
-    } catch {
-      return 'NorthBridge University';
-    }
-  });
+  const institutionName = 'Campus Management';
   const navigate = useNavigate();
   const location = useLocation();
   const isHomePage = location.pathname === '/admin' || location.pathname === paths.admin.dashboard;
   const hideSecondarySidebar = isHomePage || location.pathname === '/admin/profile' || location.pathname === '/admin/settings';
-
-  useEffect(() => {
-    const refreshInstitutionName = () => {
-      try {
-        const stored = JSON.parse(window.localStorage.getItem('northbridge-campus-erp-standalone-v1') || 'null');
-        setInstitutionName(stored?.institution?.name || 'NorthBridge University');
-      } catch {
-        setInstitutionName('NorthBridge University');
-      }
-    };
-    window.addEventListener('northbridge-institution-profile-updated', refreshInstitutionName);
-    window.addEventListener('storage', refreshInstitutionName);
-    return () => {
-      window.removeEventListener('northbridge-institution-profile-updated', refreshInstitutionName);
-      window.removeEventListener('storage', refreshInstitutionName);
-    };
-  }, []);
 
   const rootItems = useMemo(() => navGroups.flatMap((section) => section.items), [navGroups]);
   const activeRoot = rootItems.find((item) => item.kind === 'link'
@@ -260,10 +217,6 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const displayName = user?.name ?? 'System Administrator';
   const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   const dock = rootItems;
-
-  useEffect(() => {
-    try { window.localStorage.setItem('northbridge-admin-theme', isDark ? 'dark' : 'light'); } catch { /* storage may be unavailable */ }
-  }, [isDark]);
 
   useEffect(() => {
     if (searchOpen) window.requestAnimationFrame(() => commandInputRef.current?.focus());

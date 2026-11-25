@@ -4,10 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Activity, ArrowRight, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, User, Workflow } from 'lucide-react';
 import { loginAdmin } from '@/services/authService';
 import { getApiErrorMessage } from '@/services/apiErrors';
-import { isDemoMode } from '@/lib/dataMode';
 import { paths } from '@/routes/paths';
 import { university } from '@/data/university';
-import { isAccessControlApiEnabled } from '@/admin/access/adminAccessApi';
 import adminLoginImage from '@/assets/admin-login.jfif';
 
 const features = [
@@ -33,12 +31,8 @@ const features = [
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState(
-    isDemoMode && !isAccessControlApiEnabled() ? 'admin@northbridge-university.edu' : ''
-  );
-  const [password, setPassword] = useState(
-    isDemoMode && !isAccessControlApiEnabled() ? 'AdminDemo2026!' : ''
-  );
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [stayLoggedIn, setStayLoggedIn] = useState(true);
   const [error, setError] = useState('');
