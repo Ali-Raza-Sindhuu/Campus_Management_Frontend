@@ -53,7 +53,8 @@ function parseResponse<T>(status: number, responseText: string): { data: T } {
         ? response.error
         : `API request failed (HTTP ${status}).`;
     const errors = response && Array.isArray((response as { errors?: unknown }).errors) ? (response as { errors: unknown[] }).errors : [];
-    const normalized = status === 409 ? 'This record was changed by someone else. Reload and try again.' : message;
+    const isConcurrencyConflict = status === 409 && (/(changed|version|stale|concurrency)/i.test(message) || !message);
+    const normalized = isConcurrencyConflict ? 'This record was changed by someone else. Reload and try again.' : message;
     throw new ApiError(status, normalized, errors, message);
   }
 

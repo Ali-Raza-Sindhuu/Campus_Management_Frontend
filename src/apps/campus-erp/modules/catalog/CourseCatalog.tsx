@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, BookOpen } from "lucide-react";
+import { CourseReadingListModal } from "./CourseReadingListModal";
 import { Badge } from "@/apps/campus-erp/components/ui/badge";
 import { Button } from "@/apps/campus-erp/components/ui/button";
 import { Input } from "@/apps/campus-erp/components/ui/input";
@@ -172,6 +173,7 @@ export default function CourseCatalog() {
   const [editingCourse, setEditingCourse] = useState<AcademicCourseDetail | null>(null);
   const [categoryForm, setCategoryForm] = useState<CategoryForm | null>(null);
   const [editingCategory, setEditingCategory] = useState<AcademicCourseCategory | null>(null);
+  const [readingListCourse, setReadingListCourse] = useState<AcademicCourseDetail | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -458,6 +460,7 @@ export default function CourseCatalog() {
                     <TableCell>{(course.corequisites ?? []).map((item) => item.corequisiteCourse?.code ?? item.corequisiteCourseId).join(", ") || "—"}</TableCell>
                     <TableCell>{(course.equivalencies ?? []).map((item) => item.equivalentCourse?.code ?? item.equivalentCourseId).join(", ") || "—"}</TableCell>
                     <TableCell className="text-right">
+                      <Button size="icon" variant="ghost" title={`Reading list for ${course.code}`} onClick={() => setReadingListCourse(course)}><BookOpen className="size-4 text-blue-600" /></Button>
                       <Button size="icon" variant="ghost" aria-label={`Edit ${course.code}`} disabled={!canEdit} onClick={() => { setEditingCourse(course); setCourseForm(toCourseForm(course)); }}><Pencil className="size-4" /></Button>
                       <Button size="icon" variant="ghost" aria-label={`${course.status === "ACTIVE" ? "Deactivate" : "Activate"} ${course.code}`} disabled={!canEdit} onClick={() => void toggleCourseStatus(course)}><Trash2 className="size-4" /></Button>
                     </TableCell>
@@ -475,6 +478,16 @@ export default function CourseCatalog() {
           </div>
         </div>}
       </section>
+
+      {readingListCourse && (
+        <CourseReadingListModal
+          courseId={readingListCourse.id}
+          courseCode={readingListCourse.code}
+          courseName={readingListCourse.name}
+          onClose={() => setReadingListCourse(null)}
+          canManage={canEdit}
+        />
+      )}
     </div>
   );
 }

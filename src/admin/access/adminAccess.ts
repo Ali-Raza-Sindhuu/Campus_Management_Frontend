@@ -118,6 +118,11 @@ const extraPages: AdminPageDescriptor[] = [
   { id: 'campus-curriculum-calendar', label: 'Curriculum & Academic Calendar', path: '/admin/campus-erp/setup-acad', module: 'Academic Management', section: 'ACADEMICS' },
   { id: 'campus-grading-policies', label: 'Grading & Academic Policies', path: '/admin/campus-erp/setup-grading', module: 'Academic Management', section: 'ACADEMICS' },
   { id: 'campus-timetable-scheduling', label: 'Timetable & Scheduling', path: '/admin/campus-erp/setup-timetable', module: 'Academic Management', section: 'ACADEMICS' },
+  { id: 'library-categories', label: 'Library Categories', path: '/admin/library/categories', module: 'Library', section: 'LIBRARY MANAGEMENT' },
+  { id: 'library-reservations', label: 'Library Reservations', path: '/admin/library/reservations', module: 'Library', section: 'LIBRARY MANAGEMENT' },
+  { id: 'library-settings', label: 'Library Settings', path: '/admin/library/settings', module: 'Library', section: 'LIBRARY MANAGEMENT' },
+  { id: 'library-reports', label: 'Library Reports', path: '/admin/library/reports', module: 'Library', section: 'LIBRARY MANAGEMENT' },
+  { id: 'library-jobs', label: 'Library Jobs', path: '/admin/library/jobs', module: 'Library', section: 'LIBRARY MANAGEMENT' },
 ];
 
 const basePages = sidebarCatalog.flatMap((section) =>

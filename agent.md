@@ -39,7 +39,7 @@ No demo mode, mock rows, static domain records, localStorage domain stores, temp
 | Teacher portal academics | Not connected |
 | Student portal academics | Not connected |
 | Finance | Not connected; planned Day 4 |
-| Library | Not connected; planned Day 3 |
+| Library | Connected (Admin workspace, Course reading lists, Student/Staff self-service, Public catalogue) |
 | Hostel and transport | Not connected; planned Day 4 |
 | Student and teacher LMS portals | Not connected; planned Days 2 and 5 |
 | Reports | Not connected; planned Day 6 |
@@ -60,7 +60,6 @@ The active institution, faculty, department, degree type, degree, programme, aca
 |---|---:|
 | Finance | Day 4 |
 | Reports | Day 6 |
-| Library | Day 3 |
 | Hostel | Day 4 |
 | Transport | Day 4 |
 | Student LMS portal | Days 2 and 5 |
@@ -125,4 +124,42 @@ These routes remain available and show a clean unavailable state without records
    - **Not run:** requires authenticated academic data and an available backend.
 9. Run `npm run build`.
    - **Result:** passed with zero TypeScript/build errors. Vite reports the existing large-chunk advisory.
+
+## Day 3 library frontend status
+
+Admin Library screens under `/admin/library` replace the placeholder under `src/admin/operations` with TanStack Query integration across Dashboard (counts from reports endpoints), Catalogue & Copies (with Zod validation, optimistic concurrency `version`, and copy barcode/shelf management), Categories, Members & Clearance, Circulation Desk (barcode-first issue/return/renew with Enter submit), Reservations & Active Holds, Fines, Policy Settings per member type (with `version`), Reports with CSV export built from API responses, and the Admin Jobs panel (`accrue-fines` and `expire-holds` with confirmation dialog). Course Catalogue rows include a Reading List modal (`GET/POST/DELETE /api/v1/admin/courses/:courseId/library/reading-list`). Student (`/student/library`) and Teacher/Staff (`/teacher/library`) portals provide self-service catalogue search, loan renewal, reservations, fines, and clear display of API refusal messages (including 409 eligibility refusals). Public Library Catalogue (`/library`) queries `/api/v1/public/library/titles` with search, server pagination (`items.length < pageSize`), availability count, and an empty state.
+
+Missing backend endpoints noted:
+- `GET /api/v1/admin/library/reservations`: Admin reservations view shows reserved copies (`GET /api/v1/admin/library/copies?status=RESERVED`) with a notice that a global admin reservation queue endpoint is not provided by the backend.
+- `GET /api/v1/admin/library/fines`: Admin fines view uses `GET /api/v1/admin/library/reports/fines-summary`, `GET /api/v1/admin/library/reports/overdue`, and per-member loan history (`GET /api/v1/admin/library/reports/members/:memberId/history`).
+
+## Day 3 verification checklist
+
+1. **Create category, title, two copies, and test double-issue refusal**
+   - Sign in as an admin/librarian, open `/admin/library/categories` and create a category.
+   - Open `/admin/library/catalogue`, create a title assigned to that category, open Copies, and add two copies with distinct barcodes.
+   - Open `/admin/library/circulation`, enter a staff member ID and the first barcode, and press Enter to issue.
+   - Attempt to issue the same barcode a second time; confirm the API refusal message is displayed clearly.
+   - **Not run:** requires a running backend database and authenticated librarian/admin session.
+2. **Return loan and overdue fine**
+   - On `/admin/library/circulation`, switch to Return Copy, enter the loan ID, and press Enter.
+   - Confirm a fine appears only if the loan is overdue.
+   - **Not run:** requires a running backend database and active loan data.
+3. **Self-service reservation and hold promotion**
+   - From `/student/library` or `/teacher/library`, search for a title with 0 available copies and click Reserve Title (if student eligibility is not yet wired, confirm the 409 refusal message is shown clearly; for an active staff member, confirm the reservation is queued).
+   - Return the checked-out copy at the admin Circulation Desk, then check Reservations & Active Holds / self-service Reservations to see the promoted `HOLD`.
+   - **Not run:** requires a running backend database and authenticated student/staff/admin sessions.
+4. **Optimistic concurrency conflict on title edit**
+   - Open `/admin/library/catalogue` in two browser tabs and open the edit modal for the same title (same `version`).
+   - Save changes in Tab 1, then attempt to save changes in Tab 2.
+   - Confirm Tab 2 shows `This record was changed by someone else. Reload and try again.` and refetches the latest titles.
+   - **Not run:** requires a running backend and two browser tabs.
+5. **Public catalogue empty state**
+   - Open `/library` against an empty database.
+   - Confirm the page renders the empty state (`No Catalogue Titles Available`) and no fake/mock books.
+   - **Not run:** requires a running backend connected to an empty database.
+6. **Build verification**
+   - Run `npm run build`.
+   - **Result:** passed with zero TypeScript/build errors (`tsc --noEmit && vite build`).
+
 
