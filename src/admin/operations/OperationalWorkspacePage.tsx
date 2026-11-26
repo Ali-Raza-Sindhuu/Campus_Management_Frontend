@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { ModuleNotConnectedPage } from "@/components/ModuleNotConnectedPage";
+import { AdminLibraryWorkspace } from "./library/AdminLibraryWorkspace";
 
 type WorkspaceKey = "administration" | "library" | "hostel" | "transport";
 
@@ -28,6 +29,9 @@ const workspaceInfo: Record<WorkspaceKey, { title: string; description: string; 
 
 export function OperationalWorkspacePage({ workspace }: { workspace: WorkspaceKey }) {
   const { module } = useParams();
+  if (workspace === "library") {
+    return <AdminLibraryWorkspace module={module} />;
+  }
   const info = workspaceInfo[workspace];
   return <ModuleNotConnectedPage
     {...info}

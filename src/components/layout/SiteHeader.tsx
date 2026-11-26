@@ -43,6 +43,7 @@ const menuGroups = [
     links: [
       { label: 'Student life', path: paths.campusLife, description: 'Discover the life beyond lectures.' },
       { label: 'Campus facilities', path: paths.campusFacilities, description: 'Explore spaces to learn and thrive.' },
+      { label: 'Library catalogue', path: paths.library, description: 'Search books and check shelf availability.' },
       { label: 'Events', path: paths.events, description: 'What is happening on campus.' },
     ],
   },

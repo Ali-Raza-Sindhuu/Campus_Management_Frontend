@@ -23,6 +23,7 @@ export const paths = {
   jobDetails: (id: string | number) => `/careers/${id}`,
   contact: '/contact',
   faqs: '/faqs',
+  library: '/library',
 
   student: {
     login: '/admission/login',
@@ -92,6 +93,7 @@ export const paths = {
     notifications: '/teacher/notifications',
     helpdesk: '/teacher/helpdesk',
     settings: '/teacher/settings',
+    library: '/teacher/library',
   },
 
   admin: {

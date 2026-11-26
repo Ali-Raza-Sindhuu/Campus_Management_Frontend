@@ -23,6 +23,7 @@ import { CareerOfferDecisionPage } from '@/pages/public/CareerOfferDecisionPage'
 import { JobDetailsPage } from '@/pages/public/JobDetailsPage';
 import { ContactPage } from '@/pages/public/ContactPage';
 import { FaqPage } from '@/pages/public/FaqPage';
+import { LibraryCataloguePage } from '@/pages/public/LibraryCataloguePage';
 import { NotFoundPage } from '@/pages/public/NotFoundPage';
 
 /**
@@ -51,6 +52,7 @@ export const publicRoutes: RouteObject[] = [
       { path: 'research', element: <ResearchPage /> },
       { path: 'campus-life', element: <CampusLifePage /> },
       { path: 'campus-life/facilities', element: <CampusFacilitiesPage /> },
+      { path: 'library', element: <LibraryCataloguePage /> },
       { path: 'news-announcements', element: <NewsAnnouncementsPage /> },
       { path: 'events', element: <EventsPage /> },
       { path: 'careers', element: <CareersPage /> },

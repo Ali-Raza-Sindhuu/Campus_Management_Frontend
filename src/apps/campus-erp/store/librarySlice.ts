@@ -10,14 +10,10 @@ const B = (isbn: string, title: string, author: string, category: string, n: num
 const slice = createSlice({
   name: "library",
   initialState: {
-    books: [
-      B("9780262046305", "Introduction to Algorithms", "Cormen, Leiserson, Rivest, Stein", "Computer Science", 3),
-      B("9780078022159", "Database System Concepts", "Silberschatz, Korth, Sudarshan", "Computer Science", 2),
-      B("9781119800361", "Operating System Concepts", "Silberschatz, Galvin, Gagne", "Computer Science", 2),
-      B("9780136681557", "Computer Networking: A Top-Down Approach", "Kurose, Ross", "Computer Science", 2),
-      B("9780132350884", "Clean Code", "Robert C. Martin", "Software Engineering", 2),
-    ] as Book[],
-    loans: [] as Loan[], finePerDay: 10, clearance: {} as Record<string, string>,
+    books: [] as Book[],
+    loans: [] as Loan[],
+    finePerDay: 0,
+    clearance: {} as Record<string, string>,
   },
   reducers: {
     addBook: (s, a: PayloadAction<Book>) => { s.books.push(a.payload); },
