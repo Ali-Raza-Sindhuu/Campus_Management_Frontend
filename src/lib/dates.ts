@@ -21,3 +21,4 @@ export function formatDeadline(deadline: string): string {
 export function formatOptionalDate(deadline: string | null): string {
   return deadline ? formatDeadline(deadline) : 'To be announced';
 }
+ 
