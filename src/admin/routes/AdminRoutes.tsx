@@ -26,7 +26,6 @@ import { AdminAccessControlPage } from '@/admin/access/AdminAccessControlPage';
 import { AdminAccessPagesPage } from '@/admin/access/AdminAccessPagesPage';
 import { AdminAccessAuditLogPage } from '@/admin/access/AdminAccessAuditLogPage';
 import { AdminAccessUsersPage } from '@/admin/access/AdminAccessUsersPage';
-import { AdminRouteGuard } from '@/admin/access/AdminRouteGuard';
 import { CampusERPWorkspace } from '@/apps/campus-erp/CampusERPWorkspace';
 import { PortalManagementPage } from '@/admin/portals/PortalManagementPage';
 import { FinanceDashboardPage } from '@/admin/finance/FinanceDashboardPage';
@@ -42,11 +41,9 @@ function SISRoute({ module }: { module?: boolean }) {
   return (
     <Provider store={campusStore}>
       <ProtectedRoute role="ADMIN">
-        <AdminRouteGuard>
-          <ModuleWorkspaceSync workspace="sis">
-            {module ? (params.module === 'student-records' ? <SISStudentRecordsPage /> : params.module === 'enrollment' ? <SISEnrollmentPage /> : params.module === 'academic-records' ? <SISAcademicRecordsPage /> : params.module === 'student-progression' ? <SISStudentProgressionPage /> : params.module === 'attendance' ? <SISAttendancePage /> : params.module === 'documents' ? <SISDocumentsPage /> : params.module === 'discipline' ? <SISDisciplinePage /> : params.module === 'graduation' ? <SISGraduationPage /> : params.module === 'reports-settings' ? <SISReportsSettingsPage /> : <SISModulePage />) : <SISDashboardPage />}
-          </ModuleWorkspaceSync>
-        </AdminRouteGuard>
+        <ModuleWorkspaceSync workspace="sis">
+          {module ? (params.module === 'student-records' ? <SISStudentRecordsPage /> : params.module === 'enrollment' ? <SISEnrollmentPage /> : params.module === 'academic-records' ? <SISAcademicRecordsPage /> : params.module === 'student-progression' ? <SISStudentProgressionPage /> : params.module === 'attendance' ? <SISAttendancePage /> : params.module === 'documents' ? <SISDocumentsPage /> : params.module === 'discipline' ? <SISDisciplinePage /> : params.module === 'graduation' ? <SISGraduationPage /> : params.module === 'reports-settings' ? <SISReportsSettingsPage /> : <SISModulePage />) : <SISDashboardPage />}
+        </ModuleWorkspaceSync>
       </ProtectedRoute>
     </Provider>
   );
@@ -55,9 +52,7 @@ function SISRoute({ module }: { module?: boolean }) {
 function CampusERPRoute() {
   return (
     <ProtectedRoute role="ADMIN">
-      <AdminRouteGuard>
-        <CampusERPWorkspace />
-      </AdminRouteGuard>
+      <CampusERPWorkspace />
     </ProtectedRoute>
   );
 }
@@ -78,10 +73,10 @@ export const adminRoutes: RouteObject[] = [
           { path: 'dashboard', element: <AdminDashboardPage /> },
           { path: 'profile', element: <AdminProfilePage /> },
           { path: 'admissions', element: <Navigate to="/admin/admission" replace /> },
-          { path: 'admission', element: <AdminRouteGuard><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
-          { path: 'admission/:module', element: <AdminRouteGuard><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
-          { path: 'admission/:module/:id', element: <AdminRouteGuard><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
-          { path: 'scholarships', element: <AdminRouteGuard><AdminScholarshipsPage /></AdminRouteGuard> },
+          { path: 'admission', element: <AdminAdmissionWorkspacePage /> },
+          { path: 'admission/:module', element: <AdminAdmissionWorkspacePage /> },
+          { path: 'admission/:module/:id', element: <AdminAdmissionWorkspacePage /> },
+          { path: 'scholarships', element: <AdminScholarshipsPage /> },
           { path: 'hrms', element: <HRMSDashboardPage /> },
           { path: 'finance', element: <Provider store={campusStore}><FinanceDashboardPage /></Provider> },
           { path: 'finance/:module', element: <Provider store={campusStore}><FinanceModulePage /></Provider> },
@@ -112,10 +107,10 @@ export const adminRoutes: RouteObject[] = [
           { path: 'campus-erp', element: <CampusERPRoute /> },
           { path: 'campus-erp/:page', element: <CampusERPRoute /> },
           { path: 'reports', element: <AdminReportsPage /> },
-          { path: 'access-control', element: <AdminRouteGuard><AdminAccessControlPage /></AdminRouteGuard> },
-          { path: 'access-control/pages', element: <AdminRouteGuard><AdminAccessPagesPage /></AdminRouteGuard> },
-          { path: 'access-control/audit-log', element: <AdminRouteGuard><AdminAccessAuditLogPage /></AdminRouteGuard> },
-          { path: 'access-control/users', element: <AdminRouteGuard><AdminAccessUsersPage /></AdminRouteGuard> },
+          { path: 'access-control', element: <AdminAccessControlPage /> },
+          { path: 'access-control/pages', element: <AdminAccessPagesPage /> },
+          { path: 'access-control/audit-log', element: <AdminAccessAuditLogPage /> },
+          { path: 'access-control/users', element: <AdminAccessUsersPage /> },
         ],
       },
     ],
