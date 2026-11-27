@@ -266,7 +266,6 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
   --radius-3xl: 1rem;
   --radius-4xl: 1rem;
   --font-sans: 'Geist Variable', sans-serif;
-  --color-primary: var(--primary);
 }
 
 /* ===================================================================
@@ -322,8 +321,8 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: var(--color-primary);
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -333,11 +332,11 @@ body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 1rem; }
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: var(--color-primary);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: var(--color-primary);
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
