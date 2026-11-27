@@ -60,7 +60,6 @@ const menuGroups = [
 ];
 
 export function SiteHeader() {
-  const [announcementVisible, setAnnouncementVisible] = useState(true);
   const [compact, setCompact] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -101,30 +100,6 @@ export function SiteHeader() {
 
   return (
     <div ref={rootRef} className="relative z-40">
-      {announcementVisible && (
-        <div className="bg-[#30353d] text-slate-100 border-b border-[#414750]">
-          <div className="public-container flex min-h-10 items-center justify-between gap-3 py-1.5 text-xs sm:text-sm">
-            <p className="truncate">
-              <span className="mr-2 inline-flex h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-              Spring 2027 applications are open <span className="hidden sm:inline">· Priority deadline 15 December 2026</span>
-            </p>
-            <div className="flex shrink-0 items-center gap-3">
-              <Link to={paths.admissions} className="font-semibold text-amber-300 underline decoration-amber-400/60 underline-offset-4 hover:text-amber-200">
-                Learn more
-              </Link>
-              <button
-                type="button"
-                aria-label="Dismiss admissions announcement"
-                onClick={() => setAnnouncementVisible(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       <header className="sticky top-0 border-b border-line bg-white shadow-sm">
         <div className={`public-container flex items-center justify-between gap-3 transition-[height] duration-200 ${compact ? 'h-16' : 'h-[76px]'}`}>
           <Link to={paths.home} className="flex min-w-0 items-center gap-2.5" aria-label="NorthBridge University home">

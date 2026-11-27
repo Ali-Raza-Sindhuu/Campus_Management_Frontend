@@ -8,13 +8,12 @@ import { setMobileNavOpen } from '@/store/slices/uiSlice';
 import { useAppDispatch } from '@/store/hooks';
 import { bodyFont } from '@/lib/theme';
 import { paths } from '@/routes/paths';
-import { programmes } from '@/data/programmes';
 import '@/styles/public.css';
 
 const pageMetadata: Record<string, { title: string; description: string }> = {
   [paths.home]: { title: 'NorthBridge University | Learn, Discover, Lead', description: 'Explore study, research, admissions, and campus life at NorthBridge University.' },
-  [paths.about]: { title: 'About NorthBridge University', description: 'Discover the history, mission, values, and leadership of NorthBridge University.' },
-  [paths.leadership]: { title: 'University Leadership', description: 'Meet the leaders and academic community guiding NorthBridge University.' },
+  [paths.about]: { title: 'About NorthBridge University', description: 'Approved university profile content is not yet published.' },
+  [paths.leadership]: { title: 'University Leadership', description: 'View published university leadership profiles.' },
   [paths.faculties]: { title: 'Faculties | NorthBridge University', description: 'Explore the faculties and academic communities at NorthBridge University.' },
   [paths.departments]: { title: 'Departments | NorthBridge University', description: 'Find departments, programmes, and academic expertise across the university.' },
   [paths.degreePrograms]: { title: 'Degree Programmes | NorthBridge University', description: 'Browse degree options and find a programme to match your goals.' },
@@ -22,11 +21,11 @@ const pageMetadata: Record<string, { title: string; description: string }> = {
   [paths.admissions]: { title: 'Admissions | NorthBridge University', description: 'Review how to apply, entry guidance, key dates, fees, and admissions support.' },
   [paths.internationalStudents]: { title: 'International Students | NorthBridge University', description: 'Plan your application and university experience as an international student.' },
   [paths.scholarships]: { title: 'Scholarships | NorthBridge University', description: 'Explore scholarship and financial assistance opportunities.' },
-  [paths.tuitionFees]: { title: 'Tuition & Fees | NorthBridge University', description: 'Review tuition guidance and university fee information.' },
+  [paths.tuitionFees]: { title: 'Tuition & Fees | NorthBridge University', description: 'Published public fee schedules are not available yet.' },
   [paths.academicCalendar]: { title: 'Academic Calendar | NorthBridge University', description: 'See important academic dates, registration periods, and university events.' },
-  [paths.research]: { title: 'Research & Innovation | NorthBridge University', description: 'Discover research centres, partnerships, and innovation at NorthBridge University.' },
-  [paths.campusLife]: { title: 'Campus Life | NorthBridge University', description: 'Explore student communities, activities, wellbeing, and life on campus.' },
-  [paths.campusFacilities]: { title: 'Campus Facilities | NorthBridge University', description: 'Explore the learning, research, residential, and recreation spaces on campus.' },
+  [paths.research]: { title: 'Research & Innovation | NorthBridge University', description: 'View published research centres and opportunities.' },
+  [paths.campusLife]: { title: 'Campus Life | NorthBridge University', description: 'View published student life and campus activity information.' },
+  [paths.campusFacilities]: { title: 'Campus Facilities | NorthBridge University', description: 'View published campus facility information.' },
   [paths.newsAnnouncements]: { title: 'University News | NorthBridge University', description: 'Read the latest university stories, research updates, and announcements.' },
   [paths.events]: { title: 'Events | NorthBridge University', description: 'Find upcoming lectures, workshops, community events, and campus activities.' },
   [paths.careers]: { title: 'Careers | NorthBridge University', description: 'Explore career opportunities and join the NorthBridge University community.' },
@@ -40,15 +39,12 @@ export function PublicLayout() {
   const [showTop, setShowTop] = useState(false);
   const [showApply, setShowApply] = useState(false);
 
-  const dynamicProgramme = pathname.startsWith(`${paths.programs}/`)
-    ? programmes.find((programme) => programme.id === pathname.slice(`${paths.programs}/`.length))
-    : undefined;
-  const metadata = dynamicProgramme
-    ? { title: `${dynamicProgramme.name} | NorthBridge University`, description: dynamicProgramme.summary }
-    : pageMetadata[pathname] ?? {
+  const metadata = pageMetadata[pathname] ?? (pathname.startsWith(`${paths.programs}/`)
+    ? { title: 'Programme | NorthBridge University', description: 'Published programme information and curriculum details.' }
+    : {
     title: 'NorthBridge University',
     description: 'Learn, discover, and lead at NorthBridge University.',
-  };
+    });
 
   useEffect(() => {
     dispatch(setMobileNavOpen(false));

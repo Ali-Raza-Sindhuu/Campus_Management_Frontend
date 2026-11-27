@@ -1,11 +1,21 @@
 import { apiDataClient } from './apiClient';
 import { endpoints } from './endpoints';
 import type { ApiResponse } from '@/types/api';
-import type { Programme, Scholarship } from '@/types/university';
+import type { Programme } from '@/types/university';
 export interface PublicDepartment { id: number; name: string; code: string; description: string | null }
 export interface PublicFaculty { id: number; code: string; name: string; shortName: string | null; description: string | null; departmentsCount: number }
-export interface PublicCalendarEvent { id: number; title: string; description: string | null; eventType: string; startsOn: string; endsOn: string | null }
+export interface PublicCalendarEvent { id: number; title: string; description: string | null; eventType: string; startsAt: string; endsAt: string | null }
+export interface PublicList<T> { rows: T[]; page: number; pageSize: number; total: number }
+export function publicProgrammeLevel(value: string | null | undefined): Programme['level'] {
+  const normalized = (value ?? '').toLowerCase();
+  if (normalized.includes('bachelor') || normalized.includes('associate') || normalized.startsWith('bs')) return 'undergraduate';
+  if (normalized.includes('postgraduate') || normalized.includes('master') || normalized.includes('doctor') || normalized.includes('mphil')) return 'postgraduate';
+  if (normalized.includes('graduate')) return 'graduate';
+  return 'not-specified';
+}
 export interface ContentPost { id: number; type: 'news' | 'event' | 'faq'; title: string; slug: string; summary: string | null; body: string; category: string | null; eventDate: string | null; location: string | null; publishedAt: string | null }
+export interface PublicScholarship { id: number; code: string; name: string; description: string | null; category: string | null; benefitType: 'PERCENT' | 'FIXED_AMOUNT' | 'FULL'; benefitValue: number | null; maxBenefitValue: number | null; currency: string; applicationStart: string | null; applicationEnd: string | null }
+export interface PublicScholarshipList { items: PublicScholarship[]; page: number; pageSize: number; total: number }
 export interface PublicOutlineCourse {
   allocationId: number;
   courseId: number;
@@ -53,6 +63,7 @@ export interface PublicCurriculumOutline {
     faculty: { id: number; code: string; name: string; shortName: string | null } | null;
     department: { id: number; code: string; name: string; shortName: string | null } | null;
     degree: { id: number; name: string; abbreviation: string; typicalDuration: string | null } | null;
+    degreeType: { id: number; code: string; name: string; awardLevel: string | null } | null;
   };
   structure: { code: string; name: string; entryQualification: string | null; assessmentSystem: string; minimumGraduationCgpa: number | null } | null;
   versions: Array<{ id: number; curriculumId: number; curriculumCode: string; curriculumName: string; versionNumber: number; name: string; status: string; effectiveFrom: string; effectiveUntil: string | null }>;
@@ -60,10 +71,62 @@ export interface PublicCurriculumOutline {
   totals: { totalCredits: number; semesterCredits: Array<{ semesterNumber: number; credits: number }> } | null;
   pathways: { incoming: Array<Record<string, unknown>>; outgoing: Array<Record<string, unknown>> };
 }
-export async function getPublicFaculties(): Promise<PublicFaculty[]> { const response = await apiDataClient.get<ApiResponse<PublicFaculty[]>>(endpoints.public.faculties); return response.data.data; }
+export async function getPublicFaculties(page = 1, pageSize = 12, q = '', sort = 'name'): Promise<PublicList<PublicFaculty>> {
+  const response = await apiDataClient.get<ApiResponse<PublicFaculty[]> & { meta: Omit<PublicList<unknown>, 'rows'> }>(
+    endpoints.public.faculties,
+    { params: { page, pageSize, q, sort } },
+  );
+  return { rows: response.data.data, ...response.data.meta };
+}
 export async function getPublicContent(type: ContentPost['type'], page = 0, limit = 12): Promise<{ rows: ContentPost[]; total: number }> { const response = await apiDataClient.get<ApiResponse<ContentPost[]> & { meta?: { total?: number } }>(endpoints.public.content, { params: { type, limit, offset: page * limit } }); return { rows: response.data.data, total: response.data.meta?.total ?? response.data.data.length }; }
-export async function getPublicDepartments(): Promise<PublicDepartment[]> { const response = await apiDataClient.get<ApiResponse<PublicDepartment[]>>(endpoints.public.departments); return response.data.data; }
-export async function getPublicCalendarEvents(): Promise<PublicCalendarEvent[]> { const response = await apiDataClient.get<ApiResponse<PublicCalendarEvent[]>>(endpoints.public.academicCalendar); return response.data.data; }
-export async function getPublicPrograms(): Promise<Programme[]> { const response = await apiDataClient.get<ApiResponse<Array<Record<string, unknown>>>>(endpoints.public.programs); return response.data.data.map((item) => ({ id: String(item.id), name: String(item.name ?? item.title ?? ''), level: (String(item.level ?? 'undergraduate').toLowerCase() as Programme['level']), faculty: String(item.faculty ?? item.departmentName ?? ''), duration: String(item.duration ?? ''), summary: String(item.summary ?? item.description ?? '') })); }
+export async function getPublicDepartments(page = 1, pageSize = 12, q = '', sort = 'name'): Promise<PublicList<PublicDepartment>> {
+  const response = await apiDataClient.get<ApiResponse<PublicDepartment[]> & { meta: Omit<PublicList<unknown>, 'rows'> }>(
+    endpoints.public.departments,
+    { params: { page, pageSize, q, sort } },
+  );
+  return { rows: response.data.data, ...response.data.meta };
+}
+export async function getPublicCalendarEvents(page = 1, pageSize = 20, q = '', sort = 'startsAt', eventType?: string): Promise<PublicList<PublicCalendarEvent>> {
+  const response = await apiDataClient.get<ApiResponse<PublicCalendarEvent[]> & { meta: Omit<PublicList<unknown>, 'rows'> }>(
+    endpoints.public.academicCalendar,
+    { params: { page, pageSize, q, sort, ...(eventType ? { eventType } : {}) } },
+  );
+  return { rows: response.data.data, ...response.data.meta };
+}
+export async function getPublicPrograms(page = 1, pageSize = 12, q = '', sort = 'name'): Promise<PublicList<Programme>> {
+  const response = await apiDataClient.get<ApiResponse<Array<Record<string, unknown>>> & { meta: Omit<PublicList<unknown>, 'rows'> }>(
+    endpoints.public.programs,
+    { params: { page, pageSize, q, sort } },
+  );
+  const rows = response.data.data.map((item) => {
+    const department = item.department as Record<string, unknown> | null | undefined;
+    const faculty = department?.academicUnit as Record<string, unknown> | null | undefined;
+    const degree = item.degree as Record<string, unknown> | null | undefined;
+    const degreeType = degree?.degreeType as Record<string, unknown> | null | undefined;
+    const level = publicProgrammeLevel(String(degreeType?.awardLevel ?? item.academicLevel ?? ''));
+    const durationValue = item.durationValue;
+    const durationUnit = item.durationUnit;
+    const duration = item.duration
+      ? String(item.duration)
+      : typeof durationValue === 'number' && durationUnit
+        ? `${durationValue} ${String(durationUnit).toLowerCase()}`
+        : 'Not specified';
+    return {
+      id: String(item.id),
+      name: String(item.name ?? ''),
+      level,
+      faculty: String(faculty?.name ?? department?.name ?? 'Not specified'),
+      duration,
+      summary: String(item.description ?? ''),
+    };
+  });
+  return { rows, ...response.data.meta };
+}
 export async function getPublicCurriculumOutline(programId: number): Promise<PublicCurriculumOutline> { const response = await apiDataClient.get<ApiResponse<PublicCurriculumOutline>>(endpoints.public.publicCurriculumOutline(programId)); return response.data.data; }
-export async function getPublicScholarships(): Promise<Scholarship[]> { throw new Error('Public scholarship data is not connected to a backend endpoint yet.'); }
+export async function getPublicScholarships(page = 1, pageSize = 20, q = ''): Promise<PublicScholarshipList> {
+  const response = await apiDataClient.get<ApiResponse<PublicScholarship[]> & { meta: { page: number; pageSize: number; total: number } }>(
+    endpoints.public.scholarships,
+    { params: { page, pageSize, ...(q ? { q } : {}) } },
+  );
+  return { items: response.data.data, ...response.data.meta };
+}

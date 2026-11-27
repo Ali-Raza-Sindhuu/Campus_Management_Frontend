@@ -65,7 +65,7 @@ export function StudentRegisterPage() {
       errors.confirmation = 'Passwords do not match.';
     }
     if (!form.agreeTerms) {
-      errors.agreeTerms = 'You must agree to the Terms and Conditions and Privacy Policy.';
+      errors.agreeTerms = 'Confirm that you understand how this form uses your information.';
     }
 
     setFieldErrors(errors);
@@ -141,7 +141,7 @@ export function StudentRegisterPage() {
           {/* Left Column: Headline and 3 Features */}
           <div className="lg:col-span-7 text-white space-y-8 pr-0 lg:pr-6">
             <div className="inline-block px-3.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold uppercase tracking-widest border border-emerald-500/30">
-              ADMISSIONS 2026–2027
+              ADMISSIONS
             </div>
 
             <div className="space-y-3">
@@ -151,7 +151,7 @@ export function StudentRegisterPage() {
               </h1>
               <p className="text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
                 Start your university admission journey by creating an admission applicant account.
-                Fill in your details, submit your application, and track the status online in real time.
+                Create an applicant account to begin an application and access the admissions portal.
               </p>
             </div>
 
@@ -173,7 +173,7 @@ export function StudentRegisterPage() {
                 </div>
                 <h4 className="font-bold text-sm text-white">Upload Documents</h4>
                 <p className="text-xs text-slate-300 mt-1 leading-snug">
-                  Submit required academic transcripts and identity proofs
+                  Upload the documents requested for your selected programme
                 </p>
               </div>
 
@@ -183,7 +183,7 @@ export function StudentRegisterPage() {
                 </div>
                 <h4 className="font-bold text-sm text-white">Track Application</h4>
                 <p className="text-xs text-slate-300 mt-1 leading-snug">
-                  Check verification, eligibility, and decision status
+                  Review updates to your application
                 </p>
               </div>
             </div>
@@ -202,7 +202,7 @@ export function StudentRegisterPage() {
                 </div>
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400 block">
-                    Admissions 2026–2027
+                    Admissions
                   </span>
                   <h2 className="text-xl font-extrabold text-white tracking-tight leading-tight">
                     Create Admission Account
@@ -337,7 +337,7 @@ export function StudentRegisterPage() {
                   {fieldErrors.confirmation && <p className="text-[11px] text-rose-300 mt-1 font-medium">{fieldErrors.confirmation}</p>}
                 </div>
 
-                {/* Terms and Privacy Acceptance */}
+                {/* Applicant information acknowledgment */}
                 <div className="pt-1">
                   <label className="flex items-start gap-2 cursor-pointer text-xs text-slate-300">
                     <input
@@ -347,7 +347,7 @@ export function StudentRegisterPage() {
                       className="mt-0.5 size-4 rounded border-slate-700 bg-slate-950 text-primary accent-primary"
                     />
                     <span>
-                      I agree to the <Link to={paths.faqs} className="text-amber-400 hover:underline font-semibold">Terms and Conditions</Link> and <Link to={paths.faqs} className="text-amber-400 hover:underline font-semibold">Privacy Policy</Link>. <span className="text-rose-400">*</span>
+                      I understand that this form sends my details to the admissions system to create an applicant account. <span className="text-rose-400">*</span>
                     </span>
                   </label>
                   {fieldErrors.agreeTerms && <p className="text-[11px] text-rose-300 mt-1 font-medium">{fieldErrors.agreeTerms}</p>}

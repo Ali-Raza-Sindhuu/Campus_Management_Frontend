@@ -2660,10 +2660,11 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
             <p>Roll number: <strong>{approval.result.rollNumber}</strong></p>
             <p>University email: <strong>{approval.result.universityEmail}</strong></p>
             <p>Account: <strong>{approval.result.enrollment.status === 'PROVISIONED' ? 'Activated' : 'Pending activation'}</strong></p>
+            <p>Activation token: <strong>{approval.result.activation.tokenIssued ? 'Issued' : 'Not issued'}</strong></p>
+            <p>Welcome email: <strong>{approval.result.activation.emailStatus}</strong></p>
+            <p>Token expires: <strong>{approval.result.activation.tokenExpiresAt ? new Date(approval.result.activation.tokenExpiresAt).toLocaleString() : 'Not available'}</strong></p>
+            <p>Activated at: <strong>{approval.result.activation.activatedAt ? new Date(approval.result.activation.activatedAt).toLocaleString() : 'Not activated'}</strong></p>
           </div>
-          {approval.result.enrollment.status !== 'PROVISIONED' && (
-            <p className="mt-2 text-xs">Activation link queued for email delivery. The API does not expose final email delivery status.</p>
-          )}
         </div>
       )}
       <div className="overflow-x-auto">
@@ -2689,7 +2690,7 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
                 </td>
                 <td className="px-4 py-3">
                   <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">{enr.status}</span>
-                  {enr.status === 'PENDING_ACTIVATION' && <span className="mt-1 block text-[11px] text-amber-700">Activation link queued</span>}
+                  {enr.activation && <span className="mt-1 block text-[11px] text-slate-600">Welcome email: {enr.activation.emailStatus} · activation token {enr.activation.tokenIssued ? 'issued' : 'not issued'}</span>}
                   {enr.status === 'PROVISIONED' && <span className="mt-1 block text-[11px] text-emerald-700">Account activated</span>}
                 </td>
                 <td className="px-4 py-3 text-right">

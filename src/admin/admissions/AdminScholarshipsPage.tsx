@@ -18,6 +18,7 @@ interface ScholarshipScheme {
   category: SchemeCategory;
   benefitType: BenefitType;
   benefitValue: number | null;
+  isPublic: boolean;
   status: SchemeStatus;
   autoAward: boolean;
   bands?: MeritBand[];
@@ -93,6 +94,7 @@ function SchemesPanel() {
   const [category, setCategory] = useState<SchemeCategory>('MERIT');
   const [benefitType, setBenefitType] = useState<BenefitType>('PERCENT');
   const [benefitValue, setBenefitValue] = useState('');
+  const [isPublic, setIsPublic] = useState(false);
   const [bands, setBands] = useState<MeritBand[]>([]);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -103,6 +105,7 @@ function SchemesPanel() {
     setCategory(detail.data.category);
     setBenefitType(detail.data.benefitType);
     setBenefitValue(detail.data.benefitValue == null ? '' : String(detail.data.benefitValue));
+    setIsPublic(Boolean(detail.data.isPublic));
     setBands(detail.data.bands ?? []);
   }, [detail.data]);
   function invalidate() {
@@ -111,7 +114,7 @@ function SchemesPanel() {
   }
   const save = useMutation({
     mutationFn: async () => {
-      const body = { code: code.trim(), name: name.trim(), description: description.trim() || null, category, benefitType, benefitValue: benefitValue ? Number(benefitValue) : null };
+      const body = { code: code.trim(), name: name.trim(), description: description.trim() || null, category, benefitType, benefitValue: benefitValue ? Number(benefitValue) : null, isPublic };
       if (!body.code || !body.name || (benefitValue && !Number.isFinite(Number(benefitValue)))) throw new Error('Provide valid scheme details.');
       const response = creating
         ? await apiDataClient.post<Envelope<ScholarshipScheme>>(endpoints.admin.scholarshipSchemes, body)
@@ -163,6 +166,7 @@ function SchemesPanel() {
     setCategory('MERIT');
     setBenefitType('PERCENT');
     setBenefitValue('');
+    setIsPublic(false);
     setBands([]);
     setError('');
   }
@@ -172,7 +176,7 @@ function SchemesPanel() {
       <div className="flex items-center justify-between border-b p-4"><h2 className="font-bold">Schemes</h2><button type="button" onClick={newScheme} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white"><Plus className="size-4" /> New</button></div>
       {schemes.isPending && <p className="p-4 text-sm text-slate-500">Loading schemes…</p>}
       {schemes.isError && <p className="p-4 text-sm text-rose-700">Unable to load schemes.</p>}
-      <div className="divide-y">{schemes.data?.map((scheme) => <button key={scheme.id} type="button" onClick={() => selectScheme(scheme)} className={`block w-full p-4 text-left hover:bg-slate-50 ${selectedId === scheme.id ? 'bg-sky-50' : ''}`}><span className="font-semibold">{scheme.name}</span><span className="mt-1 block text-xs text-slate-500">{scheme.code} · {scheme.status}</span></button>)}</div>
+      <div className="divide-y">{schemes.data?.map((scheme) => <button key={scheme.id} type="button" onClick={() => selectScheme(scheme)} className={`block w-full p-4 text-left hover:bg-slate-50 ${selectedId === scheme.id ? 'bg-sky-50' : ''}`}><span className="font-semibold">{scheme.name}</span><span className="mt-1 block text-xs text-slate-500">{scheme.code} · {scheme.status} · {scheme.isPublic ? 'Public' : 'Internal'}</span></button>)}</div>
       {!schemes.isPending && !schemes.isError && !schemes.data?.length && <p className="p-4 text-sm text-slate-500">No scholarship schemes have been configured.</p>}
     </section>
     <section className="space-y-5">
@@ -186,6 +190,7 @@ function SchemesPanel() {
             <label className="text-xs font-semibold">Benefit type<select className={input} value={benefitType} onChange={(event) => setBenefitType(event.target.value as BenefitType)} disabled={Boolean(selected && selected.status !== 'DRAFT')}><option>PERCENT</option><option>FIXED_AMOUNT</option><option>FULL</option></select></label>
             <label className="text-xs font-semibold">Benefit value<input className={input} type="number" min="0" value={benefitValue} onChange={(event) => setBenefitValue(event.target.value)} disabled={Boolean(selected && selected.status !== 'DRAFT')} /></label>
             <label className="text-xs font-semibold sm:col-span-2">Description<textarea className="mt-1 min-h-20 w-full rounded-lg border border-slate-200 p-3 text-sm" value={description} onChange={(event) => setDescription(event.target.value)} disabled={Boolean(selected && selected.status !== 'DRAFT')} /></label>
+            <label className="flex items-center gap-2 text-xs font-semibold sm:col-span-2"><input type="checkbox" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} disabled={Boolean(selected && selected.status !== 'DRAFT')} />Show on the public Scholarships page</label>
           </div>}
           {(!selected || selected.status === 'DRAFT') && <button type="button" disabled={save.isPending} onClick={() => save.mutate()} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{save.isPending ? 'Saving…' : creating ? 'Create scheme' : 'Save scheme'}</button>}
           {selected && selected.status !== 'CLOSED' && selected.status !== 'DRAFT' && <div className="mt-4 flex gap-2"><button type="button" onClick={() => changeStatus.mutate({ id: selected.id, action: selected.status === 'ACTIVE' ? 'suspend' : 'activate' })} className="rounded-lg border px-3 py-2 text-xs font-semibold">{selected.status === 'ACTIVE' ? 'Suspend' : 'Activate'}</button><button type="button" onClick={() => changeStatus.mutate({ id: selected.id, action: 'close' })} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700">Close</button></div>}
@@ -213,7 +218,7 @@ function MeritBands({ bands, disabled, onChange, onSave, saving }: { bands: Meri
 function ApplicationsPanel() {
   const client = useQueryClient();
   const [status, setStatus] = useState('');
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<ScholarshipApplication | null>(null);
   const [applicationId, setApplicationId] = useState('');
   const [error, setError] = useState('');
@@ -221,10 +226,10 @@ function ApplicationsPanel() {
   const queue = useQuery({
     queryKey: ['admin-scholarship-applications', status, page],
     queryFn: async () => {
-      const response = await apiDataClient.get<Envelope<ScholarshipApplication[]>>(endpoints.admin.scholarshipApplications, {
-        params: { status: status || undefined, limit: pageSize, offset: page * pageSize },
+      const response = await apiDataClient.get<Envelope<ScholarshipApplication[]> & { meta: { page: number; pageSize: number; total: number } }>(endpoints.admin.scholarshipApplications, {
+        params: { status: status || undefined, page, pageSize },
       });
-      return response.data.data;
+      return { rows: response.data.data, meta: response.data.meta };
     },
   });
   const autoEvaluate = useMutation({
@@ -246,19 +251,19 @@ function ApplicationsPanel() {
     onSuccess: async () => { setError(''); await client.invalidateQueries({ queryKey: ['admin-scholarship-applications'] }); if (selected) await client.invalidateQueries({ queryKey: ['admin-scholarship-application-detail', selected.applicationId] }); },
     onError: (cause) => setError(getApiErrorMessage(cause, 'Scholarship review action failed.')),
   });
-  const hasNext = (queue.data?.length ?? 0) === pageSize;
+  const totalPages = queue.data ? Math.max(1, Math.ceil(queue.data.meta.total / queue.data.meta.pageSize)) : 1;
   return <div className="space-y-4">
     <section className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
-      <label className="text-xs font-semibold">Review status<select className={input} value={status} onChange={(event) => { setStatus(event.target.value); setPage(0); }}><option value="">All statuses</option>{['SUBMITTED', 'REQUEST_DOCUMENTS', 'UNDER_REVIEW', 'RECOMMENDED', 'APPROVED', 'REJECTED', 'WITHDRAWN'].map((value) => <option key={value}>{value}</option>)}</select></label>
+      <label className="text-xs font-semibold">Review status<select className={input} value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}><option value="">All statuses</option>{['APPLIED', 'UNDER_REVIEW', 'DOCUMENTS_REQUIRED', 'RECOMMENDED', 'APPROVED', 'REJECTED', 'WITHDRAWN', 'CANCELLED', 'WAITLISTED'].map((value) => <option key={value}>{value}</option>)}</select></label>
       <label className="text-xs font-semibold">Application ID for auto-evaluation<input className={input} inputMode="numeric" value={applicationId} onChange={(event) => setApplicationId(event.target.value.replace(/\D/g, ''))} /></label>
       <button type="button" disabled={autoEvaluate.isPending || !applicationId} onClick={() => autoEvaluate.mutate()} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{autoEvaluate.isPending ? 'Evaluating…' : 'Auto-evaluate merit'}</button>
     </section>
     {queue.isError && <ErrorBanner message={getApiErrorMessage(queue.error, 'Scholarship review queue is unavailable.')} />}
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="p-3">Application</th><th className="p-3">Scheme</th><th className="p-3">Status</th><th className="p-3">Requested %</th><th className="p-3" /></tr></thead><tbody className="divide-y">{queue.isPending && <tr><td colSpan={5} className="p-6 text-center text-slate-500">Loading applications…</td></tr>}
-        {queue.data?.map((item) => <tr key={item.id}><td className="p-3">#{item.applicationId}</td><td className="p-3">#{item.schemeId}</td><td className="p-3">{item.status}</td><td className="p-3">{item.requestedPercent ?? '—'}</td><td className="p-3 text-right"><button type="button" onClick={() => setSelected(item)} className="rounded border px-3 py-1.5 text-xs">Review</button></td></tr>)}
-        {!queue.isPending && !queue.isError && !queue.data?.length && <tr><td colSpan={5} className="p-8 text-center text-slate-500">No scholarship applications in this queue.</td></tr>}</tbody></table></div>
-      <footer className="flex justify-between border-t p-3 text-xs"><button type="button" disabled={!page} onClick={() => setPage((value) => Math.max(0, value - 1))} className="rounded border px-3 py-1.5 disabled:opacity-40">Previous</button><span>Page {page + 1} · API total is not available</span><button type="button" disabled={!hasNext} onClick={() => setPage((value) => value + 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Next</button></footer>
+        {queue.data?.rows.map((item) => <tr key={item.id}><td className="p-3">#{item.applicationId}</td><td className="p-3">#{item.schemeId}</td><td className="p-3">{item.status}</td><td className="p-3">{item.requestedPercent ?? '—'}</td><td className="p-3 text-right"><button type="button" onClick={() => setSelected(item)} className="rounded border px-3 py-1.5 text-xs">Review</button></td></tr>)}
+        {!queue.isPending && !queue.isError && !queue.data?.rows.length && <tr><td colSpan={5} className="p-8 text-center text-slate-500">No scholarship applications in this queue.</td></tr>}</tbody></table></div>
+      <footer className="flex justify-between border-t p-3 text-xs"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Previous</button><span>Page {page} of {totalPages} · {queue.data?.meta.total ?? 0} applications</span><button type="button" disabled={!queue.data || page >= totalPages} onClick={() => setPage((value) => value + 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Next</button></footer>
     </section>
     {selected && <ReviewPanel application={selected} reviewPending={review.isPending} onClose={() => setSelected(null)} onReview={(action, notes) => review.mutate({ id: selected.id, action, notes })} error={error} />}
     {error && !selected && <ErrorBanner message={error} />}

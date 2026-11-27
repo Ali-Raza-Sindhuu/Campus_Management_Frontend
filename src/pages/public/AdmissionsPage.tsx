@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CalendarDays, Check, FileCheck2, WalletCards } from 'lucide-react';
+import { ArrowRight, CalendarDays, FileCheck2, WalletCards } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ApplyLink } from '@/components/shared/ApplyLink';
-import { FaqList } from '@/components/shared/FaqList';
 import { PageHero } from '@/components/shared/PageHero';
 import { SectionHeading } from '@/components/shared/SectionHeading';
-import { admissionFaqs, eligibilityRequirements, requiredDocuments } from '@/data/admissions';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { getPublicAdmissionOptions } from '@/services/studentAdmissionService';
+import { getPublicContent } from '@/services/publicContentService';
 import { paths } from '@/routes/paths';
 
 const steps = [
@@ -19,6 +18,7 @@ const steps = [
 
 export function AdmissionsPage() {
   const optionsQuery = useQuery({ queryKey: ['public-admission-options'], queryFn: getPublicAdmissionOptions });
+  const faqsQuery = useQuery({ queryKey: ['public-content', 'faq'], queryFn: () => getPublicContent('faq') });
 
   return (
     <>
@@ -45,9 +45,7 @@ export function AdmissionsPage() {
               </ol>
               <div className="mt-10">
                 <SectionHeading eyebrow="Eligibility" title="Check the entry guidance." description="Requirements can vary by programme. Review the current programme listing and confirm any details with admissions before applying." />
-                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {eligibilityRequirements.map((item) => <li key={item} className="flex gap-3 rounded-xl bg-portal-paper p-4 text-sm leading-6 text-ink-muted"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{item}</li>)}
-                </ul>
+                <p className="mt-5 rounded-xl bg-portal-paper p-4 text-sm leading-6 text-ink-muted">Programme-specific entry requirements are shown when published admission options are available. No general eligibility checklist has been published.</p>
               </div>
             </div>
 
@@ -61,7 +59,7 @@ export function AdmissionsPage() {
               </div>
               <div className="rounded-2xl border border-line bg-white p-5">
                 <h3 className="flex items-center gap-2 font-semibold"><FileCheck2 className="h-4 w-4 text-primary" />Before you apply</h3>
-                <ul className="mt-3 space-y-2 text-sm text-ink-muted">{requiredDocuments.map((item) => <li key={item} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{item}</li>)}</ul>
+                <p className="mt-3 text-sm leading-6 text-ink-muted">Document requirements depend on the selected programme and admission session. Check the application form for the current requirements.</p>
               </div>
             </aside>
           </div>
@@ -101,12 +99,15 @@ export function AdmissionsPage() {
                 <WalletCards className="h-6 w-6 text-primary" /><h3 className="mt-4 font-semibold">Tuition & fees</h3><p className="mt-2 text-sm leading-6 text-ink-muted">See the published fee guidance and ask about payment arrangements.</p><span className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">Review fee information<ArrowRight className="h-4 w-4" /></span>
               </Link>
               <Link to={paths.scholarships} className="public-lift rounded-2xl border border-line p-6">
-                <FileCheck2 className="h-6 w-6 text-primary" /><h3 className="mt-4 font-semibold">Scholarships</h3><p className="mt-2 text-sm leading-6 text-ink-muted">Explore illustrative eligibility and financial assistance guidance.</p><span className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">Explore scholarships<ArrowRight className="h-4 w-4" /></span>
+                <FileCheck2 className="h-6 w-6 text-primary" /><h3 className="mt-4 font-semibold">Scholarships</h3><p className="mt-2 text-sm leading-6 text-ink-muted">View scholarship schemes currently published for applicants.</p><span className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary">Explore scholarships<ArrowRight className="h-4 w-4" /></span>
               </Link>
             </div>
             <div className="mt-10">
               <SectionHeading eyebrow="Questions" title="Admissions FAQ" />
-              <FaqList items={admissionFaqs} />
+              {faqsQuery.isLoading ? <p role="status" className="mt-4 text-sm text-ink-muted">Loading published FAQs…</p>
+                : faqsQuery.isError ? <p role="alert" className="mt-4 text-sm text-danger">{getApiErrorMessage(faqsQuery.error, 'Published FAQs could not be loaded.')}</p>
+                  : faqsQuery.data?.rows.length ? <div className="mt-4 space-y-3">{faqsQuery.data.rows.map((item) => <details key={item.id} className="rounded-xl border border-line bg-white p-4"><summary className="cursor-pointer font-medium">{item.title}</summary><p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-ink-muted">{item.body}</p></details>)}</div>
+                    : <p className="mt-4 rounded-xl bg-portal-paper p-4 text-sm text-ink-muted">No admissions FAQs have been published.</p>}
             </div>
           </div>
           <aside className="h-fit rounded-2xl bg-primary p-6 text-white lg:sticky lg:top-24">

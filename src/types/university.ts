@@ -1,4 +1,4 @@
-export type ProgrammeLevel = 'undergraduate' | 'graduate' | 'postgraduate';
+export type ProgrammeLevel = 'undergraduate' | 'graduate' | 'postgraduate' | 'not-specified';
 
 export interface NavItem {
   label: string;

@@ -59,6 +59,7 @@ export const endpoints = {
     faculties: `${API}/public/faculties`,
     programs: `${API}/public/programs`,
     publicCurriculumOutline: (programId: number) => `${API}/public/programmes/${programId}/curriculum-outline`,
+    scholarships: `${API}/public/scholarships`,
     degrees: `${API}/public/degrees`,
     admissionSessions: `${API}/public/admission-sessions`,
     academicCalendar: `${API}/public/academic-calendar-events`,

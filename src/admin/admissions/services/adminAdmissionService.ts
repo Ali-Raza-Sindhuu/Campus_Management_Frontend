@@ -171,6 +171,14 @@ export interface AdminEnrollment {
   enrollmentNumber?: string | null;
   studentUserId?: number | null;
   provisioningHistory?: Array<{ event: string; details: string; changedAt: string }>;
+  activation?: EnrollmentActivationSummary;
+}
+
+export interface EnrollmentActivationSummary {
+  tokenIssued: boolean;
+  tokenExpiresAt: string | null;
+  emailStatus: 'QUEUED' | 'SENT' | 'FAILED' | 'NOT_CONFIGURED';
+  activatedAt: string | null;
 }
 
 export interface EnrollmentApprovalResult {
@@ -179,6 +187,7 @@ export interface EnrollmentApprovalResult {
   rollNumber: string;
   universityEmail: string;
   admissionRecord: { id: number; status?: string };
+  activation: EnrollmentActivationSummary;
 }
 
 export async function getAdminEnrollments(): Promise<AdminEnrollment[]> {
@@ -210,13 +219,18 @@ export async function getAdminDashboard(): Promise<DashboardData> {
 export async function getAdminApplications(
   filters: ApplicationFilters = {}
 ): Promise<PagedResult<ApplicationRow>> {
-  const response = await localDataClient.get<ApiResponse<PagedResult<ApplicationRow>>>(
+  const response = await localDataClient.get<ApiResponse<PagedResult<ApplicationRow>> & { meta?: { page: number; pageSize: number; total: number } }>(
     endpoints.admin.applications,
     {
       params: filters,
     }
   );
-  return response.data.data;
+  return {
+    ...response.data.data,
+    page: response.data.meta?.page ?? response.data.data.page,
+    pageSize: response.data.meta?.pageSize ?? response.data.data.pageSize,
+    total: response.data.meta?.total ?? response.data.data.total,
+  };
 }
 
 export interface ManualApplicationPayload {

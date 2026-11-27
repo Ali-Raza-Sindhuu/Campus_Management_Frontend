@@ -91,6 +91,7 @@ const fields: Record<StructureKind, Field[]> = {
     { name: 'approvedIntakeCapacity', label: 'Approved intake capacity', type: 'number', nullable: true },
     { name: 'entryRequirement', label: 'Entry requirement', nullable: true },
     { name: 'description', label: 'Description', nullable: true },
+    { name: 'isPublic', label: 'Published on public site', type: 'checkbox', defaultValue: false },
   ],
   academicYears: [
     { name: 'code', label: 'Academic year code', required: true },
@@ -273,16 +274,17 @@ const deletableKinds = new Set<StructureKind>(['faculties', 'departments', 'acad
 
 export default function AcademicStructureResourcePage({ kind }: { kind: StructureKind }) {
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<StructureRecord | null>(null);
   const [gradingProgramme, setGradingProgramme] = useState<StructureRecord | null>(null);
   const [message, setMessage] = useState('');
-  const query = useAcademicStructureResources(kind, 1, search);
+  const query = useAcademicStructureResources(kind, page, search);
   const mutation = useAcademicStructureMutation(kind);
   const remove = useAcademicStructureDelete(kind);
   const form = useForm<FormValues>({ defaultValues: {} });
   const activeFields = fields[kind];
   const rows = query.data?.rows ?? [];
-  const supportsServerSearch = kind === 'rooms';
+  const supportsServerSearch = kind !== 'institution';
   const openForm = (row?: StructureRecord) => {
     setEditing(row ?? {});
     form.reset(Object.fromEntries(activeFields.map((field) => [
@@ -327,17 +329,20 @@ export default function AcademicStructureResourcePage({ kind }: { kind: Structur
     <div className="space-y-4">
       <header className="flex flex-wrap items-end gap-3">
         <div className="flex-1"><h2 className="text-xl font-semibold">{titles[kind]}</h2><p className="text-sm text-slate-600">Records are loaded from the backend; no browser persistence is used.</p></div>
-        {supportsServerSearch && <input className="h-10 rounded-xl border px-3 text-sm" placeholder="Search rooms" value={search} onChange={(event) => setSearch(event.target.value)} />}
+        {supportsServerSearch && <input className="h-10 rounded-xl border px-3 text-sm" placeholder={`Search ${titles[kind].toLowerCase()}`} value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />}
         {kind !== 'institution' && <button className="h-10 rounded-xl bg-slate-900 px-4 text-sm text-white" onClick={() => openForm()}>Add</button>}
         {kind === 'institution' && <button className="h-10 rounded-xl bg-slate-900 px-4 text-sm text-white" onClick={() => openForm(rows[0])}>{rows.length ? 'Edit profile' : 'Set up profile'}</button>}
       </header>
-      {kind !== 'institution' && <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{supportsServerSearch ? 'Room search is server-side; pagination is not available on this endpoint.' : 'This endpoint does not support server-side search or pagination yet; showing the records returned by the API.'}</p>}
+      {kind !== 'institution' && <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">Search and pagination use the academic API and its reported total.</p>}
       {message && <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{message}</p>}
       {query.isLoading ? <div role="status" className="rounded-2xl border bg-white p-8 text-sm text-slate-600">Loading {titles[kind].toLowerCase()}…</div>
         : query.isError ? <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">Unable to load {titles[kind].toLowerCase()}. <button className="font-semibold underline" onClick={() => void query.refetch()}>Retry</button></div>
           : rows.length === 0 ? <div className="rounded-2xl border bg-white p-8 text-sm text-slate-600">No {titles[kind].toLowerCase()} found.</div>
             : <div className="overflow-x-auto rounded-2xl border bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50"><tr>{columns.map((column) => <th className="px-4 py-3" key={column}>{column}</th>)}<th className="px-4 py-3">Actions</th></tr></thead><tbody>{rows.map((row, index) => <tr className="border-t" key={String(row.id ?? index)}>{columns.map((column) => <td className="px-4 py-3" key={column}>{typeof row[column] === 'object' ? JSON.stringify(row[column]) : String(row[column] ?? '—')}</td>)}<td className="px-4 py-3">{kind === 'programmes' && row.id != null && <button className="mr-3 text-emerald-700" onClick={() => setGradingProgramme(row)}>Assigned grading system</button>}<button className="mr-3 text-sky-700" onClick={() => openForm(row)}>Edit</button>{deletableKinds.has(kind) && <button className="text-rose-700" onClick={() => removeRow(row)}>Delete</button>}</td></tr>)}</tbody></table></div>}
-      {kind === 'rooms' && <p className="text-sm text-slate-600">{rows.length} room(s) returned by the API.</p>}
+      {kind !== 'institution' && !query.isError && <div className="flex items-center justify-between text-sm text-slate-600">
+        <span>Page {page} of {Math.max(1, Math.ceil((query.data?.total ?? 0) / 25))} · {query.data?.total ?? 0} records</span>
+        <div className="flex gap-2"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Previous</button><button type="button" disabled={!query.data || page >= Math.max(1, Math.ceil(query.data.total / 25))} onClick={() => setPage((value) => value + 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Next</button></div>
+      </div>}
       {kind === 'programmes' && gradingProgramme && typeof gradingProgramme.id === 'number' && <div className="space-y-3"><div className="flex justify-end"><button className="rounded-lg border px-3 py-2 text-sm" onClick={() => setGradingProgramme(null)}>Close assignments</button></div><ProgrammeGradingAssignmentsPanel programId={gradingProgramme.id} programmeName={String(gradingProgramme.name ?? gradingProgramme.code ?? gradingProgramme.id)} /></div>}
       {editing && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"><form onSubmit={save} className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6"><h3 className="text-lg font-semibold">{editing.id ? 'Edit' : 'Create'} {titles[kind].toLowerCase()}</h3><div className="mt-4 grid gap-3 sm:grid-cols-2">{activeFields.map((field) => <label className="text-sm" key={field.name}><span className="mb-1 block font-medium">{field.label}{field.required ? ' *' : ''}</span>{field.type === 'select' ? <select className="h-10 w-full rounded-xl border px-3" {...form.register(field.name, { required: field.required ? `${field.label} is required` : false })}><option value="">Select…</option>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select> : field.type === 'checkbox' ? <input className="size-4" type="checkbox" {...form.register(field.name)} /> : <input className="h-10 w-full rounded-xl border px-3" type={field.type ?? 'text'} {...form.register(field.name, { required: field.required ? `${field.label} is required` : false, setValueAs: field.type === 'number' ? (value: string) => value === '' ? null : Number(value) : undefined })} />}{form.formState.errors[field.name] && <span className="text-xs text-rose-700">{String(form.formState.errors[field.name]?.message ?? 'Invalid value')}</span>}</label>)}</div>{message && <p role="alert" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">{message}</p>}<div className="mt-5 flex justify-end gap-2"><button type="button" className="rounded-xl border px-4 py-2" onClick={() => setEditing(null)}>Cancel</button><button className="rounded-xl bg-slate-900 px-4 py-2 text-white" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save'}</button></div></form></div>}
       {kind === 'calendarWindows' && <CalendarWindowsPanel />}

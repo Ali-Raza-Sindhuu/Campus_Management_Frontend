@@ -5,7 +5,6 @@ import { Activity, ArrowRight, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, Us
 import { loginAdmin } from '@/services/authService';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
-import { university } from '@/data/university';
 import adminLoginImage from '@/assets/admin-login.jfif';
 
 const features = [
@@ -164,13 +163,13 @@ export function AdminLoginPage() {
                     <label htmlFor="admin-password" className="block text-sm font-semibold text-slate-800">
                       Password
                     </label>
-                    <a
-                      href={`mailto:${university.contact.generalEmail}?subject=${encodeURIComponent('Admin password reset request')}`}
+                    <Link
+                      to={paths.contact}
                       tabIndex={-1}
                       className="text-xs font-semibold text-primary hover:underline"
                     >
-                      Forgot password?
-                    </a>
+                      Need access help?
+                    </Link>
                   </div>
                   <div className="relative">
                     <Lock className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />

@@ -345,6 +345,10 @@ function SummaryTab({ studentId }: { studentId: number }) {
     {field('Cohort', summary.cohort ? `${summary.cohort.code} · ${summary.cohort.name}` : null)}
     {field('Curriculum version', summary.curriculumVersion?.name)}{field('Course registrations', summary.counts.registrations)}
     {field('Published results', summary.counts.results)}
+    {field('Activation token', summary.activation.tokenIssued ? 'Issued' : 'Not issued')}
+    {field('Welcome email', summary.activation.emailStatus)}
+    {field('Token expiry', summary.activation.tokenExpiresAt ? new Date(summary.activation.tokenExpiresAt).toLocaleString() : null)}
+    {field('Activated at', summary.activation.activatedAt ? new Date(summary.activation.activatedAt).toLocaleString() : null)}
     {field('Attendance', null)}{field('Fees', null)}{field('Finance clearance', null)}
   </div>;
 }

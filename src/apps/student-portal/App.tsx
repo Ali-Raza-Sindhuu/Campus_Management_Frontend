@@ -117,15 +117,17 @@ export default function StudentPortalApp() {
 
 function StudentDashboard({ student, loading }: { student?: StudentSelfService; loading: boolean }) {
   if (loading) return <p className="rounded-xl border bg-white p-5 text-sm text-slate-500">Loading your student record…</p>;
-  const status = student?.status?.status ?? 'Not available yet';
+  const status = student?.status?.status ?? 'Not assigned yet';
   return <section className="space-y-4">
-    <div role="status" className={`rounded-xl border p-4 ${status === 'ACTIVE' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : status === 'Not available yet' ? 'border-slate-200 bg-white text-slate-700' : 'border-amber-300 bg-amber-50 text-amber-950'}`}>
+    <div role="status" className={`rounded-xl border p-4 ${status === 'ACTIVE' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : status === 'Not assigned yet' ? 'border-slate-200 bg-white text-slate-700' : 'border-amber-300 bg-amber-50 text-amber-950'}`}>
       <p className="text-xs font-semibold uppercase tracking-wide">Student status</p><p className="mt-1 text-xl font-bold">{status.replace('_', ' ')}</p>
     </div>
     <div className="grid gap-3 md:grid-cols-3">
-      <DashboardValue label="Programme" value="Not available yet" />
-      <DashboardValue label="Cohort" value="Not available yet" />
-      <DashboardValue label="University email" value={student?.user.email ?? 'Not available yet'} />
+      <DashboardValue label="Programme" value={student?.programme ? `${student.programme.code} · ${student.programme.name}` : 'Not assigned yet'} />
+      <DashboardValue label="Cohort" value={student?.cohort ? `${student.cohort.name}${student.cohort.intake ? ` · ${student.cohort.intake}` : ''}` : 'Not assigned yet'} />
+      <DashboardValue label="Section" value={student?.section ? `${student.section.code} · ${student.section.name}` : 'Not assigned yet'} />
+      <DashboardValue label="Curriculum version" value={student?.curriculumVersion ? `Version ${student.curriculumVersion.versionNumber} · ${student.curriculumVersion.status}` : 'Not assigned yet'} />
+      <DashboardValue label="University email" value={student?.user.email ?? 'Not assigned yet'} />
     </div>
     {student?.status?.status === 'FROZEN' && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">Your student status is frozen. Contact the appropriate university office if you need assistance.</p>}
   </section>;
@@ -155,6 +157,10 @@ function StudentProfilePanel({ student }: { student?: StudentSelfService }) {
   return <section className="max-w-3xl space-y-4 rounded-xl border border-slate-200 bg-white p-5">
     <h2 className="text-lg font-bold">My profile</h2>
     <div className="grid gap-3 sm:grid-cols-2"><ReadOnlyField label="Name" value={student?.user.name} /><ReadOnlyField label="Email" value={student?.user.email} />
+      <ReadOnlyField label="Programme" value={student?.programme ? `${student.programme.code} · ${student.programme.name}` : 'Not assigned yet'} />
+      <ReadOnlyField label="Cohort" value={student?.cohort ? `${student.cohort.name}${student.cohort.intake ? ` · ${student.cohort.intake}` : ''}` : 'Not assigned yet'} />
+      <ReadOnlyField label="Section" value={student?.section ? `${student.section.code} · ${student.section.name}` : 'Not assigned yet'} />
+      <ReadOnlyField label="Curriculum version" value={student?.curriculumVersion ? `Version ${student.curriculumVersion.versionNumber} · ${student.curriculumVersion.status}` : 'Not assigned yet'} />
       <label className="text-xs font-semibold text-slate-600">Phone<input className={inputClass} value={phone ?? student?.user.phone ?? ''} onChange={(event) => setPhone(event.target.value)} /></label>
       <label className="text-xs font-semibold text-slate-600 sm:col-span-2">Address<textarea className="mt-1 min-h-24 w-full rounded-lg border border-slate-200 p-3 text-sm" value={address ?? student?.profile?.address ?? ''} onChange={(event) => setAddress(event.target.value)} /></label>
     </div>

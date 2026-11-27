@@ -39,6 +39,10 @@ export interface StudentSelfService {
   };
   profile: StudentProfile | null;
   status: { status: StudentStatus; version: number } | null;
+  programme: { id: number; code: string; name: string } | null;
+  cohort: { id: number; name: string; intake: string | null } | null;
+  section: { id: number; code: string; name: string } | null;
+  curriculumVersion: { id: number; versionNumber: number; status: string } | null;
   guardians: StudentGuardian[];
   emergencyContacts: StudentEmergencyContact[];
 }
@@ -103,6 +107,12 @@ export interface StudentSummary extends AdminStudentDetail {
   program: { id: number; code: string; name: string } | null;
   cohort: { id: number; code: string; name: string } | null;
   curriculumVersion: { id: number; versionNumber: number; name: string } | null;
+  activation: {
+    tokenIssued: boolean;
+    tokenExpiresAt: string | null;
+    emailStatus: 'QUEUED' | 'SENT' | 'FAILED' | 'NOT_CONFIGURED';
+    activatedAt: string | null;
+  };
   counts: { registrations: number; results: number };
 }
 

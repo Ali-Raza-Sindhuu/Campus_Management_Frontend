@@ -1,23 +1,12 @@
 import { useForm } from 'react-hook-form';
 import { useMutation } from '@tanstack/react-query';
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
-import { university } from '@/data/university';
-import { publicImages } from '@/data/publicImages';
 import { submitContactMessage } from '@/services/contactService';
 import { contactSchema, zodResolver, type ContactSchema } from '@/lib/validation';
 import { PageHero } from '@/components/shared/PageHero';
-import { UniversityImage } from '@/components/shared/UniversityImage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-
-const departments = [
-  { name: 'Admissions', email: university.contact.email, description: 'Programme choices, entry guidance, and applications.' },
-  { name: 'Student services', email: university.contact.generalEmail, description: 'Support for current students and campus services.' },
-  { name: 'Research office', email: university.contact.generalEmail, description: 'Research partnerships, centres, and collaboration.' },
-  { name: 'General enquiries', email: university.contact.generalEmail, description: 'Questions about NorthBridge University.' },
-];
 
 export function ContactPage() {
   const form = useForm<ContactSchema>({
@@ -41,16 +30,7 @@ export function ContactPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Get in touch</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight">Let’s start a conversation.</h2>
             <p className="mt-4 leading-7 text-ink-muted">Reach out to our team during office hours or send us a message using the form. We will direct your question to the right office.</p>
-            <address className="mt-8 space-y-3 not-italic">
-              <p className="flex items-start gap-3 rounded-xl bg-portal-paper p-4 text-sm leading-6 text-ink-muted"><MapPin className="mt-1 h-4 w-4 shrink-0 text-primary" /><span>{university.address.line1}<br />{university.address.line2}<br />{university.address.country}</span></p>
-              <a href={`tel:${university.contact.phone.replace(/[^\d+]/g, '')}`} className="flex min-h-12 items-center gap-3 rounded-xl bg-portal-paper px-4 text-sm text-ink-muted hover:text-primary"><Phone className="h-4 w-4 text-primary" />{university.contact.phone}</a>
-              <a href={`mailto:${university.contact.email}`} className="flex min-h-12 items-center gap-3 rounded-xl bg-portal-paper px-4 text-sm text-ink-muted hover:text-primary"><Mail className="h-4 w-4 text-primary" />{university.contact.email}</a>
-              <p className="flex min-h-12 items-center gap-3 rounded-xl bg-portal-paper px-4 text-sm text-ink-muted"><Clock className="h-4 w-4 text-primary" />{university.contact.hours}</p>
-            </address>
-            <div className="mt-5 overflow-hidden rounded-2xl border border-line">
-              <UniversityImage src={publicImages.visitorEntrance} alt="NorthBridge University campus visitor entrance" className="aspect-[16/8]" />
-              <p className="bg-white px-4 py-3 text-xs text-ink-muted">Visitor information and campus map details can be confirmed with the university before your visit.</p>
-            </div>
+            <p className="mt-8 rounded-xl border border-dashed border-line bg-portal-paper p-4 text-sm leading-6 text-ink-muted">Direct phone, postal, and office contact details have not been published. Messages submitted here are recorded for the admissions team.</p>
           </div>
 
           <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-8">
@@ -89,21 +69,6 @@ export function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-primary-soft py-20 md:py-24">
-        <div className="public-container">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">The right team</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">Contact a university office.</h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {departments.map((department) => (
-              <article key={department.name} className="public-lift rounded-2xl border border-white bg-white p-5">
-                <h3 className="font-semibold">{department.name}</h3>
-                <p className="mt-2 min-h-12 text-sm leading-6 text-ink-muted">{department.description}</p>
-                <a href={`mailto:${department.email}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary hover:underline"><Mail className="h-4 w-4" />{department.email}</a>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
     </>
   );
 }

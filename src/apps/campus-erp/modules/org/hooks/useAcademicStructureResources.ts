@@ -4,9 +4,25 @@ import { endpoints } from '@/services/endpoints';
 
 export type StructureKind = 'institution' | 'faculties' | 'departments' | 'degreeTypes' | 'degrees' | 'programmes' | 'academicYears' | 'semesters' | 'calendarWindows' | 'rooms' | 'cohorts' | 'admissionSessions' | 'sections';
 export type StructureRecord = Record<string, unknown> & { id?: number | string };
-type Envelope<T> = { success: boolean; message: string; data: T; meta?: { total?: number; limit?: number; offset?: number } };
+type Envelope<T> = { success: boolean; message: string; data: T; meta?: { page?: number; pageSize?: number; total?: number; limit?: number; offset?: number } };
 export type ResourcePage = { rows: StructureRecord[]; total: number };
 export type AcademicWindow = { open: boolean; startsAt: string | null; endsAt: string | null };
+const pageSize = 25;
+
+const defaultSort: Partial<Record<StructureKind, string>> = {
+  faculties: 'name',
+  departments: 'name',
+  degreeTypes: 'name',
+  degrees: 'name',
+  programmes: 'name',
+  academicYears: '-startDate',
+  semesters: 'startDate',
+  calendarWindows: 'startsAt',
+  rooms: 'block',
+  cohorts: 'code',
+  admissionSessions: '-applicationStartDate',
+  sections: 'sectionCode',
+};
 
 function endpoint(kind: StructureKind): string {
   const map: Record<StructureKind, string> = {
@@ -21,12 +37,19 @@ function endpoint(kind: StructureKind): string {
 
 function listParams(kind: StructureKind, page: number, search: string): Record<string, number | string> {
   const params: Record<string, number | string> = {};
-  if (kind === 'sections') {
-    params.limit = 25;
-    params.offset = (page - 1) * 25;
+  if (kind !== 'institution' && kind !== 'sections') {
+    params.page = page;
+    params.pageSize = pageSize;
+    params.sort = defaultSort[kind] ?? 'name';
     if (search.trim()) params.q = search.trim();
   }
-  if (kind === 'rooms' && search.trim()) params.q = search.trim();
+  if (kind === 'faculties') params.unitType = 'FACULTY';
+  if (kind === 'sections') {
+    params.page = page;
+    params.pageSize = pageSize;
+    params.sort = defaultSort[kind] ?? 'sectionCode';
+    if (search.trim()) params.q = search.trim();
+  }
   return params;
 }
 
@@ -35,8 +58,7 @@ async function load(kind: StructureKind, page: number, search: string): Promise<
   const data = response.data.data;
   if (kind === 'institution') return { rows: data && !Array.isArray(data) ? [data] : [], total: data && !Array.isArray(data) ? 1 : 0 };
   const rows = Array.isArray(data) ? data : [];
-  const visibleRows = kind === 'faculties' ? rows.filter((row) => row.unitType === 'FACULTY') : rows;
-  return { rows: visibleRows, total: response.data.meta?.total ?? visibleRows.length };
+  return { rows, total: response.data.meta?.total ?? rows.length };
 }
 
 export function useAcademicStructureResources(kind: StructureKind, page: number, search: string) {

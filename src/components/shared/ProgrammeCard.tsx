@@ -7,6 +7,7 @@ const levelLabel: Record<Programme['level'], string> = {
   undergraduate: 'Undergraduate',
   graduate: 'Graduate',
   postgraduate: 'Postgraduate',
+  'not-specified': 'Not specified',
 };
 
 export function ProgrammeCard({ programme }: { programme: Programme }) {

@@ -166,23 +166,21 @@ Missing backend endpoints noted:
 
 | Area | Status |
 |---|---|
-| Admission enrolment approval | Uses the approval response to show student number, roll number, university email, and pending/activated account state. A repeat approval for a provisioned/pending-activation enrolment is allowed so the idempotent API response can be shown as success. The backend reports activation provisioning/queue status, not final email delivery. |
+| Admission enrolment approval | The API response and student summary include activation state from the real email outbox, including token issue/expiry, email status and activation time; repeated approval is idempotent. Admin UI displays the returned activation details. Browser verification still requires an authorized admissions administrator and eligible enrolment. |
 | International applications | Applicant form validates passport, nationality, visa, qualification equivalence and funding with Zod; draft save and submit use the applicant international endpoint. Admin application details load international data from the admin endpoint. |
-| Scholarships | Applicant application details show eligibility, applications, and award-response actions. The student portal reads available active schemes and the student's scholarship applications/awards. Admin screens manage schemes, merit bands, application review/auto-evaluation, awards, and status. |
+| Scholarships | Applicant application details show eligibility, applications, and award-response actions. The student portal reads available active schemes and the student's scholarship applications/awards. Admin screens manage schemes, merit bands, application review/auto-evaluation, awards, and status. The public page uses the safe, active-schemes endpoint with pagination metadata and loading/error/empty states. |
 | SIS student records | Student list uses API search, filters and `meta.total` pagination. Detail tabs cover profile, guardians, emergency contacts, documents, status/history, cohort/sections/history, discipline cases, and API-backed summary. Mutations send versions where supported and 409 conflicts refetch the record. |
-| Student portal | `/student/me` drives profile/status; documents use authenticated API upload/download with progress and PDF/JPEG/PNG, 5 MiB client limits; password change uses the student endpoint. Courses, attendance, results, timetable and fees show unavailable states rather than sample rows. |
+| Student portal | `/student/me` drives profile/status and includes nullable programme, cohort, section, and curriculum-version context; unset values display `Not assigned yet`. Documents use authenticated API upload/download with progress and PDF/JPEG/PNG, 5 MiB client limits; password change uses the student endpoint. Courses, attendance, results, timetable and fees show unavailable states rather than sample rows. |
 | Teacher portal | `/teacher/me` drives the profile and password form; sections, attendance and marks show not-connected states. Existing Library self-service remains intact. |
-| Admission and academic list pagination | Admission application queue uses backend `total`, `page`, and `pageSize`; academic sections use `meta.total`. Other academic structure lists remain unpaged because their backend routes do not implement server pagination/search. |
+| Admission and academic list pagination | Admission and scholarship-review queues expose `meta.page`, `meta.pageSize`, and `meta.total`; public and academic-structure lists support server search/sort/pagination where implemented. |
 
-### Not yet connected / backend gaps
+### Recent API contract delivery
 
-- Public Scholarships has no public list endpoint. The public page must remain an honest unavailable state; active scheme listing is authenticated at `GET /api/v1/student/scholarships/available`.
-- `GET /api/v1/student/me` does not return programme or cohort, so the student dashboard labels those values `Not available yet`.
-- Enrollment approval indicates that activation was queued but there is no endpoint/field confirming email delivery. The UI must not claim the token email was delivered.
-- `GET /api/v1/admin/admissions/scholarship-applications` supports `limit`/`offset` but returns an array without a total count; the admin queue can only continue while a full page is returned.
-- `GET /api/v1/admin/admissions/applications` still returns the legacy nested `{ items, total, page, pageSize }` result instead of the newer list `meta` envelope. Its queue uses the actual returned total and page fields.
-- Academic unit, department, degree type, degree, programme, admission-session, academic-year, semester, calendar-event and cohort list routes still do not support server search/pagination. They return their API list without pretending to page.
-- Course-offering sections and SIS student lists do return pagination metadata and use that total.
+- `GET /api/v1/student/me` includes nullable academic placement and curriculum-version fields.
+- Public scholarships return only active, published schemes with safe fields and pagination metadata.
+- Enrolment approval and student summary include activation details from the email outbox; repeat approval returns the existing result.
+- Admission and scholarship-review lists use top-level pagination metadata. Public academic lists include real totals; academic-structure list routes support search and pagination.
+- These contracts are build-verified. Authenticated admin/student workflows still require end-to-end verification with authorized accounts and eligible records.
 
 ### Day 3 verification checklist
 
@@ -214,5 +212,13 @@ Missing backend endpoints noted:
    - Run `rg -n "existing JSX continues|localStorage|mockData|demoState|isDemoMode|temporary:" src --glob "!admin/hrms/**"`.
    - The build must pass; source search must produce no matches outside the untouched HRMS module.
    - **Result:** `npm run build` passed with zero TypeScript/build errors; Vite reports the existing large-chunk advisory. Source search returned no matches under `src`.
+
+### Browser verification — 2026-11-27
+
+- Frontend production build passes; backend health/readiness returned 200 and migrations through 222 are applied.
+- Public route smoke check visited 22 routes with no HTTP 4xx/5xx responses or browser console errors (React Router emitted informational future-flag warnings). Public list API contracts returned 200 and correct pagination metadata.
+- An existing applicant account reached the wizard and saw the explicit no-published-sessions state; no failed requests or console errors. Screenshot: `D:\cms_test_evidence\applicant-no-public-sessions.png`.
+- Assumption: existing programme/session records remain unpublished until explicitly approved for public display. No records were seeded.
+- Admin, student, teacher, HR, SIS, library, and concurrency flows remain unverified because authorized accounts and eligible records were unavailable.
 
 

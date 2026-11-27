@@ -5,7 +5,8 @@ import { PageHero } from "@/components/shared/PageHero";
 import { UniversityImage } from "@/components/shared/UniversityImage";
 import { publicImages } from "@/data/publicImages";
 import { getApiErrorMessage } from "@/services/apiErrors";
-import { getPublicCurriculumOutline, getPublicPrograms } from "@/services/publicContentService";
+import { ApiError } from "@/services/apiClient";
+import { getPublicCurriculumOutline, getPublicPrograms, publicProgrammeLevel } from "@/services/publicContentService";
 import { paths } from "@/routes/paths";
 import { NotFoundPage } from "@/pages/public/NotFoundPage";
 
@@ -13,21 +14,35 @@ export function ProgrammeDetailPage() {
   const { id } = useParams();
   const programmeId = Number(id);
   const validProgrammeId = Number.isSafeInteger(programmeId) && programmeId > 0;
-  const programmesQuery = useQuery({ queryKey: ["public-programmes"], queryFn: getPublicPrograms, retry: false });
   const outlineQuery = useQuery({
     queryKey: ["public-curriculum-outline", programmeId],
     queryFn: () => getPublicCurriculumOutline(programmeId),
     enabled: validProgrammeId,
     retry: false,
   });
-  const programme = programmesQuery.data?.find((item) => item.id === id);
+  const relatedQuery = useQuery({
+    queryKey: ["public-programmes", "related"],
+    queryFn: () => getPublicPrograms(1, 100),
+    retry: false,
+  });
 
-  if (programmesQuery.isPending) return <p role="status" className="p-8">Loading programme…</p>;
-  if (programmesQuery.isError) return <p role="alert" className="p-8 text-rose-700">{getApiErrorMessage(programmesQuery.error, "Unable to load programmes.")}</p>;
-  if (!programme) return <NotFoundPage />;
+  if (!validProgrammeId) return <NotFoundPage />;
+  if (outlineQuery.isPending) return <p role="status" className="p-8">Loading programme…</p>;
+  if (outlineQuery.isError && outlineQuery.error instanceof ApiError && outlineQuery.error.status === 404) return <NotFoundPage />;
+  if (outlineQuery.isError) return <p role="alert" className="p-8 text-rose-700">{getApiErrorMessage(outlineQuery.error, "Unable to load programme information.")}</p>;
 
-  const related = (programmesQuery.data ?? []).filter((item) => item.id !== programme.id && item.faculty === programme.faculty).slice(0, 3);
   const outline = outlineQuery.data;
+  if (!outline) return <NotFoundPage />;
+  const rawProgramme = outline.program;
+  const programme = {
+    id: String(rawProgramme.id),
+    name: rawProgramme.name,
+    level: publicProgrammeLevel(rawProgramme.degreeType?.awardLevel ?? rawProgramme.academicLevel),
+    faculty: rawProgramme.faculty?.name ?? "Not specified",
+    duration: rawProgramme.duration ?? "Not specified",
+    summary: rawProgramme.description ?? "",
+  };
+  const related = (relatedQuery.data?.rows ?? []).filter((item) => item.id !== programme.id && item.faculty === programme.faculty).slice(0, 3);
   const selectedVersion = outline?.selectedVersion;
 
   return (
@@ -35,7 +50,7 @@ export function ProgrammeDetailPage() {
       <PageHero
         eyebrow={programme.faculty}
         title={programme.name}
-        description={programme.summary}
+        description={programme.summary || "Programme overview has not been published."}
         actions={<Link to={paths.admissionsApply} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">Apply to this programme<ArrowRight className="h-4 w-4" /></Link>}
       />
       <section className="bg-white py-12 md:py-16">
@@ -55,21 +70,14 @@ export function ProgrammeDetailPage() {
       <section className="bg-white pb-20 md:pb-24">
         <div className="public-container grid gap-10 lg:grid-cols-[1fr_320px]">
           <div>
-            <UniversityImage src={publicImages.laboratory} alt={`${programme.name} learning environment`} className="aspect-[16/7] rounded-2xl" />
+            <UniversityImage src={publicImages.laboratory} alt="Campus learning environment" className="aspect-[16/7] rounded-2xl" />
             <h2 className="mt-9 text-2xl font-semibold">Overview</h2>
             <p className="mt-4 max-w-3xl leading-7 text-ink-muted">{programme.summary || "Programme information is not available."}</p>
             <div className="mt-12">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Explore the curriculum</p>
               <h2 className="mt-2 text-2xl font-semibold">Published course outline</h2>
               <p className="mt-2 text-sm text-ink-muted">Courses, credit hours, and prerequisites shown here come from the published curriculum.</p>
-              {outlineQuery.isPending ? (
-                <p role="status" className="mt-4 rounded-2xl border border-line bg-portal-paper p-6 text-sm text-ink-muted">Loading the published curriculum…</p>
-              ) : outlineQuery.isError ? (
-                <div role="alert" className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
-                  {getApiErrorMessage(outlineQuery.error, "Unable to load the published curriculum outline.")}
-                  <button type="button" className="ml-2 font-semibold underline" onClick={() => void outlineQuery.refetch()}>Retry</button>
-                </div>
-              ) : !selectedVersion ? (
+              {!selectedVersion ? (
                 <div className="mt-4 rounded-2xl border border-line bg-portal-paper p-6 text-sm text-ink-muted">No published curriculum is available for this programme yet.</div>
               ) : (
                 <div className="mt-4 space-y-4">

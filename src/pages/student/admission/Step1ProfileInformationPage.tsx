@@ -103,6 +103,8 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
   const [extra, setExtra] = useState<AdditionalProfileFields>(emptyAdditional);
   const [guardian, setGuardian] = useState<Guardian>({ guardianName: '', relationship: '', phone: '', address: '' });
   const [options, setOptions] = useState<AdmissionOption[]>([]);
+  const [optionsLoading, setOptionsLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState('');
   const [admissionSessionId, setAdmissionSessionId] = useState('');
   const [programAdmissionSessionId, setProgramAdmissionSessionId] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
@@ -134,8 +136,8 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
       }
     }).catch((requestError) => {
       if (isUnauthorizedError(requestError)) navigate(paths.student.login);
-      else setFormError(getApiErrorMessage(requestError, 'Admission options could not be loaded.'));
-    });
+      else setOptionsError(getApiErrorMessage(requestError, 'Admission options could not be loaded.'));
+    }).finally(() => setOptionsLoading(false));
     getCurrentAdmission().then(({ account }) => {
       const nameParts = account.name.trim().split(/\s+/).filter(Boolean);
       setExtra((current) => ({
@@ -146,7 +148,10 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
         email: current.email || '',
         phone: current.phone || '',
       }));
-    }).catch(() => undefined);
+    }).catch((requestError: unknown) => {
+      if (isUnauthorizedError(requestError)) navigate(paths.student.login);
+      else setFormError(getApiErrorMessage(requestError, 'Applicant account details could not be loaded.'));
+    });
     if (existingDraftId) {
       getApplication(existingDraftId).then((application) => {
         // Draft values are the source of truth while an application is in
@@ -324,7 +329,10 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
         {formSuccess && <p role="status" className="mb-5 rounded-md bg-success-soft px-4 py-3 text-sm text-success">{formSuccess}</p>}
 
         <AdmissionStepCard icon={<PersonIcon />} title="Personal Information" description="All fields are required for your application">
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          {optionsLoading ? <p role="status" className="rounded-md bg-slate-100 px-4 py-3 text-sm text-slate-700">Checking currently available admission sessions…</p>
+            : optionsError ? <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{optionsError}</p>
+              : options.length === 0 && !existingDraftId ? <p role="status" className="rounded-md bg-slate-100 px-4 py-3 text-sm text-slate-700">No admission sessions with published programmes are currently accepting applications. You can begin an application when an available session is published.</p>
+                : <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <div className="grid gap-5 border-b border-slate-200 pb-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="admissionSession" className={labelClass}>Admission Session *</label>
@@ -602,7 +610,7 @@ export function Step1ProfileInformationPage({ draftId: existingDraftId }: { draf
                 {saving ? 'Saving…' : 'Save & Continue'}
               </button>
             </div>
-          </form>
+          </form>}
         </AdmissionStepCard>
       </main>
     </div>
