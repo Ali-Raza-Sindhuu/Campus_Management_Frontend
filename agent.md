@@ -218,7 +218,7 @@ Missing backend endpoints noted:
 ### Browser verification — 2026-11-27
 
 - Frontend production build passes; backend health/readiness returned 200 and migrations through 222 are applied.
-- Public route smoke check visited 22 routes without unexpected HTTP failures. News, events, FAQs, scholarships, and calendar showed real records or explicit empty states. A UI-created `ZZ-TEST` programme appeared in the public list and its detail showed the honest no-published-curriculum state. Screenshots are in `D:\cms_test_evidence\`.
+- Public route smoke check visited 22 routes without unexpected HTTP failures. News, events, FAQs, scholarships, calendar, and the public library catalogue showed real records or explicit empty states. A UI-created `ZZ-TEST` programme appeared in the public list and its detail showed the honest no-published-curriculum state. Screenshots are in `D:\cms_test_evidence\`.
 - Wrong admin credentials were rejected visibly; valid admin login succeeded. The super-admin route guard and academic-structure table were retested after fixes.
 - Created a `ZZ-TEST` access group and administrator account through the UI. The assigned group exposed only its permitted menu page; ungranted UI access was blocked and the corresponding API requests returned 403. Group, permission, and account actions appear in the audit log.
 - An existing applicant account reached the wizard's no-published-sessions state. Screenshot: `D:\cms_test_evidence\applicant-no-public-sessions.png`.
