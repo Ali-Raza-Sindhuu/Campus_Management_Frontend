@@ -1,5 +1,4 @@
 export * from "./types";
-export * from "./mockData";
 export { default as ReportsDashboardPage } from "./pages/ReportsDashboardPage";
 export { default as ReportCatalogPage } from "./pages/ReportCatalogPage";
 export { default as ReportBuilderPage } from "./pages/ReportBuilderPage";

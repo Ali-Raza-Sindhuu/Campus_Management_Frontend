@@ -1,8 +1,2 @@
-import { Link } from "react-router-dom";
-import { cycles } from "../mockData";
-import { PageHeader, StatusPill } from "../PerformanceShared";
-
-export default function PerformanceCyclesPage(){
- return <div className="p-4 sm:p-6"><PageHeader title="Performance Review Cycles" description="Manage annual and mid-year performance review periods." action={<Link to="/admin/hrms/performance/create-performance-cycle" className="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white">Create cycle</Link>}/>
- <div className="grid gap-4 lg:grid-cols-2">{cycles.map(c=><article key={c.id} className="rounded-xl border bg-white p-5"><div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-semibold">{c.name}</h2><p className="mt-1 text-xs text-slate-500">{c.id}</p></div><StatusPill status={c.status}/></div><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3"><div><p className="text-xs text-slate-400">Start date</p><p className="mt-1 text-sm font-medium">{c.startDate}</p></div><div><p className="text-xs text-slate-400">End date</p><p className="mt-1 text-sm font-medium">{c.endDate}</p></div><div><p className="text-xs text-slate-400">Due date</p><p className="mt-1 text-sm font-medium">{c.dueDate}</p></div></div><div className="mt-5"><div className="flex justify-between text-xs"><span className="text-slate-500">Review completion</span><span className="font-medium">{c.completed}/{c.participants}</span></div><div className="mt-2 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-sky-600" style={{width:`${c.participants?c.completed/c.participants*100:0}%`}}/></div></div><Link to="/admin/hrms/performance/performance-reviews" className="mt-4 inline-block text-sm font-medium text-sky-700">View reviews</Link></article>)}</div></div>;
-}
+import { HrmsApiWorkspacePage } from '../../../HrmsApiWorkspacePage';
+export default HrmsApiWorkspacePage;

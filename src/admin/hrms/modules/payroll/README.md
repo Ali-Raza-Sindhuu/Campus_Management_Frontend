@@ -22,7 +22,6 @@ Copy this module into:
 src/features/payroll/
   PayrollShared.tsx
   index.ts
-  mockData.ts
   types.ts
   pages/
     PayrollDashboardPage.tsx

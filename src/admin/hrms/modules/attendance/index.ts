@@ -1,5 +1,4 @@
 export * from "./types";
-export * from "./mockData";
 export { default as AttendanceDashboardPage } from "./pages/AttendanceDashboardPage";
 export { default as DailyAttendancePage } from "./pages/DailyAttendancePage";
 export { default as AttendanceRecordsPage } from "./pages/AttendanceRecordsPage";

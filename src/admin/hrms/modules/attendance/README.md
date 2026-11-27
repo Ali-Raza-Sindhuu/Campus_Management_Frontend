@@ -23,7 +23,6 @@ Expected structure:
 src/features/attendance-leave/
   AttendanceShared.tsx
   index.ts
-  mockData.ts
   types.ts
   pages/
     AttendanceDashboardPage.tsx

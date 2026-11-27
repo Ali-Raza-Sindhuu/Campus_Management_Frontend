@@ -112,7 +112,7 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
   }
 
   if (module === 'faculty') {
-    if (page.includes('teaching-assignment')) return { title: 'Teaching assignments', endpoint: endpoints.admin.hrTeachingAssignments };
+    if (page.includes('teaching-assignment')) return { title: 'Teaching assignments', endpoint: endpoints.admin.hrTeachingAssignments, createEndpoint: '/admin/hr/teaching/sections/assign', fields: [{ key: 'sectionId', label: 'Section ID', type: 'number', required: true }, employeeIdField, { key: 'role', label: 'Role', type: 'select', required: true, options: ['LEAD', 'CO_INSTRUCTOR', 'LAB_INSTRUCTOR', 'TEACHING_ASSISTANT'] }, { key: 'creditShare', label: 'Credit share', type: 'number', required: true }, { key: 'contactHoursPerWeek', label: 'Contact hours/week', type: 'number' }, { key: 'startDate', label: 'Start date', type: 'date', required: true }, { key: 'overrideReason', label: 'Override reason', type: 'textarea' }] };
     if (page.includes('workload')) return { title: 'Faculty workload', endpoint: endpoints.admin.hrTeachingWorkload, fields: [employeeIdField, { key: 'semesterId', label: 'Semester ID', type: 'number', required: true }] };
     if (page.includes('promotion')) return {
       title: 'Faculty promotions',

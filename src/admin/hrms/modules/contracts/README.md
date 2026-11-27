@@ -22,7 +22,6 @@ Copy the module into:
 src/features/contracts-service/
   ContractsShared.tsx
   index.ts
-  mockData.ts
   types.ts
   pages/
     ContractsDashboardPage.tsx

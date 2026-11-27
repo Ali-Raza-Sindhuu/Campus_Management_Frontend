@@ -22,7 +22,6 @@ Copy the `faculty` folder into `src/features/` so the structure becomes:
 ```text
 src/features/faculty/
   FacultyShared.tsx
-  mockData.ts
   types.ts
   index.ts
   pages/
@@ -69,7 +68,6 @@ No extra npm package is required.
 
 ## Employee Management relationship
 
-`FacultyMember.employeeId` is the intended link to the central Employee Management record. The sample employee IDs are mock references only. In production, replace the arrays in `mockData.ts` with API/store data and validate that each faculty member is linked to an existing employee. Avoid maintaining a second copy of personal or employment information in the faculty module.
 
 ## Demo limitations to address during integration
 

@@ -1,5 +1,4 @@
 export * from "./types";
-export * from "./mockData";
 export { default as PerformanceDashboardPage } from "./pages/PerformanceDashboardPage";
 export { default as PerformanceCyclesPage } from "./pages/PerformanceCyclesPage";
 export { default as CreatePerformanceCyclePage } from "./pages/CreatePerformanceCyclePage";
