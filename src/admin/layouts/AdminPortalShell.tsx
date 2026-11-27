@@ -12,11 +12,14 @@ import {
   Home,
   LayoutGrid,
   LogOut,
+  LogOutIcon,
   Menu,
   Search,
   Settings2,
+  SettingsIcon,
   ShieldCheck,
   UserRound,
+  UserIcon,
   X,
   BriefcaseBusiness,
   Landmark,
@@ -33,6 +36,13 @@ import { paths } from '@/routes/paths';
 import type { CurrentUser } from '@/services/authService';
 import { ADMIN_ROLES, type AdminRole } from '@/admin/access/adminAccess';
 import { useTheme } from '@/lib/theme-provider';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import '@/admin/styles/admin.css';
 import '@/admin/styles/admin-shell.css';
 
@@ -187,8 +197,6 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const isDark = resolvedTheme === 'dark';
   const toggleDarkMode = () => setPreference(isDark ? 'light' : 'dark');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -231,23 +239,11 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
       }
       if (event.key === 'Escape') {
         setSearchOpen(false);
-        setProfileOpen(false);
       }
     };
     window.addEventListener('keydown', handleShortcut);
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
-
-  useEffect(() => {
-    if (!profileOpen) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
-        setProfileOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [profileOpen]);
 
   const sidebarPanel = (
     <div className="nb-sidebar-panel">
@@ -275,7 +271,6 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
           </>
         ) : (
           <>
-            {/* <p className="nb-sidebar-section-label">Workspace</p> */}
             <SidebarItems items={filterItems(sidebarItems, search.trim().toLowerCase())} onNavigate={() => setMobileOpen(false)} />
             <div className="nb-sidebar-note">
               <Settings2 className="size-4" />
@@ -424,60 +419,38 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
             {notificationsOpen ? <div className="nb-notification-popover"><div className="mb-3 flex items-center justify-between"><p className="text-sm font-semibold text-slate-800">Notifications</p>{pendingApplications > 0 ? <span className="nb-sidebar-count">{pendingApplications}</span> : null}</div>{notificationContent}</div> : null}
           </div>
 
-          <div className="relative" ref={profileMenuRef}>
-            <button
-              type="button"
-              onClick={() => setProfileOpen((value) => !value)}
-              className="nb-topbar-profile"
-              aria-haspopup="menu"
-              aria-expanded={profileOpen}
-              aria-label="Open profile menu"
-              title="My profile"
-            >
-              <div className="nb-profile-avatar">{initials || 'SA'}</div>
-            </button>
-
-            {profileOpen ? (
-              <div
-                role="menu"
-                aria-label="Profile menu"
-                className="absolute right-0 top-[calc(100%+8px)] z-50 w-52 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
-              >
-                <div className="border-b border-slate-100 px-4 py-3">
-                  <p className="truncate text-sm font-semibold text-slate-800">{displayName}</p>
-                </div>
-                <nav className="py-1.5">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => { setProfileOpen(false); navigate('/admin/profile'); }}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50"
-                  >
-                    <UserRound className="size-4 text-slate-400" />
-                    Profile
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => { setProfileOpen(false); navigate('/admin/settings'); }}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50"
-                  >
-                    <Settings2 className="size-4 text-slate-400" />
-                    Settings
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => { setProfileOpen(false); void onLogout(); }}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-rose-600 transition hover:bg-rose-50"
-                  >
-                    <LogOut className="size-4" />
-                    Logout
-                  </button>
-                </nav>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className="nb-topbar-profile"
+                  aria-label="Open profile menu"
+                  title="My profile"
+                >
+                  <div className="nb-profile-avatar">{initials || 'SA'}</div>
+                </button>
+              }
+            />
+            <DropdownMenuContent align="end" className="w-52">
+              <div className="border-b border-slate-100 px-4 py-3">
+                <p className="truncate text-sm font-semibold text-slate-800">{displayName}</p>
               </div>
-            ) : null}
-          </div>
+              <DropdownMenuItem onClick={() => navigate('/admin/profile')}>
+                <UserIcon className="size-4 text-slate-400" />
+                Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate('/admin/settings')}>
+                <SettingsIcon className="size-4 text-slate-400" />
+                Settings
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={() => void onLogout()}>
+                <LogOutIcon className="size-4" />
+                Logout
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </header>
 
         {userError ? <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-xs text-amber-800">{userError}</div> : null}
