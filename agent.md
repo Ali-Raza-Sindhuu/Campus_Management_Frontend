@@ -33,7 +33,7 @@ No demo mode, mock rows, static domain records, localStorage domain stores, temp
 | Module | Status |
 |---|---|
 | Public academic structure and admissions | Public departments, faculties, programmes, and published curriculum outlines use API data; public faculties include backend department counts |
-| Public content/news/events/FAQ | Backend contract available; wire Day 1 |
+| Public content/news/events/FAQ | Connected to the public content endpoint; browser-checked for live data and honest empty states |
 | Admin access and admissions | Access-control users, groups, registered pages, audit log, applicant flows, profile editing, and password change use backend APIs |
 | HRMS | Owned by another agent; untouched under `src/admin/hrms/**` |
 | Teacher portal academics | Not connected |
@@ -153,11 +153,11 @@ Missing backend endpoints noted:
    - Open `/admin/library/catalogue` in two browser tabs and open the edit modal for the same title (same `version`).
    - Save changes in Tab 1, then attempt to save changes in Tab 2.
    - Confirm Tab 2 shows `This record was changed by someone else. Reload and try again.` and refetches the latest titles.
-   - **Not run:** requires a running backend and two browser tabs.
+   - **Not run:** requires a running backend and two browser tabs sharing the same browser context.
 5. **Public catalogue empty state**
-   - Open `/library` against an empty database.
+   - Open `/library` and apply a search that returns no catalogue titles.
    - Confirm the page renders the empty state (`No Catalogue Titles Available`) and no fake/mock books.
-   - **Not run:** requires a running backend connected to an empty database.
+   - **Not run:** requires verifying the actual public catalogue state or testing a zero-result filter; the current database is not empty.
 6. **Build verification**
    - Run `npm run build`.
    - **Result:** passed with zero TypeScript/build errors (`tsc --noEmit && vite build`).
@@ -190,7 +190,7 @@ Missing backend endpoints noted:
    - Sign in as an admissions administrator and open the admission workspace's enrolment approval queue.
    - Approve one eligible enrolment. Confirm the result shows the returned student number and roll number, and accurately labels the account activation state.
    - Repeat approval for the same enrolment. Confirm the API's idempotent result is shown as success with the same student, not as an error or a second student.
-   - **Not run:** requires an authenticated admissions administrator and an eligible backend enrolment.
+   - **Not run:** admin access was verified, but no eligible backend enrolment exists for this test.
 2. **Concurrent SIS status change**
    - Sign in as a SIS administrator in two tabs and open the same student's Status tab in both.
    - Change the status in the first tab and save. In the second tab, submit a different allowed status using the stale version.
@@ -206,9 +206,9 @@ Missing backend endpoints noted:
    - Sign in with a student whose SIS status is `FROZEN`; confirm the status banner displays `FROZEN`.
    - **Not run:** requires authenticated active and frozen student accounts with backend records.
 5. **Empty SIS directory**
-   - Open the SIS student directory against an empty database with an authorized admin account.
+   - Open the SIS student directory with an authorized admin account and apply a search that returns no students.
    - Confirm the list displays `No students found.` and pagination reflects zero results without fake students.
-   - **Not run:** requires an authorized admin account and an empty backend student database.
+   - **Not run:** requires authorized SIS access and a scoped test student; the current database is not empty.
 6. **Build and source cleanup**
    - Run `npm run build` from the frontend root.
    - Run `rg -n "existing JSX continues|localStorage|mockData|demoState|isDemoMode|temporary:" src --glob "!admin/hrms/**"`.
@@ -218,10 +218,11 @@ Missing backend endpoints noted:
 ### Browser verification — 2026-11-27
 
 - Frontend production build passes; backend health/readiness returned 200 and migrations through 222 are applied.
-- Public route smoke check visited 22 routes. News, events, FAQs, scholarships, and calendar showed real records or explicit empty states. A UI-created `ZZ-TEST` programme appeared in the public list and its detail showed the honest no-published-curriculum state. Screenshots are in `D:\cms_test_evidence\`.
+- Public route smoke check visited 22 routes without unexpected HTTP failures. News, events, FAQs, scholarships, and calendar showed real records or explicit empty states. A UI-created `ZZ-TEST` programme appeared in the public list and its detail showed the honest no-published-curriculum state. Screenshots are in `D:\cms_test_evidence\`.
 - Wrong admin credentials were rejected visibly; valid admin login succeeded. The super-admin route guard and academic-structure table were retested after fixes.
 - Created a `ZZ-TEST` access group and administrator account through the UI. The assigned group exposed only its permitted menu page; ungranted UI access was blocked and the corresponding API requests returned 403. Group, permission, and account actions appear in the audit log.
 - An existing applicant account reached the wizard's no-published-sessions state. Screenshot: `D:\cms_test_evidence\applicant-no-public-sessions.png`.
+- Cross-tab logout remains unverified because the available browser pages used separate cookie contexts.
 - Assumption: existing programme/session records remain unpublished until explicitly approved for public display. The `ZZ-TEST` group, account, and programme are retained; no existing records were deleted or edited.
 - Full academic-chain, admission completion, student/teacher, HR, SIS, library, and concurrency flows remain unverified.
 
