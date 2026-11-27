@@ -30,7 +30,7 @@ export function SISDocumentsPage() {
     setMessage("Document metadata added to the verification queue.");setError("");setNote("");setExpiryDate("");
   };
   const review=(status:SISDocumentStatus)=>{
-    if(!canEdit||!reviewId){setError("Select a document and ensure you have review permission.");return;}
+    if(!canEdit||!reviewId||!role){setError("Select a document and ensure you have review permission.");return;}
     if(!reviewNote.trim()){setError("Add a review note before verifying or rejecting.");return;}
     dispatch(reviewSISDocument({id:reviewId,status,reviewedBy:role,reviewNote}));
     setMessage(`Document marked ${status.toLowerCase()}.`);setError("");setReviewId("");setReviewNote("");

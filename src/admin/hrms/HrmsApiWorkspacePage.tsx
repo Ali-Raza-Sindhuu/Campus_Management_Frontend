@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Check, LoaderCircle, Plus, RefreshCw, Search } from 'lucide-react';
 import { apiDataClient } from '@/services/apiClient';
+import { endpoints } from '@/services/endpoints';
 import { resolveHrmsPageResource, type HrmsField, type HrmsPageResource } from './hrmsApiResources';
+import type { HrmsReferenceKind } from './hrmsApiResources';
 
 type ApiEnvelope = { success?: boolean; message?: string; data?: unknown };
 type Row = Record<string, unknown>;
@@ -29,6 +32,54 @@ function display(value: unknown): string {
     return String(obj.name ?? obj.label ?? obj.code ?? Object.keys(obj).slice(0, 3).join(', '));
   }
   return String(value);
+}
+
+const referenceEndpoints: Record<HrmsReferenceKind, string> = {
+  employees: endpoints.admin.hrEmployees,
+  candidates: endpoints.admin.hrCandidates,
+  designations: endpoints.admin.hrDesignations,
+  departments: endpoints.admin.academicDepartments,
+  requisitions: endpoints.admin.hrRequisitions,
+  sections: 'v1/admin/course-offering-sections',
+  semesters: endpoints.admin.semesters,
+  leaveTypes: endpoints.admin.hrLeaveTypes,
+  appointments: endpoints.admin.hrAppointments,
+  appraisalTemplates: endpoints.admin.hrAppraisalTemplates,
+  appraisalScales: endpoints.admin.hrAppraisalScales,
+};
+
+const fieldReferences: Record<string, HrmsReferenceKind> = {
+  employeeId: 'employees',
+  reviewerEmployeeId: 'employees',
+  panelistEmployeeIds: 'employees',
+  designationId: 'designations',
+  departmentId: 'departments',
+  requisitionId: 'requisitions',
+  sectionId: 'sections',
+  semesterId: 'semesters',
+  leaveTypeId: 'leaveTypes',
+  templateId: 'appraisalTemplates',
+  ratingScaleId: 'appraisalScales',
+};
+
+function relatedReference(module: string, page: string): HrmsReferenceKind {
+  if (module === 'recruitment') return 'candidates';
+  if (module === 'contracts' && page.includes('contract') && !page.includes('document')) return 'appointments';
+  return 'employees';
+}
+
+async function loadReferenceOptions(kind: HrmsReferenceKind, search: string): Promise<Array<{ id: string; label: string }>> {
+  const response = await apiDataClient.get<ApiEnvelope>(referenceEndpoints[kind], {
+    params: { page: 1, pageSize: 100, limit: 100, offset: 0, q: search || undefined },
+  });
+  return recordsFrom(response.data.data).flatMap((row) => {
+    const id = row.id;
+    if (typeof id !== 'string' && typeof id !== 'number') return [];
+    const name = row.fullName ?? row.name ?? row.title ?? row.candidateName ?? row.sectionName ?? row.code;
+    const detail = row.employeeNumber ?? row.sectionCode ?? row.courseCode ?? row.email;
+    const label = [name, detail].filter((part) => typeof part === 'string' && part.length > 0).join(' · ');
+    return [{ id: String(id), label: label || `Record ${id}` }];
+  });
 }
 
 function payloadFor(fields: HrmsField[], values: Record<string, string>): Row {
@@ -66,6 +117,18 @@ function payloadFor(fields: HrmsField[], values: Record<string, string>): Row {
 }
 
 function FieldInput({ field, value, onChange }: { field: HrmsField; value: string; onChange: (value: string) => void }) {
+  const referenceKind = fieldReferences[field.key];
+  if (referenceKind && (field.type === 'number' || field.type === 'number-list')) {
+    return <label className="block text-xs font-semibold text-slate-600">{field.label}
+      <SearchableRecordSelect
+        kind={referenceKind}
+        value={value}
+        multiple={field.type === 'number-list'}
+        required={field.required}
+        onChange={onChange}
+      />
+    </label>;
+  }
   const common = { id: field.key, value, required: field.required, onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => onChange(event.target.value), className: 'mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-primary' };
   return <label className="block text-xs font-semibold text-slate-600">{field.label}
     {field.type === 'boolean' ? <input id={field.key} type="checkbox" checked={value === 'true'} onChange={(event) => onChange(String(event.target.checked))} className="ml-2 size-4 rounded border-slate-300 align-middle accent-primary"/> :
@@ -75,9 +138,80 @@ function FieldInput({ field, value, onChange }: { field: HrmsField; value: strin
   </label>;
 }
 
+function SearchableRecordSelect({
+  kind,
+  value,
+  multiple = false,
+  required = false,
+  onChange,
+}: {
+  kind: HrmsReferenceKind;
+  value: string;
+  multiple?: boolean;
+  required?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const query = useQuery({
+    queryKey: ['hrms-reference-options', kind, search],
+    queryFn: () => loadReferenceOptions(kind, search.trim()),
+    enabled: open,
+    retry: false,
+  });
+  const selectedIds = multiple ? value.split(',').map((id) => id.trim()).filter(Boolean) : value ? [value] : [];
+  const selectedLabels = selectedIds.map((id) => query.data?.find((option) => option.id === id)?.label ?? `Selected record ${id}`);
+  const label = `${kind.replace(/([A-Z])/g, ' $1').toLowerCase()}${multiple ? ' (multiple)' : ''}`;
+
+  return <div className="relative mt-1.5">
+    <input
+      role="combobox"
+      aria-label={`Search ${label}`}
+      aria-expanded={open}
+      aria-autocomplete="list"
+      aria-required={required}
+      value={open ? search : selectedLabels.join(', ')}
+      placeholder={`Search ${label}…`}
+      onFocus={() => { setOpen(true); setSearch(''); }}
+      onChange={(event) => { setSearch(event.target.value); setOpen(true); }}
+      onBlur={() => window.setTimeout(() => setOpen(false), 120)}
+      className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-800 outline-none focus:border-primary"
+    />
+    {open && <div role="listbox" aria-multiselectable={multiple} className="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+      {query.isLoading ? <p role="status" className="px-3 py-2 text-sm text-slate-500">Loading options…</p>
+        : query.isError ? <p role="alert" className="px-3 py-2 text-sm text-rose-700">Unable to load options.</p>
+          : !query.data?.length ? <p className="px-3 py-2 text-sm text-slate-500">No matching records.</p>
+            : query.data.map((option) => {
+              const selected = selectedIds.includes(option.id);
+              return <button
+                type="button"
+                role="option"
+                aria-selected={selected}
+                key={option.id}
+                className="block w-full rounded-md px-3 py-2 text-left text-sm font-normal hover:bg-slate-100"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  if (multiple) {
+                    onChange(selected
+                      ? selectedIds.filter((id) => id !== option.id).join(',')
+                      : [...selectedIds, option.id].join(','));
+                    return;
+                  }
+                  onChange(option.id);
+                  setSearch(option.label);
+                  setOpen(false);
+                }}
+              >{selected ? '✓ ' : ''}{option.label}</button>;
+            })}
+      {selectedIds.length > 0 && <button type="button" className="w-full border-t px-3 py-2 text-left text-xs font-normal text-slate-500" onMouseDown={(event) => event.preventDefault()} onClick={() => { onChange(''); setSearch(''); if (!multiple) setOpen(false); }}>Clear selection</button>}
+    </div>}
+  </div>;
+}
+
 export function HrmsApiWorkspacePage() {
   const { module = '', page = '', id } = useParams<{ module: string; page: string; id?: string }>();
   const resource = useMemo(() => resolveHrmsPageResource(module, page), [module, page]);
+  const relatedKind = resource.relatedKind ?? relatedReference(module, page);
   const [rows, setRows] = useState<Row[]>([]);
   const [search, setSearch] = useState('');
   const [relatedId, setRelatedId] = useState(id ?? '');
@@ -203,7 +337,7 @@ export function HrmsApiWorkspacePage() {
     {resource.note && <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600">{resource.note}</p>}
 
     {resource.relatedEndpoint && <form onSubmit={(event) => { event.preventDefault(); void load(); }} className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-end">
-      <label className="flex-1 text-xs font-semibold text-slate-600">Related employee or record ID<input value={relatedId} onChange={(event) => setRelatedId(event.target.value)} required type="number" min="1" className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal"/></label>
+      <label className="flex-1 text-xs font-semibold text-slate-600">Related {relatedKind.replace(/([A-Z])/g, ' $1').toLowerCase()}<SearchableRecordSelect kind={relatedKind} value={relatedId} required onChange={setRelatedId}/></label>
       <button disabled={loading || !relatedId} className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white disabled:opacity-50">Load record</button>
     </form>}
 

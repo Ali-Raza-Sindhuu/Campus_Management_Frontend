@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { getApiErrorMessage } from '@/services/apiErrors';
@@ -17,11 +17,13 @@ import { ProgrammeGradingAssignmentsPanel } from './ProgrammeGradingAssignmentsP
 
 type FormValue = string | number | boolean | null;
 type FormValues = Record<string, FormValue>;
-type FieldType = 'text' | 'number' | 'date' | 'datetime-local' | 'email' | 'select' | 'checkbox';
+type ReferenceKind = 'faculties' | 'departments' | 'degreeTypes' | 'degrees' | 'programmes' | 'academicYears' | 'semesters' | 'admissionSessions' | 'curriculumVersions' | 'rooms' | 'sectionInstructors' | 'cohorts' | 'cohortSections';
+type FieldType = 'text' | 'number' | 'date' | 'datetime-local' | 'email' | 'select' | 'checkbox' | 'reference';
 type Field = {
   name: string;
   label: string;
   type?: FieldType;
+  referenceKind?: ReferenceKind;
   required?: boolean;
   options?: string[];
   defaultValue?: FormValue;
@@ -53,7 +55,7 @@ const fields: Record<StructureKind, Field[]> = {
   departments: [
     { name: 'code', label: 'Department code', required: true },
     { name: 'name', label: 'Department name', required: true },
-    { name: 'academicUnitId', label: 'Faculty ID', type: 'number', required: true },
+    { name: 'academicUnitId', label: 'Faculty', type: 'reference', referenceKind: 'faculties', required: true },
     { name: 'shortName', label: 'Short name', nullable: true },
     { name: 'description', label: 'Description', nullable: true },
     { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
@@ -69,7 +71,7 @@ const fields: Record<StructureKind, Field[]> = {
   degrees: [
     { name: 'name', label: 'Degree name', required: true },
     { name: 'abbreviation', label: 'Abbreviation', required: true },
-    { name: 'degreeTypeId', label: 'Degree type ID', type: 'number', nullable: true },
+    { name: 'degreeTypeId', label: 'Degree type', type: 'reference', referenceKind: 'degreeTypes', nullable: true },
     { name: 'typicalDuration', label: 'Typical duration (years)', nullable: true },
     { name: 'description', label: 'Description', nullable: true },
     { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
@@ -77,8 +79,8 @@ const fields: Record<StructureKind, Field[]> = {
   programmes: [
     { name: 'code', label: 'Programme code', required: true },
     { name: 'name', label: 'Programme name', required: true },
-    { name: 'departmentId', label: 'Department ID', type: 'number', required: true },
-    { name: 'degreeId', label: 'Degree ID', type: 'number', required: true },
+    { name: 'departmentId', label: 'Department', type: 'reference', referenceKind: 'departments', required: true },
+    { name: 'degreeId', label: 'Degree', type: 'reference', referenceKind: 'degrees', required: true },
     { name: 'shortName', label: 'Short name' },
     { name: 'hecCode', label: 'HEC code' },
     { name: 'academicLevel', label: 'Academic level' },
@@ -103,7 +105,7 @@ const fields: Record<StructureKind, Field[]> = {
     { name: 'description', label: 'Description', nullable: true },
   ],
   semesters: [
-    { name: 'academicYearId', label: 'Academic year ID', type: 'number', required: true },
+    { name: 'academicYearId', label: 'Academic year', type: 'reference', referenceKind: 'academicYears', required: true },
     { name: 'code', label: 'Semester code', required: true },
     { name: 'name', label: 'Semester name', required: true },
     { name: 'sequenceNumber', label: 'Sequence number', type: 'number', required: true },
@@ -122,8 +124,8 @@ const fields: Record<StructureKind, Field[]> = {
     { name: 'description', label: 'Description', nullable: true },
   ],
   calendarWindows: [
-    { name: 'academicYearId', label: 'Academic year ID', type: 'number', required: true },
-    { name: 'semesterId', label: 'Semester ID', type: 'number', nullable: true },
+    { name: 'academicYearId', label: 'Academic year', type: 'reference', referenceKind: 'academicYears', required: true },
+    { name: 'semesterId', label: 'Semester', type: 'reference', referenceKind: 'semesters', nullable: true },
     { name: 'title', label: 'Event title', required: true },
     { name: 'eventType', label: 'Event type', type: 'select', required: true, options: ['ADMISSION_DEADLINE', 'REGISTRATION', 'ORIENTATION', 'CLASSES_BEGIN', 'MIDTERM_EXAM', 'FINAL_EXAM', 'RESULT_ANNOUNCEMENT', 'HOLIDAY', 'UNIVERSITY_EVENT', 'OTHER'] },
     { name: 'windowType', label: 'Academic window type', type: 'select', nullable: true, options: ['ADMISSION', 'REGISTRATION', 'ADD_DROP', 'FEE_PAYMENT', 'CLASSES', 'MID_EXAMS', 'FINAL_EXAMS', 'RESULT_DECLARATION'] },
@@ -150,13 +152,13 @@ const fields: Record<StructureKind, Field[]> = {
   cohorts: [
     { name: 'code', label: 'Cohort code', required: true },
     { name: 'name', label: 'Cohort name', required: true },
-    { name: 'programId', label: 'Programme ID', type: 'number', required: true },
-    { name: 'curriculumVersionId', label: 'Approved/published curriculum version ID', type: 'number', required: true },
-    { name: 'admissionSessionId', label: 'Admission session ID', type: 'number', nullable: true },
-    { name: 'entrySemesterId', label: 'Entry semester ID', type: 'number', nullable: true },
+    { name: 'programId', label: 'Programme', type: 'reference', referenceKind: 'programmes', required: true },
+    { name: 'curriculumVersionId', label: 'Approved/published curriculum version', type: 'reference', referenceKind: 'curriculumVersions', required: true },
+    { name: 'admissionSessionId', label: 'Admission session', type: 'reference', referenceKind: 'admissionSessions', nullable: true },
+    { name: 'entrySemesterId', label: 'Entry semester', type: 'reference', referenceKind: 'semesters', nullable: true },
     { name: 'startDate', label: 'Start date (if no entry semester)', type: 'date', nullable: true },
     { name: 'endDate', label: 'End date (if no entry semester)', type: 'date', nullable: true },
-    { name: 'expectedCompletionSemesterId', label: 'Expected completion semester ID', type: 'number', nullable: true },
+    { name: 'expectedCompletionSemesterId', label: 'Expected completion semester', type: 'reference', referenceKind: 'semesters', nullable: true },
     { name: 'intakeCapacity', label: 'Intake capacity', type: 'number', nullable: true },
     { name: 'status', label: 'Status', type: 'select', options: ['PLANNED', 'ACTIVE', 'COMPLETED', 'CANCELLED'] },
     { name: 'notes', label: 'Notes', nullable: true },
@@ -167,8 +169,8 @@ const fields: Record<StructureKind, Field[]> = {
     { name: 'sessionType', label: 'Session type', type: 'select', required: true, options: ['SPRING', 'FALL', 'SUMMER', 'OTHER'] },
     { name: 'applicationStartDate', label: 'Application opens', type: 'date', required: true },
     { name: 'applicationEndDate', label: 'Application closes', type: 'date', required: true },
-    { name: 'academicYearId', label: 'Academic year ID', type: 'number', nullable: true },
-    { name: 'intakeSemesterId', label: 'Intake semester ID', type: 'number', nullable: true },
+    { name: 'academicYearId', label: 'Academic year', type: 'reference', referenceKind: 'academicYears', nullable: true },
+    { name: 'intakeSemesterId', label: 'Intake semester', type: 'reference', referenceKind: 'semesters', nullable: true },
     { name: 'description', label: 'Description', nullable: true },
     { name: 'status', label: 'Status', type: 'select', required: true, options: ['DRAFT', 'UPCOMING', 'OPEN', 'CLOSED', 'ARCHIVED'], defaultValue: 'DRAFT' },
     { name: 'isActive', label: 'Active', type: 'checkbox', defaultValue: true },
@@ -201,7 +203,7 @@ function schemaFor(kind: StructureKind): z.ZodType<FormValues> {
       if (field.required && (value === undefined || value === null || value === '')) {
         context.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: `${field.label} is required.` });
       }
-      if (field.type === 'number' && value !== undefined && value !== null && (typeof value !== 'number' || !Number.isFinite(value))) {
+      if ((field.type === 'number' || field.type === 'reference') && value !== undefined && value !== null && value !== '' && (typeof value !== 'number' || !Number.isFinite(value))) {
         context.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: `${field.label} must be a valid number.` });
       }
       if (field.type === 'email' && typeof value === 'string' && value && !z.string().email().safeParse(value).success) {
@@ -342,7 +344,7 @@ export default function AcademicStructureResourcePage({ kind }: { kind: Structur
         <div className="flex gap-2"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Previous</button><button type="button" disabled={!query.data || page >= Math.max(1, Math.ceil(query.data.total / 25))} onClick={() => setPage((value) => value + 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Next</button></div>
       </div>}
       {kind === 'programmes' && gradingProgramme && typeof gradingProgramme.id === 'number' && <div className="space-y-3"><div className="flex justify-end"><button className="rounded-lg border px-3 py-2 text-sm" onClick={() => setGradingProgramme(null)}>Close assignments</button></div><ProgrammeGradingAssignmentsPanel programId={gradingProgramme.id} programmeName={String(gradingProgramme.name ?? gradingProgramme.code ?? gradingProgramme.id)} /></div>}
-      {editing && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"><form onSubmit={save} className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6"><h3 className="text-lg font-semibold">{editing.id ? 'Edit' : 'Create'} {titles[kind].toLowerCase()}</h3><div className="mt-4 grid gap-3 sm:grid-cols-2">{activeFields.map((field) => <label className="text-sm" key={field.name}><span className="mb-1 block font-medium">{field.label}{field.required ? ' *' : ''}</span>{field.type === 'select' ? <select className="h-10 w-full rounded-xl border px-3" {...form.register(field.name, { required: field.required ? `${field.label} is required` : false })}><option value="">Select…</option>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select> : field.type === 'checkbox' ? <input className="size-4" type="checkbox" {...form.register(field.name)} /> : <input className="h-10 w-full rounded-xl border px-3" type={field.type ?? 'text'} {...form.register(field.name, { required: field.required ? `${field.label} is required` : false, setValueAs: field.type === 'number' ? (value: string) => value === '' ? null : Number(value) : undefined })} />}{form.formState.errors[field.name] && <span className="text-xs text-rose-700">{String(form.formState.errors[field.name]?.message ?? 'Invalid value')}</span>}</label>)}</div>{message && <p role="alert" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">{message}</p>}<div className="mt-5 flex justify-end gap-2"><button type="button" className="rounded-xl border px-4 py-2" onClick={() => setEditing(null)}>Cancel</button><button className="rounded-xl bg-slate-900 px-4 py-2 text-white" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save'}</button></div></form></div>}
+      {editing && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4"><form onSubmit={save} className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6"><h3 className="text-lg font-semibold">{editing.id ? 'Edit' : 'Create'} {titles[kind].toLowerCase()}</h3><div className="mt-4 grid gap-3 sm:grid-cols-2">{activeFields.map((field) => <label className="text-sm" key={field.name}><span className="mb-1 block font-medium">{field.label}{field.required ? ' *' : ''}</span>{field.type === 'select' ? <select className="h-10 w-full rounded-xl border px-3" {...form.register(field.name, { required: field.required ? `${field.label} is required` : false })}><option value="">Select…</option>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</select> : field.type === 'reference' && field.referenceKind ? <SearchableReferenceSelect kind={field.referenceKind} value={form.watch(field.name)} programId={Number(form.watch('programId')) || undefined} onChange={(value) => { form.setValue(field.name, value, { shouldDirty: true, shouldValidate: true }); if (kind === 'cohorts' && field.name === 'programId') form.setValue('curriculumVersionId', null, { shouldDirty: true, shouldValidate: true }); }} /> : field.type === 'checkbox' ? <input className="size-4" type="checkbox" {...form.register(field.name)} /> : <input className="h-10 w-full rounded-xl border px-3" type={field.type ?? 'text'} {...form.register(field.name, { required: field.required ? `${field.label} is required` : false, setValueAs: field.type === 'number' ? (value: string) => value === '' ? null : Number(value) : undefined })} />}{form.formState.errors[field.name] && <span className="text-xs text-rose-700">{String(form.formState.errors[field.name]?.message ?? 'Invalid value')}</span>}</label>)}</div>{message && <p role="alert" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">{message}</p>}<div className="mt-5 flex justify-end gap-2"><button type="button" className="rounded-xl border px-4 py-2" onClick={() => setEditing(null)}>Cancel</button><button className="rounded-xl bg-slate-900 px-4 py-2 text-white" disabled={mutation.isPending}>{mutation.isPending ? 'Saving…' : 'Save'}</button></div></form></div>}
       {kind === 'calendarWindows' && <CalendarWindowsPanel />}
     </div>
   );
@@ -378,5 +380,120 @@ function CalendarWindowsPanel() {
   const [semesterId, setSemesterId] = useState('');
   const query = useCurrentAcademicWindows(semesterId);
   const entries = Object.entries(query.data ?? {});
-  return <section className="rounded-2xl border bg-white p-5"><h3 className="font-semibold">Windows open now</h3><div className="mt-3 flex gap-2"><input className="h-10 rounded-xl border px-3" type="number" min="1" placeholder="Semester ID" value={semesterId} onChange={(event) => setSemesterId(event.target.value)} /><span className="self-center text-sm text-slate-600">{query.isLoading ? 'Loading…' : query.isError ? 'Unable to load windows' : `${entries.filter(([, window]) => window.open).length} open window(s)`}</span></div>{query.isError && <p role="alert" className="mt-3 text-sm text-rose-700"><button className="underline" onClick={() => void query.refetch()}>Retry</button></p>}{entries.length === 0 && !query.isLoading && !query.isError && <p className="mt-3 text-sm text-slate-600">No academic windows are open now.</p>}{entries.length > 0 && <ul className="mt-3 grid gap-2 sm:grid-cols-2">{entries.map(([name, window]) => <li className="rounded-xl border p-3 text-sm" key={name}><span className="font-medium">{name}</span><span className="ml-2 text-slate-600">{window.open ? 'Open' : 'Closed'}</span><p className="mt-1 text-xs text-slate-500">{window.startsAt ?? 'No start'} – {window.endsAt ?? 'No end'}</p></li>)}</ul>}</section>;
+  return <section className="rounded-2xl border bg-white p-5"><h3 className="font-semibold">Windows open now</h3><div className="mt-3 flex flex-wrap items-center gap-2"><SearchableReferenceSelect kind="semesters" value={semesterId ? Number(semesterId) : null} onChange={(value) => setSemesterId(value == null ? '' : String(value))} /><span className="self-center text-sm text-slate-600">{query.isLoading ? 'Loading…' : query.isError ? 'Unable to load windows' : `${entries.filter(([, window]) => window.open).length} open window(s)`}</span></div>{query.isError && <p role="alert" className="mt-3 text-sm text-rose-700"><button className="underline" onClick={() => void query.refetch()}>Retry</button></p>}{entries.length === 0 && !query.isLoading && !query.isError && <p className="mt-3 text-sm text-slate-600">No academic windows are open now.</p>}{entries.length > 0 && <ul className="mt-3 grid gap-2 sm:grid-cols-2">{entries.map(([name, window]) => <li className="rounded-xl border p-3 text-sm" key={name}><span className="font-medium">{name}</span><span className="ml-2 text-slate-600">{window.open ? 'Open' : 'Closed'}</span><p className="mt-1 text-xs text-slate-500">{window.startsAt ?? 'No start'} – {window.endsAt ?? 'No end'}</p></li>)}</ul>}</section>;
+}
+
+type ReferenceOption = { id: number | string; label: string };
+const referenceEndpoints: Partial<Record<ReferenceKind, string>> = {
+  faculties: endpoints.admin.academicUnits,
+  departments: endpoints.admin.academicDepartments,
+  degreeTypes: endpoints.admin.degreeTypes,
+  degrees: endpoints.admin.academicDegrees,
+  programmes: endpoints.admin.academicPrograms,
+  academicYears: endpoints.admin.academicYears,
+  semesters: endpoints.admin.semesters,
+  admissionSessions: endpoints.admin.admissionSessions,
+};
+
+async function loadReferenceOptions(kind: ReferenceKind, search: string, programId?: number, cohortId?: number): Promise<ReferenceOption[]> {
+  if (kind === 'curriculumVersions') {
+    if (!programId) return [];
+    const response = await apiDataClient.get<{ data: Array<{ name?: string; versions?: Array<{ id: number; versionNumber: number; name: string; status: string }> }> }>(endpoints.admin.programCurricula(programId));
+    return response.data.data.flatMap((curriculum) => (curriculum.versions ?? [])
+      .filter((version) => ['APPROVED', 'PUBLISHED'].includes(version.status))
+      .map((version) => ({ id: version.id, label: `${curriculum.name ?? 'Curriculum'} · v${version.versionNumber} ${version.name}` })))
+      .filter((option) => option.label.toLowerCase().includes(search.toLowerCase()));
+  }
+  if (kind === 'cohortSections') {
+    if (!cohortId) return [];
+    const response = await apiDataClient.get<{ data: StructureRecord[] }>(`v1/admin/programme-cohorts/${cohortId}/sections`);
+    return response.data.data.map((row) => ({
+      id: row.id as number | string,
+      label: [row.sectionName, row.sectionCode, row.name, row.code].filter((part) => typeof part === 'string' && part.length > 0).join(' · ') || String(row.id),
+    })).filter((option) => option.label.toLowerCase().includes(search.toLowerCase()));
+  }
+  if (kind === 'sectionInstructors') {
+    const [assignmentsResponse, employeesResponse, sectionsResponse] = await Promise.all([
+      apiDataClient.get<{ data: StructureRecord[] }>('v1/admin/hr/teaching/sections/instructors', { params: { page: 1, pageSize: 100 } }),
+      apiDataClient.get<{ data: StructureRecord[] }>(endpoints.admin.hrEmployees, { params: { page: 1, pageSize: 100 } }),
+      apiDataClient.get<{ data: StructureRecord[] }>('v1/admin/course-offering-sections', { params: { page: 1, pageSize: 100 } }),
+    ]);
+    const employees = employeesResponse.data.data ?? [];
+    const sections = sectionsResponse.data.data ?? [];
+    return (assignmentsResponse.data.data ?? []).map((assignment) => {
+      const employee = employees.find((row) => String(row.id) === String(assignment.employeeId));
+      const section = sections.find((row) => String(row.id) === String(assignment.sectionId));
+      const instructor = employee?.fullName ?? employee?.full_name ?? `Employee ${assignment.employeeId}`;
+      const sectionName = [section?.courseCode, section?.sectionCode].filter(Boolean).join(' · ') || `Section ${assignment.sectionId}`;
+      return { id: assignment.id as number | string, label: `${instructor} · ${sectionName} · ${String(assignment.role ?? 'Instructor')}` };
+    }).filter((option) => option.label.toLowerCase().includes(search.toLowerCase()));
+  }
+  const endpoint = kind === 'rooms' ? endpoints.admin.academicRooms : kind === 'cohorts' ? endpoints.admin.programmeCohorts : referenceEndpoints[kind];
+  if (!endpoint) return [];
+  const response = await apiDataClient.get<{ data: StructureRecord[] }>(endpoint, {
+    params: { page: 1, pageSize: 100, q: search || undefined, sort: 'name', ...(kind === 'faculties' ? { unitType: 'FACULTY' } : {}) },
+  });
+  return response.data.data.map((row) => ({
+    id: row.id as number | string,
+    label: [row.name, row.code].filter((part) => typeof part === 'string' && part.length > 0).join(' · ') || String(row.id),
+  }));
+}
+
+export function SearchableReferenceSelect({
+  kind,
+  value,
+  programId,
+  cohortId,
+  onChange,
+}: {
+  kind: ReferenceKind;
+  value: unknown;
+  programId?: number;
+  cohortId?: number;
+  onChange: (value: number | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const query = useQuery({
+    queryKey: ['academic-reference-options', kind, search, programId],
+    queryFn: () => loadReferenceOptions(kind, search.trim(), programId, cohortId),
+    enabled: open && (kind !== 'curriculumVersions' || Boolean(programId)) && (kind !== 'cohortSections' || Boolean(cohortId)),
+    retry: false,
+  });
+  const selected = query.data?.find((option) => String(option.id) === String(value));
+
+  useEffect(() => {
+    if (!open) setSearch(selected?.label ?? '');
+  }, [open, selected?.label]);
+
+  return <div className="relative">
+    <input
+      role="combobox"
+      aria-label={`Search ${kind.replace(/([A-Z])/g, ' $1').toLowerCase()}`}
+      aria-expanded={open}
+      aria-autocomplete="list"
+      className="h-10 w-full rounded-xl border px-3"
+      placeholder={kind === 'curriculumVersions' && !programId ? 'Select a programme first' : 'Search options…'}
+      value={open ? search : selected?.label ?? ''}
+      disabled={kind === 'curriculumVersions' && !programId}
+      onFocus={() => { setOpen(true); setSearch(''); }}
+      onChange={(event) => { setSearch(event.target.value); setOpen(true); }}
+      onBlur={() => window.setTimeout(() => setOpen(false), 120)}
+    />
+    {open && <div role="listbox" className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border bg-white p-1 shadow-lg">
+      {query.isLoading ? <p role="status" className="px-3 py-2 text-sm text-slate-500">Loading options…</p>
+        : query.isError ? <p role="alert" className="px-3 py-2 text-sm text-rose-700">Unable to load options.</p>
+          : !query.data?.length ? <p className="px-3 py-2 text-sm text-slate-500">{kind === 'curriculumVersions' && !programId ? 'Select a programme first.' : 'No matching options.'}</p>
+            : query.data.map((option) => <button
+              type="button"
+              role="option"
+              aria-selected={String(option.id) === String(value)}
+              key={option.id}
+              className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => { onChange(Number(option.id)); setSearch(option.label); setOpen(false); }}
+            >{option.label}</button>)}
+      {value != null && <button type="button" className="w-full border-t px-3 py-2 text-left text-xs text-slate-500" onMouseDown={(event) => event.preventDefault()} onClick={() => { onChange(null); setSearch(''); setOpen(false); }}>Clear selection</button>}
+    </div>}
+  </div>;
 }

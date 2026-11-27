@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, BookOpen, KeyRound, Library, UserRound } from 'lucide-react';
@@ -30,6 +31,7 @@ export default function TeacherPortalApp() {
       return response.data.data;
     },
   });
+  const passwordChangeRequired = teacher.data?.mustChangePassword === true;
   const items: Array<{ id: Section; label: string; icon: typeof BookOpen }> = [
     { id: 'profile', label: 'Profile', icon: UserRound },
     { id: 'sections', label: 'Sections', icon: BookOpen },
@@ -49,13 +51,21 @@ export default function TeacherPortalApp() {
     };
     navigate(destinations[section]);
   }
-  const selected = items.find((item) => item.id === activeSection);
+  useEffect(() => {
+    if (passwordChangeRequired && activeSection !== 'security') {
+      navigate('/teacher/settings', { replace: true });
+    }
+  }, [activeSection, navigate, passwordChangeRequired]);
+  const visibleItems = passwordChangeRequired ? items.filter((item) => item.id === 'security') : items;
+  const selected = items.find((item) => item.id === (passwordChangeRequired ? 'security' : activeSection));
 
   return <main className="space-y-5 p-4 sm:p-6 lg:p-8">
     <header className="rounded-2xl bg-slate-900 p-5 text-white sm:p-6"><p className="text-xs font-semibold uppercase tracking-widest text-sky-200">Teacher portal</p><h1 className="mt-1 text-2xl font-bold">{teacher.data?.user.name ?? 'My campus account'}</h1><p className="mt-1 text-sm text-slate-300">{selected?.label ?? 'Profile'}</p></header>
     {teacher.isError && <ErrorBanner message={getApiErrorMessage(teacher.error, 'Teacher account is unavailable.')} />}
-    <nav aria-label="Teacher portal sections" className="flex gap-2 overflow-x-auto border-b border-slate-200 pb-2">{items.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => navigateTo(id)} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${activeSection === id ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600'}`}><Icon className="size-4" />{label}</button>)}</nav>
-    {activeSection === 'library' ? <MemberLibrarySelfService portalType="staff" />
+    {passwordChangeRequired && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Change your password to continue to the teacher portal.</p>}
+    <nav aria-label="Teacher portal sections" className="flex gap-2 overflow-x-auto border-b border-slate-200 pb-2">{visibleItems.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => navigateTo(id)} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${selected?.id === id ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600'}`}><Icon className="size-4" />{label}</button>)}</nav>
+    {passwordChangeRequired ? <section className="mx-auto max-w-3xl"><ChangePasswordForm role="teacher" /></section>
+      : activeSection === 'library' ? <MemberLibrarySelfService portalType="staff" />
       : activeSection === 'security' ? <section className="mx-auto max-w-3xl"><ChangePasswordForm role="teacher" /></section>
         : activeSection === 'profile' ? <TeacherProfile teacher={teacher.data} loading={teacher.isPending} />
           : <Unavailable title={selected?.label ?? 'Teacher records'} />}

@@ -4,10 +4,9 @@ import { Provider } from 'react-redux';
 import { CampusERPPage } from './App';
 import { store } from './store';
 import { setRole, type Role } from './store/erpSlice';
-import { getActiveAdminRole } from '@/admin/access/adminAccess';
+import { getActiveAdminRole, type AdminRole } from '@/admin/access/adminAccess';
 
-function mapAdminRoleToCampusRole(): Role {
-  const role = getActiveAdminRole();
+function mapAdminRoleToCampusRole(role: AdminRole): Role {
   if (role === 'SUPER_ADMIN' || role === 'ADMIN') return 'Super Admin';
   if (role === 'ACADEMIC_MANAGER') return 'Academic Manager';
   if (role === 'ACADEMIC_OFFICER') return 'Academic Officer';
@@ -20,10 +19,13 @@ function mapAdminRoleToCampusRole(): Role {
 
 export function CampusERPWorkspace() {
   const { page } = useParams<{ page?: string }>();
+  const role = getActiveAdminRole();
 
   useLayoutEffect(() => {
-    store.dispatch(setRole(mapAdminRoleToCampusRole()));
-  }, []);
+    if (role) store.dispatch(setRole(mapAdminRoleToCampusRole(role)));
+  }, [role]);
+
+  if (!role) return <p role="status" className="p-6 text-sm text-slate-500">Loading administrator session…</p>;
 
   return (
     <div className="campus-erp-app min-h-full">

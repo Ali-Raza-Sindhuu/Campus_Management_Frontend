@@ -10,10 +10,11 @@ export function AdminAccessPagesPage() {
   const [query, setQuery] = useState('');
   const [module, setModule] = useState('All modules');
   const role = getActiveAdminRole();
-  const roleLabel = ADMIN_ROLES.find((item) => item.id === role)?.label ?? role;
+  const roleLabel = ADMIN_ROLES.find((item) => item.id === role)?.label ?? role ?? 'Loading session role…';
   const [permissions, setPermissions] = useState<Record<string, Record<PermissionAction, boolean>>>({});
   const [error, setError] = useState('');
   useEffect(() => {
+    if (!role) return;
     setError('');
     getAccessRolePermissions(role).then((serverPermissions) => {
       setPermissions(serverPermissions);

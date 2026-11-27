@@ -35,7 +35,7 @@ No demo mode, mock rows, static domain records, localStorage domain stores, temp
 | Public academic structure and admissions | Public departments, faculties, programmes, and published curriculum outlines use API data; public faculties include backend department counts |
 | Public content/news/events/FAQ | Connected to the public content endpoint; browser-checked for live data and honest empty states |
 | Admin access and admissions | Access-control users, groups, registered pages, audit log, applicant flows, profile editing, and password change use backend APIs |
-| HRMS | Owned by another agent; untouched under `src/admin/hrms/**` |
+| HRMS | Partial API-connected workspace and employee directory/profile/forms; searchable HR reference inputs are connected. Full leave, attendance, payroll, appraisal, and report workflows remain unverified. |
 | Teacher portal academics | Not connected |
 | Student portal academics | Not connected |
 | Finance | Not connected; planned Day 4 |
@@ -52,7 +52,7 @@ The admin profile reads `/api/v1/admin/me` and PATCHes only name, phone, and ava
 
 Programme grading assignments use the relational `/api/v1/admin/programmes/:programId/grading-assignments` endpoints. Only `PUBLISHED` versions are selectable; ended assignments and assignment history are shown. Public pages use `/api/v1/public/faculties` and `/api/v1/public/programmes/:id/curriculum-outline`; the latter displays the selected published version, semesters, courses, credits, prerequisites, and corequisites, or an empty state when none is published.
 
-The active institution, faculty, department, degree type, degree, programme, academic year, semester, calendar-window, room, admission-session, cohort, and section screens use TanStack Query against the academic API. Room search and section search/pagination are server-backed. The other structure list endpoints do not implement the common `q`, `limit`, and `offset` contract; their screens therefore show the API response without pretending that client controls provide server filtering or paging.
+The active institution, faculty, department, degree type, degree, programme, academic year, semester, calendar-window, room, admission-session, cohort, and section screens use TanStack Query against the academic API. Their lists use server-side search, sorting, pagination, and API-reported totals.
 
 ## Not yet connected
 
@@ -75,8 +75,8 @@ These routes remain available and show a clean unavailable state without records
 - `POST /api/v1/admin/programmes/:programId/grading-assignments` accepts `{ gradingSystemVersionId, admissionSessionId? }` and requires a published version. `GET` on the same path accepts `includeEnded=true`. `PATCH /api/v1/admin/grading-assignments/:id/end` accepts `{ version, reason? }`.
 - `GET /api/v1/public/faculties` returns a `data` array of `{ id, code, name, shortName, description, departmentsCount }` items. `GET /api/v1/public/programmes/:id/curriculum-outline` returns `{ program, structure, versions, selectedVersion, totals, pathways }`; `selectedVersion` is null when no published curriculum exists.
 - There is no facilities endpoint in the backend route table. The screen remains an explicit not-connected state. No other requested profile, password, grading-assignment, course-version, or public-outline endpoint is missing.
-- Server-side list search/pagination remains unavailable on `GET /api/v1/admin/academic-units`, `/admin/departments`, `/admin/degree-types`, `/admin/degrees`, `/admin/programs`, `/admin/admission-sessions`, `/admin/academic-years`, `/admin/semesters`, `/admin/calendar-events`, and `/admin/programme-cohorts`. These handlers return full lists and do not implement the common `q`, `limit`, and `offset` parameters. `/admin/academic/rooms` supports search but not paging. The course-offering-sections list supports server search and paging.
-- Course-category deletion is not supported; edit or deactivate categories instead. Public scholarship listings have no public endpoint and show an explicit unavailable state; authenticated applicant international application endpoints are available.
+- Academic-unit, department, degree-type, degree, programme, admission-session, academic-year, semester, calendar-event, room, programme-cohort, and cohort-section lists accept server-side search/filter/sort/pagination and return pagination metadata. Course-offering sections also support server search and paging.
+- Course-category deletion is not supported; edit or deactivate categories instead. Public scholarships use the published-only `/api/v1/public/scholarships` endpoint with pagination metadata; authenticated applicant international application endpoints are available.
 
 ## Day 2 verification checklist
 
@@ -95,7 +95,7 @@ These routes remain available and show a clean unavailable state without records
 3. **Source cleanup**
    - From the frontend root, run `rg -n "existing JSX continues|localStorage|mockData|demoState|isDemoMode|temporary:" src --glob "!admin/hrms/**"`.
    - Expected: no matches outside `src/admin/hrms/**`.
-   - **Result:** passed; matching legacy references are confined to `src/admin/hrms/**`. HRMS is excluded from this ownership.
+   - **Result:** passed before the current HRMS form updates; the check intentionally excluded `src/admin/hrms/**` and does not certify that directory.
 4. **Admin profile conflict**
    - Sign in as an admin in two tabs and load the profile in both.
    - In tab 1, change the name and save.
@@ -222,6 +222,8 @@ Missing backend endpoints noted:
 - Wrong admin credentials were rejected visibly; valid admin login succeeded. The super-admin route guard and academic-structure table were retested after fixes.
 - Created a `ZZ-TEST` access group and administrator account through the UI. The assigned group exposed only its permitted menu page; ungranted UI access was blocked and the corresponding API requests returned 403. Group, permission, and account actions appear in the audit log.
 - An existing applicant account reached the wizard's no-published-sessions state. Screenshot: `D:\cms_test_evidence\applicant-no-public-sessions.png`.
+- The Degree Programmes list showed 24 live records and API-reported pagination metadata. Create-form Department and Degree selectors loaded backend options, and empty required fields were rejected without saving. The HR employee list showed the ZZ-TEST teacher record; the edit form loaded a backend-backed Department selector. The admin profile menu had no role-switch control. Screenshots: `D:\cms_test_evidence\hr-employee-edit.png` and `D:\cms_test_evidence\teacher-forced-password.png`.
+- Teacher first-login password enforcement was verified in the browser and API: incorrect current password rejected, valid change retained the active session and revoked another session. Full academic-chain, leave/payroll/attendance/appraisal, admission completion, student/SIS, library, and concurrency flows remain unverified.
 - Cross-tab logout remains unverified because the available browser pages used separate cookie contexts.
 - Assumption: existing programme/session records remain unpublished until explicitly approved for public display. The `ZZ-TEST` group, account, and programme are retained; no existing records were deleted or edited.
 - Full academic-chain, admission completion, student/teacher, HR, SIS, library, and concurrency flows remain unverified.

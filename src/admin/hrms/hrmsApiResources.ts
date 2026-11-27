@@ -1,11 +1,14 @@
 import { endpoints } from '@/services/endpoints';
 
+export type HrmsReferenceKind = 'employees' | 'candidates' | 'designations' | 'departments' | 'requisitions' | 'sections' | 'semesters' | 'leaveTypes' | 'appointments' | 'appraisalTemplates' | 'appraisalScales';
+
 export type HrmsField = {
   key: string;
   label: string;
   type?: 'text' | 'number' | 'number-list' | 'date' | 'email' | 'textarea' | 'json' | 'boolean' | 'select';
   required?: boolean;
   options?: string[];
+  referenceKind?: HrmsReferenceKind;
 };
 
 export type HrmsRowAction = {
@@ -21,6 +24,7 @@ export type HrmsPageResource = {
   endpoint?: string;
   params?: Record<string, string | number>;
   relatedEndpoint?: (employeeId: string) => string;
+  relatedKind?: HrmsReferenceKind;
   note?: string;
   fields?: HrmsField[];
   createEndpoint?: string | ((relatedId: string) => string);
@@ -28,7 +32,7 @@ export type HrmsPageResource = {
   action?: HrmsRowAction;
 };
 
-const employeeIdField: HrmsField = { key: 'employeeId', label: 'Employee ID', type: 'number', required: true };
+const employeeIdField: HrmsField = { key: 'employeeId', label: 'Employee', type: 'number', required: true };
 const employmentTypes = ['PERMANENT', 'TENURE_TRACK', 'CONTRACT', 'VISITING', 'ADJUNCT', 'PART_TIME', 'PROBATION', 'INTERN'];
 
 export function resolveHrmsPageResource(module: string, page: string): HrmsPageResource {
@@ -44,7 +48,7 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       relatedEndpoint: (id) => `${endpoints.admin.hrEmployee(id)}/status-history`,
       createEndpoint: (id) => `${endpoints.admin.hrEmployee(id)}/status`,
       fields: [{ key: 'status', label: 'New lifecycle status', type: 'select', required: true, options: ['CANDIDATE', 'ONBOARDING', 'ACTIVE', 'ON_LEAVE', 'SUSPENDED', 'NOTICE', 'SEPARATED', 'RETIRED', 'ARCHIVED'] }, { key: 'effectiveDate', label: 'Effective date', type: 'date', required: true }, { key: 'reason', label: 'Reason', type: 'textarea' }],
-      note: 'Enter an employee ID to review history or make an allowed lifecycle transition. The backend rejects invalid transitions.',
+      note: 'Select an employee to review history or make an allowed lifecycle transition. The backend rejects invalid transitions.',
     };
     return { title: 'Employee records', endpoint: endpoints.admin.hrEmployees, params: { limit: 200 } };
   }
@@ -62,23 +66,23 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       title: 'Create recruitment offer',
       relatedEndpoint: (id) => `${endpoints.admin.hrCandidates}/${id}`,
       createEndpoint: (id) => `${endpoints.admin.hrCandidates}/${id}/offers`,
-      fields: [{ key: 'designationId', label: 'Designation ID', type: 'number', required: true }, { key: 'startDate', label: 'Start date', type: 'date', required: true }, { key: 'expiresOn', label: 'Offer expiry', type: 'date', required: true }, { key: 'proposedSalary', label: 'Proposed salary', type: 'number' }],
-      note: 'Enter the selected candidate ID before creating an offer.',
+      fields: [{ key: 'designationId', label: 'Designation', type: 'number', required: true }, { key: 'startDate', label: 'Start date', type: 'date', required: true }, { key: 'expiresOn', label: 'Offer expiry', type: 'date', required: true }, { key: 'proposedSalary', label: 'Proposed salary', type: 'number' }],
+      note: 'Select the candidate before creating an offer.',
     };
     if (page === 'schedule-interview') return {
       title: 'Schedule candidate interview',
       relatedEndpoint: (id) => `${endpoints.admin.hrCandidates}/${id}`,
       createEndpoint: (id) => endpoints.admin.hrCandidateInterviews(id),
-      fields: [{ key: 'scheduledAt', label: 'Scheduled date/time', required: true }, { key: 'mode', label: 'Interview mode', type: 'select', options: ['IN_PERSON', 'ONLINE', 'HYBRID'] }, { key: 'panelistEmployeeIds', label: 'Panelist employee IDs (comma-separated)', type: 'number-list', required: true }],
-      note: 'Enter a candidate ID and one or more eligible panelist employee IDs.',
+      fields: [{ key: 'scheduledAt', label: 'Scheduled date/time', required: true }, { key: 'mode', label: 'Interview mode', type: 'select', options: ['IN_PERSON', 'ONLINE', 'HYBRID'] }, { key: 'panelistEmployeeIds', label: 'Panelists', type: 'number-list', required: true }],
+      note: 'Select a candidate and one or more eligible panelists.',
     };
     if (page.includes('requisition')) return {
       title: 'Staffing requisitions',
       endpoint: endpoints.admin.hrRequisitions,
       createEndpoint: endpoints.admin.hrRequisitions,
       fields: [
-        { key: 'designationId', label: 'Designation ID', type: 'number', required: true },
-        { key: 'departmentId', label: 'Department ID', type: 'number' },
+        { key: 'designationId', label: 'Designation', type: 'number', required: true },
+        { key: 'departmentId', label: 'Department', type: 'number' },
         { key: 'employmentType', label: 'Employment type', type: 'select', required: true, options: employmentTypes },
         { key: 'justification', label: 'Justification', type: 'textarea', required: true },
       ],
@@ -100,7 +104,7 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       endpoint: endpoints.admin.hrCandidates,
       createEndpoint: endpoints.admin.hrCandidates,
       fields: [
-        { key: 'requisitionId', label: 'Requisition ID', type: 'number', required: true },
+        { key: 'requisitionId', label: 'Requisition', type: 'number', required: true },
         { key: 'firstName', label: 'First name', required: true },
         { key: 'lastName', label: 'Last name', required: true },
         { key: 'email', label: 'Email', type: 'email', required: true },
@@ -112,15 +116,15 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
   }
 
   if (module === 'faculty') {
-    if (page.includes('teaching-assignment')) return { title: 'Teaching assignments', endpoint: endpoints.admin.hrTeachingAssignments, createEndpoint: '/admin/hr/teaching/sections/assign', fields: [{ key: 'sectionId', label: 'Section ID', type: 'number', required: true }, employeeIdField, { key: 'role', label: 'Role', type: 'select', required: true, options: ['LEAD', 'CO_INSTRUCTOR', 'LAB_INSTRUCTOR', 'TEACHING_ASSISTANT'] }, { key: 'creditShare', label: 'Credit share', type: 'number', required: true }, { key: 'contactHoursPerWeek', label: 'Contact hours/week', type: 'number' }, { key: 'startDate', label: 'Start date', type: 'date', required: true }, { key: 'overrideReason', label: 'Override reason', type: 'textarea' }] };
-    if (page.includes('workload')) return { title: 'Faculty workload', endpoint: endpoints.admin.hrTeachingWorkload, fields: [employeeIdField, { key: 'semesterId', label: 'Semester ID', type: 'number', required: true }] };
+    if (page.includes('teaching-assignment')) return { title: 'Teaching assignments', endpoint: endpoints.admin.hrTeachingAssignments, createEndpoint: '/admin/hr/teaching/sections/assign', fields: [{ key: 'sectionId', label: 'Section', type: 'number', required: true }, employeeIdField, { key: 'role', label: 'Role', type: 'select', required: true, options: ['LEAD', 'CO_INSTRUCTOR', 'LAB_INSTRUCTOR', 'TEACHING_ASSISTANT'] }, { key: 'creditShare', label: 'Credit share', type: 'number', required: true }, { key: 'contactHoursPerWeek', label: 'Contact hours/week', type: 'number' }, { key: 'startDate', label: 'Start date', type: 'date', required: true }, { key: 'overrideReason', label: 'Override reason', type: 'textarea' }] };
+    if (page.includes('workload')) return { title: 'Faculty workload', endpoint: endpoints.admin.hrTeachingWorkload, fields: [employeeIdField, { key: 'semesterId', label: 'Semester', type: 'number', required: true }] };
     if (page.includes('promotion')) return {
       title: 'Faculty promotions',
       relatedEndpoint: (id) => endpoints.admin.hrEmployeePromotions(id),
       createEndpoint: (id) => endpoints.admin.hrEmployeePromotions(id),
       fields: [{ key: 'fromRank', label: 'Current rank', required: true }, { key: 'toRank', label: 'Requested rank', required: true }, { key: 'effectiveDate', label: 'Effective date', type: 'date', required: true }, { key: 'committeeNotes', label: 'Committee notes', type: 'textarea' }],
       action: { label: 'Record decision', endpoint: (row) => endpoints.admin.hrPromotionDecision(String(row.id)), field: { key: 'decision', label: 'Decision', options: ['RECOMMENDED', 'APPROVED', 'REJECTED'] } },
-      note: 'Enter an employee ID to review or request a promotion. Approvers cannot approve their own request.',
+      note: 'Select an employee to review or request a promotion. Approvers cannot approve their own request.',
     };
     if (page.includes('research-interest')) return {
       title: 'Faculty research profile',
@@ -128,11 +132,11 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       createEndpoint: (id) => endpoints.admin.hrEmployeeResearchProfile(id),
       createMethod: 'put',
       fields: [{ key: 'orcid', label: 'ORCID (0000-0000-0000-0000)' }, { key: 'scholarUrl', label: 'Google Scholar profile URL' }, { key: 'scopusId', label: 'Scopus ID' }],
-      note: 'Enter an employee ID to view or update the research profile.',
+      note: 'Select an employee to view or update the research profile.',
     };
-    if (page.includes('publication')) return { title: 'Faculty publications', relatedEndpoint: (id) => endpoints.admin.hrEmployeePublications(id), note: 'Enter an employee ID to load backend publication records.' };
-    if (page.includes('qualification')) return { title: 'Academic qualifications', relatedEndpoint: (id) => endpoints.admin.hrEmployeeQualifications(id), note: 'Enter an employee ID to view its qualifications.' };
-    if (page.includes('profile') || page.includes('form')) return { title: 'Faculty employee record', relatedEndpoint: (id) => endpoints.admin.hrEmployee(id), note: 'Enter an employee ID to load the faculty record.' };
+    if (page.includes('publication')) return { title: 'Faculty publications', relatedEndpoint: (id) => endpoints.admin.hrEmployeePublications(id), note: 'Select an employee to load backend publication records.' };
+    if (page.includes('qualification')) return { title: 'Academic qualifications', relatedEndpoint: (id) => endpoints.admin.hrEmployeeQualifications(id), note: 'Select an employee to view its qualifications.' };
+    if (page.includes('profile') || page.includes('form')) return { title: 'Faculty employee record', relatedEndpoint: (id) => endpoints.admin.hrEmployee(id), note: 'Select an employee to load the faculty record.' };
     return { title: 'Faculty directory', endpoint: endpoints.admin.hrEmployees, params: { category: 'FACULTY', limit: 200 } };
   }
 
@@ -142,8 +146,8 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       title: 'Leave balance',
       endpoint: endpoints.admin.hrLeaveBalance,
       params: {},
-      note: 'Select an employee and leave type ID to retrieve an individual balance.',
-      fields: [employeeIdField, { key: 'leaveTypeId', label: 'Leave type ID', type: 'number', required: true }],
+      note: 'Select an employee and leave type to retrieve an individual balance.',
+      fields: [employeeIdField, { key: 'leaveTypeId', label: 'Leave type', type: 'number', required: true }],
     };
     if (page.includes('shift')) return {
       title: 'Shift management',
@@ -161,7 +165,7 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       title: 'Leave requests',
       endpoint: endpoints.admin.hrLeaveRequests,
       createEndpoint: endpoints.admin.hrLeaveRequests,
-      fields: [employeeIdField, { key: 'leaveTypeId', label: 'Leave type ID', type: 'number', required: true }, { key: 'startDate', label: 'Start date', type: 'date', required: true }, { key: 'endDate', label: 'End date', type: 'date', required: true }, { key: 'reason', label: 'Reason', type: 'textarea', required: true }],
+      fields: [employeeIdField, { key: 'leaveTypeId', label: 'Leave type', type: 'number', required: true }, { key: 'startDate', label: 'Start date', type: 'date', required: true }, { key: 'endDate', label: 'End date', type: 'date', required: true }, { key: 'reason', label: 'Reason', type: 'textarea', required: true }],
       action: { label: 'Approve', endpoint: (row) => endpoints.admin.hrLeaveApprove(String(row.id)), body: {} },
     };
     if (page.includes('leave-type')) return {
@@ -201,7 +205,7 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       fields: [{ key: 'code', label: 'Component code', required: true }, { key: 'name', label: 'Name', required: true }, { key: 'componentType', label: 'Component type', type: 'select', required: true, options: ['EARNING', 'DEDUCTION', 'EMPLOYER_CONTRIBUTION'] }],
     };
     if (page.includes('structure')) return { title: 'Salary structures', endpoint: endpoints.admin.hrPayrollStructures };
-    if (page.includes('compensation')) return { title: 'Employee compensation', relatedEndpoint: (id) => `${endpoints.admin.hrEmployees}/${id}/compensation`, note: 'Enter an employee ID to load their compensation. Sensitive amounts require payroll access.' };
+    if (page.includes('compensation')) return { title: 'Employee compensation', relatedEndpoint: (id) => `${endpoints.admin.hrEmployees}/${id}/compensation`, note: 'Select an employee to load their compensation. Sensitive amounts require payroll access.' };
     if (page.includes('payslip')) return { title: 'Employee payslips', endpoint: endpoints.admin.hrPayrollPeriods, note: 'Payslips are retrieved per employee. Use an employee ID from Employee Management.' };
     if (page.includes('loan')) return {
       title: 'Employee loans and advances',
@@ -225,7 +229,7 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       createEndpoint: endpoints.admin.hrContractTemplates,
       fields: [{ key: 'code', label: 'Template code', required: true }, { key: 'name', label: 'Template name', required: true }, { key: 'employmentType', label: 'Employment type', type: 'select', options: employmentTypes }, { key: 'terms', label: 'Terms (JSON)', type: 'json', required: true }],
     };
-    if (page.includes('document')) return { title: 'Employee appointment letters', relatedEndpoint: (id) => endpoints.admin.hrEmployeeLetters(id), note: 'Enter an employee ID to load its generated appointment letters. Documents are not fabricated or browser-downloaded.' };
+    if (page.includes('document')) return { title: 'Employee appointment letters', relatedEndpoint: (id) => endpoints.admin.hrEmployeeLetters(id), note: 'Select an employee to load its generated appointment letters. Documents are not fabricated or browser-downloaded.' };
     if (page.includes('probation')) return {
       title: 'Probation reviews',
       endpoint: endpoints.admin.hrProbations,
@@ -237,19 +241,19 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       relatedEndpoint: (id) => endpoints.admin.hrAppointmentContracts(id),
       createEndpoint: (id) => endpoints.admin.hrAppointmentContracts(id),
       fields: [{ key: 'contractNumber', label: 'Contract number', required: true }, { key: 'startDate', label: 'Start date', type: 'date', required: true }, { key: 'endDate', label: 'End date', type: 'date', required: true }],
-      note: 'Enter an appointment ID to load its backend contracts.',
+      note: 'Select an appointment to load its backend contracts.',
     };
     return {
       title: 'Appointments',
       endpoint: endpoints.admin.hrAppointments,
       createEndpoint: endpoints.admin.hrAppointments,
-      fields: [employeeIdField, { key: 'designationId', label: 'Designation ID', type: 'number', required: true }, { key: 'employmentType', label: 'Employment type', type: 'select', required: true, options: employmentTypes }, { key: 'startDate', label: 'Start date', type: 'date', required: true }],
+      fields: [employeeIdField, { key: 'designationId', label: 'Designation', type: 'number', required: true }, { key: 'employmentType', label: 'Employment type', type: 'select', required: true, options: employmentTypes }, { key: 'startDate', label: 'Start date', type: 'date', required: true }],
       action: { label: 'Approve appointment', endpoint: (row) => endpoints.admin.hrAppointmentApprove(String(row.id)), body: {} },
     };
   }
 
   if (module === 'performance') {
-    if (page.includes('competenc')) return { title: 'Employee competencies', relatedEndpoint: (id) => endpoints.admin.hrEmployeeCompetencies(id), note: 'Enter an employee ID to load verified teaching competencies.' };
+    if (page.includes('competenc')) return { title: 'Employee competencies', relatedEndpoint: (id) => endpoints.admin.hrEmployeeCompetencies(id), note: 'Select an employee to load verified teaching competencies.' };
     if (page.includes('tenure')) return { title: 'Tenure reviews', endpoint: endpoints.admin.hrTenureReviews };
     if (page.includes('goals')) return {
       title: 'Employee goals and objectives',
@@ -269,7 +273,7 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       title: '360-degree feedback',
       endpoint: endpoints.admin.hrFeedback360,
       createEndpoint: endpoints.admin.hrFeedback360,
-      fields: [employeeIdField, { key: 'reviewerEmployeeId', label: 'Reviewer employee ID', type: 'number' }, { key: 'relationship', label: 'Relationship', type: 'select', required: true, options: ['MANAGER', 'PEER', 'DIRECT_REPORT', 'SELF'] }, { key: 'strengths', label: 'Strengths', type: 'textarea', required: true }, { key: 'improvement', label: 'Development feedback', type: 'textarea', required: true }, { key: 'visibility', label: 'Visibility', type: 'select', options: ['PRIVATE', 'REVIEWERS', 'HR'] }],
+      fields: [employeeIdField, { key: 'reviewerEmployeeId', label: 'Reviewer employee', type: 'number' }, { key: 'relationship', label: 'Relationship', type: 'select', required: true, options: ['MANAGER', 'PEER', 'DIRECT_REPORT', 'SELF'] }, { key: 'strengths', label: 'Strengths', type: 'textarea', required: true }, { key: 'improvement', label: 'Development feedback', type: 'textarea', required: true }, { key: 'visibility', label: 'Visibility', type: 'select', options: ['PRIVATE', 'REVIEWERS', 'HR'] }],
       note: 'Visibility restrictions are enforced by the backend.',
     };
     if (page.includes('review')) return { title: 'Performance appraisals', endpoint: endpoints.admin.hrAppraisals };
@@ -279,7 +283,7 @@ export function resolveHrmsPageResource(module: string, page: string): HrmsPageR
       title: 'Performance cycles',
       endpoint: endpoints.admin.hrAppraisalCycles,
       createEndpoint: endpoints.admin.hrAppraisalCycles,
-      fields: [{ key: 'code', label: 'Cycle code', required: true }, { key: 'name', label: 'Cycle name', required: true }, { key: 'periodStart', label: 'Period start', type: 'date', required: true }, { key: 'periodEnd', label: 'Period end', type: 'date', required: true }, { key: 'templateId', label: 'Template ID', type: 'number', required: true }, { key: 'ratingScaleId', label: 'Rating scale ID', type: 'number', required: true }],
+      fields: [{ key: 'code', label: 'Cycle code', required: true }, { key: 'name', label: 'Cycle name', required: true }, { key: 'periodStart', label: 'Period start', type: 'date', required: true }, { key: 'periodEnd', label: 'Period end', type: 'date', required: true }, { key: 'templateId', label: 'Appraisal template', type: 'number', required: true }, { key: 'ratingScaleId', label: 'Rating scale', type: 'number', required: true }],
       action: { label: 'Open cycle', endpoint: (row) => endpoints.admin.hrAppraisalCycleOpen(String(row.id)), body: {} },
     };
   }

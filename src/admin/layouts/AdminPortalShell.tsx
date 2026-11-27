@@ -34,7 +34,6 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { NavItem, NavSection } from '@/config/sidebarCatalog';
 import { paths } from '@/routes/paths';
 import type { CurrentUser } from '@/services/authService';
-import { ADMIN_ROLES, type AdminRole } from '@/admin/access/adminAccess';
 import { useTheme } from '@/lib/theme-provider';
 import {
   DropdownMenu,
@@ -53,9 +52,6 @@ interface AdminPortalShellProps {
   pendingApplications: number;
   notificationContent: ReactNode;
   onLogout: () => void | Promise<void>;
-  activeRole: AdminRole;
-  canChangeRole: boolean;
-  onRoleChange: (role: AdminRole) => void;
   children: ReactNode;
 }
 
@@ -183,7 +179,7 @@ function getDockIcon(item: NavItem) {
   return item.icon ?? LayoutGrid;
 }
 
-export function AdminPortalShell({ navGroups, user, userError, pendingApplications, notificationContent, activeRole, canChangeRole, onRoleChange, onLogout, children }: AdminPortalShellProps) {
+export function AdminPortalShell({ navGroups, user, userError, pendingApplications, notificationContent, onLogout, children }: AdminPortalShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
@@ -390,22 +386,6 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
           >
             <Search className="size-[17px]" />
           </button>
-
-          {canChangeRole ? (
-            <label className="nb-role-switch" title="Change administrator role">
-              <span>Administrator</span>
-              <select
-                aria-label="Change administrator role"
-                value={activeRole}
-                onChange={(event) => {
-                  const role = ADMIN_ROLES.find((item) => item.id === event.target.value)?.id;
-                  if (role) onRoleChange(role);
-                }}
-              >
-                {ADMIN_ROLES.map((role) => <option key={role.id} value={role.id}>{role.label}</option>)}
-              </select>
-            </label>
-          ) : null}
 
           <button type="button" className="nb-topbar-icon" onClick={toggleDarkMode} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}>
             {isDark ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}

@@ -59,7 +59,7 @@ export const ADMIN_ROLES: Array<{ id: AdminRole; label: string; description: str
 
 const serverPermissionCache = new Map<AdminRole, Record<string, PagePermissions>>();
 let serverUserPermissions: Record<string, PagePermissions> | null = null;
-let activeAdminRole: AdminRole = 'ADMIN';
+let activeAdminRole: AdminRole | null = null;
 
 export function setServerRolePermissions(role: AdminRole, permissions: Record<string, PagePermissions>): void {
   serverPermissionCache.set(role, permissions);
@@ -261,16 +261,16 @@ export function saveRolePermissions(role: AdminRole, permissions: Record<string,
   serverPermissionCache.set(role, permissions);
 }
 
-export function getActiveAdminRole(): AdminRole {
+export function getActiveAdminRole(): AdminRole | null {
   return activeAdminRole;
 }
 
-export function setActiveAdminRole(role: AdminRole): void {
+export function setAuthenticatedAdminRole(role: AdminRole | null): void {
   activeAdminRole = role;
-  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('northbridge-permissions-changed', { detail: { role } }));
 }
 
 export function canAccessAdminPath(pathname: string, action: PermissionAction = 'view', role = getActiveAdminRole()): boolean {
+  if (!role) return false;
   if (role === 'SUPER_ADMIN') return true;
   if (pathname.split('#')[0].startsWith('/admin/access-control') && role !== 'ADMIN') return false;
 
@@ -296,7 +296,7 @@ export function canPerformAdminAction(pathname: string, action: Exclude<Permissi
   return canAccessAdminPath(pathname, action, role);
 }
 
-export function filterAdminNav(sections: NavSection[], role: AdminRole): NavSection[] {
+export function filterAdminNav(sections: NavSection[], role: AdminRole | null): NavSection[] {
   const filterItems = (items: NavItem[]): NavItem[] => items.flatMap<NavItem>((item) => {
     if (item.kind === 'link') return canAccessAdminPath(item.path, 'view', role) ? [item] : [];
     const children = filterItems(item.children ?? []);
