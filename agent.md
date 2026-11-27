@@ -180,6 +180,7 @@ Missing backend endpoints noted:
 - `GET /api/v1/student/me` does not return programme or cohort, so the student dashboard labels those values `Not available yet`.
 - Enrollment approval indicates that activation was queued but there is no endpoint/field confirming email delivery. The UI must not claim the token email was delivered.
 - `GET /api/v1/admin/admissions/scholarship-applications` supports `limit`/`offset` but returns an array without a total count; the admin queue can only continue while a full page is returned.
+- `GET /api/v1/admin/admissions/applications` still returns the legacy nested `{ items, total, page, pageSize }` result instead of the newer list `meta` envelope. Its queue uses the actual returned total and page fields.
 - Academic unit, department, degree type, degree, programme, admission-session, academic-year, semester, calendar-event and cohort list routes still do not support server search/pagination. They return their API list without pretending to page.
 - Course-offering sections and SIS student lists do return pagination metadata and use that total.
 
