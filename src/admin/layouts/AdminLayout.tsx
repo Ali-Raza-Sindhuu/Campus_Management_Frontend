@@ -108,7 +108,7 @@ export function AdminLayout() {
       onLogout={handleLogout}
     >
       {permissionsError && <p role="alert" className="mx-4 mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{permissionsError}</p>}
-      <AdminRouteGuard role={activeRole}><Outlet /></AdminRouteGuard>
+      <AdminRouteGuard><Outlet /></AdminRouteGuard>
     </AdminPortalShell>
   );
 }

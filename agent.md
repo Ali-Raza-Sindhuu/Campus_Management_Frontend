@@ -180,6 +180,8 @@ Missing backend endpoints noted:
 - Public scholarships return only active, published schemes with safe fields and pagination metadata.
 - Enrolment approval and student summary include activation details from the email outbox; repeat approval returns the existing result.
 - Admission and scholarship-review lists use top-level pagination metadata. Public academic lists include real totals; academic-structure list routes support search and pagination.
+- Admin route guards resolve the active role at render time. Access-control APIs enforce each endpoint's associated page permission; super-admin access remains unrestricted.
+- Academic-structure tables use configured field columns rather than keys from the first returned row, avoiding hidden names and literal `null` values.
 - These contracts are build-verified. Authenticated admin/student workflows still require end-to-end verification with authorized accounts and eligible records.
 
 ### Day 3 verification checklist
@@ -216,9 +218,11 @@ Missing backend endpoints noted:
 ### Browser verification — 2026-11-27
 
 - Frontend production build passes; backend health/readiness returned 200 and migrations through 222 are applied.
-- Public route smoke check visited 22 routes with no HTTP 4xx/5xx responses or browser console errors (React Router emitted informational future-flag warnings). Public list API contracts returned 200 and correct pagination metadata.
-- An existing applicant account reached the wizard and saw the explicit no-published-sessions state; no failed requests or console errors. Screenshot: `D:\cms_test_evidence\applicant-no-public-sessions.png`.
-- Assumption: existing programme/session records remain unpublished until explicitly approved for public display. No records were seeded.
-- Admin, student, teacher, HR, SIS, library, and concurrency flows remain unverified because authorized accounts and eligible records were unavailable.
+- Public route smoke check visited 22 routes. News, events, FAQs, scholarships, and calendar showed real records or explicit empty states. A UI-created `ZZ-TEST` programme appeared in the public list and its detail showed the honest no-published-curriculum state. Screenshots are in `D:\cms_test_evidence\`.
+- Wrong admin credentials were rejected visibly; valid admin login succeeded. The super-admin route guard and academic-structure table were retested after fixes.
+- Created a `ZZ-TEST` access group and administrator account through the UI. The assigned group exposed only its permitted menu page; ungranted UI access was blocked and the corresponding API requests returned 403. Group, permission, and account actions appear in the audit log.
+- An existing applicant account reached the wizard's no-published-sessions state. Screenshot: `D:\cms_test_evidence\applicant-no-public-sessions.png`.
+- Assumption: existing programme/session records remain unpublished until explicitly approved for public display. The `ZZ-TEST` group, account, and programme are retained; no existing records were deleted or edited.
+- Full academic-chain, admission completion, student/teacher, HR, SIS, library, and concurrency flows remain unverified.
 
 

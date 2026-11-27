@@ -319,10 +319,8 @@ export default function AcademicStructureResourcePage({ kind }: { kind: Structur
       onSuccess: () => setMessage('Record deleted.'),
     });
   };
-  const columns = useMemo(
-    () => rows.length ? Object.keys(rows[0]).filter((key) => !['createdAt', 'updatedAt'].includes(key)).slice(0, 7) : activeFields.map((field) => field.name),
-    [rows, activeFields],
-  );
+  const columns = useMemo(() => activeFields.map((field) => field.name).slice(0, 7), [activeFields]);
+  const columnLabels = useMemo(() => new Map(activeFields.map((field) => [field.name, field.label])), [activeFields]);
 
   if (kind === 'sections') return <SectionsResourcePage />;
   return (
@@ -338,7 +336,7 @@ export default function AcademicStructureResourcePage({ kind }: { kind: Structur
       {query.isLoading ? <div role="status" className="rounded-2xl border bg-white p-8 text-sm text-slate-600">Loading {titles[kind].toLowerCase()}…</div>
         : query.isError ? <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">Unable to load {titles[kind].toLowerCase()}. <button className="font-semibold underline" onClick={() => void query.refetch()}>Retry</button></div>
           : rows.length === 0 ? <div className="rounded-2xl border bg-white p-8 text-sm text-slate-600">No {titles[kind].toLowerCase()} found.</div>
-            : <div className="overflow-x-auto rounded-2xl border bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50"><tr>{columns.map((column) => <th className="px-4 py-3" key={column}>{column}</th>)}<th className="px-4 py-3">Actions</th></tr></thead><tbody>{rows.map((row, index) => <tr className="border-t" key={String(row.id ?? index)}>{columns.map((column) => <td className="px-4 py-3" key={column}>{typeof row[column] === 'object' ? JSON.stringify(row[column]) : String(row[column] ?? '—')}</td>)}<td className="px-4 py-3">{kind === 'programmes' && row.id != null && <button className="mr-3 text-emerald-700" onClick={() => setGradingProgramme(row)}>Assigned grading system</button>}<button className="mr-3 text-sky-700" onClick={() => openForm(row)}>Edit</button>{deletableKinds.has(kind) && <button className="text-rose-700" onClick={() => removeRow(row)}>Delete</button>}</td></tr>)}</tbody></table></div>}
+            : <div className="overflow-x-auto rounded-2xl border bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50"><tr>{columns.map((column) => <th className="px-4 py-3" key={column}>{columnLabels.get(column) ?? column}</th>)}<th className="px-4 py-3">Actions</th></tr></thead><tbody>{rows.map((row, index) => <tr className="border-t" key={String(row.id ?? index)}>{columns.map((column) => <td className="px-4 py-3" key={column}>{row[column] != null && typeof row[column] === 'object' ? JSON.stringify(row[column]) : String(row[column] ?? '—')}</td>)}<td className="px-4 py-3">{kind === 'programmes' && row.id != null && <button className="mr-3 text-emerald-700" onClick={() => setGradingProgramme(row)}>Assigned grading system</button>}<button className="mr-3 text-sky-700" onClick={() => openForm(row)}>Edit</button>{deletableKinds.has(kind) && <button className="text-rose-700" onClick={() => removeRow(row)}>Delete</button>}</td></tr>)}</tbody></table></div>}
       {kind !== 'institution' && !query.isError && <div className="flex items-center justify-between text-sm text-slate-600">
         <span>Page {page} of {Math.max(1, Math.ceil((query.data?.total ?? 0) / 25))} · {query.data?.total ?? 0} records</span>
         <div className="flex gap-2"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Previous</button><button type="button" disabled={!query.data || page >= Math.max(1, Math.ceil(query.data.total / 25))} onClick={() => setPage((value) => value + 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Next</button></div>

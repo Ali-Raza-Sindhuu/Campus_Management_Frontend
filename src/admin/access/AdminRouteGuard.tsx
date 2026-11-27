@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LockKeyhole } from 'lucide-react';
-import { canAccessAdminPath, type AdminRole } from './adminAccess';
+import { canAccessAdminPath, getActiveAdminRole } from './adminAccess';
 
-export function AdminRouteGuard({ role, children }: { role: AdminRole; children: ReactNode }) {
+export function AdminRouteGuard({ children }: { children: ReactNode }) {
   const location = useLocation();
-  if (canAccessAdminPath(`${location.pathname}${location.hash}`, 'view', role)) return <>{children}</>;
+  if (canAccessAdminPath(`${location.pathname}${location.hash}`, 'view', getActiveAdminRole())) return <>{children}</>;
 
   return (
     <div className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-sm">
