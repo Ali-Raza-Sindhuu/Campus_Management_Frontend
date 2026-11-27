@@ -59,8 +59,11 @@ import {
   type AdminAdmissionInquiry,
   type AdmissionInquiryStatus,
   type AdminAdmissionSession,
-  type AdmissionBankSettings
+  type AdmissionBankSettings,
+  type AdminEnrollment,
+  type EnrollmentApprovalResult
 } from '@/admin/admissions/services/adminAdmissionService';
+import { AdminInternationalDetailsPanel } from '@/admin/admissions/AdminInternationalDetailsPanel';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import type {
   ApplicationDetail,
@@ -495,15 +498,17 @@ function OverviewDashboardView({ notify }: { notify: (type: 'success' | 'error',
    2. APPLICATIONS QUEUE VIEW
    ========================================================================= */
 function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
+  const pageSize = 20;
   const [applications, setApplications] = useState<ApplicationRow[]>([]);
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [sourceFilter, setSourceFilter] = useState('ALL');
   const [paymentFilter, setPaymentFilter] = useState('ALL');
 
-  const fetchApplications = async () => {
+  const fetchApplications = async (requestedPage = page) => {
     try {
       setLoading(true);
       const filters: ApplicationFilters = {};
@@ -511,6 +516,8 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
       if (sourceFilter !== 'ALL') filters.applicationSource = sourceFilter;
       if (paymentFilter !== 'ALL') filters.paymentStatus = paymentFilter;
       if (search.trim()) filters.search = search.trim();
+      filters.page = requestedPage;
+      filters.pageSize = pageSize;
 
       const result = await getAdminApplications(filters);
       setApplications(result.items);
@@ -524,11 +531,12 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
 
   useEffect(() => {
     fetchApplications();
-  }, [statusFilter, sourceFilter, paymentFilter]);
+  }, [statusFilter, sourceFilter, paymentFilter, page]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchApplications();
+    setPage(1);
+    if (page === 1) fetchApplications(1);
   };
 
   const statusOptions = [
@@ -570,7 +578,7 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
             className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none"
           >
             {statusOptions.map((st) => (
@@ -582,7 +590,7 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
 
           <select
             value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value)}
+            onChange={(e) => { setSourceFilter(e.target.value); setPage(1); }}
             className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none"
           >
             <option value="ALL">Channel: All</option>
@@ -592,7 +600,7 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
 
           <select
             value={paymentFilter}
-            onChange={(e) => setPaymentFilter(e.target.value)}
+            onChange={(e) => { setPaymentFilter(e.target.value); setPage(1); }}
             className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none"
           >
             <option value="ALL">Payment: All</option>
@@ -603,7 +611,7 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
           </select>
 
           <button
-            onClick={fetchApplications}
+            onClick={() => fetchApplications()}
             className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
             title="Refresh queue"
           >
@@ -687,6 +695,13 @@ function ApplicationsQueueView({ notify }: { notify: (type: 'success' | 'error',
             </tbody>
           </table>
         </div>
+        <footer className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
+          <span>Page {page} of {Math.max(1, Math.ceil(total / pageSize))} · {total} applications</span>
+          <div className="flex gap-2">
+            <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Previous</button>
+            <button type="button" disabled={page >= Math.max(1, Math.ceil(total / pageSize)) || loading} onClick={() => setPage((value) => value + 1)} className="rounded border px-3 py-1.5 disabled:opacity-40">Next</button>
+          </div>
+        </footer>
       </div>
     </div>
   );
@@ -1030,6 +1045,7 @@ function ApplicationDetailView({
                 </div>
               </div>
             )}
+            {app.applicantType === 'INTERNATIONAL' && <AdminInternationalDetailsPanel applicationId={id} />}
           </div>
           )}
 
@@ -2595,9 +2611,10 @@ function OffersManagementView({ notify }: { notify: (type: 'success' | 'error', 
    7. ENROLLMENTS MANAGEMENT VIEW
    ========================================================================= */
 function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'error', message: string) => void }) {
-  const [enrollments, setEnrollments] = useState<Array<{ id: number; applicationId: number; status: string; enrollmentNumber?: string }>>([]);
+  const [enrollments, setEnrollments] = useState<AdminEnrollment[]>([]);
   const [loading, setLoading] = useState(true);
   const [approvingId, setApprovingId] = useState<number | null>(null);
+  const [approval, setApproval] = useState<{ enrollmentId: number; result: EnrollmentApprovalResult; message: string } | null>(null);
 
   const loadEnrollments = async () => {
     try {
@@ -2618,8 +2635,9 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
   const handleApproveEnrollment = async (enrollmentId: number) => {
     try {
       setApprovingId(enrollmentId);
-      await approveDirectEnrollment(enrollmentId);
-      notify('success', 'Enrollment approved. Student account activation is now pending.');
+      const response = await approveDirectEnrollment(enrollmentId);
+      setApproval({ enrollmentId, ...response });
+      notify('success', response.message);
       await loadEnrollments();
     } catch (error: unknown) {
       notify('error', getApiErrorMessage(error, 'Enrollment could not be approved.'));
@@ -2634,13 +2652,27 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
         <h3 className="font-bold text-slate-900">Student Matriculation & Final Enrollment Queue</h3>
         <p className="text-xs text-slate-500">Official registry of accepted applicants proceeding into the Student Information System.</p>
       </div>
+      {approval && (
+        <div role="status" className="border-b border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+          <p className="font-semibold">{approval.message}</p>
+          <div className="mt-2 grid gap-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
+            <p>Student number: <strong>{approval.result.studentNumber}</strong></p>
+            <p>Roll number: <strong>{approval.result.rollNumber}</strong></p>
+            <p>University email: <strong>{approval.result.universityEmail}</strong></p>
+            <p>Account: <strong>{approval.result.enrollment.status === 'PROVISIONED' ? 'Activated' : 'Pending activation'}</strong></p>
+          </div>
+          {approval.result.enrollment.status !== 'PROVISIONED' && (
+            <p className="mt-2 text-xs">Activation link queued for email delivery. The API does not expose final email delivery status.</p>
+          )}
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Enrollment ID</th>
               <th className="px-4 py-3">Application ID</th>
-              <th className="px-4 py-3">Student Roll #</th>
+              <th className="px-4 py-3">Student account</th>
               <th className="px-4 py-3">Matriculation Status</th>
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
@@ -2652,13 +2684,13 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
               <tr key={enr.id} className="hover:bg-slate-50">
                 <td className="px-4 py-3 font-mono font-bold text-slate-900">ENR-{enr.id}</td>
                 <td className="px-4 py-3 font-mono text-slate-700">#{enr.applicationId}</td>
-                <td className="px-4 py-3 font-mono font-semibold text-rose-900">
-                  {enr.enrollmentNumber ?? 'Pending Generation'}
+                <td className="px-4 py-3 font-mono text-slate-700">
+                  {enr.studentUserId ? `Student account #${enr.studentUserId}` : 'Not provisioned'}
                 </td>
                 <td className="px-4 py-3">
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                    {enr.status}
-                  </span>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">{enr.status}</span>
+                  {enr.status === 'PENDING_ACTIVATION' && <span className="mt-1 block text-[11px] text-amber-700">Activation link queued</span>}
+                  {enr.status === 'PROVISIONED' && <span className="mt-1 block text-[11px] text-emerald-700">Account activated</span>}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-3">
@@ -2668,14 +2700,14 @@ function EnrollmentsManagementView({ notify }: { notify: (type: 'success' | 'err
                     >
                       View File <ArrowUpRight className="size-3" />
                     </Link>
-                    {enr.status === 'PENDING_APPROVAL' && (
+                    {['PENDING_APPROVAL', 'PENDING_ACTIVATION', 'PROVISIONED'].includes(enr.status) && (
                       <button
                         type="button"
                         onClick={() => void handleApproveEnrollment(enr.id)}
                         disabled={approvingId !== null}
                         className="rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {approvingId === enr.id ? 'Approving…' : 'Approve enrollment'}
+                        {approvingId === enr.id ? 'Processing…' : enr.status === 'PENDING_APPROVAL' ? 'Approve enrollment' : 'Retrieve approval result'}
                       </button>
                     )}
                   </div>

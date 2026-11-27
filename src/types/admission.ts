@@ -64,6 +64,7 @@ export interface ApplicationDocument {
 
 export interface StudentApplication {
   id: number;
+  applicantType?: 'DOMESTIC' | 'OVERSEAS_PAKISTANI' | 'INTERNATIONAL';
   applicationSource?: string;
   applicationNumber: string | null;
   applicationStatus: string;

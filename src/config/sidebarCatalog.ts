@@ -67,6 +67,7 @@ export const sidebarCatalog: NavSection[] = [
           { id: 'admin-admission-sessions', kind: 'link', label: 'Sessions & Capacity', path: '/admin/admission/sessions' },
           { id: 'admin-admission-offers', kind: 'link', label: 'Admission Offers', path: '/admin/admission/offers' },
           { id: 'admin-admission-enrollments', kind: 'link', label: 'Student Enrollments', path: '/admin/admission/enrollments' },
+          { id: 'admin-scholarships', kind: 'link', label: 'Scholarships', path: '/admin/scholarships' },
           { id: 'admin-admission-payments', kind: 'link', label: 'Fee Verification', path: '/admin/admission/payments' },
           { id: 'admin-admission-inquiries', kind: 'link', label: 'Admissions Inquiries', path: '/admin/admission/inquiries' },
           { id: 'admin-admission-letters', kind: 'link', label: 'Offer Letters', path: '/admin/admission/letters' },

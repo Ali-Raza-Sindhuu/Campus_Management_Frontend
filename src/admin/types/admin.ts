@@ -47,6 +47,7 @@ export interface DashboardData {
 
 export interface ApplicationRow {
   id: number;
+  applicantType?: 'DOMESTIC' | 'OVERSEAS_PAKISTANI' | 'INTERNATIONAL';
   admissionAccountId?: number | null;
   applicationNumber: string | null;
   applicationSource: string;

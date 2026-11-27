@@ -164,20 +164,35 @@ export async function withdrawDirectAdmissionOffer(id: number, reason: string) {
   );
   return response.data.data;
 }
-export async function getAdminEnrollments() {
+export interface AdminEnrollment {
+  id: number;
+  applicationId: number;
+  status: string;
+  enrollmentNumber?: string | null;
+  studentUserId?: number | null;
+  provisioningHistory?: Array<{ event: string; details: string; changedAt: string }>;
+}
+
+export interface EnrollmentApprovalResult {
+  enrollment: AdminEnrollment;
+  studentNumber: string;
+  rollNumber: string;
+  universityEmail: string;
+  admissionRecord: { id: number; status?: string };
+}
+
+export async function getAdminEnrollments(): Promise<AdminEnrollment[]> {
   const response = await localDataClient.get<
-    ApiResponse<
-      Array<{ id: number; applicationId: number; status: string; enrollmentNumber?: string }>
-    >
+    ApiResponse<AdminEnrollment[]>
   >(endpoints.admin.enrollments);
   return response.data.data;
 }
-export async function approveDirectEnrollment(id: number) {
-  const response = await localDataClient.post<ApiResponse<{ id: number; status: string }>>(
+export async function approveDirectEnrollment(id: number): Promise<{ result: EnrollmentApprovalResult; message: string }> {
+  const response = await localDataClient.post<ApiResponse<EnrollmentApprovalResult> & { message: string }>(
     endpoints.admin.approveEnrollment(id),
     {}
   );
-  return response.data.data;
+  return { result: response.data.data, message: response.data.message };
 }
 
 export async function rejectDirectEnrollment(id: number, reason: string) {

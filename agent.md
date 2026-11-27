@@ -76,7 +76,7 @@ These routes remain available and show a clean unavailable state without records
 - `GET /api/v1/public/faculties` returns a `data` array of `{ id, code, name, shortName, description, departmentsCount }` items. `GET /api/v1/public/programmes/:id/curriculum-outline` returns `{ program, structure, versions, selectedVersion, totals, pathways }`; `selectedVersion` is null when no published curriculum exists.
 - There is no facilities endpoint in the backend route table. The screen remains an explicit not-connected state. No other requested profile, password, grading-assignment, course-version, or public-outline endpoint is missing.
 - Server-side list search/pagination remains unavailable on `GET /api/v1/admin/academic-units`, `/admin/departments`, `/admin/degree-types`, `/admin/degrees`, `/admin/programs`, `/admin/admission-sessions`, `/admin/academic-years`, `/admin/semesters`, `/admin/calendar-events`, and `/admin/programme-cohorts`. These handlers return full lists and do not implement the common `q`, `limit`, and `offset` parameters. `/admin/academic/rooms` supports search but not paging. The course-offering-sections list supports server search and paging.
-- Course-category deletion is not supported; edit or deactivate categories instead. Public scholarship listings and international-student application endpoints remain unavailable and show explicit unavailable states.
+- Course-category deletion is not supported; edit or deactivate categories instead. Public scholarship listings have no public endpoint and show an explicit unavailable state; authenticated applicant international application endpoints are available.
 
 ## Day 2 verification checklist
 
@@ -161,5 +161,57 @@ Missing backend endpoints noted:
 6. **Build verification**
    - Run `npm run build`.
    - **Result:** passed with zero TypeScript/build errors (`tsc --noEmit && vite build`).
+
+## Day 3 SIS, admissions, international and portal status
+
+| Area | Status |
+|---|---|
+| Admission enrolment approval | Uses the approval response to show student number, roll number, university email, and pending/activated account state. A repeat approval for a provisioned/pending-activation enrolment is allowed so the idempotent API response can be shown as success. The backend reports activation provisioning/queue status, not final email delivery. |
+| International applications | Applicant form validates passport, nationality, visa, qualification equivalence and funding with Zod; draft save and submit use the applicant international endpoint. Admin application details load international data from the admin endpoint. |
+| Scholarships | Applicant application details show eligibility, applications, and award-response actions. The student portal reads available active schemes and the student's scholarship applications/awards. Admin screens manage schemes, merit bands, application review/auto-evaluation, awards, and status. |
+| SIS student records | Student list uses API search, filters and `meta.total` pagination. Detail tabs cover profile, guardians, emergency contacts, documents, status/history, cohort/sections/history, discipline cases, and API-backed summary. Mutations send versions where supported and 409 conflicts refetch the record. |
+| Student portal | `/student/me` drives profile/status; documents use authenticated API upload/download with progress and PDF/JPEG/PNG, 5 MiB client limits; password change uses the student endpoint. Courses, attendance, results, timetable and fees show unavailable states rather than sample rows. |
+| Teacher portal | `/teacher/me` drives the profile and password form; sections, attendance and marks show not-connected states. Existing Library self-service remains intact. |
+| Admission and academic list pagination | Admission application queue uses backend `total`, `page`, and `pageSize`; academic sections use `meta.total`. Other academic structure lists remain unpaged because their backend routes do not implement server pagination/search. |
+
+### Not yet connected / backend gaps
+
+- Public Scholarships has no public list endpoint. The public page must remain an honest unavailable state; active scheme listing is authenticated at `GET /api/v1/student/scholarships/available`.
+- `GET /api/v1/student/me` does not return programme or cohort, so the student dashboard labels those values `Not available yet`.
+- Enrollment approval indicates that activation was queued but there is no endpoint/field confirming email delivery. The UI must not claim the token email was delivered.
+- `GET /api/v1/admin/admissions/scholarship-applications` supports `limit`/`offset` but returns an array without a total count; the admin queue can only continue while a full page is returned.
+- Academic unit, department, degree type, degree, programme, admission-session, academic-year, semester, calendar-event and cohort list routes still do not support server search/pagination. They return their API list without pretending to page.
+- Course-offering sections and SIS student lists do return pagination metadata and use that total.
+
+### Day 3 verification checklist
+
+1. **Approve one enrolment twice**
+   - Sign in as an admissions administrator and open the admission workspace's enrolment approval queue.
+   - Approve one eligible enrolment. Confirm the result shows the returned student number and roll number, and accurately labels the account activation state.
+   - Repeat approval for the same enrolment. Confirm the API's idempotent result is shown as success with the same student, not as an error or a second student.
+   - **Not run:** requires an authenticated admissions administrator and an eligible backend enrolment.
+2. **Concurrent SIS status change**
+   - Sign in as a SIS administrator in two tabs and open the same student's Status tab in both.
+   - Change the status in the first tab and save. In the second tab, submit a different allowed status using the stale version.
+   - Confirm the second tab shows `changed by someone else, reload` and refetches current status/history.
+   - **Not run:** requires an authenticated SIS administrator, a student record, and two tabs.
+3. **Student document upload refusal**
+   - Sign in to the student portal and open My documents.
+   - Select a disallowed file type and attempt upload; confirm the UI refuses it clearly.
+   - Select a PDF/JPEG/PNG larger than 5 MiB and attempt upload; confirm the UI refuses it clearly.
+   - **Not run:** requires an authenticated student session and files meeting each disallowed condition.
+4. **Active and frozen student portal**
+   - Sign in with an active student account and confirm profile, document, and scholarship records come from the API and academic/finance sections show unavailable states without fake rows.
+   - Sign in with a student whose SIS status is `FROZEN`; confirm the status banner displays `FROZEN`.
+   - **Not run:** requires authenticated active and frozen student accounts with backend records.
+5. **Empty SIS directory**
+   - Open the SIS student directory against an empty database with an authorized admin account.
+   - Confirm the list displays `No students found.` and pagination reflects zero results without fake students.
+   - **Not run:** requires an authorized admin account and an empty backend student database.
+6. **Build and source cleanup**
+   - Run `npm run build` from the frontend root.
+   - Run `rg -n "existing JSX continues|localStorage|mockData|demoState|isDemoMode|temporary:" src --glob "!admin/hrms/**"`.
+   - The build must pass; source search must produce no matches outside the untouched HRMS module.
+   - **Result:** `npm run build` passed with zero TypeScript/build errors; Vite reports the existing large-chunk advisory. Source search returned no matches under `src`.
 
 

@@ -34,6 +34,7 @@ import { FinanceDashboardPage } from '@/admin/finance/FinanceDashboardPage';
 import { FinanceModulePage } from '@/admin/finance/FinanceModulePage';
 import { OperationalWorkspacePage } from '@/admin/operations/OperationalWorkspacePage';
 import { AdminAdmissionWorkspacePage } from '@/admin/admissions/AdminAdmissionWorkspacePage';
+import { AdminScholarshipsPage } from '@/admin/admissions/AdminScholarshipsPage';
 import { ModuleWorkspaceSync } from '@/apps/campus-erp/ModuleWorkspaceSync';
 
 
@@ -81,6 +82,7 @@ export const adminRoutes: RouteObject[] = [
           { path: 'admission', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
           { path: 'admission/:module', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
           { path: 'admission/:module/:id', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminAdmissionWorkspacePage /></AdminRouteGuard> },
+          { path: 'scholarships', element: <AdminRouteGuard role={getActiveAdminRole()}><AdminScholarshipsPage /></AdminRouteGuard> },
           { path: 'hrms', element: <HRMSDashboardPage /> },
           { path: 'finance', element: <Provider store={campusStore}><FinanceDashboardPage /></Provider> },
           { path: 'finance/:module', element: <Provider store={campusStore}><FinanceModulePage /></Provider> },
