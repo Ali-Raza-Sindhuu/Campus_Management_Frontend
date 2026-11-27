@@ -1,13 +1,2 @@
-import { useState } from "react";
-import { taxRules as seed } from "../mockData";
-import type { TaxRule } from "../types";
-import { PageHeader, StatusPill } from "../PayrollShared";
-
-export default function TaxStatutoryPage(){
- const [items,setItems]=useState<TaxRule[]>(seed); const [name,setName]=useState(""); const [jurisdiction,setJurisdiction]=useState("Pakistan - Federal"); const [rate,setRate]=useState("5"); const [threshold,setThreshold]=useState("600000");
- const add=()=>{if(!name.trim())return;setItems([{id:`TX-${Date.now().toString().slice(-4)}`,name,jurisdiction,rate:Number(rate),threshold:Number(threshold),active:true},...items]);setName("");};
- return <div className="p-4 sm:p-6"><PageHeader title="Tax & Statutory Settings" description="Maintain configurable withholding and institutional contribution rules."/>
- <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">These values are demonstration settings, not tax advice or a verified statement of current Pakistani tax law. Confirm all rules with qualified payroll and tax professionals before production use.</div>
- <div className="grid gap-6 xl:grid-cols-[.75fr_1.25fr]"><section className="rounded-xl border bg-white p-5"><h2 className="font-semibold">Add rule</h2><div className="mt-4 grid gap-3"><label className="text-sm">Rule name<input value={name} onChange={e=>setName(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2"/></label><label className="text-sm">Jurisdiction<input value={jurisdiction} onChange={e=>setJurisdiction(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2"/></label><label className="text-sm">Rate (%)<input type="number" min="0" value={rate} onChange={e=>setRate(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2"/></label><label className="text-sm">Threshold (PKR)<input type="number" min="0" value={threshold} onChange={e=>setThreshold(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2"/></label><button onClick={add} disabled={!name.trim()} className="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40">Add rule</button></div></section>
- <section className="overflow-hidden rounded-xl border bg-white"><div className="border-b p-4"><h2 className="font-semibold">Configured rules</h2></div><div className="divide-y">{items.map(r=><div key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-medium">{r.name}</p><p className="mt-1 text-xs text-slate-500">{r.jurisdiction} · {r.rate}% · Threshold PKR {r.threshold.toLocaleString()}</p></div><div className="flex items-center gap-2"><StatusPill status={r.active?"Active":"Inactive"}/><button onClick={()=>setItems(items.map(x=>x.id===r.id?{...x,active:!x.active}:x))} className="rounded-lg border px-3 py-1.5 text-xs">{r.active?"Disable":"Enable"}</button></div></div>)}</div></section></div></div>;
-}
+import { HrmsApiWorkspacePage } from '../../../HrmsApiWorkspacePage';
+export default HrmsApiWorkspacePage;

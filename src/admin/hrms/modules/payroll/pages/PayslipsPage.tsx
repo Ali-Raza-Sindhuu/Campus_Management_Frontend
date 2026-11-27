@@ -1,11 +1,2 @@
-import { useMemo, useState } from "react";
-import { payslips } from "../mockData";
-import { PageHeader, StatusPill, money, downloadCsv } from "../PayrollShared";
-
-export default function PayslipsPage(){
- const [search,setSearch]=useState(""); const [status,setStatus]=useState("All");
- const rows=useMemo(()=>payslips.filter(p=>(status==="All"||p.paymentStatus===status)&&(p.employeeName.toLowerCase().includes(search.toLowerCase())||p.employeeId.toLowerCase().includes(search.toLowerCase())||p.id.toLowerCase().includes(search.toLowerCase()))),[search,status]);
- return <div className="p-4 sm:p-6"><PageHeader title="Payslips" description="Review employee pay statements and payment status." action={<button onClick={()=>downloadCsv("payslips.csv",[["Payslip ID","Employee ID","Employee","Department","Period","Gross","Deductions","Net","Status"],...rows.map(p=>[p.id,p.employeeId,p.employeeName,p.department,p.period,p.gross,p.deductions,p.net,p.paymentStatus])])} className="rounded-lg border px-4 py-2 text-sm">Export CSV</button>}/>
- <div className="mb-4 flex flex-col gap-3 sm:flex-row"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search employee or payslip..." className="w-full rounded-lg border bg-white px-3 py-2 text-sm sm:max-w-sm"/><select value={status} onChange={e=>setStatus(e.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option>All</option>{["Paid","Pending","Failed"].map(s=><option key={s}>{s}</option>)}</select></div>
- <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr>{["Payslip ID","Employee","Period","Gross","Deductions","Net pay","Payment status",""].map(x=><th key={x} className="p-3">{x}</th>)}</tr></thead><tbody>{rows.map(p=><tr key={p.id} className="border-t"><td className="p-3 font-medium">{p.id}</td><td className="p-3">{p.employeeName}<div className="text-xs text-slate-400">{p.employeeId}</div></td><td className="p-3">{p.period}</td><td className="p-3">{money(p.gross)}</td><td className="p-3">{money(p.deductions)}</td><td className="p-3 font-semibold">{money(p.net)}</td><td className="p-3"><StatusPill status={p.paymentStatus}/></td><td className="p-3"><button onClick={()=>window.print()} className="font-medium text-sky-700">Print</button></td></tr>)}</tbody></table>{rows.length===0&&<p className="p-8 text-center text-sm text-slate-500">No payslips found.</p>}</div></div>;
-}
+import { HrmsApiWorkspacePage } from '../../../HrmsApiWorkspacePage';
+export default HrmsApiWorkspacePage;

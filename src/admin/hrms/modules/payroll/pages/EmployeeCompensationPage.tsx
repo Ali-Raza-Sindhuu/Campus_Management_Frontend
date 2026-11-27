@@ -1,11 +1,2 @@
-import { useMemo, useState } from "react";
-import { employeeCompensation, salaryStructures } from "../mockData";
-import { PageHeader, money } from "../PayrollShared";
-
-export default function EmployeeCompensationPage(){
- const [search,setSearch]=useState(""); const [department,setDepartment]=useState("All");
- const rows=useMemo(()=>employeeCompensation.filter(e=>(department==="All"||e.department===department)&&(e.employeeName.toLowerCase().includes(search.toLowerCase())||e.employeeId.toLowerCase().includes(search.toLowerCase()))),[search,department]);
- return <div className="p-4 sm:p-6"><PageHeader title="Employee Compensation" description="Review employee salary assignments, effective dates, and payment methods."/>
- <div className="mb-4 flex flex-col gap-3 sm:flex-row"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search employee..." className="w-full rounded-lg border bg-white px-3 py-2 text-sm sm:max-w-sm"/><select value={department} onChange={e=>setDepartment(e.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm"><option>All</option>{Array.from(new Set(employeeCompensation.map(e=>e.department))).map(d=><option key={d}>{d}</option>)}</select></div>
- <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr>{["Employee","Designation","Department","Structure","Basic salary","Effective date","Payment method"].map(x=><th className="p-3" key={x}>{x}</th>)}</tr></thead><tbody>{rows.map(e=><tr key={e.employeeId} className="border-t"><td className="p-3 font-medium">{e.employeeName}<div className="text-xs text-slate-400">{e.employeeId}</div></td><td className="p-3">{e.designation}</td><td className="p-3">{e.department}</td><td className="p-3">{salaryStructures.find(s=>s.id===e.structureId)?.name??e.structureId}</td><td className="p-3 font-medium">{money(e.basicSalary)}</td><td className="p-3">{e.effectiveDate}</td><td className="p-3">{e.paymentMethod}</td></tr>)}</tbody></table>{rows.length===0&&<p className="p-8 text-center text-sm text-slate-500">No employee compensation records found.</p>}</div></div>;
-}
+import { HrmsApiWorkspacePage } from '../../../HrmsApiWorkspacePage';
+export default HrmsApiWorkspacePage;

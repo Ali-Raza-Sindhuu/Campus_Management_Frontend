@@ -1,14 +1,2 @@
-import { useState } from "react";
-import { roles as seed } from "../mockData";
-import type { RoleDefinition } from "../types";
-import { PageHeader } from "../ReportsSettingsShared";
-
-export default function RolesPermissionsPage(){
- const [items,setItems]=useState<RoleDefinition[]>(seed);const [selected,setSelected]=useState(seed[1].id);const [name,setName]=useState("");const [description,setDescription]=useState("");
- const current=items.find(r=>r.id===selected)??items[0];
- const add=()=>{if(!name.trim())return;const role:RoleDefinition={id:`ROLE-${Date.now().toString().slice(-4)}`,name,description,users:0,permissions:["Own profile"],systemRole:false};setItems([...items,role]);setSelected(role.id);setName("");setDescription("");};
- return <div className="p-4 sm:p-6"><PageHeader title="Roles & Permissions" description="Review role definitions and the access areas assigned to each role."/>
- <div className="grid gap-6 xl:grid-cols-[.8fr_1.2fr]"><section className="rounded-xl border bg-white p-5"><div className="flex items-center justify-between"><h2 className="font-semibold">System roles</h2><span className="text-xs text-slate-500">{items.length} roles</span></div><div className="mt-4 space-y-2">{items.map(r=><button key={r.id} onClick={()=>setSelected(r.id)} className={`w-full rounded-lg border p-3 text-left ${selected===r.id?"border-sky-300 bg-sky-50":"hover:bg-slate-50"}`}><div className="flex justify-between gap-2"><span className="text-sm font-semibold">{r.name}</span><span className="text-xs text-slate-500">{r.users} users</span></div><p className="mt-1 text-xs text-slate-500">{r.description}</p></button>)}</div></section>
- <section className="rounded-xl border bg-white p-5"><div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="text-lg font-semibold">{current.name}</h2><p className="mt-1 text-sm text-slate-500">{current.description}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{current.systemRole?"System role":"Custom role"}</span></div><div className="mt-5"><h3 className="text-sm font-semibold">Access permissions</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{current.permissions.map(p=><div key={p} className="rounded-lg bg-slate-50 p-3 text-sm">{p}</div>)}</div></div><div className="mt-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">This screen is a read-only role preview. It does not enforce permissions or safely edit role access. Never rely on frontend-only checks for security.</div></section></div>
- <section className="mt-6 rounded-xl border bg-white p-5"><h2 className="font-semibold">Create custom role draft</h2><div className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr_auto]"><input value={name} onChange={e=>setName(e.target.value)} placeholder="Role name" className="rounded-lg border px-3 py-2 text-sm"/><input value={description} onChange={e=>setDescription(e.target.value)} placeholder="Role description" className="rounded-lg border px-3 py-2 text-sm"/><button onClick={add} disabled={!name.trim()} className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">Add draft</button></div></section></div>;
-}
+import { HrmsApiWorkspacePage } from '../../../HrmsApiWorkspacePage';
+export default HrmsApiWorkspacePage;

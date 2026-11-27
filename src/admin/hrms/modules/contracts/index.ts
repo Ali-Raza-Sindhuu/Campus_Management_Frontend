@@ -1,5 +1,4 @@
 export * from "./types";
-export * from "./mockData";
 export { default as ContractsDashboardPage } from "./pages/ContractsDashboardPage";
 export { default as ContractsListPage } from "./pages/ContractsListPage";
 export { default as CreateContractPage } from "./pages/CreateContractPage";

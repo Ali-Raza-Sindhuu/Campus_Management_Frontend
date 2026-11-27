@@ -1,15 +1,2 @@
-import { useState } from "react";
-import { contractDocuments as seed } from "../mockData";
-import type { ContractDocument } from "../types";
-import { PageHeader, StatusPill } from "../ContractsShared";
-
-export default function ContractDocumentsPage(){
- const [items,setItems]=useState<ContractDocument[]>(seed); const [search,setSearch]=useState("");
- const [name,setName]=useState(""); const [employee,setEmployee]=useState("Ayesha Khan"); const [category,setCategory]=useState("Signed Contract");
- const upload=()=>{if(!name.trim())return;setItems([{id:`DOC-${Date.now().toString().slice(-4)}`,contractId:"CON-DEMO",employeeName:employee,name,category,uploadedAt:new Date().toISOString().slice(0,10),status:"Pending Review"},...items]);setName("");};
- const review=(id:string,status:"Verified"|"Rejected")=>setItems(items.map(d=>d.id===id?{...d,status}:d));
- const rows=items.filter(d=>`${d.name} ${d.employeeName} ${d.contractId}`.toLowerCase().includes(search.toLowerCase()));
- return <div className="p-4 sm:p-6"><PageHeader title="Contract Documents" description="Maintain a register of signed contracts, addenda, and supporting employment documents."/>
- <div className="mb-6 grid gap-6 xl:grid-cols-[.7fr_1.3fr]"><section className="rounded-xl border bg-white p-5"><h2 className="font-semibold">Add document record</h2><div className="mt-4 grid gap-3"><label className="text-sm">Employee<input value={employee} onChange={e=>setEmployee(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2"/></label><label className="text-sm">Document name<input value={name} onChange={e=>setName(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2" placeholder="e.g. signed-addendum.pdf"/></label><label className="text-sm">Category<select value={category} onChange={e=>setCategory(e.target.value)} className="mt-1 w-full rounded-lg border px-3 py-2">{["Signed Contract","Addendum","Probation Review","Appointment Letter","Other"].map(x=><option key={x}>{x}</option>)}</select></label><button onClick={upload} disabled={!name.trim()} className="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40">Add document entry</button><p className="text-xs text-slate-400">This creates a metadata record only. No file bytes are uploaded or stored.</p></div></section>
- <section><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search documents, employees, or contract IDs..." className="mb-3 w-full rounded-lg border bg-white px-3 py-2 text-sm"/><div className="overflow-hidden rounded-xl border bg-white"><div className="divide-y">{rows.map(d=><div key={d.id} className="p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-medium">{d.name}</p><p className="mt-1 text-xs text-slate-500">{d.employeeName} · {d.contractId} · {d.category}</p><p className="mt-1 text-xs text-slate-400">Added {d.uploadedAt}</p></div><StatusPill status={d.status}/></div>{d.status==="Pending Review"&&<div className="mt-3 flex gap-2"><button onClick={()=>review(d.id,"Verified")} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs text-white">Verify</button><button onClick={()=>review(d.id,"Rejected")} className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs text-rose-700">Reject</button></div>}</div>)}</div></div></section></div></div>;
-}
+import { HrmsApiWorkspacePage } from '../../../HrmsApiWorkspacePage';
+export default HrmsApiWorkspacePage;

@@ -22,7 +22,6 @@ Copy the module into:
 src/features/reports-settings/
   ReportsSettingsShared.tsx
   index.ts
-  mockData.ts
   types.ts
   pages/
     ReportsDashboardPage.tsx

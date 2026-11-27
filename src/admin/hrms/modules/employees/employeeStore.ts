@@ -321,41 +321,10 @@ function normalizeEmployee(value: Partial<EmployeeRecord> & Record<string, unkno
   };
 }
 
-export function getEmployeeRecords(): EmployeeRecord[] {
-  const saved = window.localStorage.getItem(employeeStorageKey);
-  if (saved === null) return structuredClone(initialEmployees);
-  const parsed: unknown = JSON.parse(saved);
-  if (!Array.isArray(parsed)) throw new Error("Saved employee records have an invalid format.");
+let employeeRecords = structuredClone(initialEmployees);
+let employeeDocuments = structuredClone(initialEmployeeDocuments);
 
-  const records = new Map(initialEmployees.map((employee) => [employee.employeeCode, structuredClone(employee)]));
-  const temporaryEmployees = new Map(initialEmployees
-    .filter((employee) => employee.isTemporaryDemo)
-    .map((employee) => [employee.employeeCode, employee]));
-  for (const value of parsed) {
-    if (!value || typeof value !== "object") continue;
-    const employee = normalizeEmployee(value as Partial<EmployeeRecord> & Record<string, unknown>);
-    if (employee) {
-      const fixedIdentity = temporaryEmployees.get(employee.employeeCode);
-      records.set(employee.employeeCode, fixedIdentity ? {
-        ...employee,
-        id: fixedIdentity.id,
-        employeeCode: fixedIdentity.employeeCode,
-        firstName: fixedIdentity.firstName,
-        lastName: fixedIdentity.lastName,
-        fullName: fixedIdentity.fullName,
-        email: fixedIdentity.email,
-        department: fixedIdentity.department,
-        designation: fixedIdentity.designation,
-        employmentType: fixedIdentity.employmentType,
-        status: fixedIdentity.status,
-        category: fixedIdentity.category,
-        recruitmentRole: fixedIdentity.recruitmentRole,
-        isTemporaryDemo: true,
-      } : employee);
-    }
-  }
-  return Array.from(records.values());
-}
+export function getEmployeeRecords(): EmployeeRecord[] { return structuredClone(employeeRecords); }
 
 export function getEmployeeRecord(id: string | undefined): EmployeeRecord | undefined {
   if (!id) return undefined;
@@ -387,20 +356,14 @@ export function saveEmployeeRecord(employee: EmployeeRecord, previousId?: string
     && record.id !== previousId,
   );
   next.push({ ...employee, id: employee.id || employee.employeeCode, updatedAt: new Date().toISOString() });
-  window.localStorage.setItem(employeeStorageKey, JSON.stringify(next));
+  employeeRecords = next;
 }
 
-export function getEmployeeDocuments(): EmployeeDocument[] {
-  const saved = window.localStorage.getItem(documentStorageKey);
-  if (saved === null) return structuredClone(initialEmployeeDocuments);
-  const parsed: unknown = JSON.parse(saved);
-  if (!Array.isArray(parsed)) throw new Error("Saved employee documents have an invalid format.");
-  return parsed as EmployeeDocument[];
-}
+export function getEmployeeDocuments(): EmployeeDocument[] { return structuredClone(employeeDocuments); }
 
 export function saveEmployeeDocuments(documents: EmployeeDocument[]): void {
   const persistentDocuments = documents.map(({ fileData: _fileData, ...document }) => document);
-  window.localStorage.setItem(documentStorageKey, JSON.stringify(persistentDocuments));
+  employeeDocuments = persistentDocuments;
 }
 
 export function employeeName(employee: Pick<EmployeeRecord, "firstName" | "lastName" | "fullName">): string {

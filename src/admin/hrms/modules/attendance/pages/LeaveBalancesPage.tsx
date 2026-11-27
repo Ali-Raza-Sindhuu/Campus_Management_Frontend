@@ -1,11 +1,2 @@
-import { useMemo, useState } from "react";
-import { leaveBalances } from "../mockData";
-import { PageHeader, downloadCsv } from "../AttendanceShared";
-
-export default function LeaveBalancesPage(){
- const [search,setSearch]=useState(""); const [type,setType]=useState("Annual");
- const rows=useMemo(()=>leaveBalances.filter(x=>x.employeeName.toLowerCase().includes(search.toLowerCase())||x.employeeId.toLowerCase().includes(search.toLowerCase())),[search]);
- return <div className="p-4 sm:p-6"><PageHeader title="Leave Balances" description="View employee leave entitlements, used days, pending requests, and remaining balance." action={<button onClick={()=>downloadCsv("leave-balances.csv",[["Employee ID","Employee","Department","Leave type","Entitled","Used","Pending","Remaining"],...rows.map(r=>{const b=r.balances[type as keyof typeof r.balances];return [r.employeeId,r.employeeName,r.department,type,b.entitled,b.used,b.pending,Math.max(0,b.entitled-b.used-b.pending)]})])} className="rounded-lg border px-4 py-2 text-sm">Export CSV</button>}/>
- <div className="mb-4 flex flex-col gap-3 sm:flex-row"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search employee..." className="w-full rounded-lg border bg-white px-3 py-2 text-sm sm:max-w-sm"/><select value={type} onChange={e=>setType(e.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm">{["Annual","Casual","Sick","Maternity","Paternity","Unpaid","Study"].map(t=><option key={t}>{t}</option>)}</select></div>
- <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr>{["Employee","Department","Entitled","Used","Pending","Available"].map(h=><th key={h} className="p-3">{h}</th>)}</tr></thead><tbody>{rows.map(r=>{const b=r.balances[type as keyof typeof r.balances];const remaining=Math.max(0,b.entitled-b.used-b.pending);return <tr key={r.employeeId} className="border-t"><td className="p-3 font-medium">{r.employeeName}<div className="text-xs text-slate-400">{r.employeeId}</div></td><td className="p-3">{r.department}</td><td className="p-3">{b.entitled}</td><td className="p-3">{b.used}</td><td className="p-3">{b.pending}</td><td className="p-3"><span className="font-semibold text-emerald-700">{remaining} days</span><div className="mt-1 h-1.5 w-28 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-emerald-500" style={{width:`${b.entitled?Math.min(100,remaining/b.entitled*100):0}%`}}/></div></td></tr>})}</tbody></table></div></div>;
-}
+import { HrmsApiWorkspacePage } from '../../../HrmsApiWorkspacePage';
+export default HrmsApiWorkspacePage;

@@ -1,5 +1,4 @@
 export * from "./types";
-export * from "./mockData";
 export { default as PayrollDashboardPage } from "./pages/PayrollDashboardPage";
 export { default as PayrollRunsPage } from "./pages/PayrollRunsPage";
 export { default as CreatePayrollRunPage } from "./pages/CreatePayrollRunPage";

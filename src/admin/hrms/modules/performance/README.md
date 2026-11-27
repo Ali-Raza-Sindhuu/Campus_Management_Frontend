@@ -22,7 +22,6 @@ Copy the module into:
 src/features/performance/
   PerformanceShared.tsx
   index.ts
-  mockData.ts
   types.ts
   pages/
     PerformanceDashboardPage.tsx
