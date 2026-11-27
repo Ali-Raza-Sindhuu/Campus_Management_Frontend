@@ -29,8 +29,10 @@ export function StudentPortalLoginPage() {
     setError('');
     setLoading(true);
     try {
-      await loginStudent({ email: email.trim(), password });
-      const destination = (location.state as { from?: { pathname?: string } })?.from?.pathname || paths.student.dashboard;
+      const login = await loginStudent({ email: email.trim(), password });
+      const destination = login.mustChangePassword
+        ? '/student/settings'
+        : (location.state as { from?: { pathname?: string } })?.from?.pathname || paths.student.dashboard;
       navigate(destination, { replace: true });
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, 'Unable to sign in. Please verify your student email and password.'));

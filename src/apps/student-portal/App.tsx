@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Award, BookOpen, FileText, GraduationCap, KeyRound, Library, UserRound } from 'lucide-react';
@@ -72,7 +72,15 @@ export default function StudentPortalApp() {
                 : currentPath === 'timetable' ? 'timetable'
                   : currentPath === 'fees' ? 'fees' : 'dashboard';
   const profile = useQuery({ queryKey: ['student-self-service'], queryFn: getStudentSelfService });
-  const selectedTab = tabs.find((tab) => tab.id === section);
+  const passwordChangeRequired = profile.data?.mustChangePassword === true;
+  const visibleTabs = passwordChangeRequired ? tabs.filter((tab) => tab.id === 'security') : tabs;
+  const selectedTab = tabs.find((tab) => tab.id === (passwordChangeRequired ? 'security' : section));
+
+  useEffect(() => {
+    if (passwordChangeRequired && section !== 'security') {
+      navigate('/student/settings', { replace: true });
+    }
+  }, [navigate, passwordChangeRequired, section]);
 
   function navigateTo(target: Section) {
     const destinations: Record<Section, string> = {
@@ -91,6 +99,10 @@ export default function StudentPortalApp() {
     navigate(destinations[target]);
   }
 
+  if (profile.isPending) {
+    return <main role="status" className="p-6 text-sm text-slate-500">Loading your student account…</main>;
+  }
+
   return <main className="space-y-5 p-4 sm:p-6 lg:p-8">
     <header className="rounded-2xl bg-slate-900 p-5 text-white sm:p-6">
       <p className="text-xs font-semibold uppercase tracking-widest text-sky-200">Student portal</p>
@@ -99,12 +111,18 @@ export default function StudentPortalApp() {
     </header>
 
     {profile.isError && <ErrorBanner message={getApiErrorMessage(profile.error, 'Student profile is unavailable.')} />}
+    {passwordChangeRequired && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Change your password to continue to the student portal.</p>}
 
     <nav aria-label="Student portal sections" className="flex gap-2 overflow-x-auto border-b border-slate-200 pb-2">
-      {tabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => navigateTo(id)} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${section === id ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600'}`}><Icon className="size-4" />{label}</button>)}
+      {visibleTabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => navigateTo(id)} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${selectedTab?.id === id ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600'}`}><Icon className="size-4" />{label}</button>)}
     </nav>
 
-    {section === 'library' ? <MemberLibrarySelfService portalType="student" />
+    {passwordChangeRequired ? <section className="mx-auto max-w-3xl"><ChangePasswordForm role="student" onPasswordChanged={() => {
+      void profile.refetch().then(({ data }) => {
+        if (data?.mustChangePassword !== true) navigate('/student/dashboard', { replace: true });
+      });
+    }} /></section>
+      : section === 'library' ? <MemberLibrarySelfService portalType="student" />
       : section === 'profile' ? <StudentProfilePanel student={profile.data} />
         : section === 'documents' ? <StudentDocumentsPanel />
           : section === 'scholarships' ? <StudentScholarshipsPanel />

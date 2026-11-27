@@ -7,6 +7,7 @@ import { AdmissionGuestLayout } from '@/layouts/AdmissionGuestLayout';
 import { AdmissionLayout } from '@/layouts/AdmissionLayout';
 import { StudentLoginPage } from '@/pages/student/StudentLoginPage';
 import { StudentPortalLoginPage } from '@/pages/student/StudentPortalLoginPage';
+import { StudentAccountActivationPage } from '@/pages/student/StudentAccountActivationPage';
 import { StudentRegisterPage } from '@/pages/student/StudentRegisterPage';
 import { AdmissionWizard } from '@/pages/student/admission/AdmissionWizard';
 import { AdmissionBankPaymentPage } from '@/pages/student/admission/AdmissionBankPaymentPage';
@@ -38,7 +39,10 @@ export const studentRoutes: RouteObject[] = [
       { path: 'student/register', element: <StudentRegisterPage /> },
     ],
   },
-  { element: <StudentGuestLayout />, children: [{ path: 'student/login', element: <StudentPortalLoginPage /> }] },
+  { element: <StudentGuestLayout />, children: [
+    { path: 'student/login', element: <StudentPortalLoginPage /> },
+    { path: 'student/activate-account', element: <StudentAccountActivationPage /> },
+  ] },
   {
     path: 'student/*',
     element: (

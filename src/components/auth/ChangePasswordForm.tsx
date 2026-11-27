@@ -20,7 +20,7 @@ const passwordSchema = z.object({
 });
 const fieldClass = "mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm";
 
-export function ChangePasswordForm({ role }: { role: PortalRole }) {
+export function ChangePasswordForm({ role, onPasswordChanged }: { role: PortalRole; onPasswordChanged?: () => void }) {
   const [values, setValues] = useState<PasswordForm>(emptyForm);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -30,6 +30,7 @@ export function ChangePasswordForm({ role }: { role: PortalRole }) {
       setValues(emptyForm);
       setError("");
       setNotice("Password changed. You remain signed in on this device; other sessions have been revoked.");
+      onPasswordChanged?.();
     },
     onError: (reason) => {
       setNotice("");

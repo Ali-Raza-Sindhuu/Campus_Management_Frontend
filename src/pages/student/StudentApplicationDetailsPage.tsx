@@ -11,7 +11,6 @@ import {
   getMyAdmissionOffers,
   respondToAdmissionOffer,
   requestEnrollment,
-  activateStudentAccount,
   getMyEnrollment,
 } from '@/services/studentAdmissionService';
 import { paths } from '@/routes/paths';
@@ -73,7 +72,6 @@ export function StudentApplicationDetailsPage() {
   const [lifecycleMessage, setLifecycleMessage] = useState('');
   const [lifecycleError, setLifecycleError] = useState('');
   const [enrollment, setEnrollment] = useState<Awaited<ReturnType<typeof getMyEnrollment>>>(null);
-  const [studentPassword, setStudentPassword] = useState('');
 
   useEffect(() => {
     const applicationId = Number(id);
@@ -379,7 +377,10 @@ export function StudentApplicationDetailsPage() {
           {offer.status === 'ISSUED' && <div className="mt-3 flex gap-2"><button className="rounded bg-primary-hover px-3 py-2 text-sm text-white" onClick={async () => { try { await respondToAdmissionOffer(offer.id, 'ACCEPT'); setOffers(await getMyAdmissionOffers()); setLifecycleMessage('Offer accepted. Submit your enrollment for administrator approval.'); setLifecycleError(''); } catch (e) { setLifecycleError(getApiErrorMessage(e, 'Offer response failed.')); } }}>Accept offer</button><button className="rounded border px-3 py-2 text-sm" onClick={async () => { try { await respondToAdmissionOffer(offer.id, 'DECLINE'); setOffers(await getMyAdmissionOffers()); setLifecycleMessage('Offer declined.'); setLifecycleError(''); } catch (e) { setLifecycleError(getApiErrorMessage(e, 'Offer response failed.')); } }}>Decline offer</button></div>}
           {offer.status === 'ACCEPTED' && <button className="mt-3 rounded bg-primary-hover px-3 py-2 text-sm text-white" onClick={async () => { try { const enrollment = await requestEnrollment(offer.id); setLifecycleMessage(`Enrollment request status: ${enrollment.status}`); setLifecycleError(''); } catch (e) { setLifecycleError(getApiErrorMessage(e, 'Enrollment request failed.')); } }}>Request enrollment review</button>}
         </li>)}</ul>}
-        {enrollment && <div className="mt-4 rounded-md bg-slate-50 p-4"><p className="font-medium">Enrollment: {enrollment.status}{enrollment.enrollmentNumber ? ` · ${enrollment.enrollmentNumber}` : ''}</p>{enrollment.status === 'PENDING_ACTIVATION' && <form className="mt-3 flex flex-wrap gap-2" onSubmit={async (event) => { event.preventDefault(); try { const result = await activateStudentAccount(studentPassword); setLifecycleMessage(`Student account activated · ${result.studentNumber}`); setEnrollment(await getMyEnrollment()); setStudentPassword(''); setLifecycleError(''); } catch (e) { setLifecycleError(getApiErrorMessage(e, 'Account activation failed.')); } }}><input type="password" autoComplete="new-password" minLength={10} required value={studentPassword} onChange={(event) => setStudentPassword(event.target.value)} className="rounded border px-3 py-2 text-sm" placeholder="Set separate student password" /><button className="rounded bg-primary-hover px-3 py-2 text-sm text-white">Activate student account</button></form>}</div>}
+        {enrollment && <div className="mt-4 rounded-md bg-slate-50 p-4">
+          <p className="font-medium">Enrollment: {enrollment.status}{enrollment.enrollmentNumber ? ` · ${enrollment.enrollmentNumber}` : ''}</p>
+          {enrollment.status === 'PENDING_ACTIVATION' && <p className="mt-2 text-sm text-slate-600">Open the secure student-account activation link from your welcome email. Contact admissions if it does not arrive.</p>}
+        </div>}
       </Card>
 
       <Card className="mt-6 p-6">

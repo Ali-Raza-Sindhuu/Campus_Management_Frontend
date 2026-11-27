@@ -119,8 +119,8 @@ export async function requestEnrollment(offerId: number): Promise<{ id: number; 
   return response.data.data;
 }
 
-export async function activateStudentAccount(password: string): Promise<{ enrollmentNumber: string; studentNumber: string }> {
-  const response = await apiDataClient.post<ApiResponse<{ enrollmentNumber: string; studentNumber: string }>>(endpoints.student.activateStudentAccount, { password });
+export async function activateStudentAccount(input: { token: string; password: string; passwordConfirmation: string }): Promise<{ enrollmentNumber: string; studentNumber: string; rollNumber: string }> {
+  const response = await apiDataClient.post<ApiResponse<{ enrollmentNumber: string; studentNumber: string; rollNumber: string }>>(endpoints.student.activateStudentAccount, input);
   return response.data.data;
 }
 

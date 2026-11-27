@@ -22,7 +22,10 @@ export interface AdminProfileUpdate {
   avatarUrl?: string | null;
 }
 export interface PasswordChangeInput { currentPassword: string; newPassword: string }
-export const loginStudent = async (credentials: Credentials): Promise<void> => { await apiDataClient.post(endpoints.auth.studentLogin, credentials); };
+export const loginStudent = async (credentials: Credentials): Promise<{ mustChangePassword: boolean }> => {
+  const response = await apiDataClient.post<ApiResponse<{ user: CurrentUser; mustChangePassword: boolean }>>(endpoints.auth.studentLogin, credentials);
+  return { mustChangePassword: response.data.data.mustChangePassword };
+};
 export const registerStudent = async (registration: StudentRegistration): Promise<void> => { await apiDataClient.post(endpoints.auth.studentRegister, registration); };
 export const loginAdmission = async (credentials: Credentials): Promise<void> => { await apiDataClient.post(endpoints.auth.admissionLogin, credentials); };
 export const registerAdmission = async (registration: AdmissionRegistration): Promise<void> => { await apiDataClient.post(endpoints.auth.admissionRegister, registration); };

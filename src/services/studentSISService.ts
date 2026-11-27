@@ -29,6 +29,7 @@ export interface StudentProfile {
 }
 
 export interface StudentSelfService {
+  mustChangePassword: boolean;
   user: {
     id: number;
     name: string;
