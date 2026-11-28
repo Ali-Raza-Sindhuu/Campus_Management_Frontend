@@ -4,6 +4,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Award, BookOpen, FileText, GraduationCap, KeyRound, Library, UserRound } from 'lucide-react';
 import { ChangePasswordForm } from '@/components/auth/ChangePasswordForm';
 import { MemberLibrarySelfService } from '@/components/library/MemberLibrarySelfService';
+import { StudentFinancePanel } from './StudentFinancePanel';
+import { StudentRegistrationPanel } from './StudentRegistrationPanel';
 import { apiDataClient } from '@/services/apiClient';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { endpoints } from '@/services/endpoints';
@@ -127,8 +129,9 @@ export default function StudentPortalApp() {
         : section === 'documents' ? <StudentDocumentsPanel />
           : section === 'scholarships' ? <StudentScholarshipsPanel />
           : section === 'security' ? <section className="mx-auto max-w-3xl"><ChangePasswordForm role="student" /></section>
-            : ['courses', 'attendance', 'results', 'timetable'].includes(section) ? <Unavailable title={selectedTab?.label ?? section} message="Available after registration goes live." />
-              : section === 'fees' ? <Unavailable title="Fees" message="Available after finance goes live." />
+              : section === 'courses' ? <StudentRegistrationPanel />
+                : ['attendance', 'results', 'timetable'].includes(section) ? <Unavailable title={selectedTab?.label ?? section} message="Available after registration endpoints are connected." />
+              : section === 'fees' ? <StudentFinancePanel />
                 : <StudentDashboard student={profile.data} loading={profile.isPending} />}
   </main>;
 }

@@ -8,6 +8,7 @@ import { getApiErrorMessage } from '@/services/apiErrors';
 import { getPublicAdmissionOptions } from '@/services/studentAdmissionService';
 import { getPublicContent } from '@/services/publicContentService';
 import { paths } from '@/routes/paths';
+import { getPublicAdvertisements, getPublicWalkInCenters } from '@/services/admissionAdvertisementService';
 
 const steps = [
   { title: 'Explore', description: 'Choose a programme and check its entry requirements.' },
@@ -19,6 +20,8 @@ const steps = [
 export function AdmissionsPage() {
   const optionsQuery = useQuery({ queryKey: ['public-admission-options'], queryFn: getPublicAdmissionOptions });
   const faqsQuery = useQuery({ queryKey: ['public-content', 'faq'], queryFn: () => getPublicContent('faq') });
+  const advertisementsQuery = useQuery({ queryKey: ['public-admission-advertisements'], queryFn: () => getPublicAdvertisements(1, 12) });
+  const walkInsQuery = useQuery({ queryKey: ['public-admission-walk-ins'], queryFn: () => getPublicWalkInCenters(1, 20) });
 
   return (
     <>
@@ -28,6 +31,14 @@ export function AdmissionsPage() {
         description="A clear path from choosing a programme to submitting your application. Explore what to prepare and get guidance when you need it."
         actions={<ApplyLink className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover" label="Start your application" withArrow />}
       />
+
+      <section className="bg-portal-paper py-14 md:py-18">
+        <div className="public-container">
+          <SectionHeading eyebrow="Current opportunities" title="Programmes open for applications" description="Published programme information comes from the active admission session." />
+          {advertisementsQuery.isPending ? <p role="status" className="mt-6 text-sm text-ink-muted">Loading current programme opportunities…</p> : advertisementsQuery.isError ? <p role="alert" className="mt-6 text-sm text-danger">{getApiErrorMessage(advertisementsQuery.error, 'Programme opportunities could not be loaded.')}</p> : advertisementsQuery.data?.items.length ? <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{advertisementsQuery.data.items.map((item) => <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">{item.bannerImageUrl && <img src={item.bannerImageUrl} alt="" className="aspect-[16/7] w-full object-cover" /> }<div className="p-5"><p className="text-xs font-bold uppercase tracking-wider text-primary">{item.programCode} · {item.sessionName}</p><h3 className="mt-2 text-lg font-semibold">{item.programName}</h3><p className="mt-2 text-sm leading-6 text-ink-muted">{item.tagline || 'Explore this published programme and its admission requirements.'}</p>{item.highlights.length > 0 && <ul className="mt-4 space-y-1 text-sm text-ink-muted">{item.highlights.map((highlight) => <li key={highlight}>• {highlight}</li>)}</ul>}<div className="mt-5 flex flex-wrap gap-3">{item.brochureUrl && <a href={item.brochureUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-primary">View brochure</a>}<ApplyLink className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover" label="Apply online" withArrow /></div></div></article>)}</div> : <p className="mt-6 rounded-xl bg-white p-5 text-sm text-ink-muted">No programme advertisements are currently published.</p>}
+          {walkInsQuery.isError ? <p role="alert" className="mt-6 text-sm text-danger">{getApiErrorMessage(walkInsQuery.error, 'Walk-in centre information could not be loaded.')}</p> : walkInsQuery.data?.items.length ? <div className="mt-10"><h3 className="text-lg font-semibold">Find a walk-in centre</h3><div className="mt-4 grid gap-4 md:grid-cols-2">{walkInsQuery.data.items.map((center) => <div key={center.id} className="rounded-xl border border-line bg-white p-5"><p className="font-semibold">{center.location}</p><p className="mt-1 text-sm text-ink-muted">{center.contactPerson}{center.contactPhone ? ` · ${center.contactPhone}` : ''}</p><p className="mt-2 text-xs text-ink-muted">{center.startDate} – {center.endDate}</p>{center.notes && <p className="mt-2 text-sm text-ink-muted">{center.notes}</p>}</div>)}</div></div> : null}
+        </div>
+      </section>
 
       <section className="bg-white py-20 md:py-24">
         <div className="public-container">

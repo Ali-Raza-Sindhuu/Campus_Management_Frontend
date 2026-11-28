@@ -64,6 +64,9 @@ export const endpoints = {
     admissionSessions: `${API}/public/admission-sessions`,
     academicCalendar: `${API}/public/academic-calendar-events`,
     content: `${API}/public/content`,
+    admissionAdvertisements: `${API}/public/admission-advertisements`,
+    admissionAdvertisement: (id: number) => `${API}/public/admission-advertisements/${id}`,
+    walkInCenters: `${API}/public/walk-in-centers`,
   },
   admin: {
     students: `${API}/admin/students`,
@@ -278,6 +281,9 @@ export const endpoints = {
     admissionSession: (id: number) => `${API}/admin/admission-sessions/${id}`,
     admissionSessionProgram: (sessionId: number, programAdmissionSessionId: number) =>
       `${API}/admin/admission-sessions/${sessionId}/programs/${programAdmissionSessionId}`,
+    admissionAdvertisements: `${API}/admin/admission-advertisements`,
+    admissionAdvertisement: (id: number) => `${API}/admin/admission-advertisements/${id}`,
+    walkInCenters: `${API}/admin/walk-in-centers`,
     applications: `${API}/admin/admissions/applications`,
     admissionInquiries: `${API}/admin/admissions/inquiries`,
     admissionInquiry: (id: number) => `${API}/admin/admissions/inquiries/${id}`,

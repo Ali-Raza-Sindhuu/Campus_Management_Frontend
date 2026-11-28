@@ -11,7 +11,7 @@ import { result } from "../step5/calc";
 
 export default function Clearance() {
   const st = useAppSelector((s) => s);
-  const { courses, policy, programs, role } = st.erp, { section, enrol, sessions } = st.sis, { assignments, marks } = st.lms, { loans, clearance } = st.library, dues = st.dues.list, financeVouchers = st.financeWorkspace.vouchers;
+  const { courses, policy, programs, role } = st.erp, { section, enrol, sessions } = st.sis, { assignments, marks } = st.lms, { loans, clearance } = st.library, dues = st.dues.list;
   const dispatch = useAppDispatch();
   const [full, setFull] = useState(false), [cert, setCert] = useState<string | null>(null);
   const students = st.admissions.list.filter((a) => a.status === "Admitted");
@@ -32,7 +32,7 @@ export default function Clearance() {
     const need = programs.find((p) => p.code === a.programCode)?.credits ?? 0;
     if (full && earned < need) why.push(`${earned} of ${need} credit hours earned`);
     const owed = dues.filter((d) => d.roll === a.rollNo && !d.paid);
-    const finDue = financeVouchers.filter((voucher) => (voucher.studentId === a.id || voucher.studentId === a.rollNo) && voucher.amount > voucher.paidAmount).reduce((sum, voucher) => sum + voucher.amount - voucher.paidAmount, 0);
+    const finDue = 0;
     const libDue = owed.filter((d) => d.source === "Library").reduce((n, d) => n + d.amount, 0);
     const onLoan = loans.filter((l) => l.roll === a.rollNo && !l.returned).length;
     const lib: string[] = [];

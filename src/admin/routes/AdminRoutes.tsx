@@ -13,6 +13,7 @@ import { SISDashboardPage } from '@/admin/sis/SISDashboardPage';
 import { SISModulePage } from '@/admin/sis/SISModulePage';
 import { SISStudentRecordsPage } from '@/admin/sis/SISStudentRecordsPage';
 import { SISEnrollmentPage } from '@/admin/sis/SISEnrollmentPage';
+import { AdminRegistrationPage } from '@/admin/sis/AdminRegistrationPage';
 import { SISAcademicRecordsPage } from '@/admin/sis/SISAcademicRecordsPage';
 import { SISStudentProgressionPage } from '@/admin/sis/SISStudentProgressionPage';
 import { SISAttendancePage } from '@/admin/sis/SISAttendancePage';
@@ -34,6 +35,7 @@ import { OperationalWorkspacePage } from '@/admin/operations/OperationalWorkspac
 import { AdminAdmissionWorkspacePage } from '@/admin/admissions/AdminAdmissionWorkspacePage';
 import { AdminScholarshipsPage } from '@/admin/admissions/AdminScholarshipsPage';
 import { ModuleWorkspaceSync } from '@/apps/campus-erp/ModuleWorkspaceSync';
+import { AdmissionAdvertisementsPage } from '@/admin/admissions/AdmissionAdvertisementsPage';
 
 
 function SISRoute({ module }: { module?: boolean }) {
@@ -74,6 +76,7 @@ export const adminRoutes: RouteObject[] = [
           { path: 'profile', element: <AdminProfilePage /> },
           { path: 'admissions', element: <Navigate to="/admin/admission" replace /> },
           { path: 'admission', element: <AdminAdmissionWorkspacePage /> },
+          { path: 'admission/advertisements', element: <AdmissionAdvertisementsPage /> },
           { path: 'admission/:module', element: <AdminAdmissionWorkspacePage /> },
           { path: 'admission/:module/:id', element: <AdminAdmissionWorkspacePage /> },
           { path: 'scholarships', element: <AdminScholarshipsPage /> },
@@ -91,6 +94,7 @@ export const adminRoutes: RouteObject[] = [
           { path: 'hrms/:module/:page', element: <HRMSModulePage /> },
           { path: 'hrms/:module/:page/:id', element: <HRMSModulePage /> },
           { path: 'sis', element: <SISRoute /> },
+          { path: 'sis/enrollment', element: <AdminRegistrationPage /> },
           { path: 'sis/:module', element: <SISRoute module /> },
           { path: 'student-lms', element: <PortalManagementPage kind="student" /> },
           { path: 'student-lms/:module', element: <PortalManagementPage kind="student" /> },

@@ -9,7 +9,6 @@ import { addApplicant, issueVoucher, payVoucher, Applicant } from "@/apps/campus
 import { Mark, Session, setEnrol, setSection, upsertSession } from "@/apps/campus-erp/store/sisSlice";
 import { useAppDispatch, useAppSelector } from "@/apps/campus-erp/store";
 import { Field, Pick } from "../step1/common";
-import { fees } from "../step3/calc";
 
 const today = () => new Date().toISOString().slice(0, 10);
 

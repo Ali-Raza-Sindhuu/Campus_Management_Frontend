@@ -1,5 +1,5 @@
 import { createAction, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import type { Fee } from "@/apps/campus-erp/modules/step3/calc";
+export type Fee = { cr: number; slabName: string; admissionFee: number; securityDeposit: number; gross: number; waiver: number; net: number; first: number; firstPct: number; total: number };
 
 const updateApplicationAction = createAction<{ id: string; applicationStatus?: string; feeStatus?: string; resultStatus?: string; applicantName?: string; cnic?: string; phone?: string; programCode?: string; shift?: string; createdAt?: string; documents?: string[]; applicationType?: string }>("admissionManagement/updateApplication");
 

@@ -22,11 +22,9 @@ import sisAcademicRecords from "./sisAcademicRecordsSlice";
 import sisProgression from "./sisProgressionSlice";
 import sisAttendance from "./sisAttendanceSlice";
 import sisOperations from "./sisOperationsSlice";
-import finance from "./financeSlice";
-import financeWorkspace from "@/apps/finance/store/financeWorkspaceSlice";
 import ui from "@/store/slices/uiSlice";
 
-const reducer = combineReducers({ ui, erp, admissions, sis, hr, lms, library, dues, org, batches, degrees, programMaster, sections, institution, academicSessions, timetable, admissionManagement, sisRecords, sisEnrollment, sisAcademicRecords, sisProgression, sisAttendance, sisOperations, financeWorkspace, finance });
+const reducer = combineReducers({ ui, erp, admissions, sis, hr, lms, library, dues, org, batches, degrees, programMaster, sections, institution, academicSessions, timetable, admissionManagement, sisRecords, sisEnrollment, sisAcademicRecords, sisProgression, sisAttendance, sisOperations });
 type AppState = ReturnType<typeof reducer>;
 export const hydrateModuleWorkspace = createAction<Partial<AppState>>("moduleWorkspace/hydrate");
 const rootReducer = (state: AppState | undefined, action: UnknownAction): AppState => {

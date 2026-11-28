@@ -228,4 +228,63 @@ Missing backend endpoints noted:
 - Assumption: existing programme/session records remain unpublished until explicitly approved for public display. The `ZZ-TEST` group, account, and programme are retained; no existing records were deleted or edited.
 - Full academic-chain, admission completion, student/teacher, HR, SIS, library, and concurrency flows remain unverified.
 
+## Day 4 Finance and Registration frontend delivery — 2026-11-28
+
+### Module status
+
+Finance admin dashboard, report cards, server-backed Finance resource lists, finance settings read view, student Fees tab, student ledger/challans, and clearly labelled Sandbox payment action now use the real Finance API. Admin Registration uses backend semester and student selects, offering browse, current registrations, and registration actions. Student Registration loads current registrations and supports drop; offering browse is shown as unavailable because the backend requires a semester ID but does not expose the student’s active semester/registration-window selector.
+
+The old finance Redux slices and their static finance state were deleted: `src/apps/finance/store/financeWorkspaceSlice.ts` and `src/apps/campus-erp/store/financeSlice.ts`. Legacy ERP fee/scholarship panels now show an explicit handoff to the connected Finance workspace; no local finance records are retained.
+
+### Connected endpoints
+
+- Admin Finance reports: `/api/v1/admin/finance/reports/receivables`, `/defaulters`, `/collections`, `/aging`, `/scholarships`, `/refunds`, `/daily-cash`.
+- Admin Finance lists: `/api/v1/admin/finance/fee-heads`, `/fee-structures`, `/challans`, `/payments`, `/waivers`, `/refunds`, `/reversals`, and `/settings`.
+- Student Finance: `/api/v1/student/finance/summary`, `/ledger`, `/challans`, `/challans/:id`, `/clearance`, and `/challans/:id/pay-sandbox`.
+- Registration: `/api/v1/student/registrations`, `/student/registration/offerings`, `/student/registrations/:id`; admin uses `/admin/semesters`, `/admin/students`, `/admin/registrations/offerings`, `/admin/students/:studentId/registrations`, and `/admin/registrations`.
+
+### Not yet connected / backend gaps
+
+- No single Finance dashboard endpoint exists; dashboard cards combine available report endpoints. Collections “today/month” filtering is not supplied by the current frontend route contract.
+- Finance create/update forms for fee heads/structures/items, installment plans, fine policies, waivers/refunds/reversals, and bank-file upload are not yet exposed in the new screen; their backend endpoints exist and need dedicated forms.
+- Admin challan detail/print endpoint is missing; only search/cancel exists on the admin route table. Student challan detail is available.
+- The backend has no student-facing current semester/open registration-window endpoint, so student offering browse cannot safely render a semester selector. Timetable, conflict/prerequisite detail, advisor approvals, bulk registration jobs, section rosters, registration reports, and teacher section/roster endpoints are absent from the current route contract.
+- No new `any` types were introduced in the delivered screens. Legacy non-finance ERP code still contains unrelated pre-existing state and mock admission workflows.
+
+### Verification checklist
+
+1. **Assessment → challan → counter payment**
+   - Sign in with Finance manage permission.
+   - POST `/api/v1/admin/finance/assessments/generate` with `{ "studentUserId": <student>, "semesterId": <semester> }`.
+   - Open `/admin/finance/challans`, confirm the returned challan reference, then POST `/api/v1/admin/finance/payments/counter` with `{ "challanReference": "<reference>", "amount": <due>, "bankReference": null, "idempotencyKey": "verify-<unique>" }`.
+   - Reload the student Fees tab and confirm the ledger balance/clearance and challan status come from the API.
+   - **Not run:** requires an authenticated Finance account, live student/semester records, and a running backend database.
+2. **Duplicate counter payment**
+   - Send the same counter-payment body twice concurrently with one `idempotencyKey`.
+   - Confirm one payment effect in `/admin/finance/payments` and one ledger entry; the second response is an idempotent replay.
+   - **Not run:** requires a running backend and Finance permission.
+3. **Registration clearance gate**
+   - Create or identify an unpaid student challan, open `/student/fees`, and confirm `Outstanding` clearance and the API due amount.
+   - Open `/student/courses`; confirm registrations load and the honest missing-semester-context notice is shown. After payment, reload Fees and confirm clearance changes from the backend.
+   - **Not run:** no authenticated student/payment fixture was available.
+4. **Last-seat registration race**
+   - In two browser contexts, POST `/api/v1/student/registrations` concurrently for the same last-seat `{ offeringId, sectionId, allowWaitlist: true }` request.
+   - Confirm one registration succeeds and the other is waitlisted or refused; confirm the UI displays the API message.
+   - **Not run:** requires two authenticated student contexts and a live one-seat section.
+5. **Waiver maker-checker**
+   - POST `/api/v1/admin/finance/waivers` as requester, then POST `/api/v1/admin/finance/waivers/:id/decide` as the same requester.
+   - Confirm the API refuses self-approval; approve from a different Finance approver and confirm the result in the waiver list.
+   - **Not run:** the delivered screen has no waiver form yet and no authenticated Finance sessions were available.
+6. **Build**
+   - From `Campus_Management_Frontend`, run `npm.cmd run build`.
+   - **Result:** passed with zero TypeScript errors and a successful Vite production build. Vite retained the existing large-chunk advisory.
+
+## Course advertisements — connected
+
+Admin `/admin/admission/advertisements` now edits one versioned advertisement per programme admission offering. Programme offerings are selected through the session-backed searchable datalist, not a raw foreign-key ID input. Public `/admissions` renders only listed advertisements from open sessions and published/current walk-in centres.
+
+Connected endpoints: `GET/POST/PATCH /api/v1/admin/admission-advertisements`, `GET /api/v1/admin/admission-advertisements/:id`, `GET/POST/PATCH /api/v1/admin/walk-in-centers`, `GET /api/v1/public/admission-advertisements`, `GET /api/v1/public/admission-advertisements/:id`, and `GET /api/v1/public/walk-in-centers`. Lists use `{ data: { items, meta: { page, pageSize, total } } }`.
+
+`npm.cmd run build` passes. Manual authenticated advertisement verification was not run because a live backend database/server fixture was unavailable.
+
 

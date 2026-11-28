@@ -14,7 +14,6 @@ import {
   updateApplication,
   type AdmissionApplication,
 } from "@/apps/campus-erp/store/admissionManagementSlice";
-import { addFinanceVoucher } from "@/apps/finance/store/financeWorkspaceSlice";
 
 type AdmissionForm = {
   applicantName: string;
@@ -71,7 +70,6 @@ export default function AdmissionManagementPage() {
   const role = useAppSelector((state) => state.erp.role);
   const canManage = role === "Super Admin" || role === "Admission Counselor";
   const programs = useAppSelector((state) => state.programMaster.list);
-  const financePlans = useAppSelector((state) => state.financeWorkspace.plans);
   const sessions = useAppSelector((state) => state.academicSessions.list);
   const applications = useAppSelector((state) => state.admissionManagement.applications);
   const [form, setForm] = useState<AdmissionForm>(blank);
@@ -131,32 +129,10 @@ export default function AdmissionManagementPage() {
       }),
     );
 
-    if (form.applicationType === "Fee-based") {
-      const plan = financePlans[selectedProgram.code];
-      const amount = (plan?.admissionFee ?? 25000) + (plan?.securityDeposit ?? 0);
-      dispatch(
-        addFinanceVoucher({
-          id: `vch-${id}`,
-          voucherNumber: `NB-ADM-${Date.now().toString().slice(-8)}`,
-          studentId: id,
-          studentName: form.applicantName.trim(),
-          program: selectedProgram.name,
-          session: form.sessionId,
-          semester: "Admission",
-          issueDate: createdAt,
-          dueDate: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10),
-          amount,
-          paidAmount: 0,
-          status: "Issued",
-          category: "Admission Fee",
-        }),
-      );
-    }
-
     setForm({ ...blank, programCode: selectedProgram.code, shift: selectedProgram.allowedShifts[0] ?? "Morning" });
     setNotice(
       form.applicationType === "Fee-based"
-        ? "Application saved and an admission voucher was created in Finance."
+        ? "Application saved. Admission assessment and challan issuance are handled by the connected Finance API."
         : "Application saved. No admission fee voucher was required.",
     );
   };
