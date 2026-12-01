@@ -129,6 +129,48 @@
   padding-inline: calc(var(--spacing) * 5);
 }
 
+@utility type-page-title {
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+}
+
+@utility type-section-title {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+}
+
+@utility type-subtitle {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+@utility type-body {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 400;
+}
+
+@utility type-table {
+  font-size: .875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+}
+
+@utility type-caption {
+  font-size: .75rem;
+  line-height: 1rem;
+  font-weight: 400;
+}
+
+@utility type-kpi {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @layer components {

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Bus, BedDouble, DoorOpen, Wrench, Route, BriefcaseBusiness, FileBarChart2, LayoutDashboard, School, ShieldCheck, Settings2, GraduationCap, Users, UserCog, Landmark, Building2, ClipboardList, CalendarCheck, Wallet, FileText, UserPlus, Target, BookOpen, Presentation, ClipboardCheck, CalendarDays, BarChart3, Library, MessageSquare, Award, CreditCard, UserRound, Receipt, Banknote } from 'lucide-react';
+import { Bus, BedDouble, DoorOpen, Wrench, Route, BriefcaseBusiness, FileBarChart2, LayoutDashboard, School, ShieldCheck, Settings2, GraduationCap, Users, UserCog, Landmark, Building2, ClipboardList, CalendarCheck, Wallet, FileText, UserPlus, UserCheck, Target, BookOpen, Presentation, ClipboardCheck, CalendarDays, BarChart3, Library, MessageSquare, Award, CreditCard, UserRound, Receipt, Banknote, Layers, Monitor } from 'lucide-react';
 import { paths } from '@/routes/paths';
 
 export type NavIcon = ComponentType<{ className?: string }>;
@@ -13,6 +13,7 @@ export interface NavLink {
   icon?: NavIcon;
   count?: number;
   badge?: string;
+  permission?: string;
 }
 
 export interface NavGroup {
@@ -25,6 +26,14 @@ export interface NavGroup {
   children: NavItem[];
 }
 
+export interface AcademicNavItem {
+  group: string;
+  label: string;
+  route: string;
+  permission: string;
+  icon?: NavIcon;
+}
+
 export type NavItem = NavLink | NavGroup;
 
 export interface NavSection {
@@ -33,32 +42,59 @@ export interface NavSection {
   items: NavItem[];
 }
 
+export const academicSidebarConfig: AcademicNavItem[] = [
+  { group: 'Academic Structure', label: 'Faculties', route: paths.admin.academic.faculties, permission: 'academic.faculty.view', icon: Building2 },
+  { group: 'Academic Structure', label: 'Departments', route: paths.admin.academic.departments, permission: 'academic.department.view', icon: Building2 },
+  { group: 'Academic Structure', label: 'Programs', route: '/admin/academic/programs', permission: 'academic.program.view', icon: GraduationCap },
+  { group: 'Academic Structure', label: 'Specializations', route: paths.admin.academic.specializations, permission: 'academic.specialization.view', icon: Target },
+  { group: 'Curriculum', label: 'Course Catalog', route: paths.admin.academic.courses, permission: 'academic.course.view', icon: BookOpen },
+  { group: 'Curriculum', label: 'Curricula', route: paths.admin.academic.curricula, permission: 'academic.curriculum.view', icon: Library },
+  { group: 'Curriculum', label: 'Prerequisites', route: paths.admin.academic.prerequisites, permission: 'academic.prerequisite.view', icon: Route },
+  { group: 'Academic Calendar', label: 'Academic Years', route: paths.admin.academic.academicYears, permission: 'academic.academic_year.view', icon: CalendarDays },
+  { group: 'Academic Calendar', label: 'Terms', route: paths.admin.academic.terms, permission: 'academic.term.view', icon: CalendarCheck },
+  { group: 'Teaching Operations', label: 'Course Offerings', route: paths.admin.academic.offerings, permission: 'academic.offering.view', icon: BookOpen },
+  { group: 'Teaching Operations', label: 'Sections', route: paths.admin.academic.sections, permission: 'academic.section.view', icon: Users },
+  { group: 'Teaching Operations', label: 'Instructor Assignment', route: paths.admin.academic.instructors, permission: 'academic.section_instructor.view', icon: UserPlus },
+  { group: 'Teaching Operations', label: 'Timetable and Rooms', route: paths.admin.academic.timetable, permission: 'academic.timetable.view', icon: CalendarDays },
+  { group: 'Students and Registration', label: 'Batches', route: '/admin/academic/batches', permission: 'academic.batch.view', icon: Users },
+  { group: 'Students and Registration', label: 'Registration Windows', route: paths.admin.academic.registrationWindows, permission: 'academic.registration_window.view', icon: CalendarCheck },
+  { group: 'Students and Registration', label: 'Add/Drop Requests', route: paths.admin.academic.addDrop, permission: 'academic.add_drop.view', icon: ClipboardList },
+  { group: 'Students and Registration', label: 'Advisor Approvals', route: paths.admin.academic.advisorApprovals, permission: 'academic.advisor_approval.view', icon: UserCheck },
+  { group: 'Assessment and Results', label: 'Grading Scheme', route: '/admin/academic/grading-schemes', permission: 'academic.grading_scheme.view', icon: Award },
+  { group: 'Assessment and Results', label: 'Marks and Result Processing', route: paths.admin.academic.results, permission: 'academic.result.view', icon: BarChart3 },
+  { group: 'Assessment and Results', label: 'Result Approval and Publishing', route: paths.admin.academic.resultApproval, permission: 'academic.result_approval.view', icon: ClipboardCheck },
+  { group: 'Assessment and Results', label: 'Transcripts and Degree Audit', route: paths.admin.academic.transcripts, permission: 'academic.transcript.view', icon: GraduationCap },
+  { group: 'Public Catalog', label: 'Program Offerings', route: paths.admin.academic.programOfferings, permission: 'academic.program_offering.view', icon: ClipboardList },
+  { group: 'Public Catalog', label: 'Program and Course Pages', route: paths.admin.academic.catalogPages, permission: 'academic.catalog_page.view', icon: BookOpen },
+  { group: 'Public Catalog', label: 'Publishing Queue', route: paths.admin.academic.publishingQueue, permission: 'academic.publishing.view', icon: Receipt },
+];
+
+function academicNavigation(): NavItem[] {
+  const groups = new Map<string, NavGroup>();
+  const groupIcons: Record<string, NavIcon> = {
+    'Academic Structure': Layers,
+    Curriculum: BookOpen,
+    'Academic Calendar': CalendarDays,
+    'Teaching Operations': Presentation,
+    'Students and Registration': Users,
+    'Assessment and Results': BarChart3,
+    'Public Catalog': Monitor,
+  };
+  for (const item of academicSidebarConfig) {
+    const group = groups.get(item.group) ?? { id: `academic-${item.group.toLowerCase().replaceAll(' ', '-')}`, kind: 'group' as const, label: item.group, icon: groupIcons[item.group], children: [] };
+    group.children.push({ id: `academic-${item.route}`, kind: 'link', label: item.label, path: item.route, icon: item.icon, permission: item.permission });
+    groups.set(item.group, group);
+  }
+  return [...groups.values()];
+}
+
 export const sidebarCatalog: NavSection[] = [
   {
     key: 'workspace',
     groupLabel: 'APPLICATION WORKSPACES',
     items: [
       { id: 'dashboard', kind: 'link', label: 'Application Workspace', shortLabel: 'Overview', path: paths.admin.dashboard, icon: LayoutDashboard },
-      {
-        id: 'campus-erp', kind: 'group', label: 'Academic Management', shortLabel: 'Academics', icon: School, children: [
-          { id: 'campus-dashboard', kind: 'link', label: 'Academic Dashboard', path: paths.admin.campusErp, icon: LayoutDashboard },
-          { id: 'campus-university-structure', kind: 'group', label: 'University Structure', icon: Building2, children: [
-            { id: 'campus-institution-profile', kind: 'link', label: 'University Profile', path: `${paths.admin.campusErp}/setup-institution` },
-            { id: 'campus-faculties-departments', kind: 'link', label: 'Faculties & Departments', path: `${paths.admin.campusErp}/setup-org` },
-            { id: 'campus-program-master', kind: 'link', label: 'Degree Programmes', path: `${paths.admin.campusErp}/setup-program-master` },
-            { id: 'campus-academic-sessions', kind: 'link', label: 'Academic Sessions', path: `${paths.admin.campusErp}/setup-sessions` },
-            { id: 'campus-batches', kind: 'link', label: 'Student Batches', path: `${paths.admin.campusErp}/setup-batches` },
-            { id: 'campus-sections', kind: 'link', label: 'Class Sections', path: `${paths.admin.campusErp}/setup-sections` },
-            { id: 'campus-degree-master', kind: 'link', label: 'Degree Framework', path: `${paths.admin.campusErp}/setup-degree` },
-          ] },
-          { id: 'campus-academic-delivery', kind: 'group', label: 'Academic Delivery', icon: GraduationCap, children: [
-            { id: 'campus-course-catalog', kind: 'link', label: 'Course Catalogue & Prerequisites', path: `${paths.admin.campusErp}/setup-cat` },
-            { id: 'campus-curriculum-calendar', kind: 'link', label: 'Curriculum & Academic Calendar', path: `${paths.admin.campusErp}/setup-acad` },
-            { id: 'campus-grading-policies', kind: 'link', label: 'Grading & Assessment Policies', path: `${paths.admin.campusErp}/setup-grading` },
-            { id: 'campus-timetable-scheduling', kind: 'link', label: 'Timetable & Class Scheduling', path: `${paths.admin.campusErp}/setup-timetable` },
-          ] },
-        ]
-      },
+      { id: 'academic-module', kind: 'group', label: 'Academic Module', shortLabel: 'Academics', icon: School, children: [{ id: 'academic-dashboard', kind: 'link', label: 'Academic Dashboard', path: paths.admin.academic.dashboard, icon: LayoutDashboard }, ...academicNavigation()] },
       {
         id: 'admissions', kind: 'group', label: 'Admissions', shortLabel: 'Admissions', icon: ClipboardList, children: [
           { id: 'admin-admission-overview', kind: 'link', label: 'Admissions Overview', path: '/admin/admission' },

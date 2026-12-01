@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 
@@ -13,6 +14,7 @@ interface PageHeaderProps {
   eyebrow?: string;
   breadcrumbs?: PageBreadcrumb[];
   actions?: ReactNode;
+  icon?: LucideIcon;
   /** Small muted number shown after the title, e.g. total records. */
   count?: number | string;
   className?: string;
@@ -24,6 +26,7 @@ export function PageHeader({
   eyebrow,
   breadcrumbs = [],
   actions,
+  icon: Icon,
   count,
   className,
 }: PageHeaderProps) {
@@ -54,14 +57,17 @@ export function PageHeader({
         </nav>
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-ink">
-            {title}
-            {count !== undefined && (
-              <span className="ml-2 align-middle text-sm font-medium tracking-normal text-ink-subtle">{count}</span>
-            )}
-          </h1>
-          {description && <p className="mt-1 max-w-3xl text-[13px] leading-5 text-ink-muted">{description}</p>}
+        <div className="flex min-w-0 items-start gap-3">
+          {Icon && <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><Icon aria-hidden="true" className="size-5" /></span>}
+          <div className="min-w-0">
+            <h1 className="text-[22px] font-semibold tracking-tight text-ink">
+              {title}
+              {count !== undefined && (
+                <span className="ml-2 align-middle text-sm font-medium tracking-normal text-ink-subtle">{count}</span>
+              )}
+            </h1>
+            {description && <p className="mt-1 max-w-3xl text-[13px] leading-5 text-ink-muted">{description}</p>}
+          </div>
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>

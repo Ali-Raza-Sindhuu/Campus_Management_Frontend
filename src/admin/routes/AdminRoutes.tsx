@@ -36,6 +36,9 @@ import { AdminAdmissionWorkspacePage } from '@/admin/admissions/AdminAdmissionWo
 import { AdminScholarshipsPage } from '@/admin/admissions/AdminScholarshipsPage';
 import { ModuleWorkspaceSync } from '@/apps/campus-erp/ModuleWorkspaceSync';
 import { AdmissionAdvertisementsPage } from '@/admin/admissions/AdmissionAdvertisementsPage';
+import { AcademicModulePage } from '@/admin/academic/AcademicModulePage';
+import { AcademicDesignCheckPage } from '@/admin/academic/AcademicDesignCheckPage';
+import { AcademicResourcePage } from '@/admin/academic/AcademicResourcePage';
 
 
 function SISRoute({ module }: { module?: boolean }) {
@@ -115,6 +118,13 @@ export const adminRoutes: RouteObject[] = [
           { path: 'access-control/pages', element: <AdminAccessPagesPage /> },
           { path: 'access-control/audit-log', element: <AdminAccessAuditLogPage /> },
           { path: 'access-control/users', element: <AdminAccessUsersPage /> },
+          { path: 'academic/dashboard', element: <AcademicModulePage /> },
+          { path: 'academic/design-check', element: <AcademicDesignCheckPage /> },
+          { path: 'academic/faculties', element: <AcademicResourcePage resourceOverride="faculties" /> },
+          { path: 'academic/departments', element: <AcademicResourcePage resourceOverride="departments" /> },
+          { path: 'academic/programs', element: <AcademicResourcePage resourceOverride="programs" /> },
+          { path: 'academic/specializations', element: <AcademicResourcePage resourceOverride="specializations" /> },
+          { path: 'academic/:resource', element: <AcademicResourcePage /> },
         ],
       },
     ],

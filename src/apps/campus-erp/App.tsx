@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Navigate } from "react-router-dom";
 import { GraduationCap, LayoutDashboard, Settings2, Users } from "lucide-react";
 import Dashboard from "@/apps/campus-erp/modules/dashboard/Dashboard";
 import CourseCatalog from "@/apps/campus-erp/modules/catalog/CourseCatalog";
@@ -15,7 +16,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
   { label: "Academic Planning", items: [
     { key: "setup", label: "University Structure", icon: Settings2, children: [
       { key: "setup-institution", label: "University Profile", page: <AcademicStructureResourcePage kind="institution" /> },
-      { key: "setup-org", label: "Faculties & Departments", page: <div className="space-y-6"><AcademicStructureResourcePage kind="faculties" /><AcademicStructureResourcePage kind="departments" /></div> },
+      { key: "setup-org", label: "Faculties & Departments", page: <Navigate to="/admin/academic/faculties" replace /> },
       { key: "setup-program-master", label: "Degree Programmes", page: <AcademicStructureResourcePage kind="programmes" /> },
       { key: "setup-sessions", label: "Academic Sessions", page: <div className="space-y-6"><AcademicStructureResourcePage kind="admissionSessions" /><AcademicStructureResourcePage kind="academicYears" /><AcademicStructureResourcePage kind="semesters" /><AcademicStructureResourcePage kind="calendarWindows" /></div> },
       { key: "setup-rooms", label: "Rooms", page: <AcademicStructureResourcePage kind="rooms" /> },

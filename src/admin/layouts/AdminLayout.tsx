@@ -11,6 +11,8 @@ import { ADMIN_ROLES, filterAdminNav, setAuthenticatedAdminRole, setServerUserPe
 import { getMyGroupPermissions } from '@/admin/access/adminAccessApi';
 import { apiDataClient } from '@/services/apiClient';
 import { endpoints } from '@/services/endpoints';
+import { getAcademicSidebarBadges } from '@/services/academicModuleService';
+import type { NavItem } from '@/config/sidebarCatalog';
 
 type HrNotificationItem = {
   id: number;
@@ -46,8 +48,14 @@ export function AdminLayout() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['hr-notifications', userId] }),
   });
   const notifications = notificationsQuery.data ?? [];
+  const academicBadges = useQuery({ queryKey: ['academic-sidebar-badges'], queryFn: getAcademicSidebarBadges, refetchInterval: 180_000, retry: false });
   const unreadNotifications = notifications.filter((item) => !item.readAt);
-  const navGroups = useMemo(() => filterAdminNav(sidebarCatalog, activeRole), [activeRole, permissionRevision]);
+  const navGroups = useMemo(() => {
+    const badges = academicBadges.data ?? {};
+    const badgeByLabel: Record<string, number | undefined> = { 'Add/Drop Requests': badges.pendingAddDropRequests, 'Advisor Approvals': badges.pendingAdvisorApprovals, 'Result Approval and Publishing': badges.resultsAwaitingApproval, 'Publishing Queue': badges.programOfferingsInReview, Curricula: badges.curriculaInDraft };
+    const decorate = (items: NavItem[]): NavItem[] => items.map((item) => item.kind === 'link' ? { ...item, count: badgeByLabel[item.label] } : { ...item, children: decorate(item.children) });
+    return filterAdminNav(sidebarCatalog.map((section) => ({ ...section, items: decorate(section.items) })), activeRole);
+  }, [academicBadges.data, activeRole, permissionRevision]);
 
   useEffect(() => {
     setAuthenticatedAdminRole(activeRole);

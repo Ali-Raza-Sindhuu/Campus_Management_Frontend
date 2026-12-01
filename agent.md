@@ -54,6 +54,8 @@ Programme grading assignments use the relational `/api/v1/admin/programmes/:prog
 
 The active institution, faculty, department, degree type, degree, programme, academic year, semester, calendar-window, room, admission-session, cohort, and section screens use TanStack Query against the academic API. Their lists use server-side search, sorting, pagination, and API-reported totals.
 
+New academic CRUD resources use `src/admin/academic/shared/AcademicCrudPage` with a typed resource configuration. Keep endpoint/query differences and payload adaptation in the resource config; retain the generic academic page as read-only until a resource has a dedicated config. Use the shared field-error, lookup, status, loading, empty, error, and confirmation pieces, and gate mutations with the registered page permissions.
+
 ## Not yet connected
 
 | Screen | Planned day |

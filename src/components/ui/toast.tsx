@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { CheckCircle2, Info, TriangleAlert, X, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-type ToastVariant = 'success' | 'info' | 'warning' | 'danger';
+type ToastVariant = 'success' | 'info' | 'warning' | 'danger' | 'error';
 
 interface ToastProps {
   title: string;
@@ -18,6 +18,7 @@ const toastVariants: Record<ToastVariant, { icon: typeof CheckCircle2; classes: 
   info: { icon: Info, classes: 'border-info/30 bg-info-soft text-info' },
   warning: { icon: TriangleAlert, classes: 'border-warning/30 bg-warning-soft text-warning' },
   danger: { icon: XCircle, classes: 'border-danger/30 bg-danger-soft text-danger' },
+  error: { icon: XCircle, classes: 'border-danger/30 bg-danger-soft text-danger' },
 };
 
 export function Toast({

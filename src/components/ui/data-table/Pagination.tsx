@@ -1,24 +1,43 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 
 interface PaginationProps {
   page: number;
   pageSize: number;
   totalCount: number;
   onPageChange: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
-/** "Show 12 of 1,240 results" pager with numbered pages, matching the
- * reference table footer. Collapses long ranges with an ellipsis. */
-export function Pagination({ page, pageSize, totalCount, onPageChange }: PaginationProps) {
+/** Server-side pager with a compact result range and numbered page controls. */
+export function Pagination({ page, pageSize, totalCount, onPageChange, onPageSizeChange }: PaginationProps) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const firstItem = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
+  const lastItem = Math.min(page * pageSize, totalCount);
+  const itemsOnPage = Math.max(0, Math.min(pageSize, totalCount - (page - 1) * pageSize));
+  const resultRange = onPageSizeChange
+    ? `Showing ${firstItem}-${lastItem} of ${totalCount.toLocaleString()}`
+    : `Showing ${itemsOnPage} of ${totalCount.toLocaleString()} results`;
+  const pageSizeControl = onPageSizeChange ? (
+    <label className="ml-3 flex items-center gap-1.5 whitespace-nowrap text-xs text-ink-muted">
+      Show
+      <Select
+        aria-label="Rows per page"
+        className="h-8 w-[4.5rem] px-2"
+        value={String(pageSize)}
+        onChange={(event) => onPageSizeChange(Number(event.target.value))}
+      >
+        {[10, 25, 50].map((size) => <option key={size} value={size}>{size}</option>)}
+      </Select>
+    </label>
+  ) : null;
   if (totalPages <= 1 && totalCount <= pageSize) {
     return (
-      <div className="flex items-center justify-between border-t border-line px-4 py-3 text-xs text-ink-subtle">
-        <span>
-          Showing {totalCount} of {totalCount.toLocaleString()} results
-        </span>
+      <div className={`flex items-center justify-between border-t border-line px-4 py-3 text-xs text-ink-subtle ${onPageSizeChange ? 'nb-academic-pagination' : ''}`}>
+        <span>{resultRange}</span>
+        {pageSizeControl}
       </div>
     );
   }
@@ -26,12 +45,9 @@ export function Pagination({ page, pageSize, totalCount, onPageChange }: Paginat
   const pages = getPageList(page, totalPages);
 
   return (
-    <div className="flex flex-col gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <span className="text-xs text-ink-subtle">
-        Showing {Math.min(pageSize, totalCount - (page - 1) * pageSize)} of{' '}
-        {totalCount.toLocaleString()} results
-      </span>
-      <div className="flex items-center gap-1">
+    <div className={`flex flex-col gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${onPageSizeChange ? 'nb-academic-pagination' : ''}`}>
+      <span className="text-xs text-ink-subtle">{resultRange}</span>
+      <div className="flex flex-wrap items-center gap-1">
         <Button
           variant="secondary"
           size="icon-sm"
@@ -75,6 +91,7 @@ export function Pagination({ page, pageSize, totalCount, onPageChange }: Paginat
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </Button>
+        {pageSizeControl}
       </div>
     </div>
   );

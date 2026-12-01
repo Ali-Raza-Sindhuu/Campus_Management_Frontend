@@ -20,7 +20,7 @@ fontPreconnectStatic.crossOrigin = 'anonymous';
 document.head.appendChild(fontPreconnectStatic);
 const fontStylesheet = document.createElement('link');
 fontStylesheet.rel = 'stylesheet';
-fontStylesheet.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap';
+fontStylesheet.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap';
 document.head.appendChild(fontStylesheet);
 
 createRoot(document.getElementById('root')!).render(

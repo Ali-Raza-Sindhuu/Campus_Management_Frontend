@@ -4,7 +4,7 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
-  Command,
+  CalendarDays,
   FileBarChart2,
   Sun,
   Moon,
@@ -29,12 +29,16 @@ import {
   Bus,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useAppDispatch, useAppSelector } from '@/apps/campus-erp/store';
 import type { NavItem, NavSection } from '@/config/sidebarCatalog';
 import { paths } from '@/routes/paths';
 import type { CurrentUser } from '@/services/authService';
-import { useTheme } from '@/lib/theme-provider';
+import { getAcademicTermsForSelector } from '@/services/academicModuleService';
+import { setSelectedAcademicTermId } from '@/store/slices/uiSlice';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -109,9 +113,26 @@ function firstPath(items: NavItem[]): string | undefined {
 }
 
 function getPageTitle(sections: NavSection[], pathname: string): string {
+  if (pathname === '/admin/academic/design-check') return 'Design System Check';
   const links = sections.flatMap((section) => flattenLinks(section.items, section.groupLabel ?? section.key));
   return links.filter((link) => pathname === link.path || pathname.startsWith(`${link.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0]?.label ?? 'Dashboard';
+}
+
+function getAcademicBreadcrumbs(items: NavItem[], pathname: string, parentLabels: string[] = []): string[] {
+  if (pathname === '/admin/academic/design-check') return ['Academic Structure', 'Design System Check'];
+  for (const item of items) {
+    if (item.kind === 'link') {
+      if (pathname === item.path || (item.path !== '/admin' && pathname.startsWith(`${item.path}/`))) {
+        return [...parentLabels, item.label];
+      }
+      continue;
+    }
+    const parents = item.id === 'academic-module' ? parentLabels : [...parentLabels, item.label];
+    const found = getAcademicBreadcrumbs(item.children, pathname, parents);
+    if (found.length) return found;
+  }
+  return [];
 }
 
 function SidebarItems({ items, depth = 0, onNavigate }: { items: NavItem[]; depth?: number; onNavigate: () => void }) {
@@ -182,28 +203,39 @@ function getDockIcon(item: NavItem) {
 export function AdminPortalShell({ navGroups, user, userError, pendingApplications, notificationContent, onLogout, children }: AdminPortalShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
+  const [isDark, setIsDark] = useState(false);
   const [hoveredDockId, setHoveredDockId] = useState<string | null>(null);
+  const [pinnedDockId, setPinnedDockId] = useState<string | null>(null);
   const [hoveredDockTop, setHoveredDockTop] = useState(12);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [commandSearch, setCommandSearch] = useState('');
   const commandInputRef = useRef<HTMLInputElement>(null);
-  const { resolvedTheme, setPreference } = useTheme();
-  const isDark = resolvedTheme === 'dark';
-  const toggleDarkMode = () => setPreference(isDark ? 'light' : 'dark');
+  const toggleDarkMode = () => setIsDark((current) => !current);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const dispatch = useAppDispatch();
+  const selectedAcademicTermId = useAppSelector((state) => state.ui.selectedAcademicTermId);
 
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-  const institutionName = 'Campus Management';
+  const institutionName = 'NorthBridge University';
   const navigate = useNavigate();
   const location = useLocation();
+  const isAcademicArea = location.pathname.startsWith('/admin/academic');
+  const academicTermsQuery = useQuery({
+    queryKey: ['academic-term-selector'],
+    queryFn: getAcademicTermsForSelector,
+    enabled: isAcademicArea,
+    retry: false,
+    staleTime: 300_000,
+  });
+  const academicTerms = academicTermsQuery.data ?? [];
+  useEffect(() => {
+    if (!academicTermsQuery.data) return;
+    const selectedExists = academicTermsQuery.data.some((term) => term.id === selectedAcademicTermId);
+    if (selectedAcademicTermId === null || !selectedExists) {
+      const currentTerm = academicTermsQuery.data.find((term) => term.isCurrent);
+      dispatch(setSelectedAcademicTermId(currentTerm?.id ?? null));
+    }
+  }, [academicTermsQuery.data, dispatch, selectedAcademicTermId]);
   const isHomePage = location.pathname === '/admin' || location.pathname === paths.admin.dashboard;
   const hideSecondarySidebar = isHomePage || location.pathname === '/admin/profile' || location.pathname === '/admin/settings';
 
@@ -215,12 +247,14 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const sidebarItems = activeRoot?.kind === 'group' ? activeRoot.children : activeRoot ? [activeRoot] : [];
   const title = getPageTitle(navGroups, location.pathname);
   const links = useMemo(() => navGroups.flatMap((section) => flattenLinks(section.items, section.groupLabel ?? section.key)), [navGroups]);
+  const breadcrumbLabels = isAcademicArea ? getAcademicBreadcrumbs(rootItems, location.pathname) : [title];
   const matches = commandSearch.trim()
     ? links.filter((link) => `${link.label} ${link.section}`.toLowerCase().includes(commandSearch.trim().toLowerCase())).slice(0, 12)
     : links.slice(0, 8);
-  const displayName = user?.name ?? 'System Administrator';
+  const displayName = user?.name ?? '';
   const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
-  const dock = rootItems;
+  const roleLabel = user?.role?.toLowerCase().split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') ?? '';
+  const dock = isAcademicArea ? sidebarItems : rootItems;
 
   useEffect(() => {
     if (searchOpen) window.requestAnimationFrame(() => commandInputRef.current?.focus());
@@ -245,22 +279,29 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
     <div className="nb-sidebar-panel">
       <div className="nb-sidebar-heading">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary"><BookOpen className="size-4" /></div>
-          <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-slate-800">{activeRootLabel}</p>
-            <p className="truncate text-[10px] text-slate-400">{institutionName}</p>
+          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary"><ShieldCheck className="size-5" /></div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-semibold text-slate-800">{institutionName}</p>
+            {!isAcademicArea ? <p className="truncate text-[10px] text-slate-400">{activeRootLabel}</p> : null}
           </div>
+          <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} className="nb-sidebar-collapse" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}</button>
         </div>
       </div>
 
-      <div className="nb-sidebar-search">
-        <Search className="size-3.5 shrink-0 text-slate-400" />
-        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Filter navigation" />
-        {search ? <button type="button" onClick={() => setSearch('')} aria-label="Clear navigation filter"><X className="size-3.5" /></button> : null}
-      </div>
+      {isAcademicArea ? (
+        <div className="nb-sidebar-module"><GraduationCap className="size-4" /><span>Academic Module</span></div>
+      ) : (
+        <div className="nb-sidebar-search">
+          <Search className="size-3.5 shrink-0 text-slate-400" />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Filter navigation" />
+          {search ? <button type="button" onClick={() => setSearch('')} aria-label="Clear navigation filter"><X className="size-3.5" /></button> : null}
+        </div>
+      )}
 
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3">
-        {activeRoot?.kind === 'group' ? (
+        {isAcademicArea ? (
+          <SidebarItems items={sidebarItems} onNavigate={() => setMobileOpen(false)} />
+        ) : activeRoot?.kind === 'group' ? (
           <>
             <p className="nb-sidebar-section-label">{activeRoot.label} workspace</p>
             <SidebarItems items={filterItems(sidebarItems, search.trim().toLowerCase())} onNavigate={() => setMobileOpen(false)} />
@@ -277,24 +318,25 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
       </div>
 
       <div className="nb-sidebar-user">
-        <div className="grid size-8 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-700">{initials || 'SA'}</div>
+        <div className="grid size-8 shrink-0 place-items-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-700">{initials || <UserRound className="size-4" />}</div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[11px] font-semibold text-slate-800">{displayName}</p>
-          <p className="truncate text-[10px] text-slate-400">{user?.email ?? 'admin@northbridge.edu'}</p>
+          <p className="truncate text-[11px] font-semibold text-slate-800">{displayName || (userError ? 'Account unavailable' : 'Loading account…')}</p>
+          <p className="truncate text-[10px] text-slate-400">{roleLabel || (userError ? '—' : 'Loading role…')}</p>
         </div>
+        <button type="button" onClick={() => navigate('/admin/settings')} title="Settings" aria-label="Settings" className="nb-icon-button"><Settings className="size-4" /></button>
         <button type="button" onClick={() => void onLogout()} title="Sign out" aria-label="Sign out" className="nb-icon-button"><LogOut className="size-4" /></button>
       </div>
     </div>
   );
 
   return (
-    <div className={`admin-theme nb-admin-frame ${isDark ? 'nb-dark-mode' : ''}`} data-theme={isDark ? 'dark' : 'light'}>
+    <div className={`admin-theme nb-admin-frame ${isDark ? 'nb-dark-mode' : ''}`} data-theme={isDark ? 'dark' : 'light'} data-academic-shell={isAcademicArea ? 'true' : undefined}>
       {mobileOpen ? <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="nb-mobile-backdrop lg:hidden" /> : null}
 
       <div className={`nb-navigation ${mobileOpen ? 'is-mobile-open' : ''} ${sidebarCollapsed ? 'is-collapsed' : ''} ${hideSecondarySidebar ? 'is-home' : ''}`}>
         <aside className="nb-app-rail">
-          <button type="button" className="nb-brand-mark" title={institutionName} onClick={() => navigate(paths.admin.dashboard)}>
-            <GraduationCap className="size-5" />
+          <button type="button" className="nb-brand-mark" title={institutionName} onClick={() => navigate(isAcademicArea ? paths.admin.academic.dashboard : paths.admin.dashboard)}>
+            <ShieldCheck className="size-5" />
           </button>
           <div className="nb-rail-divider" />
           <div className="nb-rail-items">
@@ -321,13 +363,21 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
                     title={item.label}
                     aria-label={item.label}
                     aria-current={isActive ? 'page' : undefined}
-                    onClick={() => { if (target) navigate(target); setSearch(''); setMobileOpen(false); }}
+                    onClick={() => {
+                      if (sidebarCollapsed && item.kind === 'group') {
+                        setPinnedDockId((current) => current === item.id ? null : item.id);
+                        return;
+                      }
+                      if (target) navigate(target);
+                      setSearch('');
+                      setMobileOpen(false);
+                    }}
                     className={`nb-rail-item ${isActive ? 'is-active' : ''}`}
                   >
                     <Icon className="size-[19px]" />
                     <span>{item.shortLabel ?? item.label}</span>
                   </button>
-                  {sidebarCollapsed && hoveredDockId === item.id && item.kind === 'group' ? (
+                  {sidebarCollapsed && (hoveredDockId === item.id || pinnedDockId === item.id) && item.kind === 'group' ? (
                     <div className="nb-rail-flyout" style={{ top: hoveredDockTop }} onMouseEnter={() => setHoveredDockId(item.id)}>
                       <div className="nb-rail-flyout-heading">{item.label}</div>
                       <div className="nb-rail-flyout-content"><SidebarItems items={item.children} onNavigate={() => { setMobileOpen(false); setHoveredDockId(null); }} /></div>
@@ -345,7 +395,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
               onClick={() => navigate('/admin/profile')}
               className="nb-rail-item nb-rail-profile-button"
             >
-              <UserRound className="size-[18px]" />
+              <span className="nb-profile-avatar">{initials || <UserRound className="size-4" />}</span>
               <span>Profile</span>
             </button>
           </div>
@@ -373,23 +423,39 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
           >
             {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
-          <div className="min-w-0 flex-1">
-            <h1 className="nb-page-title">{title}</h1>
+          <div className="nb-topbar-breadcrumbs">
+          <NavLink to={isAcademicArea ? paths.admin.academic.dashboard : paths.admin.dashboard} aria-label="Home"><Home className="size-4" /></NavLink>
+          {breadcrumbLabels.map((label) => <span key={label} className="inline-flex min-w-0 items-center gap-2"><ChevronRight className="size-3.5 shrink-0" /><span>{label}</span></span>)}
           </div>
 
           <button
-            type="button"
-            className="nb-topbar-icon"
-            onClick={() => { setCommandSearch(''); setSearchOpen(true); }}
-            aria-label="Open page search"
-            title="Search modules and pages (Ctrl+K)"
+          type="button"
+          className="nb-global-search-trigger"
+          onClick={() => { setCommandSearch(''); setSearchOpen(true); }}
+          aria-label="Open page search"
+          title="Search modules and pages (Ctrl+K)"
           >
-            <Search className="size-[17px]" />
+          <Search className="size-4 shrink-0" />
+          <span>Search anything...</span>
+          <kbd>Ctrl K</kbd>
           </button>
 
-          <button type="button" className="nb-topbar-icon" onClick={toggleDarkMode} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}>
-            {isDark ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}
-          </button>
+          {isAcademicArea ? (
+          <label className="nb-term-select" title={academicTermsQuery.error instanceof Error ? academicTermsQuery.error.message : 'Select academic term'}>
+            <CalendarDays className="size-4 shrink-0" />
+            <select
+              aria-label="Academic term"
+              value={selectedAcademicTermId ?? ''}
+              disabled={academicTermsQuery.isPending || academicTermsQuery.isError || academicTerms.length === 0}
+              onChange={(event) => dispatch(setSelectedAcademicTermId(event.target.value ? Number(event.target.value) : null))}
+            >
+              {academicTermsQuery.isPending ? <option value="">Loading terms...</option> : null}
+              {academicTermsQuery.isError ? <option value="">Unable to load terms</option> : null}
+              {!academicTermsQuery.isPending && !academicTermsQuery.isError && academicTerms.length === 0 ? <option value="">No terms available</option> : null}
+              {academicTerms.map((term) => <option key={term.id} value={term.id}>{term.label}</option>)}
+            </select>
+          </label>
+          ) : null}
 
           <div className="relative">
             <button type="button" onClick={() => setNotificationsOpen((value) => !value)} className="nb-topbar-icon" aria-label="Notifications">
@@ -408,13 +474,13 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
                   aria-label="Open profile menu"
                   title="My profile"
                 >
-                  <div className="nb-profile-avatar">{initials || 'SA'}</div>
+                  <div className="nb-profile-avatar">{initials || <UserRound className="size-4" />}</div>
                 </button>
               }
             />
-            <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuContent align="end" className={`w-52 nb-admin-dropdown-content ${isDark ? 'nb-admin-dropdown-content-dark' : ''}`}>
               <div className="border-b border-slate-100 px-4 py-3">
-                <p className="truncate text-sm font-semibold text-slate-800">{displayName}</p>
+                <p className="truncate text-sm font-semibold text-slate-800">{displayName || (userError ? 'Account unavailable' : 'Loading account…')}</p>
               </div>
               <DropdownMenuItem onClick={() => navigate('/admin/profile')}>
                 <UserIcon className="size-4 text-slate-400" />
@@ -423,6 +489,10 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
               <DropdownMenuItem onClick={() => navigate('/admin/settings')}>
                 <SettingsIcon className="size-4 text-slate-400" />
                 Settings
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={toggleDarkMode}>
+                {isDark ? <Sun className="size-4 text-slate-400" /> : <Moon className="size-4 text-slate-400" />}
+                {isDark ? 'Light mode' : 'Dark mode'}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onClick={() => void onLogout()}>
