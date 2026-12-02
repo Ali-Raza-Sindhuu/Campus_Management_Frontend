@@ -50,6 +50,7 @@ export const departmentsConfig: AcademicCrudConfig<DepartmentRecord> = {
   title: 'Departments',
   singular: 'Department',
   description: 'Manage academic departments within faculties.',
+  searchPlaceholder: 'Search by name, code or head',
   resource: 'departments',
   permissionPath: paths.admin.academic.departments,
   permissionKeys: { view: 'view', create: 'create', edit: 'edit', delete: 'delete' },
@@ -68,22 +69,40 @@ export const departmentsConfig: AcademicCrudConfig<DepartmentRecord> = {
   selectable: true,
   editFromList: true,
   columns: [
-    { key: 'code', label: 'Code', sortable: true },
+    { key: 'code', label: 'Code', sortable: true, render: (_value, row) => <span className="nb-academic-code-badge">{row.code}</span> },
     { key: 'name', label: 'Department Name', sortable: true },
     { key: 'academicUnitId', label: 'Faculty', render: (_value, row) => row.academicUnit?.name ?? 'Unassigned' },
     { key: 'programCount', label: 'Programs', render: (_value, row) => <DepartmentProgramCount departmentId={row.id} /> },
     { key: 'headName', label: 'HOD' },
     { key: 'isActive', label: 'Status', render: (_value, row) => <StatusBadge status={row.isActive ? 'Active' : 'Archived'} /> },
   ],
-  fields: [
-    { name: 'code', label: 'Department Code', type: 'text', required: true, maxLength: 30, placeholder: 'e.g. CS' },
-    { name: 'shortName', label: 'Short Name', type: 'text', required: true, maxLength: 80, placeholder: 'e.g. CS' },
-    { name: 'name', label: 'Department Name', type: 'text', required: true, maxLength: 150, placeholder: 'e.g. Department of Computer Science' },
-    { name: 'academicUnitId', label: 'Faculty', type: 'lookup', required: true, loadOptions: getActiveFacultyLookupOptions, placeholder: 'Select faculty' },
-    { name: 'headName', label: 'Head of Department', type: 'text', maxLength: 150, placeholder: 'Enter academic lead name' },
-    { name: 'establishedOn', label: 'Established On', type: 'date' },
-    { name: 'isActive', label: 'Status', type: 'switch' },
-    { name: 'description', label: 'Description', type: 'textarea', maxLength: 5000, className: 'sm:col-span-2' },
+  sections: [
+    {
+      title: 'Identity',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-[120px_minmax(0,1fr)_minmax(0,2fr)]',
+      fields: [
+        { name: 'code', label: 'Department Code', type: 'text', required: true, maxLength: 30, placeholder: 'CS' },
+        { name: 'shortName', label: 'Short Name', type: 'text', required: true, maxLength: 80, placeholder: 'Computer Science' },
+        { name: 'name', label: 'Department Name', type: 'text', required: true, maxLength: 150, placeholder: 'Department of Computer Science' },
+      ],
+    },
+    {
+      title: 'Administration',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,1fr)_110px]',
+      fields: [
+        { name: 'academicUnitId', label: 'Faculty', type: 'lookup', required: true, loadOptions: getActiveFacultyLookupOptions, placeholder: 'Select faculty' },
+        { name: 'headName', label: 'Head of Department', type: 'text', maxLength: 150, placeholder: 'Dr. Ali Raza' },
+        { name: 'establishedOn', label: 'Established On', type: 'date', placeholder: 'dd-mm-yyyy' },
+        { name: 'isActive', label: 'Status', type: 'switch' },
+      ],
+    },
+    {
+      title: 'Details',
+      gridClassName: 'grid grid-cols-1 gap-4',
+      fields: [
+        { name: 'description', label: 'Description', type: 'textarea', rows: 3, maxLength: 5000, placeholder: 'Brief overview of the department' },
+      ],
+    },
   ],
   filters: [
     { key: 'academicUnitId', label: 'Faculty', loadOptions: getActiveFacultyLookupOptions },
@@ -92,7 +111,7 @@ export const departmentsConfig: AcademicCrudConfig<DepartmentRecord> = {
       label: 'Status',
       options: [
         { value: 'ACTIVE', label: 'Active' },
-        { value: 'ARCHIVED', label: 'Archived' },
+        { value: 'ARCHIVED', label: 'Inactive' },
       ],
     },
   ],

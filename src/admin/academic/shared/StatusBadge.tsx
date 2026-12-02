@@ -3,6 +3,7 @@ import { StatusBadge as DataStatusBadge } from '@/components/ui/data-table/Statu
 export type AcademicStatus =
   | 'draft'
   | 'active'
+  | 'inactive'
   | 'pending'
   | 'approved'
   | 'published'
@@ -13,6 +14,7 @@ export type AcademicStatus =
 const statusTones: Record<AcademicStatus, 'neutral' | 'success' | 'warning' | 'info' | 'danger' | 'primary'> = {
   draft: 'neutral',
   active: 'success',
+  inactive: 'neutral',
   pending: 'warning',
   approved: 'success',
   published: 'info',

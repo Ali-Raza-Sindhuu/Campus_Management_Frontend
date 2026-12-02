@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
+import { LockKeyhole } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { FormField } from '@/components/ui/form-field';
-import { Input } from '@/components/ui/input';
 import { paths } from '@/routes/paths';
 import { endpoints } from '@/services/endpoints';
 import {
-  getAcademicDegreeLookupOptions,
+  getActiveDegreeLevelLookupOptions,
+  getActiveDegreeLevelRule,
   getActiveDepartmentLookupOptions,
-  getMinimumGraduationCgpaForDegree,
 } from '@/services/academicModuleService';
 import type { AcademicRecord } from '@/types/academicModule';
 import type { AcademicCrudConfig, AcademicFormValues } from './types';
@@ -15,16 +14,18 @@ import { StatusBadge } from './StatusBadge';
 
 interface ProgramRecord extends AcademicRecord {
   code: string;
+  shortName: string;
   name: string;
   departmentId: number;
-  degreeId: number;
-  creditHours: number | null;
-  totalSemesters: number | null;
-  maximumSemesters: number | null;
-  programmeStatus: string;
+  departmentName: string | null;
+  degreeLevelId: number;
+  degreeLevelName: string | null;
+  launchedOn: string | null;
+  durationSemesters: number;
+  maxDurationSemesters: number;
+  totalCreditHours: number;
   isActive: boolean;
-  department?: { id: number; code: string; name: string; academicUnit?: { name: string } | null };
-  degree?: { id: number; abbreviation: string; name: string; degreeType?: { awardLevel: string | null; name?: string } | null };
+  description: string | null;
 }
 
 function text(value: unknown): string {
@@ -36,17 +37,11 @@ function numberValue(value: unknown): number {
   return Number.isFinite(number) ? number : 0;
 }
 
-function nullableNumberValue(value: unknown): number | null {
-  if (value === '' || value === null || value === undefined) return null;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
-}
-
 function graduationCgpaField(values: AcademicFormValues) {
-  return <MinimumGraduationCgpaField degreeId={Number(values.degreeId) || null} />;
+  return <MinimumGraduationCgpaField degreeLevelId={Number(values.degreeLevelId) || null} />;
 }
 
-function MinimumGraduationCgpaField({ degreeId }: { degreeId: number | null }) {
+function MinimumGraduationCgpaField({ degreeLevelId }: { degreeLevelId: number | null }) {
   const [cgpa, setCgpa] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -56,76 +51,69 @@ function MinimumGraduationCgpaField({ degreeId }: { degreeId: number | null }) {
     let active = true;
     setCgpa(null);
     setError('');
-    if (!degreeId) {
+    if (!degreeLevelId) {
       setLoading(false);
       return () => { active = false; };
     }
     setLoading(true);
-    void getMinimumGraduationCgpaForDegree(degreeId).then((value) => {
-      if (active) setCgpa(value);
+    void getActiveDegreeLevelRule(degreeLevelId).then((rule) => {
+      if (active) setCgpa(rule.minCgpa);
     }).catch((cause: unknown) => {
-      if (active) setError(cause instanceof Error ? cause.message : 'Unable to load the published degree rule.');
+      if (active) setError(cause instanceof Error ? cause.message : 'Unable to load the active degree-level rule.');
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [attempt, degreeId]);
+  }, [attempt, degreeLevelId]);
 
   return (
-    <FormField label="Minimum Graduation CGPA" hint="Read-only value from the currently effective published degree-type rule.">
-      <Input
-        readOnly
-        value={loading ? 'Loading…' : cgpa === null ? (degreeId ? 'Not defined' : 'Select a degree level') : cgpa.toFixed(2)}
-        aria-invalid={Boolean(error)}
-      />
+    <div className="space-y-1.5">
+      <span className="block text-xs font-medium text-ink-muted">Minimum CGPA</span>
+      <div
+        role="status"
+        aria-label={`Minimum CGPA: ${loading ? 'Loading' : cgpa === null ? 'not set' : cgpa.toFixed(2)}`}
+        className="flex h-9 items-center gap-2 rounded-md border border-line bg-neutral-soft px-3 text-sm text-ink-muted"
+      >
+        <LockKeyhole className="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{loading ? 'Loading…' : cgpa === null ? '—' : cgpa.toFixed(2)}</span>
+      </div>
+      <p className="text-[11px] text-ink-muted">Set by degree level rule</p>
       {error && (
         <p role="alert" className="mt-1 flex items-center gap-2 text-xs text-danger">
           <span>{error}</span>
           <button type="button" className="font-semibold underline" onClick={() => setAttempt((value) => value + 1)}>Retry</button>
         </p>
       )}
-    </FormField>
+    </div>
   );
-}
-
-function displayStatus(row: ProgramRecord): string {
-  if (!row.isActive || row.programmeStatus === 'PHASED_OUT') return 'Archived';
-  if (row.programmeStatus === 'PLANNED') return 'Draft';
-  return row.programmeStatus.charAt(0) + row.programmeStatus.slice(1).toLowerCase().replaceAll('_', ' ');
 }
 
 export const programsConfig: AcademicCrudConfig<ProgramRecord> = {
   title: 'Programs',
   singular: 'Program',
   description: 'Manage degree programs, their details and linked curricula.',
+  searchPlaceholder: 'Search by name, code or degree',
   resource: 'programs',
   permissionPath: paths.admin.academic.programs,
   permissionKeys: { view: 'view', create: 'create', edit: 'edit' },
   api: {
     endpoint: endpoints.admin.academicStructurePrograms,
     searchParam: 'q',
-    statusParam: 'programmeStatus',
+    statusParam: 'status',
     statusValues: {
-      PLANNED: 'PLANNED',
-      ACTIVE: 'ACTIVE',
-      SUSPENDED: 'SUSPENDED',
-      PHASED_OUT: 'PHASED_OUT',
-      CLOSED: 'CLOSED',
+      ACTIVE: 'active',
+      INACTIVE: 'inactive',
     },
   },
   defaultSort: 'name',
   selectable: true,
   columns: [
-    { key: 'code', label: 'Code', sortable: true },
+    { key: 'code', label: 'Code', sortable: true, render: (_value, row) => <span className="nb-academic-code-badge">{row.code}</span> },
     { key: 'name', label: 'Program Name', sortable: true },
-    { key: 'departmentId', label: 'Department', render: (_value, row) => row.department?.name ?? '—' },
-    {
-      key: 'degreeId',
-      label: 'Level',
-      render: (_value, row) => row.degree?.degreeType?.awardLevel?.replaceAll('_', ' ') ?? row.degree?.abbreviation ?? '—',
-    },
-    { key: 'creditHours', label: 'Credit Hours' },
-    { key: 'programmeStatus', label: 'Status', render: (_value, row) => <StatusBadge status={displayStatus(row)} /> },
+    { key: 'departmentName', label: 'Department', render: (_value, row) => row.departmentName ?? '—' },
+    { key: 'degreeLevelName', label: 'Degree Level', render: (_value, row) => row.degreeLevelName ?? '—' },
+    { key: 'totalCreditHours', label: 'Credit Hours' },
+    { key: 'isActive', label: 'Status', render: (_value, row) => <StatusBadge status={row.isActive ? 'Active' : 'Inactive'} /> },
     {
       key: 'id',
       label: 'Links',
@@ -137,22 +125,60 @@ export const programsConfig: AcademicCrudConfig<ProgramRecord> = {
       ),
     },
   ],
-  fields: [
-    { name: 'departmentId', label: 'Department', type: 'lookup', required: true, loadOptions: getActiveDepartmentLookupOptions, placeholder: 'Select department' },
-    { name: 'code', label: 'Program Code', type: 'text', required: true, maxLength: 40, placeholder: 'e.g. BSCS' },
-    { name: 'name', label: 'Program Name', type: 'text', required: true, maxLength: 180, placeholder: 'e.g. BS Computer Science' },
-    { name: 'degreeId', label: 'Degree Level', type: 'lookup', required: true, loadOptions: getAcademicDegreeLookupOptions, placeholder: 'Select degree level' },
-    { name: 'totalSemesters', label: 'Duration (Semesters)', type: 'number', required: true, min: 1, max: 60 },
-    { name: 'creditHours', label: 'Total Credit Hours', type: 'number', min: 0, max: 500 },
-    { name: 'maximumSemesters', label: 'Maximum Duration (Semesters)', type: 'number', min: 1, max: 60 },
-    { name: 'programmeStatus', label: 'Status', type: 'enum', required: true, options: [
-      { value: 'PLANNED', label: 'Draft' },
-      { value: 'ACTIVE', label: 'Active' },
-      { value: 'SUSPENDED', label: 'Suspended' },
-      { value: 'PHASED_OUT', label: 'Phased Out' },
-      { value: 'CLOSED', label: 'Closed' },
-    ] },
-    { name: 'description', label: 'Description', type: 'textarea', maxLength: 5000, className: 'sm:col-span-2' },
+  sections: [
+    {
+      title: 'Identity',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-[120px_minmax(0,1fr)_minmax(0,2fr)_110px]',
+      fields: [
+        { name: 'code', label: 'Program Code', type: 'text', required: true, maxLength: 10, placeholder: 'BSCS' },
+        { name: 'shortName', label: 'Short Name', type: 'text', required: true, maxLength: 60, placeholder: 'BS Computer Science' },
+        { name: 'name', label: 'Program Name', type: 'text', required: true, maxLength: 150, placeholder: 'Bachelor of Science in Computer Science' },
+        { name: 'isActive', label: 'Status', type: 'switch' },
+      ],
+    },
+    {
+      title: 'Academic structure',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-3',
+      fields: [
+        { name: 'departmentId', label: 'Department', type: 'lookup', required: true, loadOptions: getActiveDepartmentLookupOptions, placeholder: 'Select department' },
+        {
+          name: 'degreeLevelId',
+          label: 'Degree Level',
+          type: 'lookup',
+          required: true,
+          loadOptions: getActiveDegreeLevelLookupOptions,
+          placeholder: 'Select degree level',
+          onValueChange: async (value) => {
+            const degreeLevelId = Number(value);
+            if (!degreeLevelId) return;
+            const rule = await getActiveDegreeLevelRule(degreeLevelId);
+            return {
+              durationSemesters: rule.defaultDurationSemesters,
+              maxDurationSemesters: rule.defaultMaxDurationSemesters,
+              totalCreditHours: rule.defaultTotalCreditHours,
+            };
+          },
+        },
+        { name: 'launchedOn', label: 'Launched On', type: 'date', placeholder: 'dd-mm-yyyy' },
+      ],
+    },
+    {
+      title: 'Graduation requirements',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-4',
+      fields: [
+        { name: 'durationSemesters', label: 'Duration (semesters)', type: 'number', required: true, min: 1, step: 1, placeholder: '8' },
+        { name: 'maxDurationSemesters', label: 'Max duration (semesters)', type: 'number', required: true, min: 1, step: 1, placeholder: '14' },
+        { name: 'totalCreditHours', label: 'Total credit hours', type: 'number', required: true, min: 1, step: 1, placeholder: '133' },
+      ],
+      renderExtras: graduationCgpaField,
+    },
+    {
+      title: 'Details',
+      gridClassName: 'grid grid-cols-1 gap-4',
+      fields: [
+        { name: 'description', label: 'Description', type: 'textarea', rows: 3, maxLength: 5000, placeholder: 'Program overview and learning outcomes' },
+      ],
+    },
   ],
   filters: [
     { key: 'departmentId', label: 'Department', loadOptions: getActiveDepartmentLookupOptions },
@@ -161,49 +187,48 @@ export const programsConfig: AcademicCrudConfig<ProgramRecord> = {
       label: 'Status',
       options: [
         { value: 'ACTIVE', label: 'Active' },
-        { value: 'PLANNED', label: 'Draft' },
-        { value: 'SUSPENDED', label: 'Suspended' },
-        { value: 'PHASED_OUT', label: 'Phased Out' },
-        { value: 'CLOSED', label: 'Closed' },
+        { value: 'INACTIVE', label: 'Inactive' },
       ],
     },
   ],
   rowActions: [{ kind: 'edit', label: 'Edit', permission: 'edit' }],
   initialValues: {
     departmentId: '',
+    degreeLevelId: '',
     code: '',
+    shortName: '',
     name: '',
-    degreeId: '',
-    totalSemesters: '',
-    creditHours: '',
-    maximumSemesters: '',
-    programmeStatus: 'ACTIVE',
+    launchedOn: '',
+    durationSemesters: '',
+    maxDurationSemesters: '',
+    totalCreditHours: '',
     description: '',
+    isActive: true,
   },
   toFormValues: (record) => ({
     departmentId: String(record.departmentId),
+    degreeLevelId: String(record.degreeLevelId),
     code: record.code,
+    shortName: record.shortName,
     name: record.name,
-    degreeId: String(record.degreeId),
-    totalSemesters: record.totalSemesters ?? '',
-    creditHours: record.creditHours ?? '',
-    maximumSemesters: record.maximumSemesters ?? '',
-    programmeStatus: record.programmeStatus,
+    launchedOn: record.launchedOn ?? '',
+    durationSemesters: record.durationSemesters,
+    maxDurationSemesters: record.maxDurationSemesters,
+    totalCreditHours: record.totalCreditHours,
+    isActive: record.isActive,
     description: text(record.description),
   }),
   toPayload: (values) => ({
     departmentId: numberValue(values.departmentId),
     code: text(values.code).trim(),
+    shortName: text(values.shortName).trim(),
     name: text(values.name).trim(),
-    degreeId: numberValue(values.degreeId),
-    totalSemesters: numberValue(values.totalSemesters),
-    creditHours: nullableNumberValue(values.creditHours),
-    maximumSemesters: nullableNumberValue(values.maximumSemesters),
-    durationValue: numberValue(values.totalSemesters),
-    durationUnit: 'SEMESTERS',
-    programmeStatus: text(values.programmeStatus),
-    isActive: true,
+    degreeLevelId: numberValue(values.degreeLevelId),
+    launchedOn: text(values.launchedOn) || null,
+    durationSemesters: numberValue(values.durationSemesters),
+    maxDurationSemesters: numberValue(values.maxDurationSemesters),
+    totalCreditHours: numberValue(values.totalCreditHours),
+    isActive: values.isActive === true,
     description: text(values.description).trim() || null,
   }),
-  renderFormExtras: graduationCgpaField,
 };

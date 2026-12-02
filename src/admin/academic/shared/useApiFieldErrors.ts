@@ -29,6 +29,10 @@ export function useApiFieldErrors() {
     setFieldErrors(mapped);
   }, []);
 
+  const setFieldError = useCallback((name: string, message: string) => {
+    setFieldErrors((current) => ({ ...current, [name]: message }));
+  }, []);
+
   const clearFieldError = useCallback((name: string) => {
     setFieldErrors((current) => {
       if (!(name in current)) return current;
@@ -40,5 +44,5 @@ export function useApiFieldErrors() {
 
   const clearAllFieldErrors = useCallback(() => setFieldErrors({}), []);
 
-  return { fieldErrors, setApiErrors, clearFieldError, clearAllFieldErrors };
+  return { fieldErrors, setApiErrors, setFieldError, clearFieldError, clearAllFieldErrors };
 }

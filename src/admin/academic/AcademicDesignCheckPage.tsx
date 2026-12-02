@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowDownUp,
-  CircleHelp,
   Download,
   Ellipsis,
   Plus,
@@ -26,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { listAcademicRecords } from '@/services/academicModuleService';
 import type { AcademicRecord } from '@/types/academicModule';
+import { paths } from '@/routes/paths';
 import { Breadcrumbs } from './shared/Breadcrumbs';
 import { ConfirmDialog } from './shared/ConfirmDialog';
 import { EmptyState } from './shared/EmptyState';
@@ -76,13 +76,12 @@ export function AcademicDesignCheckPage() {
         <div className="min-w-0 flex-1">
           <PageHeader
             title="Academic Design System Check"
-            icon={CircleHelp}
-            eyebrow="Temporary visual verification"
-            description="This route is temporary and will be removed in P20. Records and lookup options below use the live academic APIs."
+            subtitle="This route is temporary and will be removed in P20. Records and lookup options below use the live academic APIs."
             breadcrumbs={[
-              { label: 'Academic Structure', href: '/admin/academic/faculties' },
+              { label: 'Dashboard', route: paths.admin.academic.dashboard },
               { label: 'Design System Check' },
             ]}
+            showExport={false}
             className="mb-0 border-0 pb-0"
           />
         </div>
@@ -249,7 +248,7 @@ export function AcademicDesignCheckPage() {
           <CardContent className="space-y-4">
             <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={checkboxOn} onChange={(event) => setCheckboxOn(event.target.checked)} className="size-4 accent-primary" />Checkbox</label>
             <fieldset className="flex gap-4 text-sm text-ink"><legend className="mb-2">Radio</legend><label className="flex items-center gap-2"><input type="radio" name="design-radio" value="selected" checked={radioValue === 'selected'} onChange={(event) => setRadioValue(event.target.value)} className="size-4 accent-primary" />Selected</label><label className="flex items-center gap-2"><input type="radio" name="design-radio" value="unselected" checked={radioValue === 'unselected'} onChange={(event) => setRadioValue(event.target.value)} className="size-4 accent-primary" />Option</label></fieldset>
-            <button type="button" role="switch" aria-checked={switchOn} onClick={() => setSwitchOn((current) => !current)} className={`relative h-6 w-11 rounded-full transition-colors ${switchOn ? 'bg-primary' : 'bg-slate-300'}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white transition-transform ${switchOn ? 'translate-x-5' : 'translate-x-0.5'}`} /></button>
+            <button type="button" role="switch" aria-checked={switchOn} onClick={() => setSwitchOn((current) => !current)} className={`relative h-6 w-11 rounded-md transition-colors ${switchOn ? 'bg-primary' : 'bg-slate-300'}`}><span className={`absolute top-0.5 size-5 rounded-[4px] bg-white transition-transform ${switchOn ? 'translate-x-5' : 'translate-x-0.5'}`} /></button>
             <div className="relative w-full max-w-xs">
               <label className="mb-1.5 block text-sm font-medium text-ink">Combobox</label>
               <LookupSelect resource="programs" value={programLookupValue} onChange={setProgramLookupValue} placeholder="Select program" />

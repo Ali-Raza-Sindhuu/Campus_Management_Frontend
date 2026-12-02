@@ -215,6 +215,8 @@ export const endpoints = {
     academicDegrees: `${API}/admin/degrees`,
     academicStructurePrograms: `${API}/admin/academic/programs`,
     academicStructureProgram: (id: number) => `${API}/admin/academic/programs/${id}`,
+    academicDegreeLevels: `${API}/admin/academic/degree-levels`,
+    academicDegreeLevelActiveRule: (id: number) => `${API}/admin/academic/degree-levels/${id}/active-rule`,
     academicSpecializations: `${API}/admin/academic/specializations`,
     academicSpecialization: (id: number) => `${API}/admin/academic/specializations/${id}`,
     academicProgramCurricula: (programId: number) => `${API}/admin/programs/${programId}/curricula`,
