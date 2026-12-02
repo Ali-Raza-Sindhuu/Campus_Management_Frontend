@@ -27,6 +27,7 @@ export const specializationsConfig: AcademicCrudConfig<SpecializationRecord> = {
   title: 'Specializations',
   singular: 'Specialization',
   description: 'Manage program specializations and their details.',
+  searchPlaceholder: 'Search by name, code or program',
   resource: 'specializations',
   permissionPath: paths.admin.academic.specializations,
   permissionKeys: { view: 'view', create: 'create', edit: 'edit', delete: 'delete' },
@@ -48,22 +49,34 @@ export const specializationsConfig: AcademicCrudConfig<SpecializationRecord> = {
   selectable: true,
   defaultSort: 'name',
   columns: [
-    { key: 'code', label: 'Code', sortable: true },
+    { key: 'code', label: 'Code', sortable: true, render: (_value, row) => <span className="nb-academic-code-badge">{row.code}</span> },
     { key: 'name', label: 'Specialization Name', sortable: true },
     { key: 'program_id', label: 'Program', render: (_value, row) => <LookupValue resource="programs" id={row.program_id} /> },
     { key: 'min_credit_hours', label: 'Credits (Min)' },
     { key: 'status', label: 'Status', render: (_value, row) => <StatusBadge status={row.status.charAt(0) + row.status.slice(1).toLowerCase()} /> },
   ],
-  fields: [
-    { name: 'code', label: 'Specialization Code', type: 'text', required: true, maxLength: 60 },
-    { name: 'name', label: 'Specialization Name', type: 'text', required: true, maxLength: 180 },
-    { name: 'programId', label: 'Program', type: 'lookup', required: true, loadOptions: getActiveProgramLookupOptions, placeholder: 'Select program' },
-    { name: 'minCreditHours', label: 'Minimum Credit Hours', type: 'number', required: true, min: 0, max: 500 },
-    { name: 'status', label: 'Status', type: 'enum', required: true, options: [
-      { value: 'ACTIVE', label: 'Active' },
-      { value: 'INACTIVE', label: 'Inactive' },
-      { value: 'ARCHIVED', label: 'Archived' },
-    ] },
+  sections: [
+    {
+      title: 'Identity',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-[120px_minmax(0,1fr)]',
+      fields: [
+        { name: 'code', label: 'Specialization Code', type: 'text', required: true, maxLength: 60, placeholder: 'CYB' },
+        { name: 'name', label: 'Specialization Name', type: 'text', required: true, maxLength: 180, placeholder: 'Cybersecurity' },
+      ],
+    },
+    {
+      title: 'Administration',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-3',
+      fields: [
+        { name: 'programId', label: 'Program', type: 'lookup', required: true, loadOptions: getActiveProgramLookupOptions, placeholder: 'Select program' },
+        { name: 'minCreditHours', label: 'Minimum Credit Hours', type: 'number', required: true, min: 0, max: 500 },
+        { name: 'status', label: 'Status', type: 'enum', required: true, options: [
+          { value: 'ACTIVE', label: 'Active' },
+          { value: 'INACTIVE', label: 'Inactive' },
+          { value: 'ARCHIVED', label: 'Archived' },
+        ] },
+      ],
+    },
   ],
   filters: [
     { key: 'programId', label: 'Program', loadOptions: getActiveProgramLookupOptions },

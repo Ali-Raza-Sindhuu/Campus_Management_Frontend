@@ -24,6 +24,7 @@ export const facultiesConfig: AcademicCrudConfig<FacultyRecord> = {
   title: 'Faculties',
   singular: 'Faculty',
   description: 'Manage university faculties and their academic information.',
+  searchPlaceholder: 'Search by name, code or dean',
   resource: 'faculties',
   permissionPath: paths.admin.academic.faculties,
   permissionKeys: { view: 'view', create: 'create', edit: 'edit', delete: 'delete' },
@@ -42,27 +43,45 @@ export const facultiesConfig: AcademicCrudConfig<FacultyRecord> = {
   defaultSort: 'name',
   selectable: true,
   columns: [
-    { key: 'code', label: 'Code', sortable: true },
+    { key: 'code', label: 'Code', sortable: true, render: (_value, row) => <span className="nb-academic-code-badge">{row.code}</span> },
     { key: 'name', label: 'Faculty Name', sortable: true },
     { key: 'headName', label: 'Dean' },
     { key: 'departmentsCount', label: 'Departments', render: (_value, row) => row.departmentsCount ?? 0 },
     { key: 'isActive', label: 'Status', render: (_value, row) => <StatusBadge status={row.isActive ? 'Active' : 'Archived'} /> },
   ],
-  fields: [
-    { name: 'code', label: 'Faculty Code', type: 'text', required: true, maxLength: 40, placeholder: 'e.g. FCS' },
-    { name: 'shortName', label: 'Short Name', type: 'text', required: true, maxLength: 80, placeholder: 'e.g. Computing' },
-    { name: 'name', label: 'Faculty Name', type: 'text', required: true, maxLength: 180, placeholder: 'e.g. Faculty of Computing' },
-    { name: 'headName', label: 'Dean', type: 'text', maxLength: 150, placeholder: 'Dean name' },
-    { name: 'establishedOn', label: 'Established On', type: 'date' },
-    { name: 'isActive', label: 'Status', type: 'switch' },
-    { name: 'description', label: 'Description', type: 'textarea', maxLength: 5000, className: 'sm:col-span-2' },
+  sections: [
+    {
+      title: 'Identity',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-[120px_minmax(0,1fr)_minmax(0,2fr)]',
+      fields: [
+        { name: 'code', label: 'Faculty Code', type: 'text', required: true, maxLength: 40, placeholder: 'FCS' },
+        { name: 'shortName', label: 'Short Name', type: 'text', required: true, maxLength: 80, placeholder: 'Computing' },
+        { name: 'name', label: 'Faculty Name', type: 'text', required: true, maxLength: 180, placeholder: 'Faculty of Computing' },
+      ],
+    },
+    {
+      title: 'Administration',
+      gridClassName: 'grid grid-cols-1 gap-4 md:grid-cols-3',
+      fields: [
+        { name: 'headName', label: 'Dean', type: 'text', maxLength: 150, placeholder: 'Dr. Sara Khan' },
+        { name: 'establishedOn', label: 'Established On', type: 'date', placeholder: 'dd-mm-yyyy' },
+        { name: 'isActive', label: 'Status', type: 'switch' },
+      ],
+    },
+    {
+      title: 'Details',
+      gridClassName: 'grid grid-cols-1 gap-4',
+      fields: [
+        { name: 'description', label: 'Description', type: 'textarea', rows: 3, maxLength: 5000, placeholder: 'Faculty academic scope and focus' },
+      ],
+    },
   ],
   filters: [{
     key: 'status',
     label: 'Status',
     options: [
       { value: 'ACTIVE', label: 'Active' },
-      { value: 'ARCHIVED', label: 'Archived' },
+      { value: 'ARCHIVED', label: 'Inactive' },
     ],
   }],
   rowActions: [

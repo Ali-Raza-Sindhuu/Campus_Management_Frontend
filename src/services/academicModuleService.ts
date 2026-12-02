@@ -50,6 +50,13 @@ export interface AcademicLookupOption {
   label: string;
 }
 
+export interface ActiveDegreeLevelRule {
+  minCgpa: number;
+  defaultDurationSemesters: number;
+  defaultMaxDurationSemesters: number;
+  defaultTotalCreditHours: number;
+}
+
 function resourceEndpoint(resource: string, options?: AcademicResourceApiOptions): string {
   return options?.endpoint ?? endpoints.admin.academicResource(encodeURIComponent(resource));
 }
@@ -326,6 +333,28 @@ export async function getAcademicDegreeLookupOptions(): Promise<AcademicLookupOp
     id: record.id,
     label: `${record.degreeType?.name ?? record.degreeType?.awardLevel ?? 'Degree'} — ${record.abbreviation} · ${record.name}`,
   }));
+}
+
+interface DegreeLevelLookupRecord extends AcademicRecord {
+  code: string;
+  name: string;
+}
+
+export async function getActiveDegreeLevelLookupOptions(): Promise<AcademicLookupOption[]> {
+  const response = await apiDataClient.get<AcademicEnvelope<DegreeLevelLookupRecord[]>>(
+    endpoints.admin.academicDegreeLevels,
+  );
+  return response.data.data.map((level) => ({
+    id: level.id,
+    label: `${level.code} — ${level.name}`,
+  }));
+}
+
+export async function getActiveDegreeLevelRule(degreeLevelId: number): Promise<ActiveDegreeLevelRule> {
+  const response = await apiDataClient.get<AcademicEnvelope<ActiveDegreeLevelRule>>(
+    endpoints.admin.academicDegreeLevelActiveRule(degreeLevelId),
+  );
+  return response.data.data;
 }
 
 interface ProgrammeStructureRuleRecord extends AcademicRecord {

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -73,9 +74,9 @@
   --color-brand-soft: #fdf2f4;
   --color-canvas: #f8fafc;
   --color-muted-ink: #475569;
-  --font-display: "Manrope Variable", Manrope, sans-serif;
-  --font-heading: "Manrope Variable", Manrope, sans-serif;
-  --font-body: "DM Sans Variable", "DM Sans", sans-serif;
+  --font-display: "Montserrat", sans-serif;
+  --font-heading: "Montserrat", sans-serif;
+  --font-body: "Montserrat", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   /* Brand */
@@ -94,6 +95,7 @@
   --color-line: #e2e8f0;
   --color-frame: #f1f5f9;
   --color-active-nav: #fdf2f4;
+  --font-academic: "Montserrat", sans-serif;
 
   /* CTAs reuse the brand primary */
   --color-cta: #881337;
@@ -262,7 +264,7 @@
 * { box-sizing: border-box; }
 html { font-size: 16px; }
 body { font-family: var(--font-body, "DM Sans Variable", sans-serif); font-size: 1rem; }
-h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading, "Manrope Variable", sans-serif); font-weight: 600; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading, "Montserrat", sans-serif); font-weight: 600; }
 :where(code, pre, .font-mono, [data-mono="true"], .student-id, .roll-number, .course-code, .timestamp, .financial-figure) { font-family: var(--font-mono, "JetBrains Mono", monospace) !important; font-variant-numeric: tabular-nums; }
 :where(.gradebook, .attendance-log, .gpa-display, .fee-table, table) { font-variant-numeric: tabular-nums; }
 html { scroll-behavior: smooth; }
@@ -757,33 +759,6 @@ select:disabled { cursor: not-allowed; opacity: .65; }
   min-height: 2rem;
   padding: .4rem .8rem;
   font-size: .8125rem;
-}
-
-:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody {
-  counter-reset: campus-row;
-}
-
-:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody tr {
-  counter-increment: campus-row;
-}
-
-:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) thead th:first-child::before {
-  content: "# ";
-  color: var(--color-ink-subtle);
-  font-size: .625rem;
-  font-weight: 600;
-}
-
-:is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) tbody td:first-child::before {
-  display: inline-block;
-  min-width: 1.5rem;
-  margin-right: .4rem;
-  color: var(--color-ink-subtle);
-  content: counter(campus-row);
-  font-size: .675rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  text-align: center;
 }
 
 :is(.admin-shell, .campus-erp-app, .student-portal-app, .teacher-portal-app) :is(section, article)[class*="rounded-2xl"][class*="border"] {

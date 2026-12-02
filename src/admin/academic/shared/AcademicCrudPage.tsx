@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { Ellipsis, Landmark, LoaderCircle, Plus, RotateCcw, Save, Search, Trash2 } from 'lucide-react';
+import { LoaderCircle, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { canAccessAdminPath } from '@/admin/access/adminAccess';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DateInput } from '@/components/ui/date-input';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DateInputDMY, validateDmyDateInput } from '@/components/ui/date-input-dmy';
 import { FormField } from '@/components/ui/form-field';
+import { FormSection } from '@/components/ui/form-section';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/ui/page-header';
-import { Pagination } from '@/components/ui/data-table/Pagination';
+import { paths } from '@/routes/paths';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Toast } from '@/components/ui/toast';
@@ -25,11 +25,8 @@ import {
 import { getApiErrorMessage } from '@/services/apiErrors';
 import type { AcademicRecord } from '@/types/academicModule';
 import { ConfirmDialog } from './ConfirmDialog';
-import { EmptyState } from './EmptyState';
-import { ErrorState } from './ErrorState';
+import { DataTable, type DataTableFilterConfig } from './DataTable';
 import { LookupSelect } from './LookupSelect';
-import { StatusBadge } from './StatusBadge';
-import { TableSkeleton } from './TableSkeleton';
 import { useApiFieldErrors } from './useApiFieldErrors';
 import type { AcademicCrudAction, AcademicCrudConfig, AcademicFieldValue, AcademicFormField, AcademicFormValues, AcademicRowAction } from './types';
 
@@ -58,6 +55,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+  const [filterLabels, setFilterLabels] = useState<Record<string, string>>({});
   const [sort, setSort] = useState(config.defaultSort ?? '');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -72,8 +70,10 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(() => new Set());
-  const { fieldErrors, setApiErrors, clearFieldError, clearAllFieldErrors } = useApiFieldErrors();
+  const [exporting, setExporting] = useState(false);
+  const [formRevision, setFormRevision] = useState(0);
+  const [selectedIds, setSelectedIds] = useState<Set<number | string>>(() => new Set());
+  const { fieldErrors, setApiErrors, setFieldError, clearFieldError, clearAllFieldErrors } = useApiFieldErrors();
 
   const can = useCallback((action: AcademicCrudAction) => {
     const permission = config.permissionKeys[action];
@@ -88,7 +88,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     const timer = window.setTimeout(() => {
       setDebouncedSearch(search.trim());
       setPage(1);
-    }, 250);
+    }, 300);
     return () => window.clearTimeout(timer);
   }, [search]);
 
@@ -131,15 +131,95 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  const exportRecords = useCallback(async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      let rowsToExport = records;
+      if (total > records.length) {
+        const allResult = await listAcademicRecords<T>(config.resource, {
+          page: 1,
+          pageSize: Math.min(total, 1000),
+          search: debouncedSearch,
+          status,
+          sort: sort || undefined,
+          filters,
+        }, config.api);
+        rowsToExport = allResult.items;
+      }
+      if (rowsToExport.length === 0) {
+        setToast({
+          title: 'Nothing to export',
+          description: `There are no ${config.title.toLowerCase()} to export.`,
+          variant: 'danger',
+        });
+        return;
+      }
+      const escapeCsv = (cell: unknown) => `"${String(cell ?? '').replaceAll('"', '""')}"`;
+      const headers = config.columns.map((column) => escapeCsv(column.label));
+      const rows = rowsToExport.map((record) =>
+        config.columns.map((column) => {
+          const raw = record[column.key];
+          if (typeof raw === 'boolean') return escapeCsv(raw ? 'Active' : 'Archived');
+          return escapeCsv(showValue(raw));
+        }),
+      );
+      const csv = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `${config.resource}.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(url);
+    } catch (cause) {
+      setToast({
+        title: 'Export failed',
+        description: getApiErrorMessage(cause, `Unable to export ${config.title.toLowerCase()}.`),
+        variant: 'danger',
+      });
+    } finally {
+      setExporting(false);
+    }
+  }, [config.api, config.columns, config.resource, config.title, debouncedSearch, exporting, filters, records, sort, status, total]);
+
   const resetForm = useCallback(() => {
     setValues(config.initialValues);
     setEditingId(null);
+    setFormRevision((current) => current + 1);
     clearAllFieldErrors();
   }, [clearAllFieldErrors, config.initialValues]);
 
   const updateValue = (name: string, value: AcademicFieldValue) => {
+    const nextValues: AcademicFormValues = { ...values, [name]: value };
     setValues((current) => ({ ...current, [name]: value }));
     clearFieldError(name);
+    const changedField = config.sections.flatMap((section) => section.fields).find((field) => field.name === name);
+    if (!changedField?.onValueChange) return;
+
+    void changedField.onValueChange(value, nextValues).then((defaults) => {
+      if (!defaults) return;
+      setValues((current) => {
+        if (current[name] !== value) return current;
+        const applicableDefaults: AcademicFormValues = {};
+        for (const [fieldName, defaultValue] of Object.entries(defaults)) {
+          const currentValue = current[fieldName];
+          if (defaultValue !== undefined && (currentValue === '' || currentValue === null || currentValue === undefined)) {
+            applicableDefaults[fieldName] = defaultValue;
+          }
+        }
+        return Object.keys(applicableDefaults).length
+          ? { ...current, ...applicableDefaults }
+          : current;
+      });
+    }).catch((cause: unknown) => {
+      setToast({
+        title: 'Unable to load degree-level defaults',
+        description: getApiErrorMessage(cause, 'The active degree-level rule could not be loaded.'),
+        variant: 'danger',
+      });
+    });
   };
 
   const editRecord = async (record: T) => {
@@ -151,6 +231,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
         : await getAcademicRecordById<T>(config.resource, record.id, config.api);
       setEditingId(current.id);
       setValues(config.toFormValues(current));
+      setFormRevision((revision) => revision + 1);
       clearAllFieldErrors();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (cause) {
@@ -163,6 +244,23 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving || recordLoading) return;
+    const formFields = config.sections.flatMap((section) => section.fields);
+    const validationErrors: Array<{ name: string; message: string }> = [];
+    for (const field of formFields) {
+      if (field.type === 'date') {
+        const control = event.currentTarget.elements.namedItem(field.name);
+        const rawInput = control instanceof HTMLInputElement ? control.value : String(values[field.name] ?? '');
+        const message = validateDmyDateInput(rawInput);
+        if (message) validationErrors.push({ name: field.name, message });
+      }
+    }
+    if (validationErrors.length > 0) {
+      clearAllFieldErrors();
+      for (const item of validationErrors) setFieldError(item.name, item.message);
+      const firstInvalid = event.currentTarget.elements.namedItem(validationErrors[0].name);
+      if (firstInvalid instanceof HTMLElement) firstInvalid.focus();
+      return;
+    }
     setSaving(true);
     clearAllFieldErrors();
     setToast(null);
@@ -263,6 +361,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     const value = values[field.name] ?? '';
     const error = formFieldError(fieldErrors, field.name);
     const common = {
+      name: field.name,
       required: field.required,
       maxLength: field.maxLength,
       placeholder: field.placeholder,
@@ -273,12 +372,26 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     return (
       <FormField key={field.name} label={field.label} hint={field.hint} error={error} className={field.className}>
         {field.type === 'textarea'
-          ? <Textarea {...common} value={String(value)} onChange={(event) => setStringValue(event.target.value)} />
+          ? <Textarea {...common} rows={field.rows} value={String(value)} onChange={(event) => setStringValue(event.target.value)} />
           : field.type === 'date'
-            ? <DateInput {...common} value={String(value)} onChange={setStringValue} showCalendarIcon placeholder={field.placeholder ?? 'Pick a date'} />
+            ? (
+              <DateInputDMY
+                key={`${field.name}-${formRevision}`}
+                {...common}
+                className="academic-date-input"
+                value={String(value)}
+                onChange={setStringValue}
+                onValidityChange={(message) => {
+                  if (message) setFieldError(field.name, message);
+                  else clearFieldError(field.name);
+                }}
+                aria-invalid={Boolean(error) || undefined}
+                placeholder={field.placeholder ?? 'dd-mm-yyyy'}
+              />
+            )
           : field.type === 'select' || field.type === 'enum'
             ? (
-                <Select required={field.required} disabled={saving || recordLoading} value={String(value)} onChange={(event) => setStringValue(event.target.value)}>
+                <Select name={field.name} required={field.required} disabled={saving || recordLoading} value={String(value)} onChange={(event) => setStringValue(event.target.value)}>
                 <option value="">Select {field.label.toLocaleLowerCase()}</option>
                 {(field.options ?? []).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
               </Select>
@@ -296,7 +409,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
               )
               : field.type === 'switch'
                 ? (
-                  <span className="flex min-h-10 items-center gap-3">
+                  <span className="flex min-h-[36px] items-center gap-3">
                     <button
                       type="button"
                       role="switch"
@@ -305,7 +418,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
                       onClick={() => updateValue(field.name, !Boolean(value))}
                       className={`nb-academic-switch ${Boolean(value) ? 'is-on' : ''}`}
                     ><span /></button>
-                    <span className="text-sm text-ink-muted">{Boolean(value) ? 'Active' : 'Inactive'}</span>
+                    <span className="text-sm text-ink-muted">Active</span>
                   </span>
                 )
                 : (
@@ -314,6 +427,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
                     type={field.type}
                     min={field.min}
                     max={field.max}
+                    step={field.step}
                     value={String(value)}
                     onChange={(event) => setStringValue(event.target.value)}
                   />
@@ -334,32 +448,70 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
       ? `Archive this ${singular.toLocaleLowerCase()}? The record will remain stored with archived status.`
       : `Delete this ${singular.toLocaleLowerCase()}? This action cannot be undone.`;
   const deleteCanArchive = Boolean(!config.removeAsArchive && deleteConflict && config.archive && canEdit);
-  const allVisibleSelected = records.length > 0 && records.every((record) => selectedIds.has(record.id));
-  const toggleVisibleSelection = (checked: boolean) => {
-    setSelectedIds((current) => {
-      const next = new Set(current);
-      for (const record of records) {
-        if (checked) next.add(record.id);
-        else next.delete(record.id);
-      }
-      return next;
-    });
+  const tableFilters = useMemo<DataTableFilterConfig[]>(() => (config.filters ?? []).map((filter) => {
+    const currentValue = filterValues[filter.key] ?? '';
+    const isLookup = Boolean(filter.lookupResource || filter.loadOptions);
+    return {
+      key: filter.key,
+      label: filter.label,
+      value: currentValue,
+      options: filter.options,
+      defaultLabel: filter.key === 'status' ? 'All status' : `All ${filter.label.toLocaleLowerCase()}`,
+      activeLabel: isLookup ? (filterLabels[filter.key] || currentValue) : undefined,
+      onChange: (nextValue: string) => {
+        setFilterValues((current) => ({ ...current, [filter.key]: nextValue }));
+        if (!nextValue) {
+          setFilterLabels((current) => {
+            const next = { ...current };
+            delete next[filter.key];
+            return next;
+          });
+        }
+        setPage(1);
+      },
+      customControl: isLookup ? (
+        <LookupSelect
+          resource={filter.lookupResource ?? ''}
+          loadOptions={filter.loadOptions}
+          value={currentValue}
+          onChange={(value) => {
+            setFilterValues((current) => ({ ...current, [filter.key]: value }));
+            setPage(1);
+          }}
+          onSelectOption={(option) => {
+            setFilterLabels((current) => {
+              const next = { ...current };
+              if (option) next[filter.key] = option.label;
+              else delete next[filter.key];
+              return next;
+            });
+          }}
+          placeholder={`All ${filter.label.toLocaleLowerCase()}`}
+          allowClear
+          className="nb-academic-table-lookup"
+        />
+      ) : undefined,
+    };
+  }), [config.filters, filterLabels, filterValues]);
+
+  const handleAddClick = () => {
+    resetForm();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={config.title}
-        icon={Landmark}
-        description={config.description}
-        eyebrow="Academic Module"
-        count={total}
-        actions={canCreate ? (
-          <Button type="button" onClick={() => { resetForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-            <Plus className="size-4" />
-            Add {singular}
-          </Button>
-        ) : undefined}
+        subtitle={config.description}
+        breadcrumbs={[
+          { label: 'Dashboard', route: paths.admin.academic.dashboard },
+          { label: config.title },
+        ]}
+        primaryActionLabel={canCreate ? `Add ${singular}` : undefined}
+        onPrimaryAction={canCreate ? handleAddClick : undefined}
+        onExport={() => void exportRecords()}
+        exportDisabled={exporting}
       />
 
       {toast && (
@@ -378,11 +530,15 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
             <CardTitle>{editingId === null ? `${singular} Information` : `Edit ${singular}`}</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={(event) => void save(event)} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                {config.fields.map(renderField)}
-                {config.renderFormExtras?.(values)}
-              </div>
+            <form onSubmit={(event) => void save(event)} className="academic-crud-form space-y-5">
+              {config.sections.map((section) => (
+                <FormSection key={section.title} title={section.title}>
+                  <div className={section.gridClassName ?? 'grid grid-cols-1 gap-4 md:grid-cols-3'}>
+                    {section.fields.map(renderField)}
+                    {section.renderExtras?.(values)}
+                  </div>
+                </FormSection>
+              ))}
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={saving || recordLoading || (editingId === null ? !canCreate : !canEdit)}>
                   {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
@@ -398,149 +554,72 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
         </Card>
       )}
 
-      <Card className="overflow-hidden">
-        <CardHeader className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <CardTitle className="text-base">Records</CardTitle>
-            <p className="mt-1 text-xs text-ink-muted">{total.toLocaleString()} records</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
-              <Input aria-label={`Search ${config.title.toLowerCase()}`} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${config.title.toLowerCase()}…`} className="pl-9 sm:w-56" />
-            </label>
-            {config.filters?.map((filter) => filter.lookupResource || filter.loadOptions
-              ? (
-                <LookupSelect
-                  key={filter.key}
-                  resource={filter.lookupResource ?? ''}
-                  loadOptions={filter.loadOptions}
-                  value={filterValues[filter.key] ?? ''}
-                  onChange={(value) => {
-                    setFilterValues((current) => ({ ...current, [filter.key]: value }));
-                    setPage(1);
-                  }}
-                  placeholder={`All ${filter.label.toLocaleLowerCase()}`}
-                  allowClear
-                />
-              )
-              : (
-                <Select
-                  key={filter.key}
-                  aria-label={filter.label}
-                  value={filterValues[filter.key] ?? ''}
-                  onChange={(event) => {
-                    setFilterValues((current) => ({ ...current, [filter.key]: event.target.value }));
-                    setPage(1);
-                  }}
-                  className="min-w-36"
-                >
-                  <option value="">All {filter.label.toLocaleLowerCase()}</option>
-                  {(filter.options ?? []).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </Select>
-              ))}
-          </div>
-        </CardHeader>
-        {loadError
-          ? <CardContent className="p-4"><ErrorState message={loadError} onRetry={() => setRetryCount((current) => current + 1)} /></CardContent>
-          : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[700px] text-left text-sm">
-                  <thead className="bg-neutral-soft/70">
-                    <tr>
-                      {config.selectable && (
-                        <th scope="col" className="w-10 px-3 py-3">
-                          <input
-                            type="checkbox"
-                            aria-label={`Select all ${config.title.toLowerCase()} on this page`}
-                            checked={allVisibleSelected}
-                            onChange={(event) => toggleVisibleSelection(event.target.checked)}
-                            className="size-4 accent-primary"
-                          />
-                        </th>
-                      )}
-                      <th scope="col" className="w-12 px-4 py-3 text-xs font-semibold text-ink-muted">#</th>
-                      {config.columns.map((column) => (
-                        <th key={column.key} scope="col" aria-sort={sort === column.key ? 'ascending' : sort === `-${column.key}` ? 'descending' : undefined} className="px-4 py-3 text-xs font-semibold text-ink-muted">
-                          {column.sortable
-                            ? <button type="button" className="hover:text-primary" onClick={() => setSort((current) => current === column.key ? `-${column.key}` : column.key)}>{column.label}</button>
-                            : column.label}
-                        </th>
-                      ))}
-                      {visibleActions.length > 0 && <th scope="col" className="px-4 py-3 text-right text-xs font-semibold text-ink-muted">Actions</th>}
-                    </tr>
-                  </thead>
-                  {loading
-                    ? <tbody><tr><td colSpan={config.columns.length + (visibleActions.length ? 2 : 1) + (config.selectable ? 1 : 0)}><TableSkeleton columns={config.columns.length + (visibleActions.length ? 1 : 0) + (config.selectable ? 1 : 0)} /></td></tr></tbody>
-                    : records.length > 0
-                      ? (
-                        <tbody>
-                          {records.map((record, rowIndex) => (
-                            <tr key={record.id} className="border-t border-line transition-colors hover:bg-neutral-soft/40">
-                              {config.selectable && (
-                                <td className="px-3 py-3">
-                                  <input
-                                    type="checkbox"
-                                    aria-label={`Select ${showValue(record.name ?? record.id)}`}
-                                    checked={selectedIds.has(record.id)}
-                                    onChange={(event) => {
-                                      setSelectedIds((current) => {
-                                        const next = new Set(current);
-                                        if (event.target.checked) next.add(record.id);
-                                        else next.delete(record.id);
-                                        return next;
-                                      });
-                                    }}
-                                    className="size-4 accent-primary"
-                                  />
-                                </td>
-                              )}
-                              <td className="px-4 py-3 text-xs text-ink-subtle">{(page - 1) * pageSize + rowIndex + 1}</td>
-                              {config.columns.map((column) => (
-                                <td key={column.key} className="px-4 py-3 text-ink">
-                                  {column.render ? column.render(record[column.key], record) : showValue(record[column.key])}
-                                </td>
-                              ))}
-                              {visibleActions.length > 0 && (
-                                <td className="px-4 py-3 text-right">
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger render={<button type="button" aria-label={`Actions for ${showValue(record.name ?? record.id)}`} className="inline-grid size-8 place-items-center rounded-md text-ink-muted hover:bg-neutral-soft"><Ellipsis className="size-4" /></button>} />
-                                    <DropdownMenuContent align="end" className="nb-admin-dropdown-content">
-                                      {visibleActions.map((action) => (
-                                        <DropdownMenuItem
-                                          key={`${action.kind}-${action.label}`}
-                                          variant={action.kind === 'delete' ? 'destructive' : undefined}
-                                          disabled={recordLoading}
-                                          onClick={() => void runRowAction(action, record)}
-                                        >
-                                          {action.kind === 'delete' ? <Trash2 className="size-4" /> : null}
-                                          {action.label}
-                                        </DropdownMenuItem>
-                                      ))}
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </td>
-                              )}
-                            </tr>
-                          ))}
-                        </tbody>
-                      )
-                      : <tbody><tr><td colSpan={config.columns.length + (visibleActions.length ? 2 : 1) + (config.selectable ? 1 : 0)} className="p-4"><EmptyState title="No records found" description={search || status || Object.values(filters).some(Boolean) ? 'Try adjusting the search or filters.' : `There are no ${config.title.toLowerCase()} added yet.`} action={canCreate ? <Button type="button" onClick={() => { resetForm(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Plus className="size-4" />Add {singular}</Button> : undefined} /></td></tr></tbody>}
-                </table>
-              </div>
-              {!loading && records.length > 0 && (
-                <Pagination
-                  page={page}
-                  pageSize={pageSize}
-                  totalCount={total}
-                  onPageChange={setPage}
-                  onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
-                />
-              )}
-            </>
-          )}
-      </Card>
+      <DataTable
+        ariaLabel={config.title}
+        entityPlural={config.title.toLowerCase()}
+        columns={config.columns}
+        rows={records}
+        getRowId={(record) => record.id}
+        getRowLabel={(record) => showValue(record.name ?? record.id)}
+        loading={loading}
+        error={loadError}
+        onRetry={() => setRetryCount((current) => current + 1)}
+        emptyTitle="No records found"
+        emptyDescription={search || status || Object.values(filters).some(Boolean) ? 'Try adjusting the search or filters.' : `There are no ${config.title.toLowerCase()} added yet.`}
+        emptyAction={canCreate ? <Button type="button" onClick={handleAddClick}><Plus className="size-4" />Add {singular}</Button> : undefined}
+        selectable={config.selectable}
+        selectedIds={selectedIds}
+        onToggleRow={(id, checked) => {
+          setSelectedIds((current) => {
+            const next = new Set(current);
+            if (checked) next.add(id);
+            else next.delete(id);
+            return next;
+          });
+        }}
+        onToggleAll={(checked) => {
+          setSelectedIds((current) => {
+            const next = new Set(current);
+            for (const record of records) {
+              if (checked) next.add(record.id);
+              else next.delete(record.id);
+            }
+            return next;
+          });
+        }}
+        sort={sort}
+        onSortChange={setSort}
+        getRowActions={visibleActions.length > 0 ? (record) => visibleActions.map((action) => ({
+          key: `${action.kind}-${action.label}`,
+          label: action.label,
+          icon: action.kind === 'delete' ? <Trash2 className="size-4" aria-hidden="true" /> : undefined,
+          variant: action.kind === 'delete' ? 'destructive' : 'default',
+          disabled: recordLoading,
+          onClick: () => void runRowAction(action, record),
+        })) : undefined}
+        page={page}
+        pageSize={pageSize}
+        totalCount={total}
+        onPageChange={setPage}
+        onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+        searchValue={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          if (!value) {
+            setDebouncedSearch('');
+            setPage(1);
+          }
+        }}
+        searchPlaceholder={config.searchPlaceholder}
+        filters={tableFilters}
+        onClearAllFilters={() => {
+          setSearch('');
+          setDebouncedSearch('');
+          setFilterValues({});
+          setFilterLabels({});
+          setPage(1);
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

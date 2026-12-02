@@ -196,8 +196,8 @@ export function TableLayout<T>({
     <div className="space-y-5">
       <PageHeader
         title={title}
-        description={description}
-        count={totalCount ?? rows.length}
+        subtitle={description}
+        showExport={false}
         breadcrumbs={
           eyebrow
             ? [...eyebrow.split('/').map((label) => ({ label: label.trim() })), { label: title }]

@@ -36,11 +36,24 @@ export interface AcademicFormField {
   hint?: string;
   min?: number;
   max?: number;
+  step?: number;
   maxLength?: number;
+  rows?: number;
   options?: AcademicFieldOption[];
   lookupResource?: string;
   loadOptions?: () => Promise<AcademicLookupOption[]>;
   className?: string;
+  onValueChange?: (
+    value: AcademicFieldValue,
+    values: AcademicFormValues,
+  ) => Promise<Partial<AcademicFormValues> | void>;
+}
+
+export interface AcademicFormSection {
+  title: string;
+  gridClassName?: string;
+  fields: AcademicFormField[];
+  renderExtras?: (values: AcademicFormValues) => ReactNode;
 }
 
 export interface AcademicColumn<T extends AcademicRecord> {
@@ -75,6 +88,7 @@ export interface AcademicCrudConfig<T extends AcademicRecord> {
   title: string;
   singular?: string;
   description: string;
+  searchPlaceholder?: string;
   resource: string;
   permissionPath: string;
   permissionKeys: Partial<Record<PermissionAction, PermissionAction>>;
@@ -86,10 +100,9 @@ export interface AcademicCrudConfig<T extends AcademicRecord> {
   removeConfirmTitle?: string;
   removeSuccessTitle?: string;
   selectable?: boolean;
-  renderFormExtras?: (values: AcademicFormValues) => ReactNode;
   defaultSort?: string;
   columns: AcademicColumn<T>[];
-  fields: AcademicFormField[];
+  sections: AcademicFormSection[];
   filters?: AcademicFilter[];
   rowActions?: AcademicRowAction<T>[];
   initialValues: AcademicFormValues;
