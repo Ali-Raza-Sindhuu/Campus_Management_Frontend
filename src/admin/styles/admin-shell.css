@@ -149,9 +149,15 @@
   --color-ink-muted: #8A8482;
   --color-ink-subtle: #8A8482;
   --color-success: #2F7A52;
+  --color-success-soft: #E4F1E8;
   --color-warning: #B8842E;
+  --color-warning-soft: #FAF0DD;
   --color-danger: #B3433F;
+  --color-danger-soft: #F3E3E2;
   --color-info: #3D6B8A;
+  --color-info-soft: #DCE9F0;
+  --color-neutral-soft: #EDEAE8;
+  --color-neutral: #5C5452;
   --font-body: var(--font-academic);
   --font-heading: var(--font-academic);
   background: var(--color-page);

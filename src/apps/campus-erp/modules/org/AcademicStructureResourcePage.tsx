@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { getApiErrorMessage } from '@/services/apiErrors';
-import { ApiError, apiDataClient } from '@/services/apiClient';
-import { endpoints } from '@/services/endpoints';
+import { ApiError } from '@/shared/api/errors';
+import { apiEndpoints, endpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 import {
   useAcademicStructureDelete,
   useAcademicStructureMutation,
@@ -359,8 +360,8 @@ function SectionsResourcePage() {
   const rows = query.data?.rows ?? [];
   const action = useMutation({
     mutationFn: async ({ id, status }: { id: number | string; status: 'OPEN' | 'CLOSED' | 'CANCELLED' }) => status === 'OPEN'
-      ? apiDataClient.patch(`v1/admin/course-offering-sections/${id}`, { status })
-      : apiDataClient.post(`v1/admin/course-offering-sections/${id}/${status.toLowerCase()}`),
+      ? apiDataClient.patch(apiEndpoints.academic.teaching.section(id), { status })
+      : apiDataClient.post(apiEndpoints.academic.teaching.sectionStatusAction(id, status === 'CLOSED' ? 'close' : 'cancel')),
     onSuccess: () => { setMessage('Section status updated.'); void client.invalidateQueries({ queryKey: ['academic-structure', 'sections'] }); },
     onError: (error) => {
       setMessage(error instanceof ApiError && error.status === 409
@@ -406,7 +407,7 @@ async function loadReferenceOptions(kind: ReferenceKind, search: string, program
   }
   if (kind === 'cohortSections') {
     if (!cohortId) return [];
-    const response = await apiDataClient.get<{ data: StructureRecord[] }>(`v1/admin/programme-cohorts/${cohortId}/sections`);
+    const response = await apiDataClient.get<{ data: StructureRecord[] }>(apiEndpoints.academic.registration.cohortSections(cohortId));
     return response.data.data.map((row) => ({
       id: row.id as number | string,
       label: [row.sectionName, row.sectionCode, row.name, row.code].filter((part) => typeof part === 'string' && part.length > 0).join(' · ') || String(row.id),
@@ -414,9 +415,9 @@ async function loadReferenceOptions(kind: ReferenceKind, search: string, program
   }
   if (kind === 'sectionInstructors') {
     const [assignmentsResponse, employeesResponse, sectionsResponse] = await Promise.all([
-      apiDataClient.get<{ data: StructureRecord[] }>('v1/admin/hr/teaching/sections/instructors', { params: { page: 1, pageSize: 100 } }),
+      apiDataClient.get<{ data: StructureRecord[] }>(apiEndpoints.academic.teaching.instructors, { params: { page: 1, pageSize: 100 } }),
       apiDataClient.get<{ data: StructureRecord[] }>(endpoints.admin.hrEmployees, { params: { page: 1, pageSize: 100 } }),
-      apiDataClient.get<{ data: StructureRecord[] }>('v1/admin/course-offering-sections', { params: { page: 1, pageSize: 100 } }),
+      apiDataClient.get<{ data: StructureRecord[] }>(apiEndpoints.academic.teaching.allSections, { params: { page: 1, pageSize: 100 } }),
     ]);
     const employees = employeesResponse.data.data ?? [];
     const sections = sectionsResponse.data.data ?? [];

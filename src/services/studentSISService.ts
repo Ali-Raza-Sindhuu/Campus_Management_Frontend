@@ -1,4 +1,4 @@
-import { API_BASE_URL, apiDataClient } from '@/services/apiClient';
+import { apiDataClient } from '@/shared/api/httpClient';
 import { endpoints } from '@/services/endpoints';
 
 export type StudentStatus =
@@ -366,15 +366,7 @@ export async function uploadStudentDocument(
 }
 
 export async function downloadStudentDocument(path: string, suggestedName: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/${path.replace(/^\/+/, '')}`, { credentials: 'include' });
-  if (!response.ok) {
-    const body: unknown = await response.json().catch(() => null);
-    const message = body && typeof body === 'object' && 'message' in body && typeof body.message === 'string'
-      ? body.message
-      : `Document download failed (HTTP ${response.status}).`;
-    throw new Error(message);
-  }
-  const blob = await response.blob();
+  const { data: blob } = await apiDataClient.get<Blob>(path, { responseType: 'blob' });
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = objectUrl;

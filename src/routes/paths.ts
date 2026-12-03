@@ -8,7 +8,6 @@ export const paths = {
   degreePrograms: '/academics/degree-programmes',
   programs: '/programs',
   admissions: '/admissions',
-  admissionsApply: '/admissions/apply',
   admissionsLogin: '/admission/login',
   internationalStudents: '/international-students',
   scholarships: '/scholarships',
@@ -29,7 +28,7 @@ export const paths = {
     login: '/admission/login',
     portalLogin: '/student/login',
     register: '/student/register',
-    /** The authenticated application workspace. Public entry is admissionsApply. */
+    /** Applicant registration entry point before starting an application. */
     applications: '/student/applications/new/1',
     dashboard: '/student/dashboard',
     profile: '/student/profile',

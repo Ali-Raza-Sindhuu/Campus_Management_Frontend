@@ -1,5 +1,5 @@
-import { API_BASE_URL, apiDataClient } from "./apiClient";
-import { endpoints } from "./endpoints";
+import { endpoints } from '@/shared/api/endpoints';
+import { apiDataClient, buildRequestUrl } from '@/shared/api/httpClient';
 import type { ApiResponse } from "@/types/api";
 import type {
   AdmissionOption,
@@ -70,7 +70,7 @@ export async function uploadApplicationDocument(applicationId: number, file: Fil
 }
 
 export function getStudentDocumentUrl(documentId: number): string {
-  return `${API_BASE_URL}/${endpoints.student.applicationDocument(documentId)}`;
+  return buildRequestUrl(endpoints.student.applicationDocument(documentId));
 }
 
 export async function submitApplication(applicationId: number): Promise<StudentApplication> {

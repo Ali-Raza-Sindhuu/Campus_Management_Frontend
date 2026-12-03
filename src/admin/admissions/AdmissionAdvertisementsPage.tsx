@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Megaphone, Save } from 'lucide-react';
-import { apiDataClient } from '@/services/apiClient';
-import { endpoints } from '@/services/endpoints';
+import { apiEndpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { getAdminAdvertisements, saveAdvertisement, type AdmissionAdvertisement, type AdvertisementInput } from '@/services/admissionAdvertisementService';
 
@@ -15,8 +15,8 @@ export function AdmissionAdvertisementsPage() {
   const [query, setQuery] = useState('');
   const [sessionId, setSessionId] = useState(0);
   const [form, setForm] = useState<AdvertisementInput>(blank);
-  const sessions = useQuery({ queryKey: ['advertisement-sessions'], queryFn: async () => (await apiDataClient.get<ListResponse<Array<Record<string, unknown>>>>(endpoints.admin.admissionSessions)).data.data });
-  const programmes = useQuery({ queryKey: ['advertisement-programmes', sessionId], enabled: Boolean(sessionId), queryFn: async () => (await apiDataClient.get<ListResponse<Array<Record<string, unknown>>>>(`${endpoints.admin.admissionSessions}/${sessionId}/programs`)).data.data });
+  const sessions = useQuery({ queryKey: ['advertisement-sessions'], queryFn: async () => (await apiDataClient.get<ListResponse<Array<Record<string, unknown>>>>(apiEndpoints.admissions.adminSessions)).data.data });
+  const programmes = useQuery({ queryKey: ['advertisement-programmes', sessionId], enabled: Boolean(sessionId), queryFn: async () => (await apiDataClient.get<ListResponse<Array<Record<string, unknown>>>>(apiEndpoints.admissions.adminSessionPrograms(sessionId))).data.data });
   const advertisements = useQuery({ queryKey: ['admin-advertisements', query], queryFn: () => getAdminAdvertisements(1, 50, query) });
   const save = useMutation({ mutationFn: saveAdvertisement, onSuccess: () => { void client.invalidateQueries({ queryKey: ['admin-advertisements'] }); setForm(blank); setSessionId(0); } });
   useEffect(() => { if (!sessionId && form.programAdmissionSessionId) setSessionId(form.programAdmissionSessionId); }, [form.programAdmissionSessionId, sessionId]);

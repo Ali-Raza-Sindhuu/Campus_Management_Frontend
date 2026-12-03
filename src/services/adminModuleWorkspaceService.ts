@@ -1,4 +1,5 @@
-import { apiDataClient } from '@/services/apiClient';
+import { apiEndpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 import type { RootState } from '@/apps/campus-erp/store';
 
 export type ModuleWorkspaceKey = 'academic' | 'sis';
@@ -49,7 +50,7 @@ function normalizeWorkspaceData(value: unknown): ModuleWorkspaceState {
 }
 
 export async function getModuleWorkspace(key: ModuleWorkspaceKey): Promise<ModuleWorkspacePayload> {
-  const response = await apiDataClient.get<ApiResponse<ModuleWorkspacePayload>>(`v1/admin/module-workspaces/${key}`);
+  const response = await apiDataClient.get<ApiResponse<ModuleWorkspacePayload>>(apiEndpoints.academic.workspace(key));
   const payload = response.data.data;
   return { ...payload, data: normalizeWorkspaceData(payload.data) };
 }
@@ -60,7 +61,7 @@ export async function saveModuleWorkspace(
   data: ModuleWorkspaceState,
 ): Promise<ModuleWorkspacePayload> {
   const response = await apiDataClient.put<ApiResponse<ModuleWorkspacePayload>>(
-    `v1/admin/module-workspaces/${key}`,
+    apiEndpoints.academic.workspace(key),
     { revision, data },
   );
   const payload = response.data.data;

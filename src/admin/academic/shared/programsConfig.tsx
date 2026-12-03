@@ -24,6 +24,7 @@ interface ProgramRecord extends AcademicRecord {
   durationSemesters: number;
   maxDurationSemesters: number;
   totalCreditHours: number;
+  minGraduationCgpa: number | null;
   isActive: boolean;
   description: string | null;
 }
@@ -156,6 +157,7 @@ export const programsConfig: AcademicCrudConfig<ProgramRecord> = {
               durationSemesters: rule.defaultDurationSemesters,
               maxDurationSemesters: rule.defaultMaxDurationSemesters,
               totalCreditHours: rule.defaultTotalCreditHours,
+              minGraduationCgpa: rule.minCgpa,
             };
           },
         },
@@ -169,6 +171,7 @@ export const programsConfig: AcademicCrudConfig<ProgramRecord> = {
         { name: 'durationSemesters', label: 'Duration (semesters)', type: 'number', required: true, min: 1, step: 1, placeholder: '8' },
         { name: 'maxDurationSemesters', label: 'Max duration (semesters)', type: 'number', required: true, min: 1, step: 1, placeholder: '14' },
         { name: 'totalCreditHours', label: 'Total credit hours', type: 'number', required: true, min: 1, step: 1, placeholder: '133' },
+        { name: 'minGraduationCgpa', label: 'Program minimum graduation CGPA', type: 'number', min: 0, max: 4, step: 0.01, placeholder: 'Use degree-level minimum' },
       ],
       renderExtras: graduationCgpaField,
     },
@@ -202,6 +205,7 @@ export const programsConfig: AcademicCrudConfig<ProgramRecord> = {
     durationSemesters: '',
     maxDurationSemesters: '',
     totalCreditHours: '',
+    minGraduationCgpa: '',
     description: '',
     isActive: true,
   },
@@ -215,6 +219,7 @@ export const programsConfig: AcademicCrudConfig<ProgramRecord> = {
     durationSemesters: record.durationSemesters,
     maxDurationSemesters: record.maxDurationSemesters,
     totalCreditHours: record.totalCreditHours,
+    minGraduationCgpa: record.minGraduationCgpa ?? '',
     isActive: record.isActive,
     description: text(record.description),
   }),
@@ -228,7 +233,23 @@ export const programsConfig: AcademicCrudConfig<ProgramRecord> = {
     durationSemesters: numberValue(values.durationSemesters),
     maxDurationSemesters: numberValue(values.maxDurationSemesters),
     totalCreditHours: numberValue(values.totalCreditHours),
+    minGraduationCgpa: values.minGraduationCgpa === '' || values.minGraduationCgpa === null
+      ? null
+      : numberValue(values.minGraduationCgpa),
     isActive: values.isActive === true,
     description: text(values.description).trim() || null,
   }),
+  validateValues: async (values) => {
+    const degreeLevelId = numberValue(values.degreeLevelId);
+    if (!degreeLevelId || values.minGraduationCgpa === '' || values.minGraduationCgpa === null) return [];
+    const rule = await getActiveDegreeLevelRule(degreeLevelId);
+    const programMinimum = numberValue(values.minGraduationCgpa);
+    if (rule.minCgpa !== null && programMinimum < rule.minCgpa) {
+      return [{
+        name: 'minGraduationCgpa',
+        message: `Program minimum CGPA cannot be below the degree-level minimum of ${rule.minCgpa.toFixed(2)}.`,
+      }];
+    }
+    return [];
+  },
 };

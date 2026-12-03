@@ -5,6 +5,33 @@ import { departmentsConfig } from './shared/departmentsConfig';
 import { programsConfig } from './shared/programsConfig';
 import { specializationsConfig } from './shared/specializationsConfig';
 import { AcademicModulePage } from './AcademicModulePage';
+import { AcademicDesignPage } from './AcademicDesignPage';
+import { CurriculumWorkspacePage } from '@/modules/academic/curriculum/pages/CurriculumWorkspacePage';
+import { PrerequisitesPage } from '@/modules/academic/curriculum/pages/PrerequisitesPage';
+import { DegreeLevelsPage } from '@/modules/academic/structure/pages/DegreeLevelsPage';
+import { OutcomesPage } from '@/modules/academic/structure/pages/OutcomesPage';
+import { AcademicYearsPage } from '@/modules/academic/calendar/pages/AcademicYearsPage';
+import { TermsPage } from '@/modules/academic/calendar/pages/TermsPage';
+
+const designResources = new Set([
+  'courses',
+  'curricula',
+  'prerequisites',
+  'academic-years',
+  'terms',
+  'offerings',
+  'sections',
+  'instructors',
+  'timetable',
+  'batches',
+  'registration-windows',
+  'add-drop',
+  'advisor-approvals',
+  'grading-schemes',
+  'results',
+  'result-approval',
+  'transcripts',
+]);
 
 export function AcademicResourcePage({ resourceOverride }: { resourceOverride?: string } = {}) {
   const { resource: routeResource } = useParams<{ resource: string }>();
@@ -13,5 +40,12 @@ export function AcademicResourcePage({ resourceOverride }: { resourceOverride?: 
   if (resource === 'departments') return <AcademicCrudPage key={resource} config={departmentsConfig} />;
   if (resource === 'programs') return <AcademicCrudPage key={resource} config={programsConfig} />;
   if (resource === 'specializations') return <AcademicCrudPage key={resource} config={specializationsConfig} />;
+  if (resource === 'degree-levels') return <DegreeLevelsPage />;
+  if (resource === 'outcomes') return <OutcomesPage />;
+  if (resource === 'curricula') return <CurriculumWorkspacePage />;
+  if (resource === 'prerequisites') return <PrerequisitesPage />;
+  if (resource === 'academic-years') return <AcademicYearsPage />;
+  if (resource === 'terms') return <TermsPage />;
+  if (resource && designResources.has(resource)) return <AcademicDesignPage key={resource} resourceOverride={resource} />;
   return <AcademicModulePage />;
 }

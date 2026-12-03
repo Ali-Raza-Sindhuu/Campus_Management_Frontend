@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, Landmark } from 'lucide-react';
 import heroImage from '@/assets/campus-hero.png';
 import { CampusOutlineMark } from '../CampusOutlineMark';
+import { ApplyLink } from '@/components/shared/ApplyLink';
 
 interface HeroSectionProps {
   description?: string;
@@ -14,7 +15,7 @@ interface HeroSectionProps {
  */
 export function HeroSection({
   description = 'Empowering future leaders through world-class education, innovative learning, and limitless opportunities.',
-  applyHref = '/admissions/apply',
+  applyHref,
 }: HeroSectionProps) {
   return (
     <section className="relative min-h-dvh overflow-hidden bg-cta font-sans text-white">
@@ -80,12 +81,11 @@ export function HeroSection({
 
           <div className="max-w-[300px] lg:mb-[1%] lg:ml-auto">
             <p className="text-[0.72rem] leading-[1.45] text-white">{description}</p>
-            <Link
-              to={applyHref}
+            <ApplyLink
+              href={applyHref}
+              label="Apply Now"
               className="mt-4 inline-flex items-center rounded-full bg-white px-5 py-2 text-[0.72rem] font-medium text-ink transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-            >
-              Apply Now
-            </Link>
+            />
           </div>
         </div>
       </div>

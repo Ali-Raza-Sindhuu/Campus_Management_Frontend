@@ -265,6 +265,13 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     clearAllFieldErrors();
     setToast(null);
     try {
+      const additionalErrors = await config.validateValues?.(values) ?? [];
+      if (additionalErrors.length) {
+        for (const item of additionalErrors) setFieldError(item.name, item.message);
+        const firstInvalid = event.currentTarget.elements.namedItem(additionalErrors[0].name);
+        if (firstInvalid instanceof HTMLElement) firstInvalid.focus();
+        return;
+      }
       const payload = config.toPayload(values);
       if (editingId === null) {
         await createAcademicRecord<T, typeof payload>(config.resource, payload, config.api);

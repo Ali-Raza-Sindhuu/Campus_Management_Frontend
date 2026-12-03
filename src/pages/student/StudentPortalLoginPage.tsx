@@ -167,7 +167,7 @@ export function StudentPortalLoginPage() {
           <div className="relative mt-6 border-t border-slate-800/80 pt-4 text-center text-xs text-slate-400 space-y-2">
             <div>
               <span>New applicant? </span>
-              <Link to={paths.admissionsApply} className="text-amber-400 font-bold hover:underline">
+              <Link to={paths.student.register} className="text-amber-400 font-bold hover:underline">
                 Create admission account
               </Link>
             </div>

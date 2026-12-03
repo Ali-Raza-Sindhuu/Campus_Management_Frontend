@@ -1,5 +1,5 @@
-import { apiDataClient } from '@/services/apiClient';
-import { endpoints } from '@/services/endpoints';
+import { apiEndpoints, endpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 
 export type ApiEnvelope<T> = { success: boolean; message: string; data: T; meta?: { total?: number; limit?: number; offset?: number } };
 export type TimetableSlot = {
@@ -15,7 +15,7 @@ export async function listTimetableSlots(params: { semesterId?: number; offset?:
 
 export type TimetableDraft = Omit<TimetableSlot, 'id' | 'semesterId' | 'status' | 'version' | 'instructorName' | 'courseCode' | 'sectionCode' | 'roomCode'>;
 export async function validateTimetable(slots: TimetableDraft[]) {
-  const response = await apiDataClient.post<ApiEnvelope<{ valid: boolean; conflicts: Array<{ index: number; message: string }> }>>(endpoints.admin.academicTimetable + '/validate', { slots });
+  const response = await apiDataClient.post<ApiEnvelope<{ valid: boolean; conflicts: Array<{ index: number; message: string }> }>>(apiEndpoints.academic.teaching.validateTimetable, { slots });
   return response.data.data;
 }
 export async function createTimetableSlot(slot: TimetableDraft) {
@@ -23,9 +23,9 @@ export async function createTimetableSlot(slot: TimetableDraft) {
   return response.data.data;
 }
 export async function updateTimetableSlot(id: number, slot: Partial<TimetableDraft> & { expectedVersion: number }) {
-  const response = await apiDataClient.patch<ApiEnvelope<TimetableSlot>>(endpoints.admin.academicTimetable + `/${id}`, slot);
+  const response = await apiDataClient.patch<ApiEnvelope<TimetableSlot>>(apiEndpoints.academic.teaching.timetableSlot(id), slot);
   return response.data.data;
 }
 export async function cancelTimetableSlot(id: number) {
-  await apiDataClient.delete(`${endpoints.admin.academicTimetable}/${id}`);
+  await apiDataClient.delete(apiEndpoints.academic.teaching.timetableSlot(id));
 }

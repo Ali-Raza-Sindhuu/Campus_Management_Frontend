@@ -11,6 +11,7 @@ import {
 import { paths } from '@/routes/paths';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ApplyLink } from '@/components/shared/ApplyLink';
 
 const menuGroups = [
   {
@@ -25,7 +26,7 @@ const menuGroups = [
     label: 'Admissions',
     links: [
       { label: 'How to apply', path: paths.admissions, description: 'Your guide from enquiry to enrolment.' },
-      { label: 'Apply online', path: paths.admissionsApply, description: 'Start your application.' },
+      { label: 'Apply online', path: paths.student.register, description: 'Start your application.' },
       { label: 'Tuition & fees', path: paths.tuitionFees, description: 'Understand the cost of study.' },
       { label: 'Scholarships', path: paths.scholarships, description: 'Explore financial support.' },
       { label: 'International students', path: paths.internationalStudents, description: 'Information for global applicants.' },
@@ -185,9 +186,7 @@ export function SiteHeader() {
               )}
             </div>
 
-            <Link to={paths.admissionsApply} className="hidden min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex">
-              Apply now<ArrowRight className="h-4 w-4" />
-            </Link>
+            <ApplyLink className="hidden min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex" label="Apply now" />
             <Button
               type="button"
               variant="ghost"
@@ -234,9 +233,7 @@ export function SiteHeader() {
                   <Link to={paths.teacher.login} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg border border-line text-sm font-medium">Teacher</Link>
                   <Link to={paths.admin.login} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-lg border border-line text-sm font-medium">Admin</Link>
                 </div>
-                <Link to={paths.admissionsApply} onClick={() => setMobileOpen(false)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white">
-                  Apply now<ArrowRight className="h-4 w-4" />
-                </Link>
+                <ApplyLink onNavigate={() => setMobileOpen(false)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white" label="Apply now" />
               </section>
             </div>
           </div>

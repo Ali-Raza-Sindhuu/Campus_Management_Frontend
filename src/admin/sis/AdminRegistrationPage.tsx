@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { apiDataClient } from '@/services/apiClient';
+import { apiEndpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 import { registrationApi, type Offering, type RegistrationRow } from '@/services/registrationService';
 import { getApiErrorMessage } from '@/services/apiErrors';
 
@@ -8,8 +9,8 @@ type ListEnvelope<T> = { success: boolean; message: string; data: T[]; meta?: { 
 type Reference = { id: number; name?: string; code?: string; title?: string; fullName?: string; studentNumber?: string };
 export function AdminRegistrationPage() {
   const [semesterId, setSemesterId] = useState(''); const [studentId, setStudentId] = useState(''); const [notice, setNotice] = useState('');
-  const semesters = useQuery({ queryKey: ['registration', 'semesters'], queryFn: () => apiDataClient.get<ListEnvelope<Reference>>('v1/admin/semesters', { params: { page: 1, pageSize: 100, q: '' } }) });
-  const students = useQuery({ queryKey: ['registration', 'students'], queryFn: () => apiDataClient.get<ListEnvelope<Reference>>('v1/admin/students', { params: { page: 1, pageSize: 25, q: '' } }) });
+  const semesters = useQuery({ queryKey: ['registration', 'semesters'], queryFn: () => apiDataClient.get<ListEnvelope<Reference>>(apiEndpoints.academic.calendar.terms, { params: { page: 1, pageSize: 100, q: '' } }) });
+  const students = useQuery({ queryKey: ['registration', 'students'], queryFn: () => apiDataClient.get<ListEnvelope<Reference>>(apiEndpoints.academic.registration.students, { params: { page: 1, pageSize: 25, q: '' } }) });
   const offerings = useQuery({ queryKey: ['admin-registration-offerings', semesterId], queryFn: () => registrationApi.adminOfferings(Number(semesterId)), enabled: Number(semesterId) > 0 });
   const registrations = useQuery({ queryKey: ['admin-registrations', studentId], queryFn: () => registrationApi.adminRegistrations(Number(studentId)), enabled: Number(studentId) > 0 });
   const register = async (offeringId: number, sectionId: number) => { try { const result = await registrationApi.adminRegister({ studentUserId: Number(studentId), offeringId, sectionId, allowWaitlist: true }); setNotice(result.data.message); await registrations.refetch(); } catch (error) { setNotice(getApiErrorMessage(error, 'Registration failed.')); } };

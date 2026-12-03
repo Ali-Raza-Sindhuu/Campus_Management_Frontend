@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, Award, BookOpen, FileText, GraduationCap, KeyRound, Library, UserRound } from 'lucide-react';
+import { AlertCircle, Award, BookOpen, CalendarDays, FileText, GraduationCap, KeyRound, Library, UserRound } from 'lucide-react';
 import { ChangePasswordForm } from '@/components/auth/ChangePasswordForm';
 import { MemberLibrarySelfService } from '@/components/library/MemberLibrarySelfService';
 import { StudentFinancePanel } from './StudentFinancePanel';
 import { StudentRegistrationPanel } from './StudentRegistrationPanel';
+import { StudentConvocationsPage } from '@/modules/academic/calendar/pages/StudentConvocationsPage';
 import { apiDataClient } from '@/services/apiClient';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { endpoints } from '@/services/endpoints';
@@ -20,7 +21,7 @@ import {
   type StudentSelfService,
 } from '@/services/studentSISService';
 
-type Section = 'dashboard' | 'profile' | 'documents' | 'scholarships' | 'security' | 'courses' | 'attendance' | 'results' | 'timetable' | 'fees' | 'library';
+type Section = 'dashboard' | 'profile' | 'documents' | 'scholarships' | 'security' | 'courses' | 'attendance' | 'results' | 'timetable' | 'fees' | 'library' | 'convocations';
 type ScholarshipScheme = {
   id: number;
   code: string;
@@ -56,6 +57,7 @@ const tabs: Array<{ id: Section; label: string; icon: typeof BookOpen }> = [
   { id: 'timetable', label: 'Timetable', icon: BookOpen },
   { id: 'fees', label: 'Fees', icon: BookOpen },
   { id: 'library', label: 'Library', icon: Library },
+  { id: 'convocations', label: 'Convocations', icon: CalendarDays },
   { id: 'security', label: 'Change password', icon: KeyRound },
 ];
 
@@ -72,7 +74,8 @@ export default function StudentPortalApp() {
             : currentPath === 'attendance' ? 'attendance'
               : currentPath === 'results' ? 'results'
                 : currentPath === 'timetable' ? 'timetable'
-                  : currentPath === 'fees' ? 'fees' : 'dashboard';
+                  : currentPath === 'fees' ? 'fees'
+                    : currentPath === 'convocations' ? 'convocations' : 'dashboard';
   const profile = useQuery({ queryKey: ['student-self-service'], queryFn: getStudentSelfService });
   const passwordChangeRequired = profile.data?.mustChangePassword === true;
   const visibleTabs = passwordChangeRequired ? tabs.filter((tab) => tab.id === 'security') : tabs;
@@ -97,6 +100,7 @@ export default function StudentPortalApp() {
       timetable: '/student/timetable',
       fees: '/student/fees',
       library: '/student/library',
+      convocations: '/student/convocations',
     };
     navigate(destinations[target]);
   }
@@ -125,6 +129,7 @@ export default function StudentPortalApp() {
       });
     }} /></section>
       : section === 'library' ? <MemberLibrarySelfService portalType="student" />
+      : section === 'convocations' ? <StudentConvocationsPage />
       : section === 'profile' ? <StudentProfilePanel student={profile.data} />
         : section === 'documents' ? <StudentDocumentsPanel />
           : section === 'scholarships' ? <StudentScholarshipsPanel />

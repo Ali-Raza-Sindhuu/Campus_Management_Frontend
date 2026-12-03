@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Check, LoaderCircle, Plus, RefreshCw, Search } from 'lucide-react';
-import { apiDataClient } from '@/services/apiClient';
-import { endpoints } from '@/services/endpoints';
+import { apiEndpoints, endpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 import { resolveHrmsPageResource, type HrmsField, type HrmsPageResource } from './hrmsApiResources';
 import type { HrmsReferenceKind } from './hrmsApiResources';
 
@@ -40,7 +40,7 @@ const referenceEndpoints: Record<HrmsReferenceKind, string> = {
   designations: endpoints.admin.hrDesignations,
   departments: endpoints.admin.academicDepartments,
   requisitions: endpoints.admin.hrRequisitions,
-  sections: 'v1/admin/course-offering-sections',
+  sections: apiEndpoints.academic.teaching.allSections,
   semesters: endpoints.admin.semesters,
   leaveTypes: endpoints.admin.hrLeaveTypes,
   appointments: endpoints.admin.hrAppointments,

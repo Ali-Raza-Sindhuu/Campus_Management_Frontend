@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { apiDataClient } from '@/services/apiClient';
+import { apiEndpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 
 type Envelope<T> = { success: boolean; message?: string; data: T };
 type Employee = { id: number; fullName: string; employeeNumber: string; status: string; category: string; officialEmail?: string | null; userId?: number | null };
@@ -12,9 +13,9 @@ export default function FacultyProfilePage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
-  useEffect(() => { let active = true; setLoading(true); apiDataClient.get<Envelope<Employee>>(`/admin/hr/employees/${id}`).then((response) => { if (active) setEmployee(response.data.data); }).catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : 'Unable to load employee.'); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [id]);
-  async function createAccount() { setSaving(true); setError(''); try { const response = await apiDataClient.post<Envelope<unknown>>(`/admin/hr/employees/${id}/teacher-account`, {}); setNotice(response.data.message || 'Teacher account created.'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to create teacher account.'); } finally { setSaving(false); } }
-  async function setStatus(active: boolean) { setSaving(true); setError(''); try { const response = await apiDataClient.patch<Envelope<unknown>>(`/admin/hr/employees/${id}/teacher-account/status`, { active }); setNotice(response.data.message || 'Teacher account status updated.'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to update teacher account.'); } finally { setSaving(false); } }
+  useEffect(() => { let active = true; setLoading(true); apiDataClient.get<Envelope<Employee>>(apiEndpoints.hr.employee(id)).then((response) => { if (active) setEmployee(response.data.data); }).catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : 'Unable to load employee.'); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [id]);
+  async function createAccount() { setSaving(true); setError(''); try { const response = await apiDataClient.post<Envelope<unknown>>(apiEndpoints.hr.employeeTeacherAccount(id), {}); setNotice(response.data.message || 'Teacher account created.'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to create teacher account.'); } finally { setSaving(false); } }
+  async function setStatus(active: boolean) { setSaving(true); setError(''); try { const response = await apiDataClient.patch<Envelope<unknown>>(apiEndpoints.hr.employeeTeacherAccountStatus(id), { active }); setNotice(response.data.message || 'Teacher account status updated.'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to update teacher account.'); } finally { setSaving(false); } }
   if (loading) return <main className="p-8 text-sm text-slate-500">Loading employee profile…</main>;
   if (error && !employee) return <main className="p-8 text-sm text-rose-700" role="alert">{error}</main>;
   if (!employee) return <main className="p-8 text-sm text-slate-500">No employee record was returned.</main>;

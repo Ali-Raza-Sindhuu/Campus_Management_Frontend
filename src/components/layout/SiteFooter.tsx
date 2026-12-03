@@ -16,7 +16,7 @@ const columns = [
     title: 'Admissions',
     links: [
       ['How to apply', paths.admissions],
-      ['Apply online', paths.admissionsApply],
+      ['Apply online', paths.student.register],
       ['Tuition & fees', paths.tuitionFees],
       ['Scholarships', paths.scholarships],
       ['International students', paths.internationalStudents],

@@ -1,4 +1,5 @@
-import { apiDataClient } from '@/services/apiClient';
+import { apiEndpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 import type { Vacancy } from '@/types/careers';
 
 type ApiEnvelope<T> = { success: boolean; message: string; data: T };
@@ -34,14 +35,14 @@ function mapVacancy(vacancy: ApiVacancy): Vacancy {
 }
 
 export async function getVacancies(): Promise<Vacancy[]> {
-  const response = await apiDataClient.get<ApiEnvelope<ApiVacancy[]>>('/public/hr/recruitment/vacancies');
+  const response = await apiDataClient.get<ApiEnvelope<ApiVacancy[]>>(apiEndpoints.hr.publicVacancies);
   if (!response.data.success) throw new Error(response.data.message);
   return response.data.data.map(mapVacancy);
 }
 
 export async function getVacancyBySlug(slug: string): Promise<Vacancy | null> {
   try {
-    const response = await apiDataClient.get<ApiEnvelope<ApiVacancy>>(`/public/hr/recruitment/vacancies/${encodeURIComponent(slug)}`);
+    const response = await apiDataClient.get<ApiEnvelope<ApiVacancy>>(apiEndpoints.hr.publicVacancy(slug));
     if (!response.data.success) throw new Error(response.data.message);
     return mapVacancy(response.data.data);
   } catch (error) {

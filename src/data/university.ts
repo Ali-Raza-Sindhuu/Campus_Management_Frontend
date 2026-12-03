@@ -40,7 +40,7 @@ export const navigation: NavItem[] = [
   { label: 'About Us', path: paths.about },
   { label: 'Programs', path: paths.programs },
   { label: 'Admissions', path: paths.admissions },
-  { label: 'Online Admission Form', path: paths.admissionsApply },
+  { label: 'Online Admission Form', path: paths.student.register },
   { label: 'International Students', path: paths.internationalStudents },
   { label: 'Scholarships', path: paths.scholarships },
   { label: 'Contact Us', path: paths.contact },

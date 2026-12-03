@@ -4,7 +4,6 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
-  CalendarDays,
   FileBarChart2,
   Sun,
   Moon,
@@ -32,13 +31,10 @@ import {
   Settings,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { useAppDispatch, useAppSelector } from '@/apps/campus-erp/store';
 import type { NavItem, NavSection } from '@/config/sidebarCatalog';
 import { paths } from '@/routes/paths';
 import type { CurrentUser } from '@/services/authService';
-import { getAcademicTermsForSelector } from '@/services/academicModuleService';
-import { setSelectedAcademicTermId } from '@/store/slices/uiSlice';
+import { AcademicTermSelector } from '@/modules/academic/calendar/components/AcademicTermSelector';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -213,29 +209,10 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const commandInputRef = useRef<HTMLInputElement>(null);
   const toggleDarkMode = () => setIsDark((current) => !current);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const dispatch = useAppDispatch();
-  const selectedAcademicTermId = useAppSelector((state) => state.ui.selectedAcademicTermId);
-
   const institutionName = 'NorthBridge University';
   const navigate = useNavigate();
   const location = useLocation();
   const isAcademicArea = location.pathname.startsWith('/admin/academic');
-  const academicTermsQuery = useQuery({
-    queryKey: ['academic-term-selector'],
-    queryFn: getAcademicTermsForSelector,
-    enabled: isAcademicArea,
-    retry: false,
-    staleTime: 300_000,
-  });
-  const academicTerms = academicTermsQuery.data ?? [];
-  useEffect(() => {
-    if (!academicTermsQuery.data) return;
-    const selectedExists = academicTermsQuery.data.some((term) => term.id === selectedAcademicTermId);
-    if (selectedAcademicTermId === null || !selectedExists) {
-      const currentTerm = academicTermsQuery.data.find((term) => term.isCurrent);
-      dispatch(setSelectedAcademicTermId(currentTerm?.id ?? null));
-    }
-  }, [academicTermsQuery.data, dispatch, selectedAcademicTermId]);
   const isHomePage = location.pathname === '/admin' || location.pathname === paths.admin.dashboard;
   const hideSecondarySidebar = isHomePage || location.pathname === '/admin/profile' || location.pathname === '/admin/settings';
 
@@ -441,20 +418,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
           </button>
 
           {isAcademicArea ? (
-          <label className="nb-term-select" title={academicTermsQuery.error instanceof Error ? academicTermsQuery.error.message : 'Select academic term'}>
-            <CalendarDays className="size-4 shrink-0" />
-            <select
-              aria-label="Academic term"
-              value={selectedAcademicTermId ?? ''}
-              disabled={academicTermsQuery.isPending || academicTermsQuery.isError || academicTerms.length === 0}
-              onChange={(event) => dispatch(setSelectedAcademicTermId(event.target.value ? Number(event.target.value) : null))}
-            >
-              {academicTermsQuery.isPending ? <option value="">Loading terms...</option> : null}
-              {academicTermsQuery.isError ? <option value="">Unable to load terms</option> : null}
-              {!academicTermsQuery.isPending && !academicTermsQuery.isError && academicTerms.length === 0 ? <option value="">No terms available</option> : null}
-              {academicTerms.map((term) => <option key={term.id} value={term.id}>{term.label}</option>)}
-            </select>
-          </label>
+            <AcademicTermSelector />
           ) : null}
 
           <div className="relative">

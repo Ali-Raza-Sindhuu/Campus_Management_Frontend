@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiDataClient } from '@/services/apiClient';
-import { endpoints } from '@/services/endpoints';
+import { apiEndpoints, endpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 
 export type StructureKind = 'institution' | 'faculties' | 'departments' | 'degreeTypes' | 'degrees' | 'programmes' | 'academicYears' | 'semesters' | 'calendarWindows' | 'rooms' | 'cohorts' | 'admissionSessions' | 'sections';
 export type StructureRecord = Record<string, unknown> & { id?: number | string };
@@ -30,7 +30,7 @@ function endpoint(kind: StructureKind): string {
     degreeTypes: endpoints.admin.degreeTypes, degrees: endpoints.admin.academicDegrees, programmes: endpoints.admin.academicPrograms,
     academicYears: endpoints.admin.academicYears, semesters: endpoints.admin.semesters, calendarWindows: endpoints.admin.calendarEvents,
     rooms: endpoints.admin.academicRooms, cohorts: endpoints.admin.programmeCohorts, admissionSessions: endpoints.admin.admissionSessions,
-    sections: 'v1/admin/course-offering-sections',
+    sections: apiEndpoints.academic.teaching.allSections,
   };
   return map[kind];
 }
@@ -72,12 +72,16 @@ export function useAcademicStructureMutation(kind: StructureKind) {
       if (kind === 'institution') return (await apiDataClient.put<Envelope<StructureRecord>>(endpoint(kind), values)).data.data;
       if (kind === 'semesters') {
         const { academicYearId, ...semester } = values;
-        if (id != null) return (await apiDataClient.patch<Envelope<StructureRecord>>(`${endpoint(kind)}/${id}`, semester)).data.data;
+        if (id != null) {
+          const termId = Number(id);
+          if (!Number.isSafeInteger(termId) || termId <= 0) throw new Error('Select a valid term before updating it.');
+          return (await apiDataClient.patch<Envelope<StructureRecord>>(apiEndpoints.academic.calendar.term(termId), semester)).data.data;
+        }
         const yearId = Number(academicYearId);
         if (!Number.isSafeInteger(yearId) || yearId <= 0) throw new Error('Select a valid academic year before creating a semester.');
-        return (await apiDataClient.post<Envelope<StructureRecord>>(`${endpoints.admin.academicYears}/${yearId}/semesters`, semester)).data.data;
+        return (await apiDataClient.post<Envelope<StructureRecord>>(endpoints.admin.academicYearSemesters(yearId), semester)).data.data;
       }
-      if (id != null) return (await apiDataClient.patch<Envelope<StructureRecord>>(`${endpoint(kind)}/${id}`, values)).data.data;
+      if (id != null) return (await apiDataClient.patch<Envelope<StructureRecord>>(apiEndpoints.academic.structure.resourceItem(kind, id, endpoint(kind)), values)).data.data;
       return (await apiDataClient.post<Envelope<StructureRecord>>(endpoint(kind), values)).data.data;
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['academic-structure', kind] }),
@@ -86,9 +90,9 @@ export function useAcademicStructureMutation(kind: StructureKind) {
 
 export function useAcademicStructureDelete(kind: StructureKind) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: (id: number | string) => apiDataClient.delete(`${endpoint(kind)}/${id}`), onSuccess: () => client.invalidateQueries({ queryKey: ['academic-structure', kind] }) });
+  return useMutation({ mutationFn: (id: number | string) => apiDataClient.delete(apiEndpoints.academic.structure.resourceItem(kind, id, endpoint(kind))), onSuccess: () => client.invalidateQueries({ queryKey: ['academic-structure', kind] }) });
 }
 
 export function useCurrentAcademicWindows(semesterId: string) {
-  return useQuery({ queryKey: ['academic-windows-current', semesterId], queryFn: async () => (await apiDataClient.get<Envelope<Record<string, AcademicWindow>>>('v1/academic/windows/current', { params: { semesterId } })).data.data, enabled: Boolean(semesterId), retry: false });
+  return useQuery({ queryKey: ['academic-windows-current', semesterId], queryFn: async () => (await apiDataClient.get<Envelope<Record<string, AcademicWindow>>>(apiEndpoints.academic.calendar.currentWindows, { params: { semesterId } })).data.data, enabled: Boolean(semesterId), retry: false });
 }

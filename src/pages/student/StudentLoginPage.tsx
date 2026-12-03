@@ -254,7 +254,7 @@ export function StudentLoginPage({ experience = 'official' }: { experience?: 'of
             {applicant ? (
               <div>
                 <span>New applicant? </span>
-                <Link to={paths.admissionsApply} className="text-amber-400 font-bold hover:underline">
+                <Link to={paths.student.register} className="text-amber-400 font-bold hover:underline">
                   Create admission account
                 </Link>
               </div>

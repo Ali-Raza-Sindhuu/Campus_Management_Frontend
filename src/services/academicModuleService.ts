@@ -1,5 +1,5 @@
-import { apiDataClient } from '@/services/apiClient';
-import { endpoints } from '@/services/endpoints';
+import { apiEndpoints, endpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 import type { AcademicDashboardData, AcademicEnvelope, AcademicListResponse, AcademicRecord } from '@/types/academicModule';
 
 export type AcademicQueryValue = string | number | boolean;
@@ -51,7 +51,7 @@ export interface AcademicLookupOption {
 }
 
 export interface ActiveDegreeLevelRule {
-  minCgpa: number;
+  minCgpa: number | null;
   defaultDurationSemesters: number;
   defaultMaxDurationSemesters: number;
   defaultTotalCreditHours: number;
@@ -143,7 +143,7 @@ export async function getAcademicRecordById<T>(
   id: number,
   options?: AcademicResourceApiOptions,
 ): Promise<T> {
-  const response = await apiDataClient.get<AcademicEnvelope<T>>(`${resourceEndpoint(resource, options)}/${id}`);
+  const response = await apiDataClient.get<AcademicEnvelope<T>>(apiEndpoints.academic.structure.resourceItem(resource, id, resourceEndpoint(resource, options)));
   return response.data.data;
 }
 
@@ -162,7 +162,7 @@ export async function updateAcademicRecord<T, TPayload>(
   payload: TPayload,
   options?: AcademicResourceApiOptions,
 ): Promise<T> {
-  const response = await apiDataClient.patch<AcademicEnvelope<T>>(`${resourceEndpoint(resource, options)}/${id}`, payload);
+  const response = await apiDataClient.patch<AcademicEnvelope<T>>(apiEndpoints.academic.structure.resourceItem(resource, id, resourceEndpoint(resource, options)), payload);
   return response.data.data;
 }
 
@@ -185,7 +185,7 @@ export async function removeAcademicRecord(
   id: number,
   options?: AcademicResourceApiOptions,
 ): Promise<void> {
-  await apiDataClient.delete(`${resourceEndpoint(resource, options)}/${id}`);
+  await apiDataClient.delete(apiEndpoints.academic.structure.resourceItem(resource, id, resourceEndpoint(resource, options)));
 }
 
 export async function academicRecordAction<T, TBody = unknown>(

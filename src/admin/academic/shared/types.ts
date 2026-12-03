@@ -108,4 +108,5 @@ export interface AcademicCrudConfig<T extends AcademicRecord> {
   initialValues: AcademicFormValues;
   toFormValues: (record: T) => AcademicFormValues;
   toPayload: (values: AcademicFormValues) => AcademicQueryValue | AcademicQueryValue[] | Record<string, unknown>;
+  validateValues?: (values: AcademicFormValues) => Promise<Array<{ name: string; message: string }>>;
 }

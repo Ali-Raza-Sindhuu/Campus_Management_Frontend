@@ -209,7 +209,7 @@ export function AdmissionSteps() {
             </Reveal>
           ))}
         </ol>
-        <div className="mt-10"><ActionLink to={paths.admissionsApply}>Start your application</ActionLink></div>
+        <div className="mt-10"><ActionLink to={paths.student.register}>Start your application</ActionLink></div>
       </div>
     </section>
   );
@@ -319,7 +319,7 @@ export function FinalCta() {
           <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">Make room for what you can become.</h2>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link to={paths.admissionsApply} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink hover:bg-primary-soft">Apply now<ArrowRight className="h-4 w-4" /></Link>
+          <Link to={paths.student.register} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-ink hover:bg-primary-soft">Apply now<ArrowRight className="h-4 w-4" /></Link>
           <Link to={paths.contact} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/60 px-5 text-sm font-semibold text-white hover:bg-white/10">Contact the university<ArrowRight className="h-4 w-4" /></Link>
         </div>
       </div>

@@ -1,5 +1,5 @@
-import { apiDataClient } from '@/services/apiClient';
-import { endpoints } from '@/services/endpoints';
+import { apiEndpoints, endpoints } from '@/shared/api/endpoints';
+import { apiDataClient } from '@/shared/api/httpClient';
 import type { EmployeeRecord, EmployeeStatus } from './employeeStore';
 import { TEMPORARY_HRMS_IDENTITIES } from '@/shared/temporaryHrmsIdentities';
 import { TEMPORARY_CSE_ASSISTANT_PROFESSORS } from '@/shared/temporaryCseStaffing';
@@ -117,7 +117,7 @@ export async function listHrEmployees(search = ''): Promise<EmployeeRecord[]> {
 
 export async function getHrEmployee(id: string): Promise<EmployeeRecord> {
   const [employeeResponse, treeResponse] = await Promise.all([
-    apiDataClient.get<ApiEnvelope<HrEmployeeApiRecord>>(`${employeePath}/${encodeURIComponent(id)}`),
+    apiDataClient.get<ApiEnvelope<HrEmployeeApiRecord>>(apiEndpoints.hr.employee(id)),
     apiDataClient.get<ApiEnvelope<OrgTree>>(endpoints.admin.hrOrgTree),
   ]);
   if (!employeeResponse.data.success || !treeResponse.data.success) throw new Error('The HRMS API returned an unsuccessful employee response.');
@@ -147,7 +147,7 @@ export async function createHrEmployee(input: HrEmployeeInput): Promise<Employee
 }
 
 export async function updateHrEmployee(id: string, input: Partial<HrEmployeeInput>): Promise<EmployeeRecord> {
-  const response = await apiDataClient.patch<ApiEnvelope<HrEmployeeApiRecord>>(`${employeePath}/${encodeURIComponent(id)}`, input);
+  const response = await apiDataClient.patch<ApiEnvelope<HrEmployeeApiRecord>>(apiEndpoints.hr.employee(id), input);
   if (!response.data.success) throw new Error(response.data.message || 'The HRMS API could not update the employee.');
   return mapHrEmployee(response.data.data);
 }

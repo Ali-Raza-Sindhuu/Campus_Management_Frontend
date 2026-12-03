@@ -36,7 +36,7 @@ import { AdminAdmissionWorkspacePage } from '@/admin/admissions/AdminAdmissionWo
 import { AdminScholarshipsPage } from '@/admin/admissions/AdminScholarshipsPage';
 import { ModuleWorkspaceSync } from '@/apps/campus-erp/ModuleWorkspaceSync';
 import { AdmissionAdvertisementsPage } from '@/admin/admissions/AdmissionAdvertisementsPage';
-import { AcademicModulePage } from '@/admin/academic/AcademicModulePage';
+import { AcademicDesignPage } from '@/admin/academic/AcademicDesignPage';
 import { AcademicDesignCheckPage } from '@/admin/academic/AcademicDesignCheckPage';
 import { AcademicResourcePage } from '@/admin/academic/AcademicResourcePage';
 
@@ -118,7 +118,7 @@ export const adminRoutes: RouteObject[] = [
           { path: 'access-control/pages', element: <AdminAccessPagesPage /> },
           { path: 'access-control/audit-log', element: <AdminAccessAuditLogPage /> },
           { path: 'access-control/users', element: <AdminAccessUsersPage /> },
-          { path: 'academic/dashboard', element: <AcademicModulePage /> },
+          { path: 'academic/dashboard', element: <AcademicDesignPage /> },
           { path: 'academic/design-check', element: <AcademicDesignCheckPage /> },
           { path: 'academic/faculties', element: <AcademicResourcePage resourceOverride="faculties" /> },
           { path: 'academic/departments', element: <AcademicResourcePage resourceOverride="departments" /> },
