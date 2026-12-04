@@ -8,10 +8,12 @@ import { academicRecordAction, createAcademicRecord, getAcademicDashboard, getAc
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { getCurrentTermProgress } from '@/modules/academic/calendar/api/calendarApi';
 import { InstructorAssignmentPanel } from '@/modules/academic/teaching/components/InstructorAssignmentPanel';
+import { AssessmentResultsWorkspace } from '@/modules/academic/assessment/AssessmentResultsWorkspace';
 import { OfferingGenerationPanel } from '@/modules/academic/teaching/components/OfferingGenerationPanel';
 import { SectionRowActions } from '@/modules/academic/teaching/components/SectionRowActions';
 import { WeeklyTimetableGrid } from '@/modules/academic/teaching/components/WeeklyTimetableGrid';
 import { listAcademicRooms, listAcademicSections, listAcademicTimetableSlots, listCourseOfferings } from '@/modules/academic/teaching/api/teachingApi';
+import { AddDropOperationsPanel, AdvisorAssignmentsPanel, BatchAdvancePanel, RegistrationWindowsPanel } from '@/modules/academic/registration/RegistrationOperationsPanels';
 import type { AcademicDashboardData, AcademicRecord } from '@/types/academicModule';
 import './academic-design.css';
 
@@ -527,9 +529,9 @@ function SpecializedBody({
   </div>;
   if (spec.variant === 'instructors') return <div className="academic-page-body academic-stack"><InstructorAssignmentPanel /></div>;
   if (spec.variant === 'grading') return <div className="academic-page-body academic-two-column"><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Grade Scale — live validation</CardTitle><Button size="sm">Save Scheme</Button></CardHeader><RecordsTable rows={rows} columns={spec.columns} emptyText="No grade bands are configured." /><CardContent className="academic-card-content"><div className="academic-warning-note">⚠ Grade boundaries must be continuous and must not overlap.</div></CardContent></Card><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Visual Range</CardTitle></CardHeader><CardContent className="academic-grade-range">{['A', 'B+', 'B', 'C+', 'C', 'D', 'F'].map((grade, index) => <div key={grade}><i style={{ height: `${18 + index * 7}px` }} /><span>{grade}</span></div>)}</CardContent></Card></div>;
-  if (spec.variant === 'marks') return <div className="academic-page-body"><div className="academic-page-heading academic-marks-toolbar"><div><p className="academic-context">CS-301-A Database Systems · Fall 2026</p></div><div className="academic-toolbar-filters"><Select className="academic-control"><option>Fall 2026</option></Select><Select className="academic-control"><option>CS-301 Section A</option></Select><Button size="sm" disabled={!rows.length || actionBusy === rows[0]?.id} onClick={() => rows[0] && onAction(rows[0], 'submit')}>Submit Results</Button></div></div><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Marks Grid</CardTitle><Badge variant="success" className="academic-status-tag">✓ Weights total 100%</Badge></CardHeader><RecordsTable rows={rows} columns={spec.columns} emptyText="No student marks have been entered for this section." /></Card></div>;
-  if (spec.variant === 'approval') return <div className="academic-page-body academic-stack"><div className="academic-tabs">{['Approval Queue', 'Amendments'].map((item) => <button key={item} type="button" className={tab === item ? 'is-active' : ''} onClick={() => setTab(item)}>{item}</button>)}</div><Card className="academic-card"><RecordsTable rows={filteredRows} columns={spec.columns} emptyText="No submitted results are waiting for approval." onRowAction={(record, action) => onAction(record, action)} /></Card><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Recent Amendments</CardTitle></CardHeader><CardContent className="academic-card-content">Grade recheck requests remain visible here with their original and amended result history.</CardContent></Card></div>;
-  if (spec.variant === 'transcripts') return <div className="academic-page-body"><div className="academic-transcript-toolbar"><div className="academic-search"><Search /><Input className="academic-control" placeholder={spec.search} /></div><Button size="sm" variant="outline" onClick={() => window.print()}><Printer />Download PDF</Button></div><Card className="academic-card"><RecordsTable rows={rows} columns={spec.columns} emptyText="Search for a student to review their transcript and degree progress." /></Card><div className="academic-two-column"><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Transcript</CardTitle></CardHeader><CardContent className="academic-card-content"><p className="academic-muted">Course history and term GPA are shown when a student record is selected.</p></CardContent></Card><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Degree Audit</CardTitle></CardHeader><CardContent className="academic-credit-list">{[['Core', '63 / 72 cr', 88], ['General Education', '21 / 21 cr', 100], ['Major Elective', '12 / 24 cr', 50]].map(([label, total, amount]) => <div key={String(label)}><span>{label}<small>{total}</small></span><ProgressCircle percent={Number(amount)} /></div>)}<p className="academic-missing-course">Missing: CS-450 Capstone Project</p></CardContent></Card></div></div>;
+  if (spec.variant === 'marks') return <div className="academic-page-body"><AssessmentResultsWorkspace mode="marks" /></div>;
+  if (spec.variant === 'approval') return <div className="academic-page-body"><AssessmentResultsWorkspace mode="approval" /></div>;
+  if (spec.variant === 'transcripts') return <div className="academic-page-body"><AssessmentResultsWorkspace mode="transcripts" /></div>;
   return <Card className="academic-card"><RecordsTable rows={rows} columns={spec.columns} emptyText="No records found." /></Card>;
 }
 
@@ -662,6 +664,30 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
 
   if (isDashboard) return <DashboardPage />;
   if (!spec) return <div role="alert" className="academic-error-banner">This academic page is not configured.</div>;
+  if (resource === 'registration-windows') return (
+    <div className="academic-page">
+      <AcademicPageHeader spec={spec} />
+      <RegistrationWindowsPanel />
+    </div>
+  );
+  if (resource === 'add-drop') return (
+    <div className="academic-page">
+      <AcademicPageHeader spec={spec} />
+      <AddDropOperationsPanel />
+    </div>
+  );
+  if (resource === 'advisor-approvals') return (
+    <div className="academic-page">
+      <AcademicPageHeader spec={spec} />
+      <AdvisorAssignmentsPanel />
+    </div>
+  );
+  if (resource === 'batches') return (
+    <div className="academic-page">
+      <AcademicPageHeader spec={spec} />
+      <BatchAdvancePanel />
+    </div>
+  );
   const onOpenForm = () => {
     setEditing(null);
     setMutationError('');

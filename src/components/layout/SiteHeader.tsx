@@ -18,6 +18,7 @@ const menuGroups = [
     label: 'Study',
     links: [
       { label: 'Explore programmes', path: paths.programs, description: 'Find the right degree for your ambitions.' },
+      { label: 'Short courses', path: paths.shortCourses, description: 'Build practical skills with focused courses.' },
       { label: 'Faculties', path: paths.faculties, description: 'Meet our academic communities.' },
       { label: 'Academic calendar', path: paths.academicCalendar, description: 'Plan the year ahead.' },
     ],
@@ -96,7 +97,7 @@ export function SiteHeader() {
     if (!term) return;
     setSearchOpen(false);
     setMobileOpen(false);
-    navigate(`${paths.programs}?q=${encodeURIComponent(term)}`);
+    navigate(`${paths.programs}?search=${encodeURIComponent(term)}`);
   }
 
   return (

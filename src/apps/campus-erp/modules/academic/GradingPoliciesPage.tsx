@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ApiError, apiDataClient } from "@/services/apiClient";
 import { endpoints } from "@/services/endpoints";
 import { getApiErrorMessage } from "@/services/apiErrors";
+import { GradingSchemeDefaults } from "@/modules/academic/assessment/GradingSchemeDefaults";
 
 type Envelope<T> = { success: boolean; message: string; data: T };
 type GradeScale = { id: number; grade: string; minimumPercentage: number | null; maximumPercentage: number | null; gradePoints: number | null; isPassing: boolean; displayOrder: number };
@@ -67,6 +68,7 @@ export default function GradingPoliciesPage() {
   const [scaleDraft, setScaleDraft] = useState<GradeScale[]>([]);
   const [policyForm, setPolicyForm] = useState({ code: "", name: "", category: "OTHER" as const, scope: "PROGRAMME" });
   const [policyVersionForm, setPolicyVersionForm] = useState({ versionNumber: 1, effectiveFrom: "", configuration: "{}" });
+  const [repeatPolicyForm, setRepeatPolicyForm] = useState({ rule: "REPLACE" as "REPLACE" | "AVERAGE" | "COUNT_ALL", repeatEligible: true, maximumAttempts: 3 });
 
   const systems = useQuery({ queryKey: ["grading-systems"], queryFn: () => fetchData<GradingSystem[]>(endpoints.admin.gradingSystems) });
   const versions = useQuery({ queryKey: ["grading-versions", systemId], queryFn: () => fetchData<GradingVersion[]>(endpoints.admin.gradingSystemVersions(Number(systemId))), enabled: systemId !== "" });
@@ -159,7 +161,11 @@ export default function GradingPoliciesPage() {
     if (!parsed.success || policyId === "") return setError(parsed.success ? "Select a policy." : parsed.error.issues[0]?.message ?? "Invalid policy version.");
     let configuration: Record<string, unknown>;
     try {
-      const parsedJson: unknown = JSON.parse(parsed.data.configuration);
+      const selectedPolicy = policies.data?.find((policy) => policy.id === policyId);
+      const configurationText = selectedPolicy?.category === "COURSE_REPEAT"
+        ? JSON.stringify(repeatPolicyForm)
+        : parsed.data.configuration;
+      const parsedJson: unknown = JSON.parse(configurationText);
       const configSchema = z.record(z.string(), z.unknown());
       const validatedConfig = configSchema.safeParse(parsedJson);
       if (!validatedConfig.success) throw new Error("Configuration must be a JSON object.");
@@ -192,6 +198,9 @@ export default function GradingPoliciesPage() {
     {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
     {tab === "grading" ? <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <section className="rounded-xl border bg-white p-4">
+        <GradingSchemeDefaults />
+      </section>
+      <section className="rounded-xl border bg-white p-4">
         <h3 className="font-semibold">Grading systems</h3>
         <div className="mt-3 space-y-2"><input className={fieldClass} placeholder="System code" value={systemForm.code} onChange={(event) => setSystemForm({ ...systemForm, code: event.target.value })} /><input className={fieldClass} placeholder="System name" value={systemForm.name} onChange={(event) => setSystemForm({ ...systemForm, name: event.target.value })} /><select className={fieldClass} value={systemForm.calculationMethod} onChange={(event) => setSystemForm({ ...systemForm, calculationMethod: event.target.value as typeof systemForm.calculationMethod })}><option>GPA</option><option>PERCENTAGE</option><option>LETTER_GRADE</option><option>PASS_FAIL</option></select><button className={`${buttonClass} w-full`} onClick={() => void createSystem()}>Create grading system</button></div>
         {systems.isPending ? <p className="mt-4 text-sm text-slate-500">Loading grading systems…</p> : systems.isError ? <p role="alert" className="mt-3 text-sm text-rose-700">{getApiErrorMessage(systems.error, "Unable to load grading systems.")}</p> : systems.data?.length ? systems.data.map((system) => <button key={system.id} onClick={() => { setSystemId(system.id); setGradingVersionId(""); }} className={`mt-2 block w-full rounded-lg border p-3 text-left text-sm ${systemId === system.id ? "border-blue-500 bg-blue-50" : ""}`}><strong>{system.code}</strong> · {system.name}</button>) : <p className="mt-3 text-sm text-slate-500">No grading systems available.</p>}
@@ -216,7 +225,7 @@ export default function GradingPoliciesPage() {
           {!gradingReadOnly && <div className="grid gap-2 sm:grid-cols-5"><input className={fieldClass} placeholder="Grade" value={scaleForm.grade} onChange={(event) => setScaleForm({ ...scaleForm, grade: event.target.value })} /><input className={fieldClass} type="number" min="0" max="100" step="0.01" value={scaleForm.minimumPercentage} onChange={(event) => setScaleForm({ ...scaleForm, minimumPercentage: Number(event.target.value) })} aria-label="Minimum percentage" /><input className={fieldClass} type="number" min="0" max="100" step="0.01" value={scaleForm.maximumPercentage} onChange={(event) => setScaleForm({ ...scaleForm, maximumPercentage: Number(event.target.value) })} aria-label="Maximum percentage" /><input className={fieldClass} type="number" min="0" step="0.01" value={scaleForm.gradePoints} onChange={(event) => setScaleForm({ ...scaleForm, gradePoints: Number(event.target.value) })} aria-label="Grade points" /><button className={buttonClass} onClick={() => void addScale()}>Add grade</button></div>}
           <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b text-xs text-slate-500"><th className="p-2">Grade</th><th className="p-2">Min %</th><th className="p-2">Max %</th><th className="p-2">Points</th><th className="p-2">Passing</th><th /></tr></thead><tbody>{(selectedGradingVersion.data.gradeScales ?? []).map((scale) => <tr key={scale.id} className="border-b"><td className="p-2">{scale.grade}</td><td className="p-2">{scale.minimumPercentage}</td><td className="p-2">{scale.maximumPercentage}</td><td className="p-2">{scale.gradePoints}</td><td className="p-2">{scale.isPassing ? "Yes" : "No"}</td><td className="p-2">{!gradingReadOnly && <button className="text-rose-700" onClick={() => void deleteScale(scale)}>Remove</button>}</td></tr>)}</tbody></table></div>
           {scaleDraft.length > 0 && <div className="space-y-2 rounded-lg border border-blue-100 bg-blue-50 p-3"><p className="text-sm font-semibold">Unsaved grade ranges</p>{scaleDraft.map((scale) => <p key={scale.id} className="text-xs">{scale.grade}: {scale.minimumPercentage}%–{scale.maximumPercentage}% ({scale.gradePoints} points)</p>)}{scaleValidationErrors.length > 0 && <p role="alert" className="text-sm text-rose-700">{scaleValidationErrors.join(" ")}</p>}<button className={buttonClass} disabled={scaleValidationErrors.length > 0} onClick={() => void saveScaleDraft()}>Save validated grade scale</button></div>}
-          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Programme assignment is not available: the backend has no grading-system-to-programme assignment endpoint.</p>
+          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">Programme grading assignments are managed separately from this editor.</p>
           {selectedGradingVersion.data.history?.length ? <details><summary className="cursor-pointer text-sm font-semibold">Version history</summary><ul className="mt-2 space-y-1 text-xs">{selectedGradingVersion.data.history.map((item, index) => <li key={`${item.action}-${index}`}>{item.action}: {item.fromStatus ?? "—"} → {item.toStatus ?? "—"}</li>)}</ul></details> : null}
         </>}
       </section>
@@ -229,7 +238,8 @@ export default function GradingPoliciesPage() {
       <section className="space-y-4 rounded-xl border bg-white p-4">
         <h3 className="font-semibold">Policy versions &amp; history</h3>
         {policyId === "" ? <p className="text-sm text-slate-500">Select a policy to view its versions.</p> : <>
-          <div className="grid gap-2 sm:grid-cols-3"><input className={fieldClass} type="number" min="1" value={policyVersionForm.versionNumber} onChange={(event) => setPolicyVersionForm({ ...policyVersionForm, versionNumber: Number(event.target.value) })} /><input className={fieldClass} type="date" value={policyVersionForm.effectiveFrom} onChange={(event) => setPolicyVersionForm({ ...policyVersionForm, effectiveFrom: event.target.value })} /><button className={buttonClass} onClick={() => void createPolicyVersion()}>Create draft</button><textarea className={`${fieldClass} min-h-24 sm:col-span-3`} value={policyVersionForm.configuration} onChange={(event) => setPolicyVersionForm({ ...policyVersionForm, configuration: event.target.value })} aria-label="Policy configuration JSON" /></div>
+          <div className="grid gap-2 sm:grid-cols-3"><input className={fieldClass} type="number" min="1" value={policyVersionForm.versionNumber} onChange={(event) => setPolicyVersionForm({ ...policyVersionForm, versionNumber: Number(event.target.value) })} aria-label="Policy version number" /><input className={fieldClass} type="date" value={policyVersionForm.effectiveFrom} onChange={(event) => setPolicyVersionForm({ ...policyVersionForm, effectiveFrom: event.target.value })} aria-label="Policy effective from" /><button className={buttonClass} onClick={() => void createPolicyVersion()}>Create draft</button><textarea className={`${fieldClass} min-h-24 sm:col-span-3`} value={policyVersionForm.configuration} onChange={(event) => setPolicyVersionForm({ ...policyVersionForm, configuration: event.target.value })} aria-label="Policy configuration JSON" /></div>
+          {policies.data?.find((policy) => policy.id === policyId)?.category === "COURSE_REPEAT" && <div className="grid gap-2 rounded-lg border p-3 sm:grid-cols-2"><h4 className="font-semibold sm:col-span-2">Repeat &amp; improvement rule</h4><label className="text-sm">Repeated course calculation<select aria-label="Repeat calculation rule" className={fieldClass} value={repeatPolicyForm.rule} onChange={(event) => setRepeatPolicyForm({ ...repeatPolicyForm, rule: event.target.value as typeof repeatPolicyForm.rule })}><option value="REPLACE">Replace previous attempt</option><option value="AVERAGE">Average attempts</option><option value="COUNT_ALL">Count all attempts</option></select></label><label className="text-sm">Maximum attempts<input aria-label="Maximum repeat attempts" className={fieldClass} type="number" min="1" max="20" value={repeatPolicyForm.maximumAttempts} onChange={(event) => setRepeatPolicyForm({ ...repeatPolicyForm, maximumAttempts: Number(event.target.value) })} /></label><p className="text-xs text-slate-500 sm:col-span-2">These settings are saved as the new version configuration.</p></div>}
           {policyVersions.data?.map((version) => <button key={version.id} onClick={() => setPolicyVersionId(version.id)} className={`block w-full rounded-lg border p-3 text-left text-sm ${policyVersionId === version.id ? "border-blue-500 bg-blue-50" : ""}`}>v{version.versionNumber} · {version.status} · {version.effectiveFrom}</button>)}
           {policyVersions.data?.length === 0 && <p className="text-sm text-slate-500">No policy versions.</p>}
         </>}

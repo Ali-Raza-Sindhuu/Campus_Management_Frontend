@@ -12,6 +12,7 @@ import { DegreeLevelsPage } from '@/modules/academic/structure/pages/DegreeLevel
 import { OutcomesPage } from '@/modules/academic/structure/pages/OutcomesPage';
 import { AcademicYearsPage } from '@/modules/academic/calendar/pages/AcademicYearsPage';
 import { TermsPage } from '@/modules/academic/calendar/pages/TermsPage';
+import { CatalogPublishingWorkspacePage } from '@/modules/academic/catalog/pages/CatalogPublishingWorkspacePage';
 
 const designResources = new Set([
   'courses',
@@ -46,6 +47,9 @@ export function AcademicResourcePage({ resourceOverride }: { resourceOverride?: 
   if (resource === 'prerequisites') return <PrerequisitesPage />;
   if (resource === 'academic-years') return <AcademicYearsPage />;
   if (resource === 'terms') return <TermsPage />;
+  if (resource === 'program-offerings' || resource === 'catalog-pages' || resource === 'publishing-queue') {
+    return <CatalogPublishingWorkspacePage resource={resource} />;
+  }
   if (resource && designResources.has(resource)) return <AcademicDesignPage key={resource} resourceOverride={resource} />;
   return <AcademicModulePage />;
 }

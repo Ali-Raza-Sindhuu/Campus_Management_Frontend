@@ -7,6 +7,7 @@ import { MemberLibrarySelfService } from '@/components/library/MemberLibrarySelf
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { apiDataClient } from '@/services/apiClient';
 import { endpoints } from '@/services/endpoints';
+import { TeacherMarksEntry } from '@/modules/academic/assessment/AssessmentResultsWorkspace';
 
 type TeacherMe = {
   user: { id: number; name: string; email: string; phone?: string | null; avatarUrl?: string | null; role?: string };
@@ -68,6 +69,7 @@ export default function TeacherPortalApp() {
       : activeSection === 'library' ? <MemberLibrarySelfService portalType="staff" />
       : activeSection === 'security' ? <section className="mx-auto max-w-3xl"><ChangePasswordForm role="teacher" /></section>
         : activeSection === 'profile' ? <TeacherProfile teacher={teacher.data} loading={teacher.isPending} />
+          : activeSection === 'marks' ? <TeacherMarksEntry />
           : <Unavailable title={selected?.label ?? 'Teacher records'} />}
   </main>;
 }

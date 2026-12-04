@@ -6,6 +6,7 @@ const columns = [
     title: 'Programmes',
     links: [
       ['Explore programmes', paths.programs],
+      ['Short courses', paths.shortCourses],
       ['Degree programmes', paths.degreePrograms],
       ['Faculties', paths.faculties],
       ['Research', paths.research],

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowRight, Clock3, GraduationCap, Layers3 } from "lucide-react";
 import { PageHero } from "@/components/shared/PageHero";
@@ -8,10 +8,14 @@ import { ApplyLink } from "@/components/shared/ApplyLink";
 import { getApiErrorMessage } from "@/services/apiErrors";
 import { ApiError } from "@/services/apiClient";
 import { getPublicCurriculumOutline, getPublicPrograms, publicProgrammeLevel } from "@/services/publicContentService";
-import { getPublicProgramBySlug } from "@/modules/academic/catalog/api/catalogApi";
+import { captureProgramLead, getPublicProgramBySlug } from "@/modules/academic/catalog/api/catalogApi";
 import type { ApplyDisabledReason, PublicProgramDetail } from "@/modules/academic/catalog/types/catalog";
 import { paths } from "@/routes/paths";
 import { NotFoundPage } from "@/pages/public/NotFoundPage";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
 
 const applyDisabledMessages: Record<ApplyDisabledReason, string> = {
   NO_PUBLISHED_INTAKE: "There is no published intake available for this programme.",
@@ -29,13 +33,13 @@ export function ProgrammeDetailPage() {
   const catalogQuery = useQuery({
     queryKey: ["public-program-catalog-detail", id],
     queryFn: () => getPublicProgramBySlug(id!),
-    enabled: isSlugRoute,
+    enabled: Boolean(id),
     retry: false,
   });
   const outlineQuery = useQuery({
     queryKey: ["public-curriculum-outline", programmeId],
     queryFn: () => getPublicCurriculumOutline(programmeId),
-    enabled: validProgrammeId && !isSlugRoute,
+    enabled: validProgrammeId && catalogQuery.isError,
     retry: false,
   });
   const relatedQuery = useQuery({
@@ -45,15 +49,15 @@ export function ProgrammeDetailPage() {
   });
 
   if (!id) return <NotFoundPage />;
-  if (isSlugRoute) {
+  if (isSlugRoute || validProgrammeId) {
     if (catalogQuery.isPending) return <p role="status" className="p-8">Loading programme…</p>;
-    if (catalogQuery.isError && catalogQuery.error instanceof ApiError && catalogQuery.error.status === 404) return <NotFoundPage />;
-    if (catalogQuery.isError) return <p role="alert" className="p-8 text-rose-700">{getApiErrorMessage(catalogQuery.error, "Unable to load programme information.")}</p>;
-    if (!catalogQuery.data) return <NotFoundPage />;
-    if ("redirectTo" in catalogQuery.data) {
+    if (catalogQuery.data && "redirectTo" in catalogQuery.data) {
       return <Navigate to={`${paths.programs}/${catalogQuery.data.redirectTo}`} replace />;
     }
-    return <CatalogProgrammeDetail program={catalogQuery.data} />;
+    if (catalogQuery.data) return <CatalogProgrammeDetail program={catalogQuery.data} />;
+    if (isSlugRoute && catalogQuery.isError && catalogQuery.error instanceof ApiError && catalogQuery.error.status === 404) return <NotFoundPage />;
+    if (isSlugRoute && catalogQuery.isError) return <p role="alert" className="p-8 text-rose-700">{getApiErrorMessage(catalogQuery.error, "Unable to load programme information.")}</p>;
+    if (isSlugRoute) return <NotFoundPage />;
   }
   if (!validProgrammeId) return <NotFoundPage />;
   if (outlineQuery.isPending) return <p role="status" className="p-8">Loading programme…</p>;
@@ -172,6 +176,26 @@ export function ProgrammeDetailPage() {
 }
 
 function CatalogProgrammeDetail({ program }: { program: PublicProgramDetail }) {
+  const [intakeId, setIntakeId] = useState<number | ''>(program.applyTarget?.intakeId ?? program.intakes[0]?.id ?? '');
+  const [lead, setLead] = useState({ name: '', email: '', message: '' });
+  useEffect(() => {
+    setIntakeId(program.applyTarget?.intakeId ?? program.intakes[0]?.id ?? '');
+    document.title = program.seo_title || `${program.name} | NorthBridge University`;
+    let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!description) {
+      description = document.createElement('meta');
+      description.name = 'description';
+      document.head.append(description);
+    }
+    description.content = program.seo_description || program.summary || program.description || '';
+  }, [program]);
+  const leadMutation = useMutation({
+    mutationFn: () => captureProgramLead({
+      ...lead,
+      programId: program.programId,
+      intakeId: Number(intakeId),
+    }),
+  });
   const relatedQuery = useQuery({
     queryKey: ["public-programmes", "related"],
     queryFn: () => getPublicPrograms(1, 100),
@@ -192,7 +216,7 @@ function CatalogProgrammeDetail({ program }: { program: PublicProgramDetail }) {
     <>
       <PageHero
         eyebrow={program.code}
-        title={program.name}
+        title={program.title || program.name}
         description={program.summary || program.description || "Programme overview has not been published."}
         actions={
           <ApplyLink
@@ -220,9 +244,12 @@ function CatalogProgrammeDetail({ program }: { program: PublicProgramDetail }) {
       <section className="bg-white pb-20 md:pb-24">
         <div className="public-container grid gap-10 lg:grid-cols-[1fr_320px]">
           <div>
-            <UniversityImage src={publicImages.laboratory} alt="Campus learning environment" className="aspect-[16/7] rounded-2xl" />
+            <UniversityImage src={program.bannerUrl ?? publicImages.laboratory} alt="Campus learning environment" className="aspect-[16/7] rounded-2xl" />
             <h2 className="mt-9 text-2xl font-semibold">Overview</h2>
             <p className="mt-4 max-w-3xl leading-7 text-ink-muted">{program.description || program.summary || "Programme information is not available."}</p>
+            {program.highlights?.length ? <section className="mt-8"><h2 className="text-xl font-semibold">Programme highlights</h2><ul className="mt-3 list-disc space-y-2 pl-6">{program.highlights.map((item) => <li key={item.title}><strong>{item.title}:</strong> {item.text}</li>)}</ul></section> : null}
+            {program.career_outcomes?.length ? <section className="mt-8"><h2 className="text-xl font-semibold">Career outcomes</h2><ul className="mt-3 list-disc space-y-2 pl-6">{program.career_outcomes.map((item) => <li key={item}>{item}</li>)}</ul></section> : null}
+            {program.faqs?.length ? <section className="mt-8"><h2 className="text-xl font-semibold">Frequently asked questions</h2>{program.faqs.map((faq) => <details key={faq.position} className="border-b border-line py-4"><summary className="cursor-pointer font-medium">{faq.question}</summary><p className="mt-3 text-sm leading-6 text-ink-muted">{faq.answer}</p></details>)}</section> : null}
             <div className="mt-12">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Explore the curriculum</p>
               <h2 className="mt-2 text-2xl font-semibold">Published course outline</h2>
@@ -261,7 +288,21 @@ function CatalogProgrammeDetail({ program }: { program: PublicProgramDetail }) {
               className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
               label="Apply now"
             />
-            <Link to={paths.contact} className="mt-2 inline-flex min-h-11 w-full items-center justify-center text-sm font-medium text-ink hover:text-primary">Ask us a question</Link>
+            {program.intakes.length > 0 ? (
+              <form className="mt-6 space-y-3 border-t border-primary/15 pt-5" onSubmit={(event) => { event.preventDefault(); leadMutation.mutate(); }}>
+                <h3 className="font-semibold">Ask about this programme</h3>
+                <label htmlFor="programme-enquiry-intake" className="block text-sm font-medium">Intake</label>
+                <select id="programme-enquiry-intake" value={intakeId} onChange={(event) => setIntakeId(Number(event.target.value))} className="h-10 w-full rounded-md border border-line bg-white px-3 text-sm">
+                  {program.intakes.map((intake) => <option key={intake.id} value={intake.id}>{intake.name}</option>)}
+                </select>
+                <Input aria-label="Your name" required minLength={2} value={lead.name} onChange={(event) => setLead({ ...lead, name: event.target.value })} placeholder="Full name" />
+                <Input aria-label="Your email" type="email" required value={lead.email} onChange={(event) => setLead({ ...lead, email: event.target.value })} placeholder="Email address" />
+                <Textarea aria-label="Your enquiry" required minLength={10} value={lead.message} onChange={(event) => setLead({ ...lead, message: event.target.value })} placeholder="How can we help?" />
+                <Button type="submit" disabled={leadMutation.isPending || intakeId === ''} className="w-full">{leadMutation.isPending ? 'Sending…' : 'Send enquiry'}</Button>
+                {leadMutation.isSuccess && <p role="status" className="text-sm text-ink-muted">Enquiry received. Reference: {leadMutation.data.reference}</p>}
+                {leadMutation.isError && <p role="alert" className="text-sm text-danger">{getApiErrorMessage(leadMutation.error, 'Unable to send your enquiry.')}</p>}
+              </form>
+            ) : <Link to={paths.contact} className="mt-2 inline-flex min-h-11 w-full items-center justify-center text-sm font-medium text-ink hover:text-primary">Ask us a question</Link>}
           </aside>
         </div>
       </section>
