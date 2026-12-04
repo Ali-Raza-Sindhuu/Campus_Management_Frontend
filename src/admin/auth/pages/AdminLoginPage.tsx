@@ -5,6 +5,7 @@ import { Activity, ArrowRight, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, Us
 import { loginAdmin } from '@/services/authService';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
+import { notifications } from '@/shared/ui/notifications';
 import adminLoginImage from '@/assets/admin-login.jfif';
 
 const features = [
@@ -34,19 +35,18 @@ export function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [stayLoggedIn, setStayLoggedIn] = useState(true);
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('');
     setLoading(true);
     try {
       // The backend still receives this value as `email`.
       await loginAdmin({ email: username.trim(), password });
+      notifications.success('Signed in successfully', 'Welcome to the workspace.');
       navigate(paths.admin.root, { replace: true });
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError, 'Unable to sign in with those administrator credentials.'));
+      notifications.error('Sign-in failed', getApiErrorMessage(requestError, 'Unable to sign in with those administrator credentials.'));
     } finally {
       setLoading(false);
     }
@@ -131,12 +131,6 @@ export function AdminLoginPage() {
               <p className="mt-1.5 text-sm text-slate-500">
                 Sign in with your verified staff credentials to manage campus operations.
               </p>
-
-              {error && (
-                <p role="alert" className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
-                  {error}
-                </p>
-              )}
 
               <form onSubmit={submit} noValidate className="mt-5 space-y-4">
                 <div>

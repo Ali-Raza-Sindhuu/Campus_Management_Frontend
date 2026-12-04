@@ -23,6 +23,7 @@ import type { LibraryCategory } from '@/types/library';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getApiErrorMessage } from '@/services/apiErrors';
+import { notifications } from '@/shared/ui/notifications';
 
 const pageSize = 15;
 
@@ -81,7 +82,7 @@ export function LibraryCategoriesTab() {
       void queryClient.invalidateQueries({ queryKey: ['library', 'categories'] });
     },
     onError: (err: unknown) => {
-      alert(getApiErrorMessage(err, 'Failed to delete category.'));
+      notifications.error('Could not delete category', getApiErrorMessage(err, 'Failed to delete category.'));
     },
   });
 

@@ -11,6 +11,7 @@ import {
 import { getLibraryCopies, runExpireHoldsJob } from '@/services/libraryService';
 import { Button } from '@/components/ui/button';
 import { getApiErrorMessage } from '@/services/apiErrors';
+import { notifications } from '@/shared/ui/notifications';
 
 export function LibraryReservationsTab() {
   const queryClient = useQueryClient();
@@ -24,10 +25,10 @@ export function LibraryReservationsTab() {
     mutationFn: runExpireHoldsJob,
     onSuccess: (res) => {
       void queryClient.invalidateQueries({ queryKey: ['library'] });
-      alert(res.message || `Expired ${res.data.expired || 0} reservation hold(s).`);
+      notifications.success('Reservation holds expired', res.message || `Expired ${res.data.expired || 0} reservation hold(s).`);
     },
     onError: (err: unknown) => {
-      alert(getApiErrorMessage(err, 'Failed to run hold expiry job.'));
+      notifications.error('Could not expire reservation holds', getApiErrorMessage(err, 'Failed to run hold expiry job.'));
     },
   });
 

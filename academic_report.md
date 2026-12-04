@@ -881,3 +881,57 @@ Top five highest-priority gaps to address first:
 3. **Implement live academic records, degree audit, and graduation eligibility.** SIS academic records and graduation pages explicitly report no backend connection; transcript details and degree-audit values on the design page are placeholders/sample data. Evidence: [SISAcademicRecordsPage.tsx](src/admin/sis/SISAcademicRecordsPage.tsx), [SISGraduationPage.tsx](src/admin/sis/SISGraduationPage.tsx), [AcademicDesignPage.tsx](src/admin/academic/AcademicDesignPage.tsx).
 4. **Complete student self-service registration and progression.** Student registration cannot load offerings without a semester context, progression is a not-connected placeholder, and registration does not apply the live fee-clearance status. Evidence: [StudentRegistrationPanel.tsx](src/apps/student-portal/StudentRegistrationPanel.tsx), [SISStudentProgressionPage.tsx](src/admin/sis/SISStudentProgressionPage.tsx), [StudentFinancePanel.tsx](src/apps/student-portal/StudentFinancePanel.tsx).
 5. **Replace generic catalog listings with complete publishing and course-page workflows.** Catalog pages lack the reviewed publishing flow, guard checklist, slug history/redirects, SEO controls, and public short-course routes; the advertisement editor only accepts a banner URL. Evidence: [AcademicModulePage.tsx](src/admin/academic/AcademicModulePage.tsx), [AdmissionAdvertisementsPage.tsx](src/admin/admissions/AdmissionAdvertisementsPage.tsx), [publicRoutes.tsx](src/routes/publicRoutes.tsx).
+
+## F11 Final Verification
+
+**Scope:** This evidence-backed delta covers the previously requested F3, F4, F5, and F9 frontend items. It does not recertify every unrelated item in the 495-item static inventory above. F10 remained read-only; no cleanup candidate was deleted.
+
+### Updated summary — re-audited chunk items
+
+| Module | Items | IMPLEMENTED | PARTIAL | MISSING | IRRELEVANT | AT FAULT |
+|---|---:|---:|---:|---:|---:|---:|
+| Curriculum / program rules (F3) | 3 | 3 | 0 | 0 | 0 | 0 |
+| Academic calendar (F4) | 6 | 5 | 1 | 0 | 0 | 0 |
+| Teaching operations (F5) | 4 | 2 | 2 | 0 | 0 | 0 |
+| Academic dashboard (F9) | 4 | 4 | 0 | 0 | 0 | 0 |
+| **Total re-audited** | **17** | **14** | **3** | **0** | **0** | **0** |
+
+### Item status, evidence, and passing test
+
+| Item | Status | Evidence | Passing test |
+|---|---|---|---|
+| Program minimum-CGPA validation | IMPLEMENTED | `src/admin/academic/shared/programsConfig.tsx` | `rejects a program minimum below the active degree-level minimum` |
+| Course-classification editing on draft versions | IMPLEMENTED | `src/modules/academic/curriculum/pages/CurriculumWorkspacePage.tsx` | `updates course classification on a draft using only the accepted field` |
+| Elective-group required-credit editing on draft versions | IMPLEMENTED | `src/modules/academic/curriculum/pages/CurriculumWorkspacePage.tsx` | `updates elective-group required credits on a draft using only the accepted field` |
+| Academic-year current selection and overlap feedback | IMPLEMENTED | `src/modules/academic/calendar/pages/AcademicYearsPage.tsx` | `sets the current academic year and refreshes the current badge`; `shows backend academic-year overlap errors without hiding the rejected request` |
+| Term key dates and field-level date errors | IMPLEMENTED | `src/modules/academic/calendar/pages/TermsPage.tsx` | `maps backend term date-order errors onto the affected date field` |
+| Legal term transitions and confirmation | IMPLEMENTED | `src/modules/academic/calendar/pages/TermsPage.tsx` | `shows API-driven term progress and exposes only legal transition actions` |
+| Term progress and next date from API | IMPLEMENTED | `src/modules/academic/calendar/pages/TermsPage.tsx` | `shows API-driven term progress and exposes only legal transition actions`; `confirms an explicit current-term change on the Terms page and calls set-current` |
+| View-term selection separated from backend current-term mutation | IMPLEMENTED | `src/modules/academic/calendar/components/AcademicTermSelector.tsx`; `src/modules/academic/calendar/pages/TermsPage.tsx` | `changes the viewed term in the header selector without setting the backend current term`; `confirms an explicit current-term change on the Terms page and calls set-current` |
+| Degree application list, clearance, and certificate retrieval | PARTIAL | `src/admin/sis/SISGraduationPage.tsx` only exposes the available approval action and explains missing endpoints | `generates invitations idempotently and submits attendance only through the permitted event route` (available convocation workflow; does not cover the missing graduation endpoints) |
+| Curriculum-offering generation with dry-run and confirmation | PARTIAL | `src/modules/academic/teaching/components/OfferingGenerationPanel.tsx` | `previews curriculum offerings before confirming with dryRun=false`; the UI selects a curriculum, not a specific version, because the backend request has no version-ID field |
+| Section close/cancel and unavailable reopen action | PARTIAL | `src/modules/academic/teaching/components/SectionRowActions.tsx` | `shows legal section actions and surfaces a cancellation block from the backend`; reopening remains unavailable |
+| Searchable instructor assignment and backend errors | IMPLEMENTED | `src/modules/academic/teaching/components/InstructorAssignmentPanel.tsx` | `searches active HR faculty, submits backend identifiers and displays overlap conflicts` |
+| API weekly timetable grid, conflict display, filters, and empty state | IMPLEMENTED | `src/modules/academic/teaching/components/WeeklyTimetableGrid.tsx` | `renders conflict cells from the weekly-grid API, passes filters, and shows an empty week` |
+| KPI values and trends from API data | IMPLEMENTED | `src/admin/academic/AcademicDashboardPage.tsx` | `renders KPI and chart values, a data-derived legend, calendar events, and recent activity` |
+| Enrollment, seat, and grade charts with empty states | IMPLEMENTED | `src/admin/academic/AcademicDashboardPage.tsx` | `renders KPI and chart values, a data-derived legend, calendar events, and recent activity`; `shows empty states for widgets when the API returns empty collections` |
+| Typed actionable dashboard alerts | IMPLEMENTED | `src/admin/academic/AcademicDashboardPage.tsx` | `links capacity, missing-instructor, and timetable alerts to their fix screens` |
+| Upcoming-date timeline and no hardcoded year/week text | IMPLEMENTED | `src/admin/academic/AcademicDashboardPage.tsx` | `renders KPI and chart values, a data-derived legend, calendar events, and recent activity`; `does not contain fixed year or week labels in the dashboard source` |
+
+The F9 regression tests also pass for widget-level API errors, sidebar badges, and recent activity. All listed tests are included in the passing 80-test frontend suite recorded below.
+
+### Backend gaps found
+
+| Screen / workflow | Missing endpoint or field | Current UI behavior |
+|---|---|---|
+| Graduation processing | Admin list of graduation applications and endpoints to view/manage clearance are absent; the available route is student-specific approval | Accepts a student user ID for approval and displays an explicit backend-gap notice; it does not fabricate a list or clearance state |
+| Degree certificate display/download | No certificate list/retrieval/download endpoint was found | Approval reports that the backend issued a certificate, but the UI cannot display the serial or download it |
+| Closed-section reopening | No section `/open` or `/reopen` transition route exists | Shows a disabled “Open unavailable” action |
+| Offering generation | Request accepts `curriculumId`, not `curriculumVersionId` | Selects term/program/curriculum; preview shows the effective backend-selected version |
+| Curriculum child-edit concurrency | Course-allocation and elective-group child PATCH operations do not accept `expectedVersion` | Sends only accepted fields; on a 409 the UI reloads, but stale child edits cannot be rejected using an expected version |
+
+Cancellation of convocation events with confirmed registrations or recorded attendance is intentionally rejected by the backend; the frontend surfaces that response. This is a documented constraint, not a missing endpoint.
+
+### Checks
+
+Frontend type-check, API-boundary lint, production build, and the complete Vitest suite passed: 15 test files, 80 tests. The build retains the existing large-chunk warning; tests emit React Router future-flag warnings.

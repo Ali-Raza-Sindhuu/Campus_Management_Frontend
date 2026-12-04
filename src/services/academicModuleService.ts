@@ -86,6 +86,9 @@ export async function listAcademicRecords<T extends AcademicRecord>(
   );
   const data = response.data.data;
   const isPage = !Array.isArray(data) && typeof data === 'object' && data !== null && Array.isArray(data.items);
+  if (!Array.isArray(data) && !isPage) {
+    throw new TypeError('Academic list response must contain an array or an items array.');
+  }
   const items = isPage ? data.items : data as T[];
   if (options?.clientSideProcessing && Array.isArray(data)) {
     let filtered = [...items];
@@ -213,8 +216,29 @@ export async function getAcademicSidebarBadges(): Promise<Record<string, number>
 }
 
 export async function getAcademicResource(resource: string, params: { page: number; pageSize: number; search?: string; status?: string }): Promise<AcademicListResponse<AcademicRecord>['data']> {
-  const response = await apiDataClient.get<AcademicListResponse<AcademicRecord>>(endpoints.admin.academicResource(resource), { params });
-  return response.data.data;
+  return listAcademicRecords(resource, {
+    page: params.page,
+    pageSize: params.pageSize,
+    search: params.search ?? '',
+    status: params.status,
+  }, { searchParam: resource === 'courses' ? 'q' : 'search', statusParam: 'status' });
+}
+
+export async function listAcademicAdvisorApprovals(page: number, pageSize: number): Promise<AcademicResourcePage<AcademicRecord>> {
+  return listAcademicRecords('advisor-approvals', { page, pageSize, search: '' }, {
+    endpoint: apiEndpoints.academic.registration.advisorApprovals,
+  });
+}
+
+export async function decideAcademicAdvisorApproval(
+  requestId: number,
+  decision: 'approve' | 'reject',
+  note: string,
+): Promise<void> {
+  await apiDataClient.post<AcademicEnvelope<unknown>>(
+    `${apiEndpoints.academic.registration.advisorApprovals}/${requestId}/decide`,
+    { decision, note },
+  );
 }
 
 export async function getAllAcademicResources(resource: string, search = ''): Promise<AcademicRecord[]> {

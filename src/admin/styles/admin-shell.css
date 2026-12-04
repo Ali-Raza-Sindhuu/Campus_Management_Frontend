@@ -104,7 +104,7 @@
 }
 
 /* Shared Frappe-inspired list and workspace rhythm */
-.nb-admin-frame { background: var(--color-page); color: var(--color-ink); font-family: var(--font-body, "DM Sans Variable", sans-serif); }
+.nb-admin-frame { background: var(--color-page); color: var(--color-ink); font-family: var(--font-body, "Montserrat Variable", sans-serif); }
 .nb-content-wrap { max-width: 1720px; padding-top: 22px; }
 .nb-sidebar-link, .nb-sidebar-group-trigger { min-height: 35px; font-size: 11.5px; }
 .nb-sidebar-group-trigger.is-active { background: var(--color-primary-soft); color: var(--color-primary); font-weight: 700; }
@@ -357,17 +357,6 @@
   color: var(--color-primary);
 }
 
-.nb-admin-frame[data-academic-shell="true"] .academic-kpi-sparkline {
-  width: 54px;
-  height: 22px;
-  fill: none;
-  stroke: var(--color-primary);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-  opacity: .7;
-}
-
 /* NorthBridge topbar controls, command search and theme system */
 .nb-global-search-trigger { display:flex; width:min(390px,30vw); min-width:210px; height:38px; align-items:center; gap:10px; border:1px solid var(--color-line); border-radius:9px; background:var(--color-frame); padding:0 11px; color:var(--color-ink-muted); text-align:left; cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
 .nb-global-search-trigger:hover { border-color:var(--color-primary); background:var(--color-surface); box-shadow:0 2px 8px color-mix(in srgb, var(--color-primary) 10%, transparent); }
@@ -392,9 +381,15 @@
 .nb-command-empty { padding:30px 12px; color:var(--color-ink-muted); font-size:12px; text-align:center; }
 .nb-command-footer { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--color-line); background:var(--color-frame); padding:11px 16px; color:var(--color-ink-muted); font-size:10px; }
 .nb-command-footer span:last-child { display:flex; align-items:center; gap:5px; }
-.nb-admin-frame { font-family:var(--font-body,"DM Sans Variable",sans-serif); font-size:14px; }
-.nb-admin-frame .nb-page-title,.nb-admin-frame h1,.nb-admin-frame h2,.nb-admin-frame h3,.nb-admin-frame h4,.nb-admin-frame h5,.nb-admin-frame h6 { font-family:var(--font-heading,"Manrope Variable",sans-serif); }
-.nb-admin-frame :where(input,select,textarea,button,a) { font-family:var(--font-body,"DM Sans Variable",sans-serif); }
+.nb-admin-frame {
+  --font-body: var(--font-academic, "Montserrat Variable"), sans-serif;
+  --font-heading: var(--font-academic, "Montserrat Variable"), sans-serif;
+  --font-sans: var(--font-academic, "Montserrat Variable"), sans-serif;
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+.nb-admin-frame .nb-page-title,.nb-admin-frame h1,.nb-admin-frame h2,.nb-admin-frame h3,.nb-admin-frame h4,.nb-admin-frame h5,.nb-admin-frame h6 { font-family:var(--font-heading,"Montserrat Variable",sans-serif); }
+.nb-admin-frame :where(input,select,textarea,button,a) { font-family:var(--font-body,"Montserrat Variable",sans-serif); }
 .nb-admin-frame :where(table,.tabular-nums,.font-mono,[data-mono="true"]) { font-variant-numeric:tabular-nums; }
 :is(.dark, .nb-dark-mode) .nb-admin-frame { background: var(--color-page); color: var(--color-ink); }
 :is(.dark, .nb-dark-mode) .nb-navigation { background: var(--color-surface); border-right-color: var(--color-line); }
@@ -507,7 +502,7 @@
 .nb-admin-frame {
   background: var(--color-page) !important;
   color: var(--color-ink);
-  font-family: var(--font-body, "DM Sans Variable", sans-serif);
+  font-family: var(--font-body, "Montserrat Variable", sans-serif);
 }
 .nb-navigation,
 .nb-sidebar-panel,
@@ -679,10 +674,10 @@
   --color-slate-800: #334155;
   --color-slate-900: #0f172a;
   --color-slate-950: #0f172a;
-  --font-sans: Inter, sans-serif;
-  --font-body: Inter, sans-serif;
-  --font-heading: Inter, sans-serif;
-  --font-display: Inter, sans-serif;
+  --font-sans: "Montserrat Variable", sans-serif;
+  --font-body: "Montserrat Variable", sans-serif;
+  --font-heading: "Montserrat Variable", sans-serif;
+  --font-display: "Montserrat Variable", sans-serif;
   --background: #fcfafb;
   --foreground: #0f172a;
   --card: #ffffff;

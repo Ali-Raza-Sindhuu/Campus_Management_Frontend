@@ -115,22 +115,6 @@ function getPageTitle(sections: NavSection[], pathname: string): string {
     .sort((a, b) => b.path.length - a.path.length)[0]?.label ?? 'Dashboard';
 }
 
-function getAcademicBreadcrumbs(items: NavItem[], pathname: string, parentLabels: string[] = []): string[] {
-  if (pathname === '/admin/academic/design-check') return ['Academic Structure', 'Design System Check'];
-  for (const item of items) {
-    if (item.kind === 'link') {
-      if (pathname === item.path || (item.path !== '/admin' && pathname.startsWith(`${item.path}/`))) {
-        return [...parentLabels, item.label];
-      }
-      continue;
-    }
-    const parents = item.id === 'academic-module' ? parentLabels : [...parentLabels, item.label];
-    const found = getAcademicBreadcrumbs(item.children, pathname, parents);
-    if (found.length) return found;
-  }
-  return [];
-}
-
 function SidebarItems({ items, depth = 0, onNavigate }: { items: NavItem[]; depth?: number; onNavigate: () => void }) {
   const location = useLocation();
   const [expandedGroup, setExpandedGroup] = useState<string | null>(null);
@@ -224,14 +208,14 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const sidebarItems = activeRoot?.kind === 'group' ? activeRoot.children : activeRoot ? [activeRoot] : [];
   const title = getPageTitle(navGroups, location.pathname);
   const links = useMemo(() => navGroups.flatMap((section) => flattenLinks(section.items, section.groupLabel ?? section.key)), [navGroups]);
-  const breadcrumbLabels = isAcademicArea ? getAcademicBreadcrumbs(rootItems, location.pathname) : [title];
+  const breadcrumbLabels = [title];
   const matches = commandSearch.trim()
     ? links.filter((link) => `${link.label} ${link.section}`.toLowerCase().includes(commandSearch.trim().toLowerCase())).slice(0, 12)
     : links.slice(0, 8);
   const displayName = user?.name ?? '';
   const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   const roleLabel = user?.role?.toLowerCase().split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') ?? '';
-  const dock = isAcademicArea ? sidebarItems : rootItems;
+  const dock = rootItems;
 
   useEffect(() => {
     if (searchOpen) window.requestAnimationFrame(() => commandInputRef.current?.focus());
@@ -259,26 +243,20 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
           <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary"><ShieldCheck className="size-5" /></div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-slate-800">{institutionName}</p>
-            {!isAcademicArea ? <p className="truncate text-[10px] text-slate-400">{activeRootLabel}</p> : null}
+            <p className="truncate text-[10px] text-slate-400">{activeRootLabel}</p>
           </div>
           <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} className="nb-sidebar-collapse" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}</button>
         </div>
       </div>
 
-      {isAcademicArea ? (
-        <div className="nb-sidebar-module"><GraduationCap className="size-4" /><span>Academic Module</span></div>
-      ) : (
-        <div className="nb-sidebar-search">
-          <Search className="size-3.5 shrink-0 text-slate-400" />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Filter navigation" />
-          {search ? <button type="button" onClick={() => setSearch('')} aria-label="Clear navigation filter"><X className="size-3.5" /></button> : null}
-        </div>
-      )}
+      <div className="nb-sidebar-search">
+        <Search className="size-3.5 shrink-0 text-slate-400" />
+        <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Filter navigation" />
+        {search ? <button type="button" onClick={() => setSearch('')} aria-label="Clear navigation filter"><X className="size-3.5" /></button> : null}
+      </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-3">
-        {isAcademicArea ? (
-          <SidebarItems items={sidebarItems} onNavigate={() => setMobileOpen(false)} />
-        ) : activeRoot?.kind === 'group' ? (
+        {activeRoot?.kind === 'group' ? (
           <>
             <p className="nb-sidebar-section-label">{activeRoot.label} workspace</p>
             <SidebarItems items={filterItems(sidebarItems, search.trim().toLowerCase())} onNavigate={() => setMobileOpen(false)} />
@@ -307,12 +285,12 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   );
 
   return (
-    <div className={`admin-theme nb-admin-frame ${isDark ? 'nb-dark-mode' : ''}`} data-theme={isDark ? 'dark' : 'light'} data-academic-shell={isAcademicArea ? 'true' : undefined}>
+    <div className={`admin-theme nb-admin-frame ${isDark ? 'nb-dark-mode' : ''}`} data-theme={isDark ? 'dark' : 'light'}>
       {mobileOpen ? <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="nb-mobile-backdrop lg:hidden" /> : null}
 
       <div className={`nb-navigation ${mobileOpen ? 'is-mobile-open' : ''} ${sidebarCollapsed ? 'is-collapsed' : ''} ${hideSecondarySidebar ? 'is-home' : ''}`}>
         <aside className="nb-app-rail">
-          <button type="button" className="nb-brand-mark" title={institutionName} onClick={() => navigate(isAcademicArea ? paths.admin.academic.dashboard : paths.admin.dashboard)}>
+          <button type="button" className="nb-brand-mark" title={institutionName} onClick={() => navigate(paths.admin.dashboard)}>
             <ShieldCheck className="size-5" />
           </button>
           <div className="nb-rail-divider" />
@@ -401,7 +379,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
             {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           </button>
           <div className="nb-topbar-breadcrumbs">
-          <NavLink to={isAcademicArea ? paths.admin.academic.dashboard : paths.admin.dashboard} aria-label="Home"><Home className="size-4" /></NavLink>
+          <NavLink to={paths.admin.dashboard} aria-label="Home"><Home className="size-4" /></NavLink>
           {breadcrumbLabels.map((label) => <span key={label} className="inline-flex min-w-0 items-center gap-2"><ChevronRight className="size-3.5 shrink-0" /><span>{label}</span></span>)}
           </div>
 

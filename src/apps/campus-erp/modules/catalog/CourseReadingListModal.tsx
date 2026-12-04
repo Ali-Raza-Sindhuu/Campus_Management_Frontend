@@ -18,6 +18,7 @@ import {
 import type { CourseRequirementType, CourseReadingListItem, LibraryTitle } from '@/types/library';
 import { Button } from '@/components/ui/button';
 import { getApiErrorMessage } from '@/services/apiErrors';
+import { notifications } from '@/shared/ui/notifications';
 
 interface CourseReadingListModalProps {
   courseId: number;
@@ -74,7 +75,7 @@ export function CourseReadingListModal({
       void queryClient.invalidateQueries({ queryKey: ['courses', courseId, 'reading-list'] });
     },
     onError: (err: unknown) => {
-      alert(getApiErrorMessage(err, 'Failed to remove item.'));
+      notifications.error('Could not remove reading list item', getApiErrorMessage(err, 'Failed to remove item.'));
     },
   });
 

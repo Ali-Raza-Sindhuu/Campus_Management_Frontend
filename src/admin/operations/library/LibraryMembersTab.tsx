@@ -34,6 +34,7 @@ import type {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getApiErrorMessage } from '@/services/apiErrors';
+import { notifications } from '@/shared/ui/notifications';
 
 const pageSize = 15;
 
@@ -104,7 +105,7 @@ export function LibraryMembersTab() {
       void queryClient.invalidateQueries({ queryKey: ['library', 'members'] });
     },
     onError: (err: unknown) => {
-      alert(getApiErrorMessage(err, 'Failed to update member status.'));
+      notifications.error('Could not update member status', getApiErrorMessage(err, 'Failed to update member status.'));
     },
   });
 

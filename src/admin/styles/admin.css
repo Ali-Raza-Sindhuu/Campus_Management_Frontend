@@ -7,7 +7,7 @@
   --admin-text: var(--color-ink);
   --admin-muted: var(--color-ink-muted);
   color: var(--color-ink);
-  font-family: var(--font-body, "DM Sans Variable", sans-serif);
+  font-family: var(--font-body, "Montserrat Variable", sans-serif);
 }
 
 .admin-shell :where(h1) { color: var(--admin-text); font-size: clamp(1.5rem, 2vw, 1.875rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.2; }
@@ -20,7 +20,7 @@
 .campus-erp-app,
 .student-portal-app,
 .teacher-portal-app {
-  font-family: var(--font-body, "DM Sans Variable", sans-serif);
+  font-family: var(--font-body, "Montserrat Variable", sans-serif);
 }
 
 .admin-shell :where(.bg-white) { background-color: var(--color-surface) !important; }

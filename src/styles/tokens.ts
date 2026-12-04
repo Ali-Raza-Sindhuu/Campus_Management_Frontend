@@ -1,6 +1,6 @@
 /** Shared visual tokens for the NorthBridge application shell and admin UI. */
 export const adminTokens = {
-  fontFamily: "'DM Sans Variable', 'DM Sans', sans-serif",
+  fontFamily: "'Montserrat Variable', sans-serif",
   fontFamilyClass: 'font-admin',
   colors: {
     sidebarBackground: 'var(--color-surface)',

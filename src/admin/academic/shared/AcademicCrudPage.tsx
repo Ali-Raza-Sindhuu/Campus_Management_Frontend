@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { LoaderCircle, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { canAccessAdminPath } from '@/admin/access/adminAccess';
 import { Button } from '@/components/ui/button';
@@ -11,8 +11,8 @@ import { PageHeader } from '@/components/ui/page-header';
 import { paths } from '@/routes/paths';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Toast } from '@/components/ui/toast';
 import { ApiError } from '@/services/apiClient';
+import { notifications } from '@/shared/ui/notifications';
 import {
   academicRecordAction,
   archiveAcademicRecord,
@@ -29,12 +29,6 @@ import { DataTable, type DataTableFilterConfig } from './DataTable';
 import { LookupSelect } from './LookupSelect';
 import { useApiFieldErrors } from './useApiFieldErrors';
 import type { AcademicCrudAction, AcademicCrudConfig, AcademicFieldValue, AcademicFormField, AcademicFormValues, AcademicRowAction } from './types';
-
-interface ToastMessage {
-  title: string;
-  description: string;
-  variant: 'success' | 'danger';
-}
 
 function showValue(value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
@@ -68,8 +62,8 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
   const [deleteError, setDeleteError] = useState('');
   const [deleteConflict, setDeleteConflict] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const skipNextLoadingIndicator = useRef(false);
   const [exporting, setExporting] = useState(false);
   const [formRevision, setFormRevision] = useState(0);
   const [selectedIds, setSelectedIds] = useState<Set<number | string>>(() => new Set());
@@ -103,7 +97,11 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    if (skipNextLoadingIndicator.current) {
+      skipNextLoadingIndicator.current = false;
+    } else {
+      setLoading(true);
+    }
     setLoadError('');
     void listAcademicRecords<T>(config.resource, {
       page,
@@ -125,12 +123,6 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     return () => { active = false; };
   }, [config.api, config.resource, config.title, debouncedSearch, filters, page, pageSize, retryCount, sort, status, refreshVersion]);
 
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 5000);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
-
   const exportRecords = useCallback(async () => {
     if (exporting) return;
     setExporting(true);
@@ -148,11 +140,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
         rowsToExport = allResult.items;
       }
       if (rowsToExport.length === 0) {
-        setToast({
-          title: 'Nothing to export',
-          description: `There are no ${config.title.toLowerCase()} to export.`,
-          variant: 'danger',
-        });
+        notifications.error('Nothing to export', `There are no ${config.title.toLowerCase()} to export.`);
         return;
       }
       const escapeCsv = (cell: unknown) => `"${String(cell ?? '').replaceAll('"', '""')}"`;
@@ -174,11 +162,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
       document.body.removeChild(anchor);
       URL.revokeObjectURL(url);
     } catch (cause) {
-      setToast({
-        title: 'Export failed',
-        description: getApiErrorMessage(cause, `Unable to export ${config.title.toLowerCase()}.`),
-        variant: 'danger',
-      });
+      notifications.error('Export failed', getApiErrorMessage(cause, `Unable to export ${config.title.toLowerCase()}.`));
     } finally {
       setExporting(false);
     }
@@ -190,6 +174,11 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     setFormRevision((current) => current + 1);
     clearAllFieldErrors();
   }, [clearAllFieldErrors, config.initialValues]);
+
+  const refreshRecords = () => {
+    skipNextLoadingIndicator.current = true;
+    setRefreshVersion((current) => current + 1);
+  };
 
   const updateValue = (name: string, value: AcademicFieldValue) => {
     const nextValues: AcademicFormValues = { ...values, [name]: value };
@@ -214,17 +203,12 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
           : current;
       });
     }).catch((cause: unknown) => {
-      setToast({
-        title: 'Unable to load degree-level defaults',
-        description: getApiErrorMessage(cause, 'The active degree-level rule could not be loaded.'),
-        variant: 'danger',
-      });
+      notifications.error('Unable to load degree-level defaults', getApiErrorMessage(cause, 'The active degree-level rule could not be loaded.'));
     });
   };
 
   const editRecord = async (record: T) => {
     setRecordLoading(true);
-    setToast(null);
     try {
       const current = config.editFromList
         ? record
@@ -235,7 +219,7 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
       clearAllFieldErrors();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (cause) {
-      setToast({ title: 'Unable to load record', description: getApiErrorMessage(cause), variant: 'danger' });
+      notifications.error('Unable to load record', getApiErrorMessage(cause));
     } finally {
       setRecordLoading(false);
     }
@@ -263,7 +247,6 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     }
     setSaving(true);
     clearAllFieldErrors();
-    setToast(null);
     try {
       const additionalErrors = await config.validateValues?.(values) ?? [];
       if (additionalErrors.length) {
@@ -275,17 +258,17 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
       const payload = config.toPayload(values);
       if (editingId === null) {
         await createAcademicRecord<T, typeof payload>(config.resource, payload, config.api);
-        setToast({ title: `${singular} created`, description: 'The record was saved successfully.', variant: 'success' });
+        notifications.success(`${singular} created`, 'The record was saved successfully.');
       } else {
         await updateAcademicRecord<T, typeof payload>(config.resource, editingId, payload, config.api);
-        setToast({ title: `${singular} updated`, description: 'The record was saved successfully.', variant: 'success' });
+        notifications.success(`${singular} updated`, 'The record was saved successfully.');
       }
       resetForm();
       setPage(1);
-      setRefreshVersion((current) => current + 1);
+      refreshRecords();
     } catch (cause) {
       if (cause instanceof ApiError) setApiErrors(cause.errors);
-      setToast({ title: 'Unable to save record', description: getApiErrorMessage(cause, 'The record could not be saved.'), variant: 'danger' });
+      notifications.error('Unable to save record', getApiErrorMessage(cause, 'The record could not be saved.'));
     } finally {
       setSaving(false);
     }
@@ -311,12 +294,11 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
       }
       setDeleteTarget(null);
       setDeleteConflict(false);
-      setToast({
-        title: config.removeSuccessTitle ?? (config.removeAsArchive ? 'Record archived' : 'Record deleted'),
-        description: config.removeAsArchive ? 'The record was archived successfully.' : 'The record was removed successfully.',
-        variant: 'success',
-      });
-      setRefreshVersion((current) => current + 1);
+      notifications.success(
+        config.removeSuccessTitle ?? (config.removeAsArchive ? 'Record archived' : 'Record deleted'),
+        config.removeAsArchive ? 'The record was archived successfully.' : 'The record was removed successfully.',
+      );
+      refreshRecords();
     } catch (cause) {
       const message = getApiErrorMessage(cause, 'Unable to delete this record.');
       setDeleteError(message);
@@ -335,8 +317,8 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
       await archiveAcademicRecord<T>(config.resource, deleteTarget.id, archiveRequest);
       setDeleteTarget(null);
       setDeleteConflict(false);
-      setToast({ title: 'Record archived', description: 'The record was archived successfully.', variant: 'success' });
-      setRefreshVersion((current) => current + 1);
+      notifications.success('Record archived', 'The record was archived successfully.');
+      refreshRecords();
     } catch (cause) {
       setDeleteError(getApiErrorMessage(cause, 'Unable to archive this record.'));
     } finally {
@@ -357,10 +339,10 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
     }
     try {
       await academicRecordAction(config.resource, record.id, action.actionName, action.body?.(record), config.api);
-      setToast({ title: 'Action completed', description: `${action.label} completed successfully.`, variant: 'success' });
-      setRefreshVersion((current) => current + 1);
+      notifications.success('Action completed', `${action.label} completed successfully.`);
+      refreshRecords();
     } catch (cause) {
-      setToast({ title: 'Action failed', description: getApiErrorMessage(cause), variant: 'danger' });
+      notifications.error('Action failed', getApiErrorMessage(cause));
     }
   };
 
@@ -520,16 +502,6 @@ export function AcademicCrudPage<T extends AcademicRecord>({ config }: { config:
         onExport={() => void exportRecords()}
         exportDisabled={exporting}
       />
-
-      {toast && (
-        <Toast
-          title={toast.title}
-          description={toast.description}
-          variant={toast.variant}
-          onClose={() => setToast(null)}
-          className="fixed right-5 top-5 z-40 w-[min(28rem,calc(100vw-2.5rem))]"
-        />
-      )}
 
       {showForm && (
         <Card>

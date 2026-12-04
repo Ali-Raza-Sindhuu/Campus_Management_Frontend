@@ -6,7 +6,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { store } from '@/store';
 import { queryClient } from '@/lib/queryClient';
 import { ThemeProvider } from '@/lib/theme-provider';
+import { Toaster } from 'sonner';
 import App from './App';
+import '@fontsource-variable/montserrat';
 import './index.css';
 
 const fontPreconnect = document.createElement('link');
@@ -20,7 +22,7 @@ fontPreconnectStatic.crossOrigin = 'anonymous';
 document.head.appendChild(fontPreconnectStatic);
 const fontStylesheet = document.createElement('link');
 fontStylesheet.rel = 'stylesheet';
-fontStylesheet.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap';
+fontStylesheet.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap';
 document.head.appendChild(fontStylesheet);
 
 createRoot(document.getElementById('root')!).render(
@@ -30,6 +32,7 @@ createRoot(document.getElementById('root')!).render(
         <ThemeProvider>
           <BrowserRouter>
             <App />
+            <Toaster position="top-right" richColors closeButton toastOptions={{ className: 'font-sans' }} />
           </BrowserRouter>
         </ThemeProvider>
       </QueryClientProvider>

@@ -15,6 +15,8 @@ export interface TeachingPage<T> {
   total: number;
 }
 
+type TeachingListData<T> = T[] | { items: T[]; meta?: ApiPageMeta };
+
 export interface AcademicRoom {
   id: number;
   code?: string;
@@ -114,6 +116,29 @@ export interface AcademicOffering {
   totalEnrolled: number;
 }
 
+interface OfferingListItemPayload {
+  id: number | string;
+  status?: string;
+  course?: Partial<AcademicOffering['course']> | null;
+  courseId?: number | string | null;
+  course_id?: number | string | null;
+  courseCode?: string | null;
+  course_code?: string | null;
+  courseTitle?: string | null;
+  course_title?: string | null;
+  department?: Partial<NonNullable<AcademicOffering['department']>> | null;
+  departmentId?: number | string | null;
+  department_id?: number | string | null;
+  departmentName?: string | null;
+  department_name?: string | null;
+  sectionCount?: number | string | null;
+  section_count?: number | string | null;
+  totalCapacity?: number | string | null;
+  total_capacity?: number | string | null;
+  totalEnrolled?: number | string | null;
+  total_enrolled?: number | string | null;
+}
+
 export type InstructorRole = 'LEAD' | 'CO_INSTRUCTOR' | 'LAB_INSTRUCTOR' | 'TEACHING_ASSISTANT';
 
 export interface EmployeeOption {
@@ -184,12 +209,17 @@ export interface WeeklyGridFilters {
   includeDraft: boolean;
 }
 
-function list<T>(data: T[], meta?: ApiPageMeta): TeachingPage<T> {
-  return { items: data, total: meta?.total ?? data.length };
+function list<T>(data: TeachingListData<T>, meta?: ApiPageMeta): TeachingPage<T> {
+  const items = Array.isArray(data) ? data : data.items;
+  if (!Array.isArray(items)) {
+    throw new TypeError('Teaching list response must contain an array or an items array.');
+  }
+  const nestedMeta = Array.isArray(data) ? undefined : data.meta;
+  return { items, total: meta?.total ?? nestedMeta?.total ?? items.length };
 }
 
 export async function listTeachingTerms(): Promise<TeachingPage<TeachingTerm>> {
-  const response = await apiDataClient.get<ApiEnvelope<TeachingTerm[]> & { meta?: ApiPageMeta }>(
+  const response = await apiDataClient.get<ApiEnvelope<TeachingListData<TeachingTerm>> & { meta?: ApiPageMeta }>(
     apiEndpoints.academic.calendar.terms,
     { params: { page: 1, pageSize: 100 } },
   );
@@ -197,7 +227,7 @@ export async function listTeachingTerms(): Promise<TeachingPage<TeachingTerm>> {
 }
 
 export async function listTeachingPrograms(): Promise<TeachingPage<TeachingProgram>> {
-  const response = await apiDataClient.get<ApiEnvelope<TeachingProgram[]> & { meta?: ApiPageMeta }>(
+  const response = await apiDataClient.get<ApiEnvelope<TeachingListData<TeachingProgram>> & { meta?: ApiPageMeta }>(
     apiEndpoints.academic.teaching.programs,
     { params: { page: 1, pageSize: 100 } },
   );
@@ -205,7 +235,7 @@ export async function listTeachingPrograms(): Promise<TeachingPage<TeachingProgr
 }
 
 export async function listProgramCurricula(programId: number): Promise<TeachingPage<TeachingCurriculum>> {
-  const response = await apiDataClient.get<ApiEnvelope<TeachingCurriculum[]>>(
+  const response = await apiDataClient.get<ApiEnvelope<TeachingListData<TeachingCurriculum>>>(
     apiEndpoints.academic.teaching.programCurricula(programId),
   );
   return list(response.data.data);
@@ -220,15 +250,44 @@ export async function generateOfferings(input: OfferingGenerationInput): Promise
 }
 
 export async function listCourseOfferings(search = '', page = 1, pageSize = 100): Promise<TeachingPage<AcademicOffering>> {
-  const response = await apiDataClient.get<ApiEnvelope<AcademicOffering[]> & { meta?: ApiPageMeta }>(
+  const response = await apiDataClient.get<ApiEnvelope<TeachingListData<OfferingListItemPayload>> & { meta?: ApiPageMeta }>(
     apiEndpoints.academic.teaching.offerings,
     { params: { page, pageSize, search: search || undefined } },
   );
-  return list(response.data.data, response.data.meta);
+  const result = list(response.data.data, response.data.meta);
+  return {
+    ...result,
+    items: result.items.map((item) => {
+      const courseId = Number(item.course?.id ?? item.courseId ?? item.course_id);
+      const fallbackCourse = Number.isFinite(courseId) && courseId > 0 ? `Course #${courseId}` : 'Course details unavailable';
+      const courseCode = item.course?.code ?? item.courseCode ?? item.course_code ?? fallbackCourse;
+      const courseTitle = item.course?.title ?? item.courseTitle ?? item.course_title ?? fallbackCourse;
+      const departmentId = Number(item.department?.id ?? item.departmentId ?? item.department_id);
+      const departmentName = item.department?.name ?? item.departmentName ?? item.department_name;
+      const hasDepartment = departmentName != null && departmentName !== '';
+
+      return {
+        id: Number(item.id),
+        status: item.status ?? 'unknown',
+        course: {
+          id: Number.isFinite(courseId) ? courseId : 0,
+          code: courseCode,
+          title: courseTitle,
+          ...(item.course?.creditHours !== undefined ? { creditHours: item.course.creditHours } : {}),
+        },
+        department: hasDepartment
+          ? { id: Number.isFinite(departmentId) ? departmentId : 0, name: departmentName }
+          : null,
+        sectionCount: Number(item.sectionCount ?? item.section_count ?? 0),
+        totalCapacity: Number(item.totalCapacity ?? item.total_capacity ?? 0),
+        totalEnrolled: Number(item.totalEnrolled ?? item.total_enrolled ?? 0),
+      };
+    }),
+  };
 }
 
 export async function listAcademicSections(search = '', page = 1, pageSize = 100): Promise<TeachingPage<AcademicSection>> {
-  const response = await apiDataClient.get<ApiEnvelope<AcademicSection[]> & { meta?: ApiPageMeta }>(
+  const response = await apiDataClient.get<ApiEnvelope<TeachingListData<AcademicSection>> & { meta?: ApiPageMeta }>(
     apiEndpoints.academic.teaching.academicSections,
     { params: { page, pageSize, search: search || undefined } },
   );
@@ -243,7 +302,7 @@ export async function transitionSection(id: number, action: 'close' | 'cancel'):
 }
 
 export async function searchFaculty(search: string): Promise<TeachingPage<EmployeeOption>> {
-  const response = await apiDataClient.get<ApiEnvelope<EmployeeOption[]> & { meta?: ApiPageMeta }>(
+  const response = await apiDataClient.get<ApiEnvelope<TeachingListData<EmployeeOption>> & { meta?: ApiPageMeta }>(
     apiEndpoints.academic.teaching.employees,
     { params: { search, category: 'FACULTY', status: 'ACTIVE', limit: 25, offset: 0 } },
   );

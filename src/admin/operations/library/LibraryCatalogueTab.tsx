@@ -34,6 +34,7 @@ import type {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getApiErrorMessage } from '@/services/apiErrors';
+import { notifications } from '@/shared/ui/notifications';
 
 const pageSize = 15;
 
@@ -158,7 +159,7 @@ export function LibraryCatalogueTab() {
       void queryClient.invalidateQueries({ queryKey: ['library', 'titles'] });
     },
     onError: (err: unknown) => {
-      alert(getApiErrorMessage(err, 'Cannot delete title.'));
+      notifications.error('Could not delete title', getApiErrorMessage(err, 'Cannot delete title.'));
     },
   });
 
@@ -197,7 +198,7 @@ export function LibraryCatalogueTab() {
       void queryClient.invalidateQueries({ queryKey: ['library', 'titles'] });
     },
     onError: (err: unknown) => {
-      alert(getApiErrorMessage(err, 'Failed to delete copy.'));
+      notifications.error('Could not delete copy', getApiErrorMessage(err, 'Failed to delete copy.'));
     },
   });
 

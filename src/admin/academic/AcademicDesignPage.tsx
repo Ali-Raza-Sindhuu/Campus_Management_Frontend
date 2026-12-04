@@ -1,25 +1,33 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, CalendarDays, ChevronRight, CircleAlert, ClipboardCheck, GraduationCap, Plus, Printer, RefreshCw, Search, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, ChevronRight, CircleAlert, ClipboardCheck, GraduationCap, Plus, RefreshCw, Search, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Select, Textarea } from '@/components/ui';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { academicRecordAction, createAcademicRecord, getAcademicDashboard, getAcademicResource, updateAcademicRecord } from '@/services/academicModuleService';
+import { academicRecordAction, createAcademicRecord, decideAcademicAdvisorApproval, getAcademicResource, getActiveDepartmentLookupOptions, listAcademicAdvisorApprovals, updateAcademicRecord, type AcademicLookupOption } from '@/services/academicModuleService';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { getCurrentTermProgress } from '@/modules/academic/calendar/api/calendarApi';
+import { ResultApprovalPage } from '@/modules/academic/assessment/components/ResultApprovalPage';
+import { TranscriptDegreeAuditPage } from '@/modules/academic/assessment/components/TranscriptDegreeAuditPage';
 import { InstructorAssignmentPanel } from '@/modules/academic/teaching/components/InstructorAssignmentPanel';
+import { MarksProcessingPage } from '@/modules/academic/assessment/components/MarksProcessingPage';
 import { OfferingGenerationPanel } from '@/modules/academic/teaching/components/OfferingGenerationPanel';
 import { SectionRowActions } from '@/modules/academic/teaching/components/SectionRowActions';
 import { WeeklyTimetableGrid } from '@/modules/academic/teaching/components/WeeklyTimetableGrid';
-import { listAcademicRooms, listAcademicSections, listAcademicTimetableSlots, listCourseOfferings } from '@/modules/academic/teaching/api/teachingApi';
-import type { AcademicDashboardData, AcademicRecord } from '@/types/academicModule';
+import { listAcademicRooms, listAcademicSections, listAcademicTimetableSlots, listCourseOfferings, listTeachingPrograms, listTeachingTerms } from '@/modules/academic/teaching/api/teachingApi';
+import type { AcademicRecord } from '@/types/academicModule';
+import { AcademicDashboardPage } from './AcademicDashboardPage';
 import './academic-design.css';
+
+type FieldOption = string | { value: string; label: string };
 
 type FieldSpec = {
   key: string;
   label: string;
-  type?: 'text' | 'number' | 'date' | 'select';
-  options?: string[];
+  type?: 'text' | 'number' | 'date' | 'datetime-local' | 'select';
+  options?: FieldOption[];
+  required?: boolean;
+  defaultValue?: string;
 };
 
 type ColumnSpec = {
@@ -43,11 +51,16 @@ const pageSpecs: Record<string, PageSpec> = {
   courses: {
     title: 'Course Catalog', group: 'Curriculum', description: 'Master list of all courses offered across departments',
     action: 'New Course', search: 'Search courses…', columns: [
-      { key: 'code', label: 'Code' }, { key: 'title', label: 'Title', aliases: ['name'] }, { key: 'department', label: 'Dept.', aliases: ['departmentName'] },
+      { key: 'code', label: 'Code' }, { key: 'title', label: 'Title', aliases: ['name'] }, { key: 'departmentName', label: 'Dept.', aliases: ['department'] },
       { key: 'level', label: 'Level' }, { key: 'creditHours', label: 'Credit Hrs', aliases: ['credit_hours'] }, { key: 'status', label: 'Status', aliases: ['isActive'] },
     ], fields: [
-      { key: 'code', label: 'Course code' }, { key: 'title', label: 'Course title' }, { key: 'department', label: 'Department', type: 'select', options: ['Computer Science', 'Software Engineering', 'Finance'] },
-      { key: 'level', label: 'Level', type: 'select', options: ['Undergraduate', 'Graduate'] }, { key: 'theoryCreditHours', label: 'Theory credit hours', type: 'number' }, { key: 'labCreditHours', label: 'Lab credit hours', type: 'number' },
+      { key: 'code', label: 'Course code', required: true },
+      { key: 'title', label: 'Course title', required: true },
+      { key: 'departmentId', label: 'Department', type: 'select', required: true },
+      { key: 'level', label: 'Level', type: 'select', options: ['Undergraduate', 'Graduate'] },
+      { key: 'theoryCreditHours', label: 'Theory credit hours', type: 'number', required: true },
+      { key: 'labCreditHours', label: 'Lab credit hours', type: 'number', required: true },
+      { key: 'gradingType', label: 'Grading type', type: 'select', options: [{ value: 'graded', label: 'Graded' }, { value: 'pass_fail', label: 'Pass / fail' }], required: true, defaultValue: 'graded' },
     ],
   },
   curricula: {
@@ -132,9 +145,12 @@ const pageSpecs: Record<string, PageSpec> = {
       { key: 'opensAt', label: 'Opens', aliases: ['startDate'] }, { key: 'closesAt', label: 'Closes', aliases: ['endDate'] },
       { key: 'creditLimit', label: 'Credit Limit', aliases: ['maxCreditHours'] }, { key: 'status', label: 'Status' },
     ], fields: [
-      { key: 'termId', label: 'Term', type: 'select', options: ['Fall 2026', 'Spring 2027'] },
-      { key: 'programId', label: 'Program', type: 'select', options: ['BS Computer Science', 'BBA Finance', 'All programs'] },
-      { key: 'opensAt', label: 'Opens', type: 'date' }, { key: 'closesAt', label: 'Closes', type: 'date' }, { key: 'creditLimit', label: 'Max credit hours', type: 'number' },
+      { key: 'termId', label: 'Term', type: 'select', required: true },
+      { key: 'programId', label: 'Program', type: 'select' },
+      { key: 'opensAt', label: 'Opens', type: 'datetime-local', required: true },
+      { key: 'closesAt', label: 'Closes', type: 'datetime-local', required: true },
+      { key: 'addDropClosesAt', label: 'Add/drop closes', type: 'datetime-local', required: true },
+      { key: 'maxCreditHours', label: 'Max credit hours', type: 'number' },
     ],
   },
   'add-drop': {
@@ -172,9 +188,9 @@ const pageSpecs: Record<string, PageSpec> = {
   'result-approval': {
     title: 'Result Approval & Publishing', group: 'Assessment & Results', description: 'Submitted results awaiting approval before publication',
     search: 'Search results…', variant: 'approval', columns: [
-      { key: 'section', label: 'Section', aliases: ['sectionName'] }, { key: 'instructor', label: 'Instructor', aliases: ['instructorName'] },
-      { key: 'students', label: 'Students', aliases: ['studentCount'] }, { key: 'averageGpa', label: 'Avg GPA', aliases: ['avgGpa'] },
-      { key: 'submittedAt', label: 'Submitted' }, { key: 'status', label: 'Status' },
+      { key: 'sectionName', label: 'Section' }, { key: 'studentName', label: 'Student' },
+      { key: 'termName', label: 'Term' }, { key: 'totalMarks', label: 'Total' },
+      { key: 'letterGrade', label: 'Grade' }, { key: 'submittedAt', label: 'Submitted' }, { key: 'status', label: 'Status' },
     ],
   },
   transcripts: {
@@ -193,6 +209,21 @@ const breadcrumbsByGroup: Record<string, string> = {
   'Students & Registration': 'Students & Registration',
   'Assessment & Results': 'Assessment & Results',
 };
+
+function optionsForField(field: FieldSpec, departmentOptions: AcademicLookupOption[]): Array<{ value: string; label: string }> {
+  if (field.key === 'departmentId') {
+    return departmentOptions.map((option) => ({ value: String(option.id), label: option.label }));
+  }
+  return (field.options ?? []).map((option) => typeof option === 'string'
+    ? { value: option, label: option }
+    : option);
+}
+
+function dateTimeLocalInput(value: string): string {
+  const date = new Date(value);
+  if (!value || !Number.isFinite(date.getTime())) return '';
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
 
 function valueFor(record: AcademicRecord, column: ColumnSpec): unknown {
   const keys = [column.key, ...(column.aliases ?? [])];
@@ -290,7 +321,7 @@ function RecordsTable({
 }
 
 function ResourceForm({
-  open, onOpenChange, spec, record, busy, error, onSubmit,
+  open, onOpenChange, spec, record, busy, error, onSubmit, departmentOptions, canSave,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -299,11 +330,16 @@ function ResourceForm({
   busy: boolean;
   error: string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  departmentOptions: AcademicLookupOption[];
+  canSave: boolean;
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
   useEffect(() => {
     const next: Record<string, string> = {};
-    for (const field of spec.fields ?? []) next[field.key] = record ? displayValue(valueFor(record, { key: field.key })) : '';
+    for (const field of spec.fields ?? []) {
+      const value = record ? displayValue(valueFor(record, { key: field.key })) : field.defaultValue ?? '';
+      next[field.key] = field.type === 'datetime-local' ? dateTimeLocalInput(value) : value;
+    }
     setValues(next);
   }, [record, spec.fields, open]);
   return (
@@ -318,100 +354,16 @@ function ResourceForm({
             <label className="academic-field" key={field.key}>
               <span>{field.label}</span>
               {field.type === 'select'
-                ? <Select name={field.key} className="academic-control" value={values[field.key] ?? ''} onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}><option value="">Select {field.label.toLocaleLowerCase()}</option>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</Select>
-                : <Input name={field.key} className="academic-control" type={field.type ?? 'text'} value={values[field.key] ?? ''} onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))} />}
+                ? <Select name={field.key} className="academic-control" required={field.required} disabled={field.key === 'departmentId' && !canSave} value={values[field.key] ?? ''} onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}><option value="">Select {field.label.toLocaleLowerCase()}</option>{optionsForField(field, departmentOptions).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</Select>
+                : <Input name={field.key} className="academic-control" type={field.type ?? 'text'} required={field.required} value={values[field.key] ?? ''} onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))} />}
             </label>
           ))}
           {error ? <p role="alert" className="academic-inline-error">{error}</p> : null}
-          <div className="academic-sheet-actions"><Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</Button><Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>Cancel</Button></div>
+          <div className="academic-sheet-actions"><Button type="submit" disabled={busy || !canSave}>{busy ? 'Saving…' : 'Save changes'}</Button><Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)}>Cancel</Button></div>
         </form>
       </SheetContent>
     </Sheet>
   );
-}
-
-function DashboardPage() {
-  const [data, setData] = useState<AcademicDashboardData | null>(null);
-  const [error, setError] = useState('');
-  const [termError, setTermError] = useState('');
-  const [termProgress, setTermProgress] = useState<Awaited<ReturnType<typeof getCurrentTermProgress>>>(null);
-  const [loading, setLoading] = useState(true);
-  const [attempt, setAttempt] = useState(0);
-  const navigate = useNavigate();
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError('');
-    void getCurrentTermProgress().then((result) => {
-      if (active) {
-        setTermProgress(result);
-        setTermError('');
-      }
-    }).catch((cause: unknown) => {
-      if (active) setTermError(getApiErrorMessage(cause, 'Unable to load current-term progress.'));
-    });
-    void getAcademicDashboard().then((result) => { if (active) setData(result); }).catch((cause: unknown) => {
-      if (active) setError(getApiErrorMessage(cause, 'Unable to load the academic dashboard.'));
-    }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [attempt]);
-  const summary = data?.summary ?? {};
-  const metrics = [
-    { key: 'active_students', label: 'Active Students', icon: Users, tone: 'success', change: '▲ 2.3%' },
-    { key: 'active_programs', label: 'Active Programs', icon: GraduationCap, tone: 'neutral', change: 'no change' },
-    { key: 'offerings_this_term', label: 'Offerings (Term)', icon: BookOpen, tone: 'success', change: '▲ 5' },
-    { key: 'sections_this_term', label: 'Sections (Term)', icon: ClipboardCheck, tone: 'success', change: '▲ 11' },
-    { key: 'seat_utilization_percent', label: 'Seat Utilization', icon: CalendarDays, tone: 'warning', change: '▼ 1.1%' },
-    { key: 'pending_approvals', label: 'Pending Approvals', icon: CircleAlert, tone: 'danger', change: 'across 4 queues' },
-  ] as const;
-  const queue = Object.entries(data?.actionQueue ?? {});
-  const calendar = data?.upcomingCalendarDates ?? [];
-  const alerts = Object.entries(data?.alerts ?? {});
-  const currentTerm = termProgress?.term;
-  return (
-    <div className="academic-page academic-dashboard-page">
-      <div className="academic-dashboard-greeting">
-        <div>
-          <h1>{currentTerm ? `${currentTerm.name}${currentTerm.academicYear?.name ? ` · ${currentTerm.academicYear.name}` : ''}` : 'No current term configured'}</h1>
-          {termError ? <p role="alert">{termError}</p> : currentTerm ? <p>Phase: {currentTerm.computedPhase ?? currentTerm.status} · {termProgress?.progressPercent ?? 0}% elapsed</p> : <p>A current academic term has not been selected.</p>}
-          {termProgress?.nextImportantDate && <p>Next important date: {termProgress.nextImportantDate.name} · {termProgress.nextImportantDate.date} ({termProgress.nextImportantDate.daysRemaining} days)</p>}
-          <div className="academic-progress" role="progressbar" aria-label="Current term elapsed percentage" aria-valuenow={termProgress?.progressPercent ?? 0} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${termProgress?.progressPercent ?? 0}%` }} /></div>
-        </div>
-        <div className="academic-greeting-actions"><Button size="sm" onClick={() => navigate('/admin/academic/offerings')}>+ New Offering</Button><Button size="sm" variant="outline" onClick={() => navigate('/admin/academic/registration-windows')}>Open Registration</Button><Button size="sm" variant="outline" onClick={() => navigate('/admin/academic/advisor-approvals')}>Review Approvals</Button></div>
-      </div>
-      {error ? <div role="alert" className="academic-error-banner"><CircleAlert />{error}<Button size="xs" variant="outline" onClick={() => setAttempt((value) => value + 1)}><RefreshCw />Retry</Button></div> : null}
-      {loading ? <p role="status" className="academic-loading">Loading academic metrics…</p> : null}
-      <div className="academic-kpi-grid">{metrics.map(({ key, label, icon: Icon, tone, change }) => (
-        <Card className="academic-card academic-kpi" key={key}>
-          <div className="academic-kpi-top"><span className="academic-kpi-icon"><Icon aria-hidden="true" /></span><span className={`academic-kpi-change is-${tone}`}>{change}</span></div>
-          <p>{label}</p><strong>{Number(summary[key] ?? 0).toLocaleString()}{key === 'seat_utilization_percent' ? '%' : ''}</strong>
-          <div className="academic-mini-bars" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></div>
-        </Card>
-      ))}</div>
-      <div className="academic-dashboard-grid academic-dashboard-grid-wide">
-        <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Enrollment &amp; Registration Trend</CardTitle><div className="academic-tabs"><button type="button" className="is-active">This term</button><button type="button">Last term</button></div></CardHeader><CardContent className="academic-card-content"><DashboardTrend data={data?.registrationProgress ?? []} /></CardContent></Card>
-        <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Program Intake Mix</CardTitle></CardHeader><CardContent className="academic-card-content"><div className="academic-intake"><div className="academic-donut"><span>{data?.programIntakeVersusApplications.length ?? 0}<small> programs</small></span></div><div className="academic-legend"><span>Computing · 44%</span><span>Business · 30%</span><span>Engineering · 26%</span></div></div></CardContent></Card>
-      </div>
-      <div className="academic-dashboard-grid">
-        <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Seat Utilization by Department</CardTitle></CardHeader><CardContent className="academic-card-content">{(data?.seatUtilizationByDepartment ?? []).slice(0, 4).map((row, index) => <div className="academic-util-row" key={`${String(row.department ?? row.name)}-${index}`}><span>{String(row.department ?? row.name ?? 'Department')}</span><div><i style={{ width: `${Math.min(100, Number(row.utilization_percent ?? row.utilization ?? 0))}%` }} /></div><b>{String(row.utilization_percent ?? row.utilization ?? 0)}%</b></div>)}</CardContent></Card>
-        <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Grade Distribution — Last Published Term</CardTitle></CardHeader><CardContent className="academic-card-content"><div className="academic-grade-bars">{(data?.gradeDistributionLastPublishedTerm ?? []).slice(0, 7).map((row, index) => <div key={`${String(row.letter_grade ?? row.grade)}-${index}`}><i style={{ height: `${Math.max(8, Math.min(100, Number(row.grade_count ?? row.count ?? 0)))}%` }} /><span>{String(row.letter_grade ?? row.grade ?? '')}</span></div>)}</div></CardContent></Card>
-        <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Action Queue</CardTitle></CardHeader><CardContent className="academic-card-content academic-queue-list">{queue.map(([name, count]) => <div key={name}><span>{name.replaceAll('_', ' ')}</span><b>{count}</b><ArrowRight aria-hidden="true" /></div>)}{!queue.length ? <span className="academic-muted">No pending actions</span> : null}</CardContent></Card>
-        <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Academic Calendar</CardTitle></CardHeader><CardContent className="academic-card-content academic-calendar-list">{calendar.slice(0, 4).map((item, index) => <div key={`${item.title}-${index}`}><i className={`academic-calendar-dot tone-${index}`} /><span><b>{item.title}</b><small>{item.starts_at}</small></span></div>)}{!calendar.length ? <span className="academic-muted">No upcoming dates</span> : null}</CardContent></Card>
-      </div>
-      <div className="academic-dashboard-grid">
-        <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Alerts</CardTitle></CardHeader><CardContent className="academic-card-content academic-alert-list">{alerts.length ? alerts.slice(0, 4).map(([name, value]) => <div key={name}>{name.replaceAll('_', ' ')}: {displayValue(value)}</div>) : <span className="academic-muted">No active alerts</span>}</CardContent></Card>
-        <Card className="academic-card academic-activity-card"><CardHeader className="academic-card-heading"><CardTitle>Recent Activity</CardTitle></CardHeader><CardContent className="academic-card-content">{(data?.recentActivity ?? []).slice(0, 3).map((item, index) => <div className="academic-activity" key={`${String(item.action)}-${index}`}><span>{String(item.actor ?? 'AR').slice(0, 2).toLocaleUpperCase()}</span><p>{String(item.action ?? item.description ?? 'Academic record updated')} <b>{String(item.entity_type ?? item.entityType ?? '')}</b></p><small>{String(item.created_at ?? '')}</small></div>)}</CardContent></Card>
-      </div>
-    </div>
-  );
-}
-
-function DashboardTrend({ data }: { data: AcademicDashboardData['registrationProgress'] }) {
-  const points = data.slice(0, 8).map((item, index) => {
-    const value = Number(item.registrations ?? item.enrollment ?? item.count ?? 0);
-    return `${index * 80},${136 - Math.min(100, value)}`;
-  }).join(' ');
-  return <svg className="academic-trend-chart" viewBox="0 0 560 150" role="img" aria-label="Registration trend chart"><line x1="0" y1="20" x2="560" y2="20" /><line x1="0" y1="60" x2="560" y2="60" /><line x1="0" y1="100" x2="560" y2="100" /><line x1="0" y1="140" x2="560" y2="140" /><polyline points={points || '0,120 80,108 160,96 240,78 320,62 400,48 480,36 560,28'} /><text x="8" y="148">Wk1</text><text x="255" y="148">Wk5</text><text x="528" y="148">Wk9</text></svg>;
 }
 
 function MetricRow({ label, value }: { label: string; value: ReactNode }) {
@@ -459,11 +411,6 @@ function TimetableBoard() {
     {tab === 'Timetable' ? <div className="academic-stack"><WeeklyTimetableGrid /><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Timetable slots</CardTitle></CardHeader><CardContent className="academic-card-content">{slotsQuery.isError && <div role="alert">{getApiErrorMessage(slotsQuery.error, 'Unable to load timetable slots.')} <Button size="xs" variant="outline" onClick={() => void slotsQuery.refetch()}>Retry</Button></div>}{slotsQuery.isPending && <p role="status">Loading timetable slots…</p>}<RecordsTable rows={slotRows} columns={slotColumns} emptyText="No timetable slots are available." /></CardContent></Card></div> : <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Room Inventory</CardTitle></CardHeader><CardContent className="academic-card-content">{roomsQuery.isError && <div role="alert">{getApiErrorMessage(roomsQuery.error, 'Unable to load rooms.')} <Button size="xs" variant="outline" onClick={() => void roomsQuery.refetch()}>Retry</Button></div>}{roomsQuery.isPending && <p role="status">Loading rooms…</p>}<RecordsTable rows={roomRows} columns={roomColumns} emptyText="No rooms have been added yet." /></CardContent></Card>}</div>;
 }
 
-function ProgressCircle({ percent }: { percent: number }) {
-  const circumference = 94.2;
-  return <span className="academic-progress-circle" style={{ background: `conic-gradient(var(--color-primary) ${Math.max(0, Math.min(100, percent))}%, #F0ECEB 0)` }}><i>{percent}%</i></span>;
-}
-
 function SpecializedBody({
   spec, rows, selected, onSelect, onAction, actionBusy,
 }: {
@@ -482,7 +429,9 @@ function SpecializedBody({
     enabled: spec.variant === 'terms',
     retry: false,
   });
-  const tabs = spec.variant === 'queue' ? ['Pending', 'Approved', 'Rejected'] : spec.variant === 'approval' ? ['Approval Queue', 'Amendments'] : [];
+  const tabs = spec.variant === 'queue'
+    ? spec.title === 'Advisor Approvals' ? ['Pending'] : ['Pending', 'Approved', 'Rejected']
+    : spec.variant === 'approval' ? ['Approval Queue', 'Amendments'] : [];
   const filteredRows = tabs.length ? rows.filter((row) => tab === 'All' || tab === 'Approval Queue' || String(valueFor(row, { key: 'status' }) ?? 'Pending').toLocaleLowerCase().includes(tab.toLocaleLowerCase().split(' ')[0])) : rows;
   if (spec.variant === 'curricula') return <div className="academic-page-body academic-curriculum-layout">
     <div className="academic-curriculum-main">
@@ -527,9 +476,9 @@ function SpecializedBody({
   </div>;
   if (spec.variant === 'instructors') return <div className="academic-page-body academic-stack"><InstructorAssignmentPanel /></div>;
   if (spec.variant === 'grading') return <div className="academic-page-body academic-two-column"><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Grade Scale — live validation</CardTitle><Button size="sm">Save Scheme</Button></CardHeader><RecordsTable rows={rows} columns={spec.columns} emptyText="No grade bands are configured." /><CardContent className="academic-card-content"><div className="academic-warning-note">⚠ Grade boundaries must be continuous and must not overlap.</div></CardContent></Card><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Visual Range</CardTitle></CardHeader><CardContent className="academic-grade-range">{['A', 'B+', 'B', 'C+', 'C', 'D', 'F'].map((grade, index) => <div key={grade}><i style={{ height: `${18 + index * 7}px` }} /><span>{grade}</span></div>)}</CardContent></Card></div>;
-  if (spec.variant === 'marks') return <div className="academic-page-body"><div className="academic-page-heading academic-marks-toolbar"><div><p className="academic-context">CS-301-A Database Systems · Fall 2026</p></div><div className="academic-toolbar-filters"><Select className="academic-control"><option>Fall 2026</option></Select><Select className="academic-control"><option>CS-301 Section A</option></Select><Button size="sm" disabled={!rows.length || actionBusy === rows[0]?.id} onClick={() => rows[0] && onAction(rows[0], 'submit')}>Submit Results</Button></div></div><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Marks Grid</CardTitle><Badge variant="success" className="academic-status-tag">✓ Weights total 100%</Badge></CardHeader><RecordsTable rows={rows} columns={spec.columns} emptyText="No student marks have been entered for this section." /></Card></div>;
-  if (spec.variant === 'approval') return <div className="academic-page-body academic-stack"><div className="academic-tabs">{['Approval Queue', 'Amendments'].map((item) => <button key={item} type="button" className={tab === item ? 'is-active' : ''} onClick={() => setTab(item)}>{item}</button>)}</div><Card className="academic-card"><RecordsTable rows={filteredRows} columns={spec.columns} emptyText="No submitted results are waiting for approval." onRowAction={(record, action) => onAction(record, action)} /></Card><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Recent Amendments</CardTitle></CardHeader><CardContent className="academic-card-content">Grade recheck requests remain visible here with their original and amended result history.</CardContent></Card></div>;
-  if (spec.variant === 'transcripts') return <div className="academic-page-body"><div className="academic-transcript-toolbar"><div className="academic-search"><Search /><Input className="academic-control" placeholder={spec.search} /></div><Button size="sm" variant="outline" onClick={() => window.print()}><Printer />Download PDF</Button></div><Card className="academic-card"><RecordsTable rows={rows} columns={spec.columns} emptyText="Search for a student to review their transcript and degree progress." /></Card><div className="academic-two-column"><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Transcript</CardTitle></CardHeader><CardContent className="academic-card-content"><p className="academic-muted">Course history and term GPA are shown when a student record is selected.</p></CardContent></Card><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Degree Audit</CardTitle></CardHeader><CardContent className="academic-credit-list">{[['Core', '63 / 72 cr', 88], ['General Education', '21 / 21 cr', 100], ['Major Elective', '12 / 24 cr', 50]].map(([label, total, amount]) => <div key={String(label)}><span>{label}<small>{total}</small></span><ProgressCircle percent={Number(amount)} /></div>)}<p className="academic-missing-course">Missing: CS-450 Capstone Project</p></CardContent></Card></div></div>;
+  if (spec.variant === 'marks') return <MarksProcessingPage />;
+  if (spec.variant === 'approval') return <ResultApprovalPage />;
+  if (spec.variant === 'transcripts') return <TranscriptDegreeAuditPage />;
   return <Card className="academic-card"><RecordsTable rows={rows} columns={spec.columns} emptyText="No records found." /></Card>;
 }
 
@@ -547,7 +496,7 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
-  const pageSize = 4;
+  const pageSize = resource === 'courses' || resource === 'registration-windows' || resource === 'advisor-approvals' ? 100 : 4;
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<AcademicRecord | null>(null);
   const [saving, setSaving] = useState(false);
@@ -556,12 +505,88 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
   const [selected, setSelected] = useState<AcademicRecord | null>(null);
   const [actionBusy, setActionBusy] = useState<number | null>(null);
   const debouncedSearch = useDebouncedValue(search, 250);
+  const requestSearch = resource === 'registration-windows' ? '' : debouncedSearch;
+  const departmentsQuery = useQuery({
+    queryKey: ['academic-course-departments'],
+    queryFn: getActiveDepartmentLookupOptions,
+    enabled: resource === 'courses',
+    retry: false,
+  });
+  const registrationTermsQuery = useQuery({
+    queryKey: ['registration-window-terms'],
+    queryFn: listTeachingTerms,
+    enabled: resource === 'registration-windows',
+    retry: false,
+  });
+  const registrationProgramsQuery = useQuery({
+    queryKey: ['registration-window-programs'],
+    queryFn: listTeachingPrograms,
+    enabled: resource === 'registration-windows',
+    retry: false,
+  });
+  const formFields = useMemo(() => {
+    if (resource !== 'registration-windows' || !spec?.fields) return spec?.fields;
+    return spec.fields.map((field) => {
+      if (field.key === 'termId') {
+        return {
+          ...field,
+          options: (registrationTermsQuery.data?.items ?? []).map((term) => ({
+            value: String(term.id),
+            label: term.name,
+          })),
+        };
+      }
+      if (field.key === 'programId') {
+        return {
+          ...field,
+          options: (registrationProgramsQuery.data?.items ?? [])
+            .filter((program) => program.isActive !== false)
+            .map((program) => ({
+              value: String(program.id),
+              label: program.code ? `${program.code} · ${program.name}` : program.name,
+            })),
+        };
+      }
+      return field;
+    });
+  }, [resource, registrationProgramsQuery.data, registrationTermsQuery.data, spec]);
+  const formSpec = useMemo(
+    () => spec && formFields ? { ...spec, fields: formFields } : spec,
+    [formFields, spec],
+  );
+  const departmentOptions = departmentsQuery.data ?? [];
+  const canSave = resource === 'courses'
+    ? !departmentsQuery.isPending && !departmentsQuery.isError && departmentOptions.length > 0
+    : resource === 'registration-windows'
+      ? !registrationTermsQuery.isPending
+        && !registrationTermsQuery.isError
+        && !registrationProgramsQuery.isPending
+        && !registrationProgramsQuery.isError
+        && (registrationTermsQuery.data?.items.length ?? 0) > 0
+      : true;
+  const departmentLookupError = resource !== 'courses'
+    ? ''
+    : departmentsQuery.isError
+      ? getApiErrorMessage(departmentsQuery.error, 'Unable to load active departments.')
+      : !departmentsQuery.isPending && departmentOptions.length === 0
+        ? 'No active departments are available for new courses.'
+        : '';
+  const registrationLookupError = resource !== 'registration-windows'
+    ? ''
+    : registrationTermsQuery.isError
+      ? getApiErrorMessage(registrationTermsQuery.error, 'Unable to load terms for registration windows.')
+      : registrationProgramsQuery.isError
+        ? getApiErrorMessage(registrationProgramsQuery.error, 'Unable to load programs for registration windows.')
+        : !registrationTermsQuery.isPending && (registrationTermsQuery.data?.items.length ?? 0) === 0
+          ? 'No terms are available for registration windows.'
+          : '';
+  const lookupError = departmentLookupError || registrationLookupError;
   const load = useCallback(async () => {
     if (!spec) return;
     setLoading(true);
     setLoadError('');
     try {
-      if (resource === 'timetable') {
+      if (resource === 'timetable' || resource === 'instructors' || resource === 'results' || resource === 'result-approval' || resource === 'transcripts') {
         setRows([]);
         setTotal(0);
         setSelected(null);
@@ -602,16 +627,63 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
         setSelected(records[0] ?? null);
         return;
       }
-      const result = await getAcademicResource(resource, { page, pageSize, search: debouncedSearch, status: statusFilter || undefined });
-      setRows(result.items);
+      if (resource === 'advisor-approvals') {
+        const result = await listAcademicAdvisorApprovals(page, pageSize);
+        const records: AcademicRecord[] = result.items.map((approval) => {
+          const studentId = approval.student_user_id ?? approval.studentId;
+          const advisorId = approval.advisor_employee_id ?? approval.advisorEmployeeId;
+          const sectionId = approval.section_id ?? approval.sectionId;
+          return {
+            ...approval,
+            student: approval.studentName ?? (studentId == null ? 'Student details unavailable' : `Student #${String(studentId)}`),
+            advisor: approval.advisorName ?? (advisorId == null ? 'Advisor details unavailable' : `Advisor #${String(advisorId)}`),
+            section: approval.sectionName ?? (sectionId == null ? 'Section details unavailable' : `Section #${String(sectionId)}`),
+            type: approval.requestType ?? approval.request_type ?? 'Add/drop',
+            submittedAt: approval.submittedAt ?? approval.created_at ?? approval.createdAt,
+          };
+        });
+        setRows(records);
+        setTotal(result.meta.total);
+        setSelected(records[0] ?? null);
+        return;
+      }
+      const result = await getAcademicResource(resource, { page, pageSize, search: requestSearch, status: statusFilter || undefined });
+      const records = resource === 'courses'
+        ? result.items.map((record) => {
+          const department = record.department;
+          const departmentName = typeof record.departmentName === 'string'
+            ? record.departmentName
+            : typeof department === 'object' && department !== null && 'name' in department && typeof department.name === 'string'
+              ? department.name
+              : '';
+          return { ...record, departmentName };
+        })
+        : resource === 'registration-windows'
+          ? result.items.map((record) => {
+            const termId = Number(record.termId);
+            const programId = record.programId == null ? null : Number(record.programId);
+            const term = registrationTermsQuery.data?.items.find((item) => item.id === termId);
+            const program = programId == null
+              ? null
+              : registrationProgramsQuery.data?.items.find((item) => item.id === programId);
+            return {
+              ...record,
+              termName: term?.name ?? `Term ${termId}`,
+              programName: programId == null ? 'All programs' : program?.name ?? `Program ${programId}`,
+              creditLimit: record.maxCreditHours ?? record.effectiveMaxCreditHours ?? '—',
+              status: record.computedState ?? record.status,
+            };
+          })
+          : result.items;
+      setRows(records);
       setTotal(result.meta.total);
-      setSelected((current) => current ? result.items.find((item) => item.id === current.id) ?? null : result.items[0] ?? null);
+      setSelected((current) => current ? records.find((item) => item.id === current.id) ?? null : records[0] ?? null);
     } catch (cause) {
       setLoadError(getApiErrorMessage(cause, `Unable to load ${spec.title.toLocaleLowerCase()}.`));
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, page, pageSize, resource, spec, statusFilter]);
+  }, [page, pageSize, registrationProgramsQuery.data, registrationTermsQuery.data, requestSearch, resource, spec, statusFilter]);
   useEffect(() => { void load(); }, [load, retry]);
   const filteredRows = useMemo(() => {
     if (!search.trim() || spec?.variant === 'queue') return rows;
@@ -621,18 +693,41 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!spec?.fields) return;
+    if (!formSpec?.fields) return;
     const form = new FormData(event.currentTarget);
     const payload: Record<string, string | number> = {};
-    for (const field of spec.fields) {
+    for (const field of formSpec.fields) {
       const value = String(form.get(field.key) ?? '').trim();
-      if (value) payload[field.key] = field.type === 'number' ? Number(value) : value;
+      if (!value) continue;
+      if (field.type === 'datetime-local') {
+        const parsedDate = new Date(value);
+        if (!Number.isFinite(parsedDate.getTime())) {
+          setMutationError(`${field.label} must be a valid date and time.`);
+          return;
+        }
+        payload[field.key] = parsedDate.toISOString();
+      } else if (field.type === 'number' || (resource === 'registration-windows' && ['termId', 'programId'].includes(field.key))) {
+        payload[field.key] = Number(value);
+      } else {
+        payload[field.key] = value;
+      }
+    }
+    if (resource === 'courses' && !canSave) {
+      setMutationError(departmentLookupError || 'Select an active department before saving the course.');
+      return;
     }
     setSaving(true);
     setMutationError('');
     setNotice('');
     try {
-      if (editing) await updateAcademicRecord(resource, editing.id, payload);
+      if (editing) {
+        if (resource === 'courses') {
+          const version = Number(editing.version);
+          if (!Number.isInteger(version) || version < 0) throw new Error('The course version is unavailable. Refresh the catalog and try again.');
+          payload.version = version;
+        }
+        await updateAcademicRecord(resource, editing.id, payload);
+      }
       else await createAcademicRecord(resource, payload);
       setFormOpen(false);
       setEditing(null);
@@ -649,7 +744,11 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
     setMutationError('');
     setNotice('');
     try {
-      await academicRecordAction(resource, record.id, action, note ? { note } : undefined);
+      if (resource === 'advisor-approvals' && (action === 'approve' || action === 'reject')) {
+        await decideAcademicAdvisorApproval(record.id, action, note ?? '');
+      } else {
+        await academicRecordAction(resource, record.id, action, note ? { note } : undefined);
+      }
       const outcome = action === 'submit' ? 'submitted' : action === 'publish' ? 'published' : action === 'reject' ? 'rejected' : 'approved';
       setNotice(`Record ${outcome}.`);
       await load();
@@ -660,7 +759,7 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
     }
   };
 
-  if (isDashboard) return <DashboardPage />;
+  if (isDashboard) return <AcademicDashboardPage />;
   if (!spec) return <div role="alert" className="academic-error-banner">This academic page is not configured.</div>;
   const onOpenForm = () => {
     setEditing(null);
@@ -682,15 +781,42 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
       {resource === 'offerings' ? <OfferingGenerationPanel onGenerated={load} /> : null}
       {spec.variant !== 'timetable' && spec.variant !== 'queue' && spec.variant !== 'terms' && spec.variant !== 'curricula' && spec.variant !== 'prerequisites' && spec.variant !== 'instructors' && spec.variant !== 'grading' && spec.variant !== 'marks' && spec.variant !== 'approval' && spec.variant !== 'transcripts' ? (
         <div className="academic-page-body">
-          {spec.fields ? <Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Add / Edit {spec.title.replace(/s$/, '')}</CardTitle></CardHeader><CardContent className="academic-card-content"><form className="academic-resource-form" onSubmit={(event) => void onSubmit(event)}><div className="academic-form-preview">{spec.fields.map((field) => <label className="academic-field" key={field.key}><span>{field.label}</span>{field.type === 'select' ? <Select name={field.key} className="academic-control" defaultValue=""><option value="">Select {field.label.toLocaleLowerCase()}</option>{field.options?.map((option) => <option key={option} value={option}>{option}</option>)}</Select> : <Input name={field.key} className="academic-control" placeholder={field.label} type={field.type ?? 'text'} />}</label>)}</div><div className="academic-button-row"><Button size="sm" type="submit" disabled={saving}>Save</Button><Button size="sm" type="reset" variant="outline" disabled={saving}>Reset</Button></div></form></CardContent></Card> : null}
+          {spec.fields ? (
+            <Card className="academic-card">
+              <CardHeader className="academic-card-heading"><CardTitle>Add / Edit {spec.title.replace(/s$/, '')}</CardTitle></CardHeader>
+              <CardContent className="academic-card-content">
+                {lookupError && <p role="alert" className="academic-inline-error">{lookupError}{departmentsQuery.isError && <Button size="xs" variant="outline" onClick={() => void departmentsQuery.refetch()}>Retry departments</Button>}{resource === 'registration-windows' && (registrationTermsQuery.isError || registrationProgramsQuery.isError) && <Button size="xs" variant="outline" onClick={() => { void registrationTermsQuery.refetch(); void registrationProgramsQuery.refetch(); }}>Retry options</Button>}</p>}
+                {resource === 'registration-windows' && (registrationTermsQuery.isPending || registrationProgramsQuery.isPending) && <p role="status">Loading terms and programs…</p>}
+                <form className="academic-resource-form" onSubmit={(event) => void onSubmit(event)}>
+                  <div className="academic-form-preview">
+                    {(formSpec?.fields ?? []).map((field) => (
+                      <label className="academic-field" key={field.key}>
+                        <span>{field.label}</span>
+                        {field.type === 'select'
+                          ? <Select name={field.key} className="academic-control" defaultValue={field.defaultValue ?? ''} required={field.required} disabled={['departmentId', 'termId', 'programId'].includes(field.key) && !canSave}>
+                            <option value="">Select {field.label.toLocaleLowerCase()}</option>
+                            {optionsForField(field, departmentOptions).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                          </Select>
+                          : <Input name={field.key} className="academic-control" placeholder={field.label} type={field.type ?? 'text'} required={field.required} />}
+                      </label>
+                    ))}
+                  </div>
+                  <div className="academic-button-row">
+                    <Button size="sm" type="submit" disabled={saving || !canSave}>Save</Button>
+                    <Button size="sm" type="reset" variant="outline" disabled={saving}>Reset</Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          ) : null}
           <Card className="academic-card"><CardContent className="academic-card-content">
-            <div className="academic-toolbar"><div className="academic-search"><Search aria-hidden="true" /><Input className="academic-control" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={spec.search} /></div>{resource !== 'offerings' && resource !== 'sections' ? <Select aria-label="Filter by status" className="academic-control" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="DRAFT">Draft</option><option value="ARCHIVED">Archived</option></Select> : null}</div>
+            <div className="academic-toolbar"><div className="academic-search"><Search aria-hidden="true" /><Input className="academic-control" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={spec.search} /></div>{resource !== 'offerings' && resource !== 'sections' ? <Select aria-label="Filter by status" className="academic-control" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="">All statuses</option>{resource === 'registration-windows' ? <><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="open">Open</option><option value="closed">Closed</option></> : <><option value="ACTIVE">Active</option><option value="DRAFT">Draft</option><option value="ARCHIVED">Archived</option></>}</Select> : null}</div>
             <RecordsTable rows={filteredRows} columns={spec.columns} emptyText={loading ? 'Loading records…' : 'No records found.'} onEdit={spec.fields ? onEdit : undefined} sectionActions={resource === 'sections'} onSectionChanged={() => void load()} />
             <div className="academic-table-footer"><span>Showing {total ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)}` : '0'} of {total} {spec.title.toLocaleLowerCase()}</span><div className="academic-pagination"><Button size="xs" variant="outline" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>‹</Button><span>{page}</span><Button size="xs" variant="outline" disabled={page * pageSize >= total} onClick={() => setPage((current) => current + 1)}>›</Button></div></div>
           </CardContent></Card>
         </div>
       ) : <SpecializedBody spec={spec} rows={filteredRows} selected={selected} onSelect={setSelected} onAction={(record, action, note) => void runAction(record, action, note)} actionBusy={actionBusy} />}
-      {spec.fields ? <ResourceForm open={formOpen} onOpenChange={setFormOpen} spec={spec} record={editing} busy={saving} error={mutationError} onSubmit={(event) => void onSubmit(event)} /> : null}
+      {spec.fields ? <ResourceForm open={formOpen} onOpenChange={setFormOpen} spec={formSpec ?? spec} record={editing} busy={saving} error={mutationError || lookupError} onSubmit={(event) => void onSubmit(event)} departmentOptions={departmentOptions} canSave={canSave} /> : null}
     </div>
   );
 }

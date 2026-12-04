@@ -19,10 +19,10 @@ import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/data-table/Pagination';
 import { Select } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Toast } from '@/components/ui/toast';
 import { Tabs, TabsList, TabsTrigger } from '@/apps/campus-erp/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/apps/campus-erp/components/ui/table';
 import { getApiErrorMessage } from '@/services/apiErrors';
+import { notifications } from '@/shared/ui/notifications';
 import { listAcademicRecords } from '@/services/academicModuleService';
 import type { AcademicRecord } from '@/types/academicModule';
 import { paths } from '@/routes/paths';
@@ -34,8 +34,6 @@ import { LookupSelect } from './shared/LookupSelect';
 import { StatusBadge } from './shared/StatusBadge';
 import { TableSkeleton } from './shared/TableSkeleton';
 import { facultiesConfig } from './shared/facultiesConfig';
-
-type ToastVariant = 'success' | 'info' | 'warning' | 'error';
 
 function displayValue(value: unknown): string {
   if (typeof value === 'string' || typeof value === 'number') return String(value);
@@ -50,7 +48,6 @@ export function AcademicDesignCheckPage() {
   const [termLookupValue, setTermLookupValue] = useState('');
   const [programLookupValue, setProgramLookupValue] = useState('');
   const [date, setDate] = useState('');
-  const [activeToastVariants, setActiveToastVariants] = useState<ToastVariant[]>(['success', 'info', 'warning', 'error']);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [switchOn, setSwitchOn] = useState(true);
   const [checkboxOn, setCheckboxOn] = useState(true);
@@ -68,8 +65,6 @@ export function AcademicDesignCheckPage() {
   });
   const records = facultyQuery.data?.items ?? [];
   const total = facultyQuery.data?.meta.total ?? 0;
-  const dismissToast = (variant: ToastVariant) => setActiveToastVariants((current) => current.filter((value) => value !== variant));
-
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-3">
@@ -146,15 +141,10 @@ export function AcademicDesignCheckPage() {
         <Card className="xl:col-span-1">
           <CardHeader><CardTitle>Toast / Notification</CardTitle></CardHeader>
           <CardContent className="space-y-2">
-            {activeToastVariants.map((variant) => (
-              <Toast
-                key={variant}
-                variant={variant}
-                title={variant === 'success' ? 'Changes saved successfully.' : variant === 'info' ? 'Curriculum cloned to a new version.' : variant === 'warning' ? 'Credit hours exceed the limit.' : 'Failed to publish. Please try again.'}
-                onClose={() => dismissToast(variant)}
-                className="p-3 [&>svg]:size-4 [&_p]:text-xs"
-              />
-            ))}
+            <Button type="button" variant="outline" onClick={() => notifications.success('Changes saved successfully.')}>Show success notification</Button>
+            <Button type="button" variant="outline" onClick={() => notifications.info('Curriculum cloned to a new version.')}>Show information notification</Button>
+            <Button type="button" variant="outline" onClick={() => notifications.warning('Credit hours exceed the limit.')}>Show warning notification</Button>
+            <Button type="button" variant="outline" onClick={() => notifications.error('Failed to publish. Please try again.')}>Show error notification</Button>
           </CardContent>
         </Card>
 
