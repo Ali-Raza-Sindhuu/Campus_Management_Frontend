@@ -96,14 +96,14 @@ export async function getPublicCalendarEvents(page = 1, pageSize = 20, q = '', s
 export async function getPublicPrograms(page = 1, pageSize = 12, q = '', sort = 'name'): Promise<PublicList<Programme>> {
   const response = await apiDataClient.get<ApiResponse<Array<Record<string, unknown>>> & { meta: Omit<PublicList<unknown>, 'rows'> }>(
     endpoints.public.programs,
-    { params: { page, pageSize, q, sort } },
+    { params: { page, pageSize, search: q, sort } },
   );
   const rows = response.data.data.map((item) => {
     const department = item.department as Record<string, unknown> | null | undefined;
     const faculty = department?.academicUnit as Record<string, unknown> | null | undefined;
     const degree = item.degree as Record<string, unknown> | null | undefined;
     const degreeType = degree?.degreeType as Record<string, unknown> | null | undefined;
-    const level = publicProgrammeLevel(String(degreeType?.awardLevel ?? item.academicLevel ?? ''));
+    const level = publicProgrammeLevel(String(degreeType?.awardLevel ?? item.degree_level_name ?? item.academic_level ?? item.academicLevel ?? ''));
     const durationValue = item.durationValue;
     const durationUnit = item.durationUnit;
     const duration = item.duration
@@ -112,12 +112,12 @@ export async function getPublicPrograms(page = 1, pageSize = 12, q = '', sort = 
         ? `${durationValue} ${String(durationUnit).toLowerCase()}`
         : 'Not specified';
     return {
-      id: String(item.id),
-      name: String(item.name ?? ''),
+      id: String(item.program_id ?? item.id),
+      name: String(item.page_title ?? item.name ?? ''),
       level,
-      faculty: String(faculty?.name ?? department?.name ?? 'Not specified'),
+      faculty: String(item.faculty ?? faculty?.name ?? department?.name ?? 'Not specified'),
       duration,
-      summary: String(item.description ?? ''),
+      summary: String(item.summary ?? item.description ?? ''),
     };
   });
   return { rows, ...response.data.meta };

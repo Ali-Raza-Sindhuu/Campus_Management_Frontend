@@ -35,15 +35,29 @@ describe('public catalog API', () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({
       success: true,
       data: [{ slug: 'computer-science', name: 'Computer Science', code: 'BSCS' }],
+      meta: { page: 1, pageSize: 12, total: 1, totalPages: 1 },
     })));
 
-    await getPublicProgramCatalog({ search: 'computer', degreeLevel: 'BACHELOR' });
+    const result = await getPublicProgramCatalog({
+      page: 2,
+      pageSize: 12,
+      search: 'computer',
+      faculty: 'Science',
+      degreeLevel: 'BACHELOR',
+      duration: '4 years',
+      intakeTerm: 'Fall',
+    });
 
     const [input] = fetchMock.mock.calls[0];
     const url = new URL(String(input));
     expect(url.pathname).toBe('/api/v1/public/programs');
     expect(url.searchParams.get('search')).toBe('computer');
     expect(url.searchParams.get('degreeLevel')).toBe('BACHELOR');
+    expect(url.searchParams.get('page')).toBe('2');
+    expect(url.searchParams.get('faculty')).toBe('Science');
+    expect(url.searchParams.get('duration')).toBe('4 years');
+    expect(url.searchParams.get('intakeTerm')).toBe('Fall');
+    expect(result.total).toBe(1);
   });
 
   it('requests program details by encoded slug and returns the apply target', async () => {
@@ -51,6 +65,7 @@ describe('public catalog API', () => {
       url: `https://admissions.example.test/${['admissions', 'apply'].join('/')}?programId=42&offeringId=77`,
       programId: 42,
       offeringId: 77,
+      intakeId: 15,
     };
     const program = { slug: 'computer science', applyTarget: target } as PublicProgramDetail;
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ success: true, data: program })));

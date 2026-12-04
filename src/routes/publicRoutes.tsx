@@ -8,6 +8,8 @@ import { DepartmentsPage } from '@/pages/public/DepartmentsPage';
 import { DegreeProgrammesPage } from '@/pages/public/DegreeProgrammesPage';
 import { ProgramsPage } from '@/pages/public/ProgramsPage';
 import { ProgrammeDetailPage } from '@/pages/public/ProgrammeDetailPage';
+import { ShortCoursesPage } from '@/pages/public/ShortCoursesPage';
+import { ShortCourseDetailPage } from '@/pages/public/ShortCourseDetailPage';
 import { AdmissionsPage } from '@/pages/public/AdmissionsPage';
 import { InternationalStudentsPage } from '@/pages/public/InternationalStudentsPage';
 import { ScholarshipsPage } from '@/pages/public/ScholarshipsPage';
@@ -43,6 +45,8 @@ export const publicRoutes: RouteObject[] = [
       { path: 'academics/programs', element: <ProgramsPage /> },
       { path: 'programs', element: <ProgramsPage /> },
       { path: 'programs/:id', element: <ProgrammeDetailPage /> },
+      { path: 'short-courses', element: <ShortCoursesPage /> },
+      { path: 'short-courses/:slug', element: <ShortCourseDetailPage /> },
       { path: 'admissions', element: <AdmissionsPage /> },
       { path: 'admissions/international', element: <InternationalStudentsPage /> },
       { path: 'international-students', element: <InternationalStudentsPage /> },

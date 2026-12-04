@@ -18,6 +18,7 @@ const pageMetadata: Record<string, { title: string; description: string }> = {
   [paths.departments]: { title: 'Departments | NorthBridge University', description: 'Find departments, programmes, and academic expertise across the university.' },
   [paths.degreePrograms]: { title: 'Degree Programmes | NorthBridge University', description: 'Browse degree options and find a programme to match your goals.' },
   [paths.programs]: { title: 'Programmes | NorthBridge University', description: 'Explore undergraduate and postgraduate programmes at NorthBridge University.' },
+  [paths.shortCourses]: { title: 'Short Courses | NorthBridge University', description: 'Explore practical short courses at NorthBridge University.' },
   [paths.admissions]: { title: 'Admissions | NorthBridge University', description: 'Review how to apply, entry guidance, key dates, fees, and admissions support.' },
   [paths.internationalStudents]: { title: 'International Students | NorthBridge University', description: 'Plan your application and university experience as an international student.' },
   [paths.scholarships]: { title: 'Scholarships | NorthBridge University', description: 'Explore scholarship and financial assistance opportunities.' },
@@ -41,10 +42,12 @@ export function PublicLayout() {
 
   const metadata = pageMetadata[pathname] ?? (pathname.startsWith(`${paths.programs}/`)
     ? { title: 'Programme | NorthBridge University', description: 'Published programme information and curriculum details.' }
-    : {
-    title: 'NorthBridge University',
-    description: 'Learn, discover, and lead at NorthBridge University.',
-    });
+    : pathname.startsWith(`${paths.shortCourses}/`)
+      ? { title: 'Short Course | NorthBridge University', description: 'Published short-course information.' }
+      : {
+        title: 'NorthBridge University',
+        description: 'Learn, discover, and lead at NorthBridge University.',
+      });
 
   useEffect(() => {
     dispatch(setMobileNavOpen(false));

@@ -7,6 +7,7 @@ export const paths = {
   departments: '/academics/departments',
   degreePrograms: '/academics/degree-programmes',
   programs: '/programs',
+  shortCourses: '/short-courses',
   admissions: '/admissions',
   admissionsLogin: '/admission/login',
   internationalStudents: '/international-students',

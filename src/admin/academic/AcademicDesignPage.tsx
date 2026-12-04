@@ -10,6 +10,7 @@ import { getCurrentTermProgress } from '@/modules/academic/calendar/api/calendar
 import { ResultApprovalPage } from '@/modules/academic/assessment/components/ResultApprovalPage';
 import { TranscriptDegreeAuditPage } from '@/modules/academic/assessment/components/TranscriptDegreeAuditPage';
 import { InstructorAssignmentPanel } from '@/modules/academic/teaching/components/InstructorAssignmentPanel';
+<<<<<<< HEAD
 import { MarksProcessingPage } from '@/modules/academic/assessment/components/MarksProcessingPage';
 import { OfferingGenerationPanel } from '@/modules/academic/teaching/components/OfferingGenerationPanel';
 import { SectionRowActions } from '@/modules/academic/teaching/components/SectionRowActions';
@@ -17,6 +18,15 @@ import { WeeklyTimetableGrid } from '@/modules/academic/teaching/components/Week
 import { listAcademicRooms, listAcademicSections, listAcademicTimetableSlots, listCourseOfferings, listTeachingPrograms, listTeachingTerms } from '@/modules/academic/teaching/api/teachingApi';
 import type { AcademicRecord } from '@/types/academicModule';
 import { AcademicDashboardPage } from './AcademicDashboardPage';
+=======
+import { AssessmentResultsWorkspace } from '@/modules/academic/assessment/AssessmentResultsWorkspace';
+import { OfferingGenerationPanel } from '@/modules/academic/teaching/components/OfferingGenerationPanel';
+import { SectionRowActions } from '@/modules/academic/teaching/components/SectionRowActions';
+import { WeeklyTimetableGrid } from '@/modules/academic/teaching/components/WeeklyTimetableGrid';
+import { listAcademicRooms, listAcademicSections, listAcademicTimetableSlots, listCourseOfferings } from '@/modules/academic/teaching/api/teachingApi';
+import { AddDropOperationsPanel, AdvisorAssignmentsPanel, BatchAdvancePanel, RegistrationWindowsPanel } from '@/modules/academic/registration/RegistrationOperationsPanels';
+import type { AcademicDashboardData, AcademicRecord } from '@/types/academicModule';
+>>>>>>> 93111e06d7c7f2b3999076f61635e4d170fdc483
 import './academic-design.css';
 
 type FieldOption = string | { value: string; label: string };
@@ -476,9 +486,15 @@ function SpecializedBody({
   </div>;
   if (spec.variant === 'instructors') return <div className="academic-page-body academic-stack"><InstructorAssignmentPanel /></div>;
   if (spec.variant === 'grading') return <div className="academic-page-body academic-two-column"><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Grade Scale — live validation</CardTitle><Button size="sm">Save Scheme</Button></CardHeader><RecordsTable rows={rows} columns={spec.columns} emptyText="No grade bands are configured." /><CardContent className="academic-card-content"><div className="academic-warning-note">⚠ Grade boundaries must be continuous and must not overlap.</div></CardContent></Card><Card className="academic-card"><CardHeader className="academic-card-heading"><CardTitle>Visual Range</CardTitle></CardHeader><CardContent className="academic-grade-range">{['A', 'B+', 'B', 'C+', 'C', 'D', 'F'].map((grade, index) => <div key={grade}><i style={{ height: `${18 + index * 7}px` }} /><span>{grade}</span></div>)}</CardContent></Card></div>;
+<<<<<<< HEAD
   if (spec.variant === 'marks') return <MarksProcessingPage />;
   if (spec.variant === 'approval') return <ResultApprovalPage />;
   if (spec.variant === 'transcripts') return <TranscriptDegreeAuditPage />;
+=======
+  if (spec.variant === 'marks') return <div className="academic-page-body"><AssessmentResultsWorkspace mode="marks" /></div>;
+  if (spec.variant === 'approval') return <div className="academic-page-body"><AssessmentResultsWorkspace mode="approval" /></div>;
+  if (spec.variant === 'transcripts') return <div className="academic-page-body"><AssessmentResultsWorkspace mode="transcripts" /></div>;
+>>>>>>> 93111e06d7c7f2b3999076f61635e4d170fdc483
   return <Card className="academic-card"><RecordsTable rows={rows} columns={spec.columns} emptyText="No records found." /></Card>;
 }
 
@@ -761,6 +777,30 @@ export function AcademicDesignPage({ resourceOverride }: { resourceOverride?: st
 
   if (isDashboard) return <AcademicDashboardPage />;
   if (!spec) return <div role="alert" className="academic-error-banner">This academic page is not configured.</div>;
+  if (resource === 'registration-windows') return (
+    <div className="academic-page">
+      <AcademicPageHeader spec={spec} />
+      <RegistrationWindowsPanel />
+    </div>
+  );
+  if (resource === 'add-drop') return (
+    <div className="academic-page">
+      <AcademicPageHeader spec={spec} />
+      <AddDropOperationsPanel />
+    </div>
+  );
+  if (resource === 'advisor-approvals') return (
+    <div className="academic-page">
+      <AcademicPageHeader spec={spec} />
+      <AdvisorAssignmentsPanel />
+    </div>
+  );
+  if (resource === 'batches') return (
+    <div className="academic-page">
+      <AcademicPageHeader spec={spec} />
+      <BatchAdvancePanel />
+    </div>
+  );
   const onOpenForm = () => {
     setEditing(null);
     setMutationError('');
