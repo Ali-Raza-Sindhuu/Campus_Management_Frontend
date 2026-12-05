@@ -53,3 +53,15 @@ export async function getWeeklyGrid(filters: WeeklyGridFilters): Promise<WeeklyG
 ```
 
 Keep transport concerns in `src/shared/api`; the API-boundary lint check rejects direct `fetch`, Axios, or `XMLHttpRequest` usage elsewhere.
+
+## Admission Website applicant API
+
+- Applicant routes are mounted only at `/api/v1/applicant/*`.
+- Authenticated applicant calls require the `applicant_session` cookie realm and must use `requireApplicantAuth`; staff/admin session cookies are not accepted.
+- Cross-applicant resources must render 404 responses without exposing whether another applicant owns the ID.
+- Use typed endpoint builders for auth, application form, payment, tracking, results, offer, enrollment, grievance and notification-preference routes.
+- Preserve the API envelope and codes: `AUTHENTICATION_REQUIRED`, `VALIDATION_FAILED`, `OTP_INVALID`, `INVALID_CREDENTIALS`, `ACCOUNT_CONFLICT`, `NOT_FOUND`, `VERSION_CONFLICT`, `APPLICATION_READ_ONLY`, `CYCLE_CLOSED`, `CORRECTION_SCOPE`, `OFFER_NOT_AWAITING_FEE`, `SEAT_CONFIRMATION_CHALLAN_REQUIRED`, `RATE_LIMITED`.
+- Never render reviewer names, internal grievance comments, internal timeline notes or raw document file paths.
+- Published-only rules are enforced by the backend: unpublished roll slips, test results and merit runs return 404 or empty state.
+- Public inquiries and public result lookup are rate-limited. The inquiry form must include an empty honeypot field.
+- The complete request/response contract is maintained in [Campus_Management_Backend/APPLICANT_API_FRONTEND_HANDOFF.md](../Campus_Management_Backend/APPLICANT_API_FRONTEND_HANDOFF.md).

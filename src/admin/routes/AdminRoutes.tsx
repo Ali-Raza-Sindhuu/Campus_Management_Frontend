@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { store as campusStore } from '@/apps/campus-erp/store';
@@ -40,6 +41,17 @@ import { AcademicDesignPage } from '@/admin/academic/AcademicDesignPage';
 import { AcademicDesignCheckPage } from '@/admin/academic/AcademicDesignCheckPage';
 import { AcademicResourcePage } from '@/admin/academic/AcademicResourcePage';
 
+const AdmissionPlaceholderPage = lazy(() => import('@/admin/admissions/AdmissionPlaceholderPage').then((module) => ({ default: module.AdmissionPlaceholderPage })));
+const SISPlaceholderPage = lazy(() => import('@/admin/sis/SISPlaceholderPage').then((module) => ({ default: module.SISPlaceholderPage })));
+
+function AdmissionPlaceholderRoute() {
+  return <Suspense fallback={<p className="p-6 text-sm text-ink-muted">Loading Admission workspace…</p>}><AdmissionPlaceholderPage /></Suspense>;
+}
+
+function SISPlaceholderRoute() {
+  return <Suspense fallback={<p className="p-6 text-sm text-ink-muted">Loading SIS workspace…</p>}><SISPlaceholderPage /></Suspense>;
+}
+
 
 function SISRoute({ module }: { module?: boolean }) {
   const params = useParams();
@@ -78,7 +90,29 @@ export const adminRoutes: RouteObject[] = [
           { path: 'dashboard', element: <AdminDashboardPage /> },
           { path: 'profile', element: <AdminProfilePage /> },
           { path: 'admissions', element: <Navigate to="/admin/admission" replace /> },
-          { path: 'admission', element: <AdminAdmissionWorkspacePage /> },
+          { path: 'admission', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/cycles', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/program-seats', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/eligibility-rules', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/merit-formulas', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/document-checklists', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/fee-setup', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/applicants', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/applications', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/scrutiny', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/leads', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/tests', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/roll-slips', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/test-marks', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/interviews', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/merit-lists', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/offers', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/waitlist', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/payments', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/challans', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/enrollment', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/grievances', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admission/reports', element: <AdmissionPlaceholderRoute /> },
           { path: 'admission/advertisements', element: <AdmissionAdvertisementsPage /> },
           { path: 'admission/:module', element: <AdminAdmissionWorkspacePage /> },
           { path: 'admission/:module/:id', element: <AdminAdmissionWorkspacePage /> },
@@ -96,7 +130,26 @@ export const adminRoutes: RouteObject[] = [
           { path: 'transport/:module', element: <OperationalWorkspacePage workspace="transport" />},
           { path: 'hrms/:module/:page', element: <HRMSModulePage /> },
           { path: 'hrms/:module/:page/:id', element: <HRMSModulePage /> },
-          { path: 'sis', element: <SISRoute /> },
+          { path: 'sis', element: <SISPlaceholderRoute /> },
+          { path: 'sis/students', element: <SISPlaceholderRoute /> },
+          { path: 'sis/guardians', element: <SISPlaceholderRoute /> },
+          { path: 'sis/documents', element: <SISPlaceholderRoute /> },
+          { path: 'sis/corrections', element: <SISPlaceholderRoute /> },
+          { path: 'sis/number-rules', element: <SISPlaceholderRoute /> },
+          { path: 'sis/allocation', element: <SISPlaceholderRoute /> },
+          { path: 'sis/imports', element: <SISPlaceholderRoute /> },
+          { path: 'sis/status-changes', element: <SISPlaceholderRoute /> },
+          { path: 'sis/transfers', element: <SISPlaceholderRoute /> },
+          { path: 'sis/standing', element: <SISPlaceholderRoute /> },
+          { path: 'sis/clearance', element: <SISPlaceholderRoute /> },
+          { path: 'sis/holds', element: <SISPlaceholderRoute /> },
+          { path: 'sis/id-cards', element: <SISPlaceholderRoute /> },
+          { path: 'sis/medical', element: <SISPlaceholderRoute /> },
+          { path: 'sis/discipline', element: <SISPlaceholderRoute /> },
+          { path: 'sis/scholarships', element: <SISPlaceholderRoute /> },
+          { path: 'sis/guardian-access', element: <SISPlaceholderRoute /> },
+          { path: 'sis/reports', element: <SISPlaceholderRoute /> },
+          { path: 'sis/access-log', element: <SISPlaceholderRoute /> },
           { path: 'sis/enrollment', element: <AdminRegistrationPage /> },
           { path: 'sis/:module', element: <SISRoute module /> },
           { path: 'student-lms', element: <PortalManagementPage kind="student" /> },

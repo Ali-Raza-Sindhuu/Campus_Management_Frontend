@@ -14,6 +14,8 @@ import {
   LogOutIcon,
   Menu,
   Search,
+  School,
+  ClipboardList,
   Settings2,
   SettingsIcon,
   ShieldCheck,
@@ -29,6 +31,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  Users,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import type { NavItem, NavSection } from '@/config/sidebarCatalog';
@@ -56,6 +59,19 @@ interface AdminPortalShellProps {
 }
 
 type FlatLink = { label: string; path: string; section: string };
+
+const ADMIN_MODULES = [
+  { id: 'academic', label: 'Academic', path: paths.admin.academic.dashboard, icon: School },
+  { id: 'admission', label: 'Admission', path: paths.admin.admission.dashboard, icon: ClipboardList },
+  { id: 'sis', label: 'Student Information System', path: paths.admin.sis.dashboard, icon: Users },
+] as const;
+
+function moduleForPath(pathname: string): typeof ADMIN_MODULES[number]['id'] | null {
+  if (pathname.startsWith('/admin/academic')) return 'academic';
+  if (pathname.startsWith('/admin/admission') || pathname.startsWith('/admin/admissions')) return 'admission';
+  if (pathname.startsWith('/admin/sis')) return 'sis';
+  return null;
+}
 
 function flattenLinks(items: NavItem[], section: string): FlatLink[] {
   return items.flatMap((item) => item.kind === 'link'
@@ -131,7 +147,7 @@ function SidebarItems({ items, depth = 0, onNavigate }: { items: NavItem[]; dept
               to={item.path}
               end={item.path === '/' || item.path === paths.admin.dashboard || item.path === paths.admin.root || item.path === paths.admin.campusErp || item.path === paths.admin.hrms}
               onClick={onNavigate}
-              className={({ isActive }) => `nb-sidebar-link ${depth ? 'nb-sidebar-link-nested' : ''} ${isActive ? 'is-active' : ''}`}
+              className={({ isActive }) => `nb-sidebar-link ${depth ? 'nb-sidebar-link-nested' : ''} ${item.id === 'admission-dashboard' || item.id === 'sis-dashboard' ? 'is-module-dashboard' : ''} ${isActive ? 'is-active' : ''}`}
             >
               {Icon ? <Icon className="size-4 shrink-0" /> : <span className="size-4 shrink-0" />}
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
@@ -197,6 +213,8 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const navigate = useNavigate();
   const location = useLocation();
   const isAcademicArea = location.pathname.startsWith('/admin/academic');
+  const isAdmissionArea = location.pathname.startsWith('/admin/admission') || location.pathname.startsWith('/admin/admissions');
+  const isSisArea = location.pathname.startsWith('/admin/sis');
   const isHomePage = location.pathname === '/admin' || location.pathname === paths.admin.dashboard;
   const hideSecondarySidebar = isHomePage || location.pathname === '/admin/profile' || location.pathname === '/admin/settings';
 
@@ -216,6 +234,29 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   const roleLabel = user?.role?.toLowerCase().split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') ?? '';
   const dock = rootItems;
+  const [lastModule, setLastModule] = useState<typeof ADMIN_MODULES[number]['id']>(() => {
+    if (typeof window === 'undefined') return 'academic';
+    const stored = window.localStorage.getItem('admin-last-module');
+    return ADMIN_MODULES.some((item) => item.id === stored) ? stored as typeof ADMIN_MODULES[number]['id'] : 'academic';
+  });
+  const activeModule = moduleForPath(location.pathname) ?? lastModule;
+
+  useEffect(() => {
+    const currentModule = moduleForPath(location.pathname);
+    if (currentModule) {
+      setLastModule(currentModule);
+      window.localStorage.setItem('admin-last-module', currentModule);
+    }
+  }, [location.pathname]);
+
+  function switchModule(moduleId: typeof ADMIN_MODULES[number]['id']) {
+    const module = ADMIN_MODULES.find((item) => item.id === moduleId) ?? ADMIN_MODULES[0];
+    setLastModule(module.id);
+    window.localStorage.setItem('admin-last-module', module.id);
+    navigate(module.path);
+    setSearch('');
+    setMobileOpen(false);
+  }
 
   useEffect(() => {
     if (searchOpen) window.requestAnimationFrame(() => commandInputRef.current?.focus());
@@ -246,6 +287,16 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
             <p className="truncate text-[10px] text-slate-400">{activeRootLabel}</p>
           </div>
           <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} className="nb-sidebar-collapse" aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}</button>
+        </div>
+      </div>
+
+      <div className="px-3 pt-3">
+        <label className="sr-only" htmlFor="admin-module-switcher">Current admin module</label>
+        <div className="nb-role-switch w-full bg-slate-50">
+          {(() => { const Icon = ADMIN_MODULES.find((item) => item.id === activeModule)?.icon ?? School; return <Icon className="size-3.5 shrink-0 text-primary" />; })()}
+          <select id="admin-module-switcher" value={activeModule} onChange={(event) => switchModule(event.target.value as typeof ADMIN_MODULES[number]['id'])} aria-label="Switch admin module">
+            {ADMIN_MODULES.map((module) => <option key={module.id} value={module.id}>{module.label}</option>)}
+          </select>
         </div>
       </div>
 
@@ -285,7 +336,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   );
 
   return (
-    <div className={`admin-theme nb-admin-frame ${isDark ? 'nb-dark-mode' : ''}`} data-theme={isDark ? 'dark' : 'light'}>
+    <div className={`admin-theme nb-admin-frame ${isDark ? 'nb-dark-mode' : ''}`} data-theme={isDark ? 'dark' : 'light'} data-academic-shell={isAcademicArea || isAdmissionArea || isSisArea ? 'true' : undefined}>
       {mobileOpen ? <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="nb-mobile-backdrop lg:hidden" /> : null}
 
       <div className={`nb-navigation ${mobileOpen ? 'is-mobile-open' : ''} ${sidebarCollapsed ? 'is-collapsed' : ''} ${hideSecondarySidebar ? 'is-home' : ''}`}>

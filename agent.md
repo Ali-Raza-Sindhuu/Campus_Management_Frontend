@@ -289,4 +289,23 @@ Connected endpoints: `GET/POST/PATCH /api/v1/admin/admission-advertisements`, `G
 
 `npm.cmd run build` passes. Manual authenticated advertisement verification was not run because a live backend database/server fixture was unavailable.
 
+## Admission Website Applicant API handoff — ADM-7
+
+The backend applicant API contract is documented in `../Campus_Management_Backend/APPLICANT_API_FRONTEND_HANDOFF.md`, and `FRONTEND_ARCHITECTURE.md` lists the frontend integration rules.
+
+The Admission Website should use `/api/v1/applicant/*` routes and the `applicant_session` cookie realm. Admin/staff session cookies must not be accepted by applicant routes. Cross-applicant resources must be rendered as 404. New applicant API types and URL builders belong in the shared endpoint/API feature pattern; pages must not hardcode paths or synthesize records.
+
+State:
+
+- Applicant auth/profile, application form, payments, tracking, published slips/results/merit, offers, enrollment, grievances and notification preferences are documented.
+- Public inquiry and public result lookup use the public backend routes and rate limits.
+- No frontend applicant workflow implementation is claimed yet.
+- Frontend build verification is blocked by existing unresolved merge markers in `src/shared/api/endpoints.ts`, `src/admin/academic/AcademicResourcePage.tsx`, and `src/admin/academic/AcademicDesignPage.tsx`.
+
+Progress line: Applicant API backend: implemented, awaiting approval
+
+Admission UI slice progress: sidebar and placeholders done
+
+SIS UI slice progress: sidebar and placeholders done
+
 

@@ -531,7 +531,6 @@ export const apiEndpoints = {
       gradingSystem: endpoints.admin.gradingSystem,
       gradingVersions: endpoints.admin.gradingVersion,
       programmeAssignments: endpoints.admin.programmeGradingAssignments,
-<<<<<<< HEAD
       resultApprovalQueue: `${API}/admin/academic/result-approval-queue`,
       studentSearch: `${API}/admin/academic/students/search`,
       resultTransition: (resultId: number) => `${API}/admin/academic/results/${resultId}/transition`,
@@ -543,14 +542,11 @@ export const apiEndpoints = {
       sectionResults: (sectionId: number) => `${API}/admin/academic/sections/${sectionId}/results`,
       componentMarks: (componentId: number) => `${API}/admin/academic/assessment-components/${componentId}/marks`,
       computeSectionResults: (sectionId: number) => `${API}/admin/academic/sections/${sectionId}/results/compute`,
-=======
       components: (sectionId: number) => `${API}/admin/academic/sections/${sectionId}/assessment-components`,
       component: (componentId: number) => `${API}/admin/academic/assessment-components/${componentId}`,
       marks: (componentId: number) => `${API}/admin/academic/assessment-components/${componentId}/marks`,
       marksImport: (componentId: number) => `${API}/admin/academic/assessment-components/${componentId}/marks/import`,
       compileResults: (sectionId: number) => `${API}/admin/academic/sections/${sectionId}/results/compute`,
-      sectionResults: (sectionId: number) => `${API}/admin/academic/sections/${sectionId}/results`,
-      resultTransition: (resultId: number) => `${API}/admin/academic/results/${resultId}/transition`,
       resultAmendment: (resultId: number) => `${API}/academic/results/${resultId}/amendments`,
       amendmentDecision: (amendmentId: number) => `${API}/admin/academic/result-amendments/${amendmentId}/decide`,
       transcript: (studentId: number) => `${API}/academic/students/${studentId}/transcript`,
@@ -565,7 +561,6 @@ export const apiEndpoints = {
       gradingScheme: (id: number) => `${API}/admin/academic/grading-schemes/${id}`,
       cloneGradingScheme: (id: number) => `${API}/admin/academic/grading-schemes/${id}/clone`,
       setDefaultGradingScheme: (id: number) => `${API}/admin/academic/grading-schemes/${id}/set-default`,
->>>>>>> 93111e06d7c7f2b3999076f61635e4d170fdc483
     },
     catalog: {
       programs: endpoints.public.programs,

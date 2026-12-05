@@ -12,11 +12,7 @@ import { DegreeLevelsPage } from '@/modules/academic/structure/pages/DegreeLevel
 import { OutcomesPage } from '@/modules/academic/structure/pages/OutcomesPage';
 import { AcademicYearsPage } from '@/modules/academic/calendar/pages/AcademicYearsPage';
 import { TermsPage } from '@/modules/academic/calendar/pages/TermsPage';
-<<<<<<< HEAD
-import { PublishingQueuePage } from '@/modules/academic/catalog/components/PublishingQueuePage';
-=======
 import { CatalogPublishingWorkspacePage } from '@/modules/academic/catalog/pages/CatalogPublishingWorkspacePage';
->>>>>>> 93111e06d7c7f2b3999076f61635e4d170fdc483
 
 const designResources = new Set([
   'courses',
@@ -51,13 +47,9 @@ export function AcademicResourcePage({ resourceOverride }: { resourceOverride?: 
   if (resource === 'prerequisites') return <PrerequisitesPage />;
   if (resource === 'academic-years') return <AcademicYearsPage />;
   if (resource === 'terms') return <TermsPage />;
-<<<<<<< HEAD
-  if (resource === 'publishing-queue') return <PublishingQueuePage />;
-=======
   if (resource === 'program-offerings' || resource === 'catalog-pages' || resource === 'publishing-queue') {
     return <CatalogPublishingWorkspacePage resource={resource} />;
   }
->>>>>>> 93111e06d7c7f2b3999076f61635e4d170fdc483
   if (resource && designResources.has(resource)) return <AcademicDesignPage key={resource} resourceOverride={resource} />;
   return <AcademicModulePage />;
 }

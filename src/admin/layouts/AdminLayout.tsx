@@ -25,6 +25,21 @@ type HrNotificationItem = {
 
 type HrNotificationEnvelope = { success: boolean; message: string; data: HrNotificationItem[] };
 
+// UI-only placeholder counts until the Admission dashboard has live data.
+const ADMISSION_SIDEBAR_COUNTS: Record<string, number> = {
+  'Document Scrutiny': 12,
+  'Offers and Letters': 4,
+  'Application Payments': 8,
+  'Applicant Grievances': 3,
+};
+// UI-only SIS placeholder counts until the SIS dashboard has live data.
+const SIS_SIDEBAR_COUNTS: Record<string, number> = {
+  'Data Correction Requests': 7,
+  'Student Documents': 18,
+  'Status Changes': 5,
+  'Graduation and Clearance': 11,
+};
+
 export function AdminLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -52,7 +67,7 @@ export function AdminLayout() {
   const unreadNotifications = notifications.filter((item) => !item.readAt);
   const navGroups = useMemo(() => {
     const badges = academicBadges.data ?? {};
-    const badgeByLabel: Record<string, number | undefined> = { 'Add/Drop Requests': badges.pendingAddDropRequests, 'Advisor Approvals': badges.pendingAdvisorApprovals, 'Result Approval and Publishing': badges.resultsAwaitingApproval, 'Publishing Queue': badges.programOfferingsInReview, Curricula: badges.curriculaInDraft };
+    const badgeByLabel: Record<string, number | undefined> = { 'Add/Drop Requests': badges.pendingAddDropRequests, 'Advisor Approvals': badges.pendingAdvisorApprovals, 'Result Approval and Publishing': badges.resultsAwaitingApproval, 'Publishing Queue': badges.programOfferingsInReview, Curricula: badges.curriculaInDraft, ...ADMISSION_SIDEBAR_COUNTS, ...SIS_SIDEBAR_COUNTS };
     const decorate = (items: NavItem[]): NavItem[] => items.map((item) => item.kind === 'link' ? { ...item, count: badgeByLabel[item.label] } : { ...item, children: decorate(item.children) });
     return filterAdminNav(sidebarCatalog.map((section) => ({ ...section, items: decorate(section.items) })), activeRole);
   }, [academicBadges.data, activeRole, permissionRevision]);

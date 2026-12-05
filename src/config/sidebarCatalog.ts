@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Bus, BedDouble, DoorOpen, Wrench, Route, BriefcaseBusiness, FileBarChart2, LayoutDashboard, School, ShieldCheck, Settings2, GraduationCap, Users, UserCog, Landmark, Building2, ClipboardList, CalendarCheck, Wallet, FileText, UserPlus, UserCheck, Target, BookOpen, Presentation, ClipboardCheck, CalendarDays, BarChart3, Library, MessageSquare, Award, CreditCard, UserRound, Receipt, Banknote, Layers, Monitor } from 'lucide-react';
+import { ArrowRightLeft, Banknote, BarChart3, Award, BookOpen, BriefcaseBusiness, Bus, CalendarCheck, CalendarDays, ClipboardCheck, ClipboardList, CreditCard, DoorOpen, FileBarChart2, FileText, GraduationCap, Landmark, Layers, LayoutDashboard, Library, MessageSquare, Monitor, PencilLine, Presentation, Receipt, Route, School, Settings2, ShieldCheck, Target, UserCheck, UserCog, UserPlus, UserRound, Users, Wallet, Wrench, BedDouble, Building2 } from 'lucide-react';
 import { paths } from '@/routes/paths';
 
 export type NavIcon = ComponentType<{ className?: string }>;
@@ -88,6 +88,83 @@ function academicNavigation(): NavItem[] {
   return [...groups.values()];
 }
 
+function admissionNavigation(): NavItem[] {
+  const group = (id: string, label: string, icon: NavIcon, children: NavLink[]): NavGroup => ({ id, kind: 'group', label, icon, children });
+  return [
+    { id: 'admission-dashboard', kind: 'link', label: 'Admission Dashboard', path: paths.admin.admission.dashboard, icon: LayoutDashboard, permission: 'admission.dashboard.view' },
+    group('admission-setup', 'Admission Setup', Settings2, [
+      { id: 'admission-cycles', kind: 'link', label: 'Admission Cycles', path: paths.admin.admission.cycles, icon: CalendarDays, permission: 'admission.cycle.view' },
+      { id: 'admission-program-seats', kind: 'link', label: 'Program Seats and Quotas', path: paths.admin.admission.programSeats, icon: Layers, permission: 'admission.program_seat.view' },
+      { id: 'admission-eligibility-rules', kind: 'link', label: 'Eligibility Rules', path: paths.admin.admission.eligibilityRules, icon: ClipboardCheck, permission: 'admission.eligibility.view' },
+      { id: 'admission-merit-formulas', kind: 'link', label: 'Merit Formulas', path: paths.admin.admission.meritFormulas, icon: Target, permission: 'admission.merit_formula.view' },
+      { id: 'admission-document-checklists', kind: 'link', label: 'Document Checklists', path: paths.admin.admission.documentChecklists, icon: ClipboardList, permission: 'admission.document_checklist.view' },
+      { id: 'admission-fee-setup', kind: 'link', label: 'Application Fee Setup', path: paths.admin.admission.feeSetup, icon: Wallet, permission: 'admission.fee_setup.view' },
+    ]),
+    group('admission-applications', 'Applications', Users, [
+      { id: 'admission-applicants', kind: 'link', label: 'Applicants', path: paths.admin.admission.applicants, icon: UserRound, permission: 'admission.applicant.view' },
+      { id: 'admission-applications-list', kind: 'link', label: 'Applications', path: paths.admin.admission.applications, icon: FileText, permission: 'admission.application.view' },
+      { id: 'admission-scrutiny', kind: 'link', label: 'Document Scrutiny', path: paths.admin.admission.scrutiny, icon: ClipboardCheck, permission: 'admission.document.view' },
+      { id: 'admission-leads', kind: 'link', label: 'Inquiries and Leads', path: paths.admin.admission.leads, icon: MessageSquare, permission: 'admission.lead.view' },
+    ]),
+    group('admission-tests-interviews', 'Tests and Interviews', Presentation, [
+      { id: 'admission-tests', kind: 'link', label: 'Test Sessions and Venues', path: paths.admin.admission.tests, icon: CalendarCheck, permission: 'admission.test.view' },
+      { id: 'admission-roll-slips', kind: 'link', label: 'Roll No. Slips', path: paths.admin.admission.rollSlips, icon: Receipt, permission: 'admission.test.view' },
+      { id: 'admission-test-marks', kind: 'link', label: 'Test Marks Entry', path: paths.admin.admission.testMarks, icon: PencilLine, permission: 'admission.test_marks.view' },
+      { id: 'admission-interviews', kind: 'link', label: 'Interviews', path: paths.admin.admission.interviews, icon: Users, permission: 'admission.interview.view' },
+    ]),
+    group('admission-merit-offers', 'Merit and Offers', Award, [
+      { id: 'admission-merit-lists', kind: 'link', label: 'Merit Lists', path: paths.admin.admission.meritLists, icon: BarChart3, permission: 'admission.merit.view' },
+      { id: 'admission-offers', kind: 'link', label: 'Offers and Letters', path: paths.admin.admission.offers, icon: FileText, permission: 'admission.offer.view' },
+      { id: 'admission-waitlist', kind: 'link', label: 'Waitlist and Seat Movement', path: paths.admin.admission.waitlist, icon: ArrowRightLeft, permission: 'admission.waitlist.view' },
+    ]),
+    group('admission-fee-enrollment', 'Fee and Enrollment', Wallet, [
+      { id: 'admission-payments', kind: 'link', label: 'Application Payments', path: paths.admin.admission.payments, icon: CreditCard, permission: 'admission.payment.view' },
+      { id: 'admission-challans', kind: 'link', label: 'Fee Challans', path: paths.admin.admission.challans, icon: Banknote, permission: 'admission.challan.view' },
+      { id: 'admission-enrollment', kind: 'link', label: 'Enrollment', path: paths.admin.admission.enrollment, icon: GraduationCap, permission: 'admission.enrollment.view' },
+    ]),
+    group('admission-support-reports', 'Support and Reports', FileBarChart2, [
+      { id: 'admission-grievances', kind: 'link', label: 'Applicant Grievances', path: paths.admin.admission.grievances, icon: MessageSquare, permission: 'admission.grievance.view' },
+      { id: 'admission-reports', kind: 'link', label: 'Admission Reports', path: paths.admin.admission.reports, icon: FileBarChart2, permission: 'admission.report.view' },
+    ]),
+  ];
+}
+
+function sisNavigation(): NavItem[] {
+  const group = (id: string, label: string, icon: NavIcon, children: NavLink[]): NavGroup => ({ id, kind: 'group', label, icon, children });
+  return [
+    { id: 'sis-dashboard', kind: 'link', label: 'SIS Dashboard', path: paths.admin.sis.dashboard, icon: LayoutDashboard, permission: 'sis.dashboard.view' },
+    group('sis-student-records', 'Student Records', Users, [
+      { id: 'sis-students', kind: 'link', label: 'Students', path: paths.admin.sis.students, icon: UserRound, permission: 'sis.student.view' },
+      { id: 'sis-guardians', kind: 'link', label: 'Guardians and Contacts', path: paths.admin.sis.guardians, icon: Users, permission: 'sis.guardian.view' },
+      { id: 'sis-documents', kind: 'link', label: 'Student Documents', path: paths.admin.sis.documents, icon: FileText, permission: 'sis.document.view' },
+      { id: 'sis-corrections', kind: 'link', label: 'Data Correction Requests', path: paths.admin.sis.corrections, icon: PencilLine, permission: 'sis.correction.view' },
+    ]),
+    group('sis-enrollment-setup', 'Enrollment Setup', Settings2, [
+      { id: 'sis-number-rules', kind: 'link', label: 'Number and ID Rules', path: paths.admin.sis.numberRules, icon: Receipt, permission: 'sis.number_rule.view' },
+      { id: 'sis-allocation', kind: 'link', label: 'Batch and Section Allocation', path: paths.admin.sis.allocation, icon: Layers, permission: 'sis.allocation.view' },
+      { id: 'sis-imports', kind: 'link', label: 'Bulk Import and Update', path: paths.admin.sis.imports, icon: ClipboardList, permission: 'sis.import.view' },
+    ]),
+    group('sis-student-lifecycle', 'Student Lifecycle', ArrowRightLeft, [
+      { id: 'sis-status-changes', kind: 'link', label: 'Status Changes', path: paths.admin.sis.statusChanges, icon: ArrowRightLeft, permission: 'sis.status_change.view' },
+      { id: 'sis-transfers', kind: 'link', label: 'Program and Section Transfers', path: paths.admin.sis.transfers, icon: Route, permission: 'sis.transfer.view' },
+      { id: 'sis-standing', kind: 'link', label: 'Academic Standing', path: paths.admin.sis.standing, icon: GraduationCap, permission: 'sis.standing.view' },
+      { id: 'sis-clearance', kind: 'link', label: 'Graduation and Clearance', path: paths.admin.sis.clearance, icon: Award, permission: 'sis.clearance.view' },
+    ]),
+    group('sis-student-services', 'Student Services', ShieldCheck, [
+      { id: 'sis-holds', kind: 'link', label: 'Student Holds', path: paths.admin.sis.holds, icon: ShieldCheck, permission: 'sis.hold.view' },
+      { id: 'sis-id-cards', kind: 'link', label: 'ID Cards', path: paths.admin.sis.idCards, icon: CreditCard, permission: 'sis.id_card.view' },
+      { id: 'sis-medical', kind: 'link', label: 'Medical Records', path: paths.admin.sis.medical, icon: FileText, permission: 'sis.medical.view' },
+      { id: 'sis-discipline', kind: 'link', label: 'Disciplinary Cases', path: paths.admin.sis.discipline, icon: ShieldCheck, permission: 'sis.discipline.view' },
+      { id: 'sis-scholarships', kind: 'link', label: 'Scholarship Records', path: paths.admin.sis.scholarships, icon: Award, permission: 'sis.scholarship.view' },
+    ]),
+    group('sis-access-reports', 'Access and Reports', FileBarChart2, [
+      { id: 'sis-guardian-access', kind: 'link', label: 'Guardian Portal Access', path: paths.admin.sis.guardianAccess, icon: UserCheck, permission: 'sis.guardian_access.view' },
+      { id: 'sis-reports', kind: 'link', label: 'SIS Reports', path: paths.admin.sis.reports, icon: FileBarChart2, permission: 'sis.report.view' },
+      { id: 'sis-access-log', kind: 'link', label: 'Record Access Log', path: paths.admin.sis.accessLog, icon: ClipboardList, permission: 'sis.access_log.view' },
+    ]),
+  ];
+}
+
 export const sidebarCatalog: NavSection[] = [
   {
     key: 'workspace',
@@ -96,20 +173,7 @@ export const sidebarCatalog: NavSection[] = [
       { id: 'dashboard', kind: 'link', label: 'Application Workspace', shortLabel: 'Overview', path: paths.admin.dashboard, icon: LayoutDashboard },
       { id: 'academic-module', kind: 'group', label: 'Academic Module', shortLabel: 'Academics', icon: School, children: [{ id: 'academic-dashboard', kind: 'link', label: 'Academic Dashboard', path: paths.admin.academic.dashboard, icon: LayoutDashboard }, ...academicNavigation()] },
       {
-        id: 'admissions', kind: 'group', label: 'Admissions', shortLabel: 'Admissions', icon: ClipboardList, children: [
-          { id: 'admin-admission-overview', kind: 'link', label: 'Admissions Overview', path: '/admin/admission' },
-          { id: 'admin-admission-applications', kind: 'link', label: 'Applications Queue', path: '/admin/admission/applications' },
-          { id: 'admin-admission-manual', kind: 'link', label: 'Walk-in & Staff Desk', path: '/admin/admission/manual-applications' },
-          { id: 'admin-admission-sessions', kind: 'link', label: 'Sessions & Capacity', path: '/admin/admission/sessions' },
-          { id: 'admin-admission-advertisements', kind: 'link', label: 'Programme Advertisements', path: '/admin/admission/advertisements' },
-          { id: 'admin-admission-offers', kind: 'link', label: 'Admission Offers', path: '/admin/admission/offers' },
-          { id: 'admin-admission-enrollments', kind: 'link', label: 'Student Enrollments', path: '/admin/admission/enrollments' },
-          { id: 'admin-scholarships', kind: 'link', label: 'Scholarships', path: '/admin/scholarships' },
-          { id: 'admin-admission-payments', kind: 'link', label: 'Fee Verification', path: '/admin/admission/payments' },
-          { id: 'admin-admission-inquiries', kind: 'link', label: 'Admissions Inquiries', path: '/admin/admission/inquiries' },
-          { id: 'admin-admission-letters', kind: 'link', label: 'Offer Letters', path: '/admin/admission/letters' },
-          { id: 'admin-admission-settings', kind: 'link', label: 'Bank & Fee Settings', path: '/admin/admission/settings' },
-        ]
+        id: 'admission-module', kind: 'group', label: 'Admission Module', shortLabel: 'Admission', icon: ClipboardList, children: admissionNavigation(),
       },
       { id: 'administration', kind: 'group', label: 'Campus Administration', shortLabel: 'Admin', icon: Building2, children: [
         { id: 'administration-dashboard', kind: 'link', label: 'Administration Dashboard', path: '/admin/administration', icon: LayoutDashboard },
@@ -253,38 +317,7 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'hrms-reports-settings-workflow-settings', kind: 'link', label: 'Workflow Settings', path: '/admin/hrms/reports-settings/workflow-settings' },
       ] },
       ] },
-      {
-        id: 'sis', kind: 'group', label: 'Student Information System (SIS)', shortLabel: 'SIS', icon: Users, children: [
-          { id: 'sis-dashboard', kind: 'link', label: 'SIS Dashboard', path: '/admin/sis', icon: LayoutDashboard },
-          { id: 'sis-student-records', kind: 'group', label: 'Student Records', icon: Users, children: [
-            { id: 'sis-student-directory', kind: 'link', label: 'Student Directory', path: '/admin/sis/student-records' },
-          ] },
-          { id: 'sis-enrollment', kind: 'group', label: 'Course Registration', icon: UserPlus, children: [
-            { id: 'sis-enrollment-management', kind: 'link', label: 'Course Registration', path: '/admin/sis/enrollment' },
-          ] },
-          { id: 'sis-academic-records', kind: 'group', label: 'Academic Records', icon: GraduationCap, children: [
-            { id: 'sis-transcripts', kind: 'link', label: 'Transcripts & Grade History', path: '/admin/sis/academic-records' },
-          ] },
-          { id: 'sis-progression', kind: 'group', label: 'Student Progression', icon: CalendarCheck, children: [
-            { id: 'sis-progression-management', kind: 'link', label: 'Progression & Standing', path: '/admin/sis/student-progression' },
-          ] },
-          { id: 'sis-attendance', kind: 'group', label: 'Student Attendance', icon: CalendarCheck, children: [
-            { id: 'sis-attendance-overview', kind: 'link', label: 'Attendance Overview', path: '/admin/sis/attendance' },
-          ] },
-          { id: 'sis-documents', kind: 'group', label: 'Documents & Verification', icon: FileText, children: [
-            { id: 'sis-document-review', kind: 'link', label: 'Document Review', path: '/admin/sis/documents' },
-          ] },
-          { id: 'sis-discipline', kind: 'group', label: 'Discipline & Conduct', icon: ShieldCheck, children: [
-            { id: 'sis-conduct-cases', kind: 'link', label: 'Conduct Cases', path: '/admin/sis/discipline' },
-          ] },
-          { id: 'sis-graduation', kind: 'group', label: 'Graduation & Clearance', icon: Award, children: [
-            { id: 'sis-graduation-eligibility', kind: 'link', label: 'Graduation Eligibility', path: '/admin/sis/graduation' },
-          ] },
-          { id: 'sis-reports-settings', kind: 'group', label: 'Reports & Settings', icon: Settings2, children: [
-            { id: 'sis-reports', kind: 'link', label: 'Reports & Configuration', path: '/admin/sis/reports-settings' },
-          ] },
-        ]
-      },
+      { id: 'sis', kind: 'group', label: 'SIS Module', shortLabel: 'SIS', icon: Users, children: sisNavigation() },
       {
         id: 'student-portal', kind: 'group', label: 'Student Portal & LMS', shortLabel: 'Students', icon: GraduationCap, children: [
           { id: 'student-lms-dashboard', kind: 'link', label: 'Dashboard', path: '/admin/student-lms', icon: LayoutDashboard },
