@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { apiDataClient } from '@/services/apiClient';
 import { formatDeadline, isAcceptingApplications } from '@/lib/dates';
 import type { Vacancy } from '@/types/careers';
+import { FileUpload } from '@/components/ui/file-upload';
 
 type ApplicationResult = { applicationNumber: string; trackingToken: string; status: string };
 type ApiEnvelope<T> = { success: boolean; message: string; data: T };
@@ -130,11 +131,10 @@ export function ApplicationPanel({ vacancy }: { vacancy: Vacancy }) {
                   <label className="text-sm font-medium">End date<input name="experienceEnd" type="date" className={fieldClass} /></label>
                 </div>
               </fieldset>
-              <label className="block text-sm font-medium">
-                Supporting documents
-                <input name="documents" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" className="mt-2 block w-full text-sm" />
-                <span className="mt-1 block text-xs font-normal text-ink-muted">Up to six PDF, JPEG, or PNG files; maximum 5 MB each.</span>
-              </label>
+              <div className="block text-sm font-medium">
+                <span className="mb-2 block">Supporting documents</span>
+                <FileUpload name="documents" multiple accept=".pdf,.jpg,.jpeg,.png" ariaLabel="Supporting documents" title="Upload supporting documents" description="Up to six PDF, JPEG, or PNG files; maximum 5 MB each." />
+              </div>
               <label className="flex items-start gap-2 text-xs leading-5 text-ink-muted">
                 <input name="privacyConsent" type="checkbox" required value="true" className="mt-1" />
                 I consent to the university processing the information and documents in this application for recruitment purposes.

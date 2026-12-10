@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, ArrowLeft, ChevronLeft, ChevronRight, Download, Search, Upload, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getApiErrorMessage } from '@/services/apiErrors';
+import { FileUpload } from '@/components/ui/file-upload';
 import {
   assignStudentCohort,
   createStudentDisciplineCase,
@@ -260,7 +261,7 @@ function DocumentsTab({ studentId }: { studentId: number }) {
   }
   return <div className="max-w-3xl space-y-4"><h3 className="text-sm font-bold">Private student documents</h3><ListState loading={query.isPending} error={query.error} empty={!query.data?.rows.length} emptyText="No documents have been uploaded." />
     {query.data?.rows.map((document) => <div key={document.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3"><div><p className="text-sm font-semibold">{document.documentType}</p><p className="text-xs text-slate-500">{document.originalName} · {(document.sizeBytes / 1024).toFixed(0)} KB</p></div><button type="button" onClick={() => void download(document)} className="inline-flex items-center gap-1 rounded border px-3 py-2 text-xs"><Download className="size-4" /> Secure download</button></div>)}
-    <div className="grid gap-3 border-t pt-4 sm:grid-cols-2"><label className="text-xs font-semibold">Document type<input className={inputClass} value={documentType} onChange={(event) => setDocumentType(event.target.value)} /></label><label className="text-xs font-semibold">PDF, JPEG or PNG (max 5 MB)<input className="mt-1 block w-full text-sm" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label></div>
+    <div className="grid gap-3 border-t pt-4 sm:grid-cols-2"><label className="text-xs font-semibold">Document type<input className={inputClass} value={documentType} onChange={(event) => setDocumentType(event.target.value)} /></label><FileUpload className="sm:col-span-2" ariaLabel="Student document" title="Upload student document" description="PDF, JPEG or PNG · Maximum 5 MB" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" selectedFiles={file ? [file] : []} onFilesAccepted={(files) => setFile(files[0] ?? null)} /></div>
     {error && <ErrorBanner message={error} />}{mutation.isPending && <p role="status" className="text-xs text-slate-600">Uploading… {progress}%</p>}
     <button type="button" disabled={!file || mutation.isPending} onClick={() => mutation.mutate()} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"><Upload className="size-4" /> Upload document</button>
   </div>;

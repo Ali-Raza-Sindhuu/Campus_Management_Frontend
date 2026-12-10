@@ -26,9 +26,9 @@ function renderLoginPage() {
       <AdminLoginPage />
     </MemoryRouter>,
   );
-  fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'staff@example.test' } });
+  fireEvent.change(screen.getByLabelText('Username'), { target: { value: '  campus.admin  ' } });
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'valid-password' } });
-  fireEvent.click(screen.getByRole('button', { name: /Sign in to Workspace/i }));
+  fireEvent.click(screen.getByRole('button', { name: /Login/i }));
 }
 
 describe('admin login notifications', () => {
@@ -48,18 +48,31 @@ describe('admin login notifications', () => {
         'Welcome to the workspace.',
       );
     });
+    expect(mocks.loginAdmin).toHaveBeenCalledWith({ username: 'campus.admin', password: 'valid-password' });
   });
 
   it('uses the shared error notification when login fails', async () => {
-    mocks.loginAdmin.mockRejectedValue(new Error('Invalid email or password'));
+    mocks.loginAdmin.mockRejectedValue(new Error('Invalid username or password'));
 
     renderLoginPage();
 
     await waitFor(() => {
       expect(mocks.notificationError).toHaveBeenCalledWith(
         'Sign-in failed',
-        'Invalid email or password',
+        'Invalid username or password',
       );
     });
+  });
+
+  it('does not submit when required credentials are empty', () => {
+    render(
+      <MemoryRouter>
+        <AdminLoginPage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Login/i }));
+
+    expect(mocks.loginAdmin).not.toHaveBeenCalled();
   });
 });

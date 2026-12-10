@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="500" viewBox="0 0 560 500" fill="none">
+  <defs>
+    <linearGradient id="bookTop" x1="147" y1="286" x2="397" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF8FA"/>
+      <stop offset="1" stop-color="#E9C8D2"/>
+    </linearGradient>
+    <linearGradient id="bookSide" x1="269" y1="352" x2="279" y2="424" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9F1239"/>
+      <stop offset="1" stop-color="#5E0D24"/>
+    </linearGradient>
+    <linearGradient id="bookCover" x1="159" y1="350" x2="411" y2="408" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C13B65"/>
+      <stop offset="1" stop-color="#881337"/>
+    </linearGradient>
+    <linearGradient id="capTop" x1="219" y1="135" x2="387" y2="185" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9F1239"/>
+      <stop offset="1" stop-color="#5E0D24"/>
+    </linearGradient>
+    <linearGradient id="diploma" x1="365" y1="225" x2="442" y2="279" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDFD"/>
+      <stop offset="1" stop-color="#F3DDE4"/>
+    </linearGradient>
+    <filter id="shadow" x="55" y="46" width="457" height="417" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+  </defs>
+  <ellipse cx="282" cy="413" rx="211" ry="37" fill="#881337" fill-opacity=".09" filter="url(#shadow)"/>
+  <circle cx="95" cy="177" r="36" fill="#F8E9EE"/>
+  <circle cx="453" cy="142" r="22" fill="#F8E9EE"/>
+  <circle cx="478" cy="191" r="10" fill="#E8C3CF"/>
+  <path d="M75 328c-8-28-3-54 15-75 3 21 12 35 27 44-1-26 11-48 38-65-5 29 1 50 17 64-4-27 4-50 26-69 1 33 12 55 31 68 13 9 20 23 20 42v50H96c-12-17-19-37-21-59Z" fill="#E9C6D1"/>
+  <path d="M127 377c20-48 50-78 90-91M151 338c-7-25-20-43-40-54M180 318c-1-25 5-44 19-59" stroke="#C78399" stroke-width="5" stroke-linecap="round"/>
+  <path d="m148 344 253-71 65 34-254 76-64-39Z" fill="#D9A9B8"/>
+  <path d="m148 344 253-71v36l-254 76 1-41Z" fill="url(#bookSide)"/>
+  <path d="m401 273 65 34v36l-65-34v-36Z" fill="#5E0D24"/>
+  <path d="m160 335 237-67 46 25-240 72-43-30Z" fill="url(#bookTop)"/>
+  <path d="m178 338 219-61" stroke="#D8B1BE" stroke-width="2"/>
+  <path d="m172 346 218-62" stroke="#E0BEC8" stroke-width="2"/>
+  <path d="m182 359 240-72 43 23-241 73-42-24Z" fill="url(#bookCover)"/>
+  <path d="m182 359 1 29 42 25v-30l-43-24Z" fill="#6F102C"/>
+  <path d="m423 310 42-13v30l-42 14v-31Z" fill="#5E0D24"/>
+  <path d="m222 384 201-60" stroke="#E7B8C6" stroke-width="2"/>
+  <path d="m200 376 20 12v25l-20-12v-25Z" fill="#D99AAC"/>
+  <path d="m223 408 200-60v-24" stroke="#3F2630" stroke-opacity=".15" stroke-width="3"/>
+  <path d="m238 264 113-33 58 26-114 34-57-27Z" fill="#F7E5EB"/>
+  <path d="m238 264 57 27v18l-57-28v-17Z" fill="#D6A4B3"/>
+  <path d="m295 291 114-34v19l-114 33v-18Z" fill="#B56B82"/>
+  <path d="m262 270 57-17" stroke="#D6A4B3" stroke-width="3" stroke-linecap="round"/>
+  <path d="m274 277 57-17" stroke="#D6A4B3" stroke-width="3" stroke-linecap="round"/>
+  <path d="m323 117 94 32-94 32-94-32 94-32Z" fill="url(#capTop)"/>
+  <path d="m270 158 53 18 53-18v37c-31 22-74 22-106 0v-37Z" fill="#70102B"/>
+  <path d="m417 149v50" stroke="#5E0D24" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="417" cy="206" r="8" fill="#C13B65"/>
+  <path d="M381 155c18 4 29 2 36-6" stroke="#D99AAC" stroke-width="3" stroke-linecap="round"/>
+  <g transform="rotate(-13 397 248)">
+    <rect x="361" y="218" width="78" height="54" rx="9" fill="url(#diploma)" stroke="#E2C2CC" stroke-width="2"/>
+    <path d="M374 235h43M374 244h32M374 253h23" stroke="#C78399" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="424" cy="257" r="10" fill="#C13B65"/>
+    <path d="m420 265-2 12 7-5 6 3-2-12" fill="#881337"/>
+  </g>
+  <path d="M105 121v28M91 135h28M466 259v20M456 269h20" stroke="#C78399" stroke-width="4" stroke-linecap="round"/>
+  <path d="m456 102 5 10 11 2-8 7 2 11-10-5-10 5 2-11-8-7 11-2 5-10Z" fill="#E4BDC9"/>
+  <circle cx="124" cy="218" r="5" fill="#C13B65"/>
+  <circle cx="450" cy="324" r="6" fill="#E4BDC9"/>
+</svg>

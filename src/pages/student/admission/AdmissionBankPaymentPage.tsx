@@ -11,6 +11,7 @@ import type { StudentApplication } from '@/types/admission';
 import { getApiErrorMessage, isUnauthorizedError } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
 import { admissionFieldStyles } from './AdmissionStepper';
+import { FileUpload } from '@/components/ui/file-upload';
 
 function getPaymentReturnPath(application: StudentApplication) {
   return application.programAdmissionSession?.paymentTiming === 'BEFORE_SUBMISSION'
@@ -194,7 +195,7 @@ export function AdmissionBankPaymentPage() {
           <span className={admissionFieldStyles.label}>
           Payment receipt (PDF, JPEG, or PNG) *
           </span>
-          <input required type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(event) => setFile(event.target.files?.[0])} className="admission-file-field" />
+          <FileUpload ariaLabel="Payment receipt" title="Upload payment receipt" description="PDF, JPEG or PNG" accept=".pdf,.jpg,.jpeg,.png" required selectedFiles={file ? [file] : []} onFilesAccepted={(files) => setFile(files[0])} />
         </label>
         {error && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <div className="flex flex-wrap gap-3">

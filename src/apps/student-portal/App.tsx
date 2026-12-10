@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Award, BookOpen, CalendarDays, FileText, GraduationCap, KeyRound, Library, UserRound } from 'lucide-react';
 import { ChangePasswordForm } from '@/components/auth/ChangePasswordForm';
+import { FileUpload } from '@/components/ui/file-upload';
 import { MemberLibrarySelfService } from '@/components/library/MemberLibrarySelfService';
 import { StudentFinancePanel } from './StudentFinancePanel';
 import { StudentRegistrationPanel } from './StudentRegistrationPanel';
@@ -223,7 +224,7 @@ function StudentDocumentsPanel() {
     {query.isPending ? <p className="text-sm text-slate-500">Loading documents…</p> : query.data?.rows.length
       ? <div className="space-y-2">{query.data.rows.map((document) => <DocumentRow key={document.id} document={document} onDownload={() => void download(document)} />)}</div>
       : !query.isError && <p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-500">No documents have been uploaded.</p>}
-    <div className="grid gap-3 border-t pt-4 sm:grid-cols-2"><label className="text-xs font-semibold">Document type<input className={inputClass} value={documentType} onChange={(event) => setDocumentType(event.target.value)} /></label><label className="text-xs font-semibold">PDF, JPEG or PNG; max 5 MB<input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" className="mt-2 block w-full text-sm" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label></div>
+    <div className="grid gap-3 border-t pt-4 sm:grid-cols-2"><label className="text-xs font-semibold">Document type<input className={inputClass} value={documentType} onChange={(event) => setDocumentType(event.target.value)} /></label><FileUpload className="sm:col-span-2" ariaLabel="Student document" title="Upload student document" description="PDF, JPEG or PNG · Maximum 5 MB" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" selectedFiles={file ? [file] : []} onFilesAccepted={(files) => setFile(files[0] ?? null)} /></div>
     {mutation.isPending && <p role="status" className="text-xs text-slate-600">Uploading… {progress}%</p>}{error && <ErrorBanner message={error} />}
     <button type="button" disabled={!file || mutation.isPending} onClick={() => mutation.mutate()} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Upload document</button>
   </section>;

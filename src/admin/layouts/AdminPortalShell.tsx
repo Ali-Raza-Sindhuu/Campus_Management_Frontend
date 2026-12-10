@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  Bell,
   BookOpen,
   ChevronDown,
   ChevronRight,
@@ -12,7 +11,6 @@ import {
   LayoutGrid,
   LogOut,
   LogOutIcon,
-  Menu,
   Search,
   School,
   ClipboardList,
@@ -38,6 +36,7 @@ import type { NavItem, NavSection } from '@/config/sidebarCatalog';
 import { paths } from '@/routes/paths';
 import type { CurrentUser } from '@/services/authService';
 import { AcademicTermSelector } from '@/modules/academic/calendar/components/AcademicTermSelector';
+import { Topbar } from '@/admin/layouts/Topbar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -226,7 +225,6 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
   const sidebarItems = activeRoot?.kind === 'group' ? activeRoot.children : activeRoot ? [activeRoot] : [];
   const title = getPageTitle(navGroups, location.pathname);
   const links = useMemo(() => navGroups.flatMap((section) => flattenLinks(section.items, section.groupLabel ?? section.key)), [navGroups]);
-  const breadcrumbLabels = [title];
   const matches = commandSearch.trim()
     ? links.filter((link) => `${link.label} ${link.section}`.toLowerCase().includes(commandSearch.trim().toLowerCase())).slice(0, 12)
     : links.slice(0, 8);
@@ -266,7 +264,6 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setCommandSearch('');
         setSearchOpen((open) => !open);
       }
       if (event.key === 'Escape') {
@@ -410,54 +407,27 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
       </div>
 
       <div className="nb-main-column">
-        <header className="nb-topbar">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="nb-mobile-menu lg:hidden"
-            aria-label="Open navigation"
-            title="Open navigation"
-          >
-            <Menu className="size-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setSidebarCollapsed((val) => !val)}
-            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors"
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
-          </button>
-          <div className="nb-topbar-breadcrumbs">
-          <NavLink to={paths.admin.dashboard} aria-label="Home"><Home className="size-4" /></NavLink>
-          {breadcrumbLabels.map((label) => <span key={label} className="inline-flex min-w-0 items-center gap-2"><ChevronRight className="size-3.5 shrink-0" /><span>{label}</span></span>)}
-          </div>
-
-          <button
-          type="button"
-          className="nb-global-search-trigger"
-          onClick={() => { setCommandSearch(''); setSearchOpen(true); }}
-          aria-label="Open page search"
-          title="Search modules and pages (Ctrl+K)"
-          >
-          <Search className="size-4 shrink-0" />
-          <span>Search anything...</span>
-          <kbd>Ctrl K</kbd>
-          </button>
-
-          {isAcademicArea ? (
-            <AcademicTermSelector />
-          ) : null}
-
-          <div className="relative">
-            <button type="button" onClick={() => setNotificationsOpen((value) => !value)} className="nb-topbar-icon" aria-label="Notifications">
-              <Bell className="size-[17px]" />
-              {pendingApplications > 0 ? <span className="nb-notification-dot" /> : null}
-            </button>
-            {notificationsOpen ? <div className="nb-notification-popover"><div className="mb-3 flex items-center justify-between"><p className="text-sm font-semibold text-slate-800">Notifications</p>{pendingApplications > 0 ? <span className="nb-sidebar-count">{pendingApplications}</span> : null}</div>{notificationContent}</div> : null}
-          </div>
-
+        <Topbar
+          breadcrumbLabel={title}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={() => setSidebarCollapsed((value) => !value)}
+          onOpenMobileNavigation={() => setMobileOpen(true)}
+          searchValue={commandSearch}
+          onSearchChange={setCommandSearch}
+          onSearchSubmit={() => {
+            if (!matches[0]) return;
+            navigate(matches[0].path);
+            setCommandSearch('');
+            setSearchOpen(false);
+            setMobileOpen(false);
+          }}
+          notificationCount={pendingApplications}
+          notificationsOpen={notificationsOpen}
+          onToggleNotifications={() => setNotificationsOpen((value) => !value)}
+          notificationContent={notificationContent}
+          initials={initials}
+          trailingContent={isAcademicArea ? <AcademicTermSelector /> : null}
+          profileControl={
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -467,7 +437,7 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
                   aria-label="Open profile menu"
                   title="My profile"
                 >
-                  <div className="nb-profile-avatar">{initials || <UserRound className="size-4" />}</div>
+                  <div className="nb-topbar-avatar">{initials || <UserRound className="size-4" />}</div>
                 </button>
               }
             />
@@ -494,13 +464,12 @@ export function AdminPortalShell({ navGroups, user, userError, pendingApplicatio
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </header>
+          }
+        />
 
         {userError ? <div className="border-b border-amber-200 bg-amber-50 px-5 py-2 text-xs text-amber-800">{userError}</div> : null}
         <main className="nb-content-scroll">
-          <div className="nb-content-wrap"><div className="admin-shell min-w-0">{children}</div>
-            <footer className="nb-footer"><span>{institutionName} · Administration Desk</span><span>NorthBridge University Management System</span></footer>
-          </div>
+          <div className="nb-content-wrap"><div className="admin-shell min-w-0">{children}</div></div>
         </main>
       </div>
       {searchOpen ? (

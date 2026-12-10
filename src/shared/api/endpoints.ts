@@ -14,6 +14,7 @@ export const endpoints = {
     teacherMe: `${API}/teacher/me`,
     adminLogin: `${API}/admin/login`,
     adminMe: `${API}/admin/me`,
+    adminAvatar: `${API}/admin/me/avatar`,
     adminChangePassword: `${API}/admin/me/change-password`,
     teacherChangePassword: `${API}/teacher/me/change-password`,
     studentChangePassword: `${API}/student/me/change-password`,

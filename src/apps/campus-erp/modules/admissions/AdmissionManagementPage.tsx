@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/apps/campus-erp/store";
+import { FileUpload } from "@/components/ui/file-upload";
 import {
   submitApplication,
   updateApplication,
@@ -77,6 +78,7 @@ export default function AdmissionManagementPage() {
   const [search, setSearch] = useState("");
   const [manual, setManual] = useState(false);
   const [notice, setNotice] = useState("");
+  const [selectedDocumentFiles, setSelectedDocumentFiles] = useState<File[]>([]);
 
   const selectedProgram =
     programs.find((program) => program.code === form.programCode) ?? programs[0];
@@ -130,6 +132,7 @@ export default function AdmissionManagementPage() {
     );
 
     setForm({ ...blank, programCode: selectedProgram.code, shift: selectedProgram.allowedShifts[0] ?? "Morning" });
+    setSelectedDocumentFiles([]);
     setNotice(
       form.applicationType === "Fee-based"
         ? "Application saved. Admission assessment and challan issuance are handled by the connected Finance API."
@@ -311,12 +314,17 @@ export default function AdmissionManagementPage() {
                 </select>
               </Field>
               <Field title="Supporting document filenames">
-                <input
-                  className={`${control} file:mr-2 file:rounded-md file:border-0 file:bg-brand-soft file:px-2 file:py-1 file:text-xs file:font-semibold file:text-brand`}
-                  type="file"
+                <FileUpload
+                  ariaLabel="Supporting document filenames"
+                  title="Upload supporting documents"
+                  description="This workspace demo stores filenames only, not file contents."
                   multiple
-                  onChange={(event) => set({ documents: Array.from(event.target.files ?? []).map((file) => file.name) })}
                   disabled={!canManage}
+                  selectedFiles={selectedDocumentFiles}
+                  onFilesAccepted={(files) => {
+                    setSelectedDocumentFiles(files);
+                    set({ documents: files.map((file) => file.name) });
+                  }}
                 />
               </Field>
             </div>

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -7,10 +7,10 @@ import {
   FileText,
   Plus,
   Trash2,
-  UploadCloud,
   UserRound,
 } from "lucide-react";
 import { getEmployeeDocuments, saveEmployeeDocuments, saveEmployeeRecord, type EmployeeStatus } from "../employeeStore";
+import { FileUpload } from "@/components/ui/file-upload";
 import { isHrmsApiEnabled } from "@/lib/dataMode";
 import { HrmsEmployeeApiForm } from "./HrmsEmployeeApiForm";
 
@@ -139,7 +139,6 @@ function Section({
 
 function DemoAddEmployeePage() {
   const navigate = useNavigate();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState<FormValues>(initialValues);
   const [documents, setDocuments] = useState<UploadedDocument[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -151,10 +150,8 @@ function DemoAddEmployeePage() {
     setSaved(false);
   };
 
-  const addFiles = (files: FileList | null) => {
-    if (!files) return;
-
-    const accepted = Array.from(files).filter((file) => {
+  const addFiles = (files: File[]) => {
+    const accepted = files.filter((file) => {
       const validType =
         file.type === "application/pdf" ||
         file.type.startsWith("image/") ||
@@ -172,7 +169,6 @@ function DemoAddEmployeePage() {
       })),
     ]);
 
-    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const removeDocument = (id: string) => {
@@ -460,25 +456,15 @@ function DemoAddEmployeePage() {
           title="Employee documents"
           description="Attach identity, academic, and appointment documents. PDF and image files up to 10 MB each."
         >
-          <input
-            ref={fileInputRef}
-            type="file"
+          <FileUpload
             accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
+            ariaLabel="Employee documents"
+            title="Upload employee documents"
+            description="PDF, JPG, PNG, DOC, DOCX · Maximum 10 MB per file"
             multiple
-            onChange={(event) => addFiles(event.target.files)}
-            className="hidden"
+            selectedFiles={documents.map((document) => document.file)}
+            onFilesAccepted={addFiles}
           />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center transition hover:border-blue-300 hover:bg-blue-50/40"
-          >
-            <div className="rounded-xl bg-white p-3 text-blue-600 shadow-sm">
-              <UploadCloud size={23} />
-            </div>
-            <span className="mt-3 text-sm font-semibold text-slate-800">Click to upload documents</span>
-            <span className="mt-1 text-xs text-slate-500">PDF, JPG, PNG, DOC, DOCX · Maximum 10 MB per file</span>
-          </button>
 
           {documents.length > 0 && (
             <div className="mt-4 space-y-2">

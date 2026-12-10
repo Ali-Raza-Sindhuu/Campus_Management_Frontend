@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApplication, uploadApplicationDocument } from '@/services/studentAdmissionService';
 import { getApiErrorMessage, isUnauthorizedError } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
 import type { ApplicationDocument } from '@/types/admission';
+import { FileUpload } from '@/components/ui/file-upload';
 import { AdmissionStepCard, AdmissionStepper } from './AdmissionStepper';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -22,15 +22,6 @@ interface SlotState {
 }
 
 const emptySlot: SlotState = { file: null, previewUrl: null, uploaded: null, error: '', uploading: false };
-
-function UploadIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <path d="M12 16V4M12 4 7.5 8.5M12 4l4.5 4.5" />
-      <path d="M4.5 16v2.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V16" />
-    </svg>
-  );
-}
 
 function ImageIcon() {
   return (
@@ -64,7 +55,6 @@ function formatBytes(bytes: number) {
 }
 
 function UploadSlot({
-  slotKey,
   label,
   required,
   helperText,
@@ -74,18 +64,15 @@ function UploadSlot({
   onRemove,
   allowReplacement,
 }: {
-  slotKey: SlotKey;
   label: string;
   required: boolean;
   helperText: string;
   icon: React.ReactNode;
   state: SlotState;
-  onSelect: (event: ChangeEvent<HTMLInputElement>) => void;
+  onSelect: (file: File) => void;
   onRemove: () => void;
   allowReplacement: boolean;
 }) {
-  const inputId = `${slotKey}-input`;
-
   return (
     <div>
       <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -95,72 +82,35 @@ function UploadSlot({
       </div>
       <p className="mt-1 text-xs text-slate-500">{helperText}</p>
 
-      <div
-        className="mt-3 flex cursor-pointer flex-col items-center gap-4 rounded-lg border-2 border-dashed border-slate-300 px-4 py-6 text-center transition hover:border-primary hover:bg-primary-soft/40 sm:flex-row sm:text-left"
-        role="button"
-        tabIndex={0}
-        aria-label={`Upload ${label}`}
-        onClick={(event) => {
-          if ((event.target as HTMLElement).closest('button,label')) return;
-          document.getElementById(inputId)?.click();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') document.getElementById(inputId)?.click();
-        }}
-      >
-        <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50">
-          {state.previewUrl ? (
-            <img src={state.previewUrl} alt={`${label} preview`} className="h-full w-full object-cover" />
-          ) : state.uploaded ? (
-            <p className="text-sm font-medium text-success">
-              <span className="inline-flex items-center gap-1"><CheckIcon /> Previously uploaded · {state.uploaded.verificationStatus}</span>
-            </p>
-          ) : (
-            <UploadIcon />
-          )}
-        </div>
-
-        <div className="flex-1">
-          {state.file ? (
-            <>
-              <p className="truncate text-sm font-medium text-slate-800">{state.file.name}</p>
-              <p className="text-xs text-slate-500">{formatBytes(state.file.size)}</p>
-              {state.uploaded && (
-                <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-success">
-                  <CheckIcon /> Uploaded · {state.uploaded.verificationStatus}
-                </p>
-              )}
-              {state.uploading && <p className="mt-1 text-xs text-slate-500">Uploading…</p>}
-              {state.error && <p className="mt-1 text-xs text-red-600">{state.error}</p>}
-              {(!state.uploaded || allowReplacement) && <div className="mt-2 flex gap-3">
-                <label htmlFor={inputId} className="cursor-pointer text-xs font-medium text-primary hover:underline">
-                  Replace file
-                </label>
-                {!state.uploaded && <button type="button" onClick={onRemove} className="text-xs font-medium text-slate-500 hover:underline">
-                  Remove
-                </button>}
-              </div>}
-            </>
-          ) : (
-            <>
-              <label htmlFor={inputId} className="cursor-pointer text-sm font-medium text-primary hover:underline">
-                Choose file
-              </label>
-              <p className="mt-1 text-xs text-slate-400">
-                {ACCEPTED_TYPES_LABEL}, up to {formatBytes(MAX_FILE_BYTES)}
-              </p>
-              {state.error && <p className="mt-1 text-xs text-red-600">{state.error}</p>}
-            </>
-          )}
-        </div>
-
-        <input
-          id={inputId}
-          type="file"
+      <div className="mt-3 space-y-3">
+        <FileUpload
+          ariaLabel={label}
+          title={state.file ? `Replace ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`}
+          description={`${helperText} ${ACCEPTED_TYPES_LABEL}, up to ${formatBytes(MAX_FILE_BYTES)}.`}
           accept={ACCEPTED_TYPES.join(',')}
-          onChange={onSelect}
-          className="sr-only"
+          disabled={Boolean(state.uploaded && !allowReplacement)}
+          selectedFiles={state.file ? [state.file] : []}
+          onFilesAccepted={(files) => {
+            const file = files[0];
+            if (file) onSelect(file);
+          }}
         />
+        {(state.previewUrl || state.uploaded || state.uploading || state.error || (state.file && !state.uploaded)) && (
+          <div className="flex items-center gap-3">
+            {state.previewUrl && (
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50">
+                <img src={state.previewUrl} alt={`${label} preview`} className="h-full w-full object-cover" />
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              {state.file && <p className="truncate text-sm font-medium text-slate-800">{state.file.name} · {formatBytes(state.file.size)}</p>}
+              {state.uploaded && <p className="inline-flex items-center gap-1 text-xs font-medium text-success"><CheckIcon /> Uploaded · {state.uploaded.verificationStatus}</p>}
+              {state.uploading && <p className="text-xs text-slate-500">Uploading…</p>}
+              {state.error && <p className="text-xs text-red-600">{state.error}</p>}
+            </div>
+            {state.file && !state.uploaded && <button type="button" onClick={onRemove} className="text-xs font-medium text-slate-500 hover:underline">Remove</button>}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -222,9 +172,7 @@ export function Step2PhotoSignaturePage({ draftId }: { draftId: number | undefin
     return '';
   }
 
-  async function handleSelect(slotKey: SlotKey, documentType: string, event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  async function handleSelect(slotKey: SlotKey, documentType: string, file?: File) {
     if (!file) return;
 
     const validationError = validateFile(file);
@@ -329,24 +277,22 @@ export function Step2PhotoSignaturePage({ draftId }: { draftId: number | undefin
         <AdmissionStepCard icon={<ImageIcon />} title="Required Uploads" description="Files are reviewed by the admissions office after submission">
           <div className="space-y-8">
             <UploadSlot
-              slotKey="photograph"
               label="Passport-size Photograph"
               required={requiredTypes.includes('PHOTOGRAPH')}
               helperText="Recent, plain background, face clearly visible."
               icon={<ImageIcon />}
               state={slots.photograph}
-              onSelect={(e) => void handleSelect('photograph', 'PHOTOGRAPH', e)}
+              onSelect={(file) => void handleSelect('photograph', 'PHOTOGRAPH', file)}
               onRemove={() => handleRemove('photograph')}
               allowReplacement={allowReplacement}
             />
             <UploadSlot
-              slotKey="signature"
               label="Signature"
               required={requiredTypes.includes('SIGNATURE')}
               helperText="A clear photo or scan of your handwritten signature on plain paper."
               icon={<SignatureIcon />}
               state={slots.signature}
-              onSelect={(e) => void handleSelect('signature', 'SIGNATURE', e)}
+              onSelect={(file) => void handleSelect('signature', 'SIGNATURE', file)}
               onRemove={() => handleRemove('signature')}
               allowReplacement={allowReplacement}
             />

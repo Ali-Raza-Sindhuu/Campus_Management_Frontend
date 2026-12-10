@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import type { ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApplication, getStudentDocumentUrl, uploadApplicationDocument } from '@/services/studentAdmissionService';
 import { getApiErrorMessage, isUnauthorizedError } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
 import type { AdmissionDocumentRequirement, ApplicationDocument } from '@/types/admission';
+import { FileUpload } from '@/components/ui/file-upload';
 import { AdmissionStepCard, AdmissionStepper } from './AdmissionStepper';
 
 const documentLabels: Record<string, string> = {
@@ -114,9 +114,7 @@ export function Step5DocumentUploadPage({ draftId }: { draftId: number | undefin
     return '';
   }
 
-  async function handleSelect(documentType: string, event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  async function handleSelect(documentType: string, file?: File) {
     if (!file) return;
 
     const validationError = validateFile(file);
@@ -222,7 +220,6 @@ export function Step5DocumentUploadPage({ draftId }: { draftId: number | undefin
               .filter((requirement) => requirement.documentType !== 'PHOTOGRAPH' && requirement.documentType !== 'SIGNATURE')
               .map((doc) => {
               const row = rows[doc.documentType] ?? emptyRow;
-              const inputId = `doc-${doc.documentType}`;
               return (
                 <li key={doc.documentType} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2">
@@ -234,7 +231,20 @@ export function Step5DocumentUploadPage({ draftId }: { draftId: number | undefin
                     )}
                   </div>
 
-                  <div className="flex flex-1 items-center justify-end gap-3 sm:max-w-md">
+                  <div className="flex flex-1 flex-col gap-3 sm:max-w-md">
+                    <FileUpload
+                      className="w-full"
+                      ariaLabel={documentLabels[doc.documentType] ?? doc.documentType}
+                      title={row.file ? 'Replace document' : `Upload ${documentLabels[doc.documentType] ?? 'document'}`}
+                      description={`${ACCEPTED_TYPES_LABEL} · Maximum ${formatBytes(MAX_FILE_BYTES)}`}
+                      accept={ACCEPTED_TYPES.join(',')}
+                      disabled={Boolean(row.uploaded && !allowReplacement)}
+                      selectedFiles={row.file ? [row.file] : []}
+                      onFilesAccepted={(files) => {
+                        if (files[0]) void handleSelect(doc.documentType, files[0]);
+                      }}
+                    />
+                    <div className="flex flex-wrap items-center justify-end gap-3">
                     {(row.file || row.uploaded) && row.previewUrl && (
                       <button type="button" onClick={() => openPreview(doc.documentType, row.uploaded)} className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50 text-slate-600 hover:border-primary hover:text-primary" aria-label={`Preview ${documentLabels[doc.documentType] ?? doc.documentType}`} title="Preview document">
                         {row.uploaded?.mimeType === 'application/pdf' || row.file?.type === 'application/pdf' ? <DocIcon /> : <img src={row.previewUrl} alt="" className="h-full w-full object-cover" />}
@@ -242,7 +252,6 @@ export function Step5DocumentUploadPage({ draftId }: { draftId: number | undefin
                     )}
                     {row.file ? (
                       <div className="min-w-0 flex-1 text-right">
-                        <p className="truncate text-xs font-medium text-slate-700">{row.file.name}</p>
                         {row.uploading && <p className="text-xs text-slate-400">Uploading…</p>}
                         {row.uploaded && (
                           <p className="inline-flex items-center gap-1 text-xs font-medium text-success">
@@ -255,16 +264,7 @@ export function Step5DocumentUploadPage({ draftId }: { draftId: number | undefin
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
                         <CheckIcon /> Uploaded · {row.uploaded.verificationStatus}
                       </span>
-                    ) : (
-                      <span className="text-xs text-slate-400">No file selected</span>
-                    )}
-
-                    {(!row.uploaded || allowReplacement) && <label
-                      htmlFor={inputId}
-                      className="shrink-0 cursor-pointer rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                      {row.file ? 'Replace' : 'Choose file'}
-                    </label>}
+                    ) : row.error ? <span className="text-xs text-red-600">{row.error}</span> : <span className="text-xs text-slate-400">No file selected</span>}
                     {row.file && !row.uploaded && (
                       <button
                         type="button"
@@ -277,14 +277,7 @@ export function Step5DocumentUploadPage({ draftId }: { draftId: number | undefin
                     {(row.file || row.uploaded) && row.previewUrl && (
                       <button type="button" onClick={() => openPreview(doc.documentType, row.uploaded)} className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline" aria-label={`Open preview for ${documentLabels[doc.documentType] ?? doc.documentType}`}><EyeIcon /> View</button>
                     )}
-                    <input
-                      id={inputId}
-                      type="file"
-                      accept={ACCEPTED_TYPES.join(',')}
-                      onChange={(e) => void handleSelect(doc.documentType, e)}
-                      className="sr-only"
-                      disabled={Boolean(row.uploaded && !allowReplacement && !row.file)}
-                    />
+                    </div>
                   </div>
                 </li>
               );

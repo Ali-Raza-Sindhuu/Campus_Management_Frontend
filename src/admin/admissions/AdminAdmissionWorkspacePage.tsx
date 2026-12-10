@@ -65,6 +65,7 @@ import {
 } from '@/admin/admissions/services/adminAdmissionService';
 import { AdminInternationalDetailsPanel } from '@/admin/admissions/AdminInternationalDetailsPanel';
 import { getApiErrorMessage } from '@/services/apiErrors';
+import { FileUpload } from '@/components/ui/file-upload';
 import type {
   ApplicationDetail,
   ApplicationFilters,
@@ -1194,12 +1195,14 @@ function ApplicationDetailView({
                 </label>
                 <label className="block text-xs font-medium text-slate-700">
                   Payment receipt (PDF, JPEG, or PNG) *
-                  <input
-                    required
-                    type="file"
+                  <FileUpload
+                    ariaLabel="Walk-in payment receipt"
+                    title="Upload payment receipt"
+                    description="PDF, JPEG or PNG"
                     accept=".pdf,.jpg,.jpeg,.png"
-                    onChange={(event) => setWalkInPaymentFile(event.target.files?.[0])}
-                    className="mt-1 block w-full rounded-md border border-slate-300 bg-white p-2"
+                    required
+                    selectedFiles={walkInPaymentFile ? [walkInPaymentFile] : []}
+                    onFilesAccepted={(files) => setWalkInPaymentFile(files[0])}
                   />
                 </label>
                 <button
@@ -1677,9 +1680,7 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
     && Number(selectedProgram.applicationFee) > 0;
   const hasApplicationFee = Number(selectedProgram?.applicationFee ?? 0) > 0;
 
-  function handleDocumentSelect(documentType: string, event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  function handleDocumentSelect(documentType: string, file?: File) {
     if (!file) return;
 
     let validationError = '';
@@ -1719,9 +1720,7 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
     setDocumentErrors((current) => ({ ...current, [documentType]: '' }));
   }
 
-  function handleBankEvidenceSelect(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  function handleBankEvidenceSelect(file?: File) {
     if (!file) return;
     if (!WALK_IN_DOCUMENT_ACCEPTED_TYPES.includes(file.type)) {
       setBankEvidenceFile(undefined);
@@ -1939,7 +1938,6 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
         const label = walkInDocumentLabels[documentType] ?? documentType.replace(/_/g, ' ');
         const file = documentFiles[documentType];
         const previewUrl = documentPreviewUrls[documentType];
-        const inputId = `walk-in-document-${documentType}`;
         const isRequired = requiredDocumentTypes.includes(documentType);
         return (
           <div key={documentType} className="flex flex-col gap-3 border border-slate-200 p-3 sm:flex-row sm:items-center">
@@ -1965,7 +1963,16 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
                 <p role="alert" className="mt-1 text-xs text-red-600">{documentErrors[documentType]}</p>
               )}
             </div>
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row sm:items-start">
+              <FileUpload
+                className="w-full sm:w-72"
+                ariaLabel={`${label} document`}
+                title={`Upload ${label}`}
+                description="PDF, JPG or PNG · Maximum 5 MB"
+                accept={WALK_IN_DOCUMENT_ACCEPTED_TYPES.join(',')}
+                selectedFiles={file ? [file] : []}
+                onFilesAccepted={(files) => handleDocumentSelect(documentType, files[0])}
+              />
               {file && previewUrl && (
                 <button
                   type="button"
@@ -1975,24 +1982,11 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
                   <Eye className="size-4" /> Preview
                 </button>
               )}
-              <label
-                htmlFor={inputId}
-                className="cursor-pointer border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                {file ? 'Replace' : 'Choose file'}
-              </label>
               {file && (
                 <button type="button" onClick={() => removeDocument(documentType)} className="text-xs font-medium text-slate-500 hover:text-slate-800">
                   Remove
                 </button>
               )}
-              <input
-                id={inputId}
-                type="file"
-                accept={WALK_IN_DOCUMENT_ACCEPTED_TYPES.join(',')}
-                onChange={(event) => handleDocumentSelect(documentType, event)}
-                className="sr-only"
-              />
             </div>
           </div>
         );
@@ -2003,18 +1997,17 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
   const renderPaymentEvidenceFields = () => (
     <div className="grid gap-4 sm:grid-cols-2">
       <InputField label="Bank transaction reference *" value={bankReference} onChange={setBankReference} required />
-      <label className="block text-xs">
+      <div className="block text-xs">
         <span className="mb-1 block font-medium text-slate-700">Payment receipt (PDF, JPG, PNG) *</span>
-        <input
-          type="file"
+        <FileUpload
+          ariaLabel="Bank payment receipt"
+          title="Upload payment receipt"
+          description="PDF, JPEG or PNG"
           accept=".pdf,.jpg,.jpeg,.png"
           required
-          onChange={handleBankEvidenceSelect}
-          className="block w-full border border-slate-200 p-2 text-xs"
+          selectedFiles={bankEvidenceFile ? [bankEvidenceFile] : []}
+          onFilesAccepted={(files) => handleBankEvidenceSelect(files[0])}
         />
-        {bankEvidenceFile && (
-          <span className="mt-1 block text-slate-500">{bankEvidenceFile.name}</span>
-        )}
         {bankEvidencePreviewUrl && (
           <img
             src={bankEvidencePreviewUrl}
@@ -2022,7 +2015,7 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
             className="mt-3 max-h-48 border border-slate-200 object-contain"
           />
         )}
-      </label>
+      </div>
     </div>
   );
 

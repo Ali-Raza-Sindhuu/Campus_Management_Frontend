@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Check,
@@ -22,6 +22,7 @@ import {
   type EmployeeDocument,
   type EmployeeDocumentStatus,
 } from "../employeeStore";
+import { FileUpload } from "@/components/ui/file-upload";
 import { isHrmsApiEnabled } from "@/lib/dataMode";
 import { HrmsEmployeeApiDocuments } from "./HrmsEmployeeApiDocuments";
 
@@ -69,7 +70,6 @@ function DemoEmployeeDocumentsPage() {
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadError, setUploadError] = useState("");
   const [storageError, setStorageError] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -204,7 +204,6 @@ function DemoEmployeeDocumentsPage() {
       setUploadFile(null);
       setUploadEmployee(employees[0]?.employeeCode ?? "");
       setUploadCategory("Identity");
-      if (fileInputRef.current) fileInputRef.current.value = "";
     };
     reader.readAsDataURL(uploadFile);
   };
@@ -519,11 +518,14 @@ function DemoEmployeeDocumentsPage() {
                   {categories.filter((item) => item !== "All Categories").map((item) => <option key={item}>{item}</option>)}
                 </select>
               </label>
-              <div>
-                <span className="mb-1.5 block text-sm font-medium text-slate-700">Select file</span>
-                <input ref={fileInputRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" onChange={(event) => setUploadFile(event.target.files?.[0] || null)} className="block w-full rounded-xl border border-slate-200 p-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-blue-700" />
-                {uploadFile && <p className="mt-1 text-xs text-slate-500">{uploadFile.name} · {fileSizeLabel(uploadFile.size)}</p>}
-              </div>
+              <FileUpload
+                accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx"
+                ariaLabel="Employee document file"
+                title="Upload employee document"
+                description="PDF, JPG, PNG, DOC, DOCX · Maximum 10 MB"
+                selectedFiles={uploadFile ? [uploadFile] : []}
+                onFilesAccepted={(files) => setUploadFile(files[0] ?? null)}
+              />
               {uploadError && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{uploadError}</p>}
               <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
                 <button type="button" onClick={() => setUploadOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>

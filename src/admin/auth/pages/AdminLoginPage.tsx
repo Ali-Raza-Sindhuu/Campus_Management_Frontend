@@ -1,33 +1,12 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, ArrowRight, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, User, Workflow } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, User } from 'lucide-react';
 import { loginAdmin } from '@/services/authService';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { paths } from '@/routes/paths';
 import { notifications } from '@/shared/ui/notifications';
-import adminLoginImage from '@/assets/admin-login.jfif';
-
-const features = [
-  {
-    icon: ShieldCheck,
-    title: 'Role-Based Access Security',
-    text: 'Every action is permission-controlled and protects student and staff records.',
-    tone: 'bg-emerald-400/15 text-emerald-300',
-  },
-  {
-    icon: Activity,
-    title: 'Real-Time Campus Analytics',
-    text: 'Live dashboards for enrollment, attendance, fees and department performance.',
-    tone: 'bg-amber-400/15 text-amber-300',
-  },
-  {
-    icon: Workflow,
-    title: 'Integrated Academic Workflows',
-    text: 'One connected process from admission and registration to graduation.',
-    tone: 'bg-rose-400/15 text-rose-300',
-  },
-];
+import educationIllustration from '@/assets/admin-education-illustration.svg';
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
@@ -41,8 +20,7 @@ export function AdminLoginPage() {
     event.preventDefault();
     setLoading(true);
     try {
-      // The backend still receives this value as `email`.
-      await loginAdmin({ email: username.trim(), password });
+      await loginAdmin({ username: username.trim(), password });
       notifications.success('Signed in successfully', 'Welcome to the workspace.');
       navigate(paths.admin.root, { replace: true });
     } catch (requestError) {
@@ -53,185 +31,135 @@ export function AdminLoginPage() {
   }
 
   const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20';
+    'w-full rounded-xl border border-white/70 bg-white py-3 pl-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-rose-200 focus:ring-4 focus:ring-white/20';
 
   return (
-    // Fixed, non-scrolling full-screen layer (scroll only as a fallback on very small phones).
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 lg:overflow-hidden">
-      <div className="grid h-full min-h-0 lg:grid-cols-2">
-        {/* ───────── Left: image panel ───────── */}
-        <aside className="relative hidden h-full overflow-hidden bg-[#30353d] text-white lg:flex lg:flex-col lg:justify-center lg:px-14">
-          {/* Background image */}
-          <img
-            src={adminLoginImage}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 size-full object-cover"
-          />
-          {/* Charcoal overlay (not too dark) */}
-          <div className="absolute inset-0 bg-gradient-to-br from-[#3b414a]/90 via-[#30353d]/85 to-[#272b32]/90" />
-          <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-primary/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-32 -left-24 size-96 rounded-full bg-amber-500/10 blur-3xl" />
+    <main className="flex min-h-dvh items-center justify-center bg-[#f7f4f4] p-4 sm:p-8">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_80px_-28px_rgba(54,19,32,0.28)] lg:min-h-[640px] lg:grid-cols-2">
+        <section className="relative flex min-h-[620px] flex-col overflow-hidden bg-[#881337] px-6 py-7 text-white sm:px-10 sm:py-9 lg:px-14 lg:py-11">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-40 size-[26rem] rounded-full border border-white/15" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-28 size-[22rem] rounded-full border border-white/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 -left-24 size-80 rounded-full border border-white/15" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-16 size-64 rounded-full border border-white/10" />
 
-          <div className="relative">
-            <Link to="/" aria-label="Go to NorthBridge University website" className="inline-flex items-center gap-4">
-              <div className="flex size-14 items-center justify-center rounded-2xl bg-primary shadow-lg shadow-primary/30 transition hover:scale-105">
-                <GraduationCap className="size-7 text-white" />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold leading-none tracking-tight">NorthBridge</p>
-                <p className="mt-1 text-sm text-amber-300">University Administration Portal</p>
-              </div>
+          <header className="relative flex items-center justify-between gap-4">
+            <Link to="/" aria-label="Go to NorthBridge University website" className="inline-flex items-center gap-3">
+              <span className="flex size-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+                <GraduationCap className="size-6 text-white" />
+              </span>
+              <span>
+                <span className="block text-lg font-extrabold leading-none tracking-tight">NorthBridge</span>
+                <span className="mt-1 block text-[10px] font-medium tracking-[0.12em] text-rose-100">UNIVERSITY</span>
+              </span>
             </Link>
+            <span className="shrink-0 rounded-full border border-white/25 px-3 py-1.5 text-[10px] font-bold tracking-[0.16em] text-rose-50 sm:text-xs">
+              SUPER ADMIN
+            </span>
+          </header>
 
-            <h2 className="mt-8 text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">
-              Campus Management,
-              <br />
-              Simplified.
-            </h2>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-slate-200 [@media(max-height:720px)]:hidden">
-              Empowering university staff with one secure workspace for admissions, academics, finance and
-              everything in between.
-            </p>
+          <div className="relative m-auto w-full max-w-md py-10">
+            <p className="text-xs font-bold tracking-[0.2em] text-rose-200">ADMINISTRATOR ACCESS</p>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Login</h1>
+            <p className="mt-2 text-sm font-medium text-rose-100">Welcome back! Sign in to your workspace.</p>
 
-            <div className="mt-7 space-y-3">
-              {features.map(({ icon: Icon, title, text, tone }) => (
-                <div
-                  key={title}
-                  className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm"
-                >
-                  <div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
-                    <Icon className="size-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">{title}</p>
-                    <p className="mt-0.5 text-xs text-slate-200 [@media(max-height:760px)]:hidden">{text}</p>
-                  </div>
+            <form onSubmit={submit} className="mt-8 space-y-5">
+              <div>
+                <label htmlFor="admin-username" className="mb-2 block !text-sm font-semibold !text-white">
+                  Username
+                </label>
+                <div className="relative">
+                  <User className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#881337]/65" aria-hidden="true" />
+                  <input
+                    id="admin-username"
+                    required
+                    type="text"
+                    autoComplete="username"
+                    placeholder="Enter your username"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    className={`${inputClass} pr-4`}
+                  />
                 </div>
-              ))}
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <label htmlFor="admin-password" className="block !text-sm font-semibold !text-white">
+                    Password
+                  </label>
+                  <Link to={paths.contact} className="text-xs font-semibold text-rose-100 underline-offset-4 hover:underline">
+                    Need access help?
+                  </Link>
+                </div>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#881337]/65" aria-hidden="true" />
+                  <input
+                    id="admin-password"
+                    required
+                    minLength={1}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    className={`${inputClass} pr-12`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[#881337]"
+                  >
+                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <label htmlFor="admin-stay-logged-in" className="flex cursor-pointer items-center gap-2.5 !text-sm !text-rose-50">
+                <input
+                  id="admin-stay-logged-in"
+                  type="checkbox"
+                  checked={stayLoggedIn}
+                  onChange={(event) => setStayLoggedIn(event.target.checked)}
+                  className="size-4 rounded border-white/60 !accent-white"
+                />
+                <span>Remember me</span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex w-full !min-h-14 items-center justify-center gap-2 rounded-xl bg-[#70102b] !px-4 !py-3.5 !text-sm font-bold text-white shadow-lg shadow-[#4c0b20]/20 transition hover:bg-[#5e0d24] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span>{loading ? 'Authenticating…' : 'Login'}</span>
+                {!loading && <ArrowRight className="size-4" aria-hidden="true" />}
+              </button>
+            </form>
+
+            <div className="mt-7 flex items-center justify-center gap-2 text-xs text-rose-100/90">
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              <span>Secure access for authorized staff</span>
             </div>
+          </div>
+
+          <p className="relative text-center text-[11px] text-rose-100/75">
+            © {new Date().getFullYear()} NorthBridge University
+          </p>
+        </section>
+
+        <aside className="hidden items-center justify-center bg-white px-8 py-12 lg:flex xl:px-14">
+          <div className="w-full max-w-[500px] text-center">
+            <img
+              src={educationIllustration}
+              alt="3D-style illustration of books, a graduation cap, and a diploma"
+              className="mx-auto w-full"
+            />
+            <p className="mt-3 text-xs font-semibold tracking-[0.18em] text-[#881337]/70">
+              NORTHBRIDGE UNIVERSITY · ADMINISTRATION PORTAL
+            </p>
           </div>
         </aside>
-
-        {/* ───────── Right: sign-in ───────── */}
-        <main className="flex h-full min-h-0 flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-white to-rose-50/60 px-4 py-6 sm:px-8">
-          <div className="w-full max-w-[440px]">
-            <Link to="/" aria-label="Go to NorthBridge University website" className="mb-4 flex items-center gap-3 lg:hidden">
-              <div className="flex size-11 items-center justify-center rounded-xl bg-primary shadow-md shadow-primary/25">
-                <GraduationCap className="size-6 text-white" />
-              </div>
-              <div>
-                <p className="text-lg font-extrabold leading-none text-slate-900">NorthBridge</p>
-                <p className="mt-0.5 text-xs text-slate-500">University Administration Portal</p>
-              </div>
-            </Link>
-
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8">
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Welcome Back</h1>
-              <p className="mt-1.5 text-sm text-slate-500">
-                Sign in with your verified staff credentials to manage campus operations.
-              </p>
-
-              <form onSubmit={submit} noValidate className="mt-5 space-y-4">
-                <div>
-                  <label htmlFor="admin-username" className="mb-1.5 block text-sm font-semibold text-slate-800">
-                    Username
-                  </label>
-                  <div className="relative">
-                    <User className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      id="admin-username"
-                      required
-                      type="text"
-                      autoComplete="username"
-                      placeholder="Enter your username"
-                      value={username}
-                      onChange={(event) => setUsername(event.target.value)}
-                      className={`${inputClass} pr-4`}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label htmlFor="admin-password" className="block text-sm font-semibold text-slate-800">
-                      Password
-                    </label>
-                    <Link
-                      to={paths.contact}
-                      tabIndex={-1}
-                      className="text-xs font-semibold text-primary hover:underline"
-                    >
-                      Need access help?
-                    </Link>
-                  </div>
-                  <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      id="admin-password"
-                      required
-                      minLength={1}
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      placeholder="Enter your password"
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      className={`${inputClass} pr-11`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-700"
-                    >
-                      {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <label htmlFor="admin-stay-logged-in" className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-600">
-                  <input
-                    id="admin-stay-logged-in"
-                    type="checkbox"
-                    checked={stayLoggedIn}
-                    onChange={(event) => setStayLoggedIn(event.target.checked)}
-                    className="size-4 rounded border-slate-300 accent-primary"
-                  />
-                  <span>Remember me for 30 days</span>
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-md shadow-primary/25 transition hover:bg-primary-hover active:translate-y-px disabled:opacity-60"
-                >
-                  <Lock className="size-4" />
-                  <span>{loading ? 'Authenticating…' : 'Sign in to Workspace'}</span>
-                  {!loading && <ArrowRight className="size-4" />}
-                </button>
-              </form>
-
-              <div className="mt-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                <span className="h-px flex-1 bg-slate-200" />
-                <span>Secure login</span>
-                <span className="h-px flex-1 bg-slate-200" />
-              </div>
-              <div className="mt-3 flex items-center justify-center gap-5 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <Lock className="size-3.5" /> SSL Encrypted
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="size-3.5" /> Authorized Staff Only
-                </span>
-              </div>
-            </div>
-
-            <p className="mt-4 text-center text-xs text-slate-400">
-              © {new Date().getFullYear()} NorthBridge University. Restricted to authorized personnel only.
-            </p>
-          </div>
-        </main>
       </div>
-    </div>
+    </main>
   );
 }

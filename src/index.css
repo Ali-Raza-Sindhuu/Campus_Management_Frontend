@@ -768,3 +768,37 @@ select:disabled { cursor: not-allowed; opacity: .65; }
   padding: .375rem .7rem !important;
   font-size: .75rem;
 }
+
+.px-toast-progress-track {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  left: 6px;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.px-toast-progress-dots {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  animation-name: px-toast-progress-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  background-image: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px);
+}
+
+.px-toast-progress-success { color: #16a34a; }
+.px-toast-progress-error { color: #dc2626; }
+.px-toast-progress-warning { color: #d97706; }
+.px-toast-progress-info { color: #881337; }
+
+@keyframes px-toast-progress-drain {
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-toast-progress-dots { animation: none; }
+}
