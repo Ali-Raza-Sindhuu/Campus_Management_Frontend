@@ -14,6 +14,7 @@ export interface NavLink {
   count?: number;
   badge?: string;
   permission?: string;
+  tabPermissions?: Array<{ permission: string; path: string }>;
 }
 
 export interface NavGroup {
@@ -91,40 +92,99 @@ function academicNavigation(): NavItem[] {
 function admissionNavigation(): NavItem[] {
   const group = (id: string, label: string, icon: NavIcon, children: NavLink[]): NavGroup => ({ id, kind: 'group', label, icon, children });
   return [
-    { id: 'admission-dashboard', kind: 'link', label: 'Admission Dashboard', path: paths.admin.admission.dashboard, icon: LayoutDashboard, permission: 'admission.dashboard.view' },
-    group('admission-setup', 'Admission Setup', Settings2, [
-      { id: 'admission-cycles', kind: 'link', label: 'Admission Cycles', path: paths.admin.admission.cycles, icon: CalendarDays, permission: 'admission.cycle.view' },
-      { id: 'admission-program-seats', kind: 'link', label: 'Program Seats and Quotas', path: paths.admin.admission.programSeats, icon: Layers, permission: 'admission.program_seat.view' },
-      { id: 'admission-eligibility-rules', kind: 'link', label: 'Eligibility Rules', path: paths.admin.admission.eligibilityRules, icon: ClipboardCheck, permission: 'admission.eligibility.view' },
-      { id: 'admission-merit-formulas', kind: 'link', label: 'Merit Formulas', path: paths.admin.admission.meritFormulas, icon: Target, permission: 'admission.merit_formula.view' },
-      { id: 'admission-document-checklists', kind: 'link', label: 'Document Checklists', path: paths.admin.admission.documentChecklists, icon: ClipboardList, permission: 'admission.document_checklist.view' },
-      { id: 'admission-fee-setup', kind: 'link', label: 'Application Fee Setup', path: paths.admin.admission.feeSetup, icon: Wallet, permission: 'admission.fee_setup.view' },
-    ]),
+    {
+      id: 'admission-cycles',
+      kind: 'link',
+      label: 'Admission Cycles',
+      path: paths.admin.admission.cycles,
+      icon: CalendarDays,
+      permission: 'admission.cycle.view',
+      tabPermissions: [
+        { permission: 'admission.cycle.view', path: paths.admin.admission.cycles },
+        { permission: 'admission.program_seat.view', path: paths.admin.admission.programSeats },
+        { permission: 'admission.eligibility.view', path: paths.admin.admission.eligibilityRules },
+        { permission: 'admission.merit_formula.view', path: paths.admin.admission.meritFormulas },
+        { permission: 'admission.document_checklist.view', path: paths.admin.admission.documentChecklists },
+        { permission: 'admission.fee_setup.view', path: paths.admin.admission.feeSetup },
+      ],
+    },
     group('admission-applications', 'Applications', Users, [
-      { id: 'admission-applicants', kind: 'link', label: 'Applicants', path: paths.admin.admission.applicants, icon: UserRound, permission: 'admission.applicant.view' },
-      { id: 'admission-applications-list', kind: 'link', label: 'Applications', path: paths.admin.admission.applications, icon: FileText, permission: 'admission.application.view' },
+      {
+        id: 'admission-applications-list',
+        kind: 'link',
+        label: 'Applications',
+        path: paths.admin.admission.applications,
+        icon: FileText,
+        permission: 'admission.application.view',
+        tabPermissions: [
+          { permission: 'admission.application.view', path: paths.admin.admission.applications },
+          { permission: 'admission.applicant.view', path: paths.admin.admission.applicants },
+        ],
+      },
+      { id: 'admission-manual-applications', kind: 'link', label: 'Manual Entry', path: paths.admin.manualApplications, icon: UserPlus, permission: 'admission.application.view' },
       { id: 'admission-scrutiny', kind: 'link', label: 'Document Scrutiny', path: paths.admin.admission.scrutiny, icon: ClipboardCheck, permission: 'admission.document.view' },
-      { id: 'admission-leads', kind: 'link', label: 'Inquiries and Leads', path: paths.admin.admission.leads, icon: MessageSquare, permission: 'admission.lead.view' },
+      { id: 'admission-special-applicants', kind: 'link', label: 'Special Applicants', path: paths.admin.admission.specialApplicants, icon: UserRound, permission: 'admission.application.view' },
+      { id: 'admission-leads', kind: 'link', label: 'Leads and Outreach', path: paths.admin.admission.leads, icon: MessageSquare, permission: 'admission.lead.view' },
     ]),
     group('admission-tests-interviews', 'Tests and Interviews', Presentation, [
-      { id: 'admission-tests', kind: 'link', label: 'Test Sessions and Venues', path: paths.admin.admission.tests, icon: CalendarCheck, permission: 'admission.test.view' },
-      { id: 'admission-roll-slips', kind: 'link', label: 'Roll No. Slips', path: paths.admin.admission.rollSlips, icon: Receipt, permission: 'admission.test.view' },
-      { id: 'admission-test-marks', kind: 'link', label: 'Test Marks Entry', path: paths.admin.admission.testMarks, icon: PencilLine, permission: 'admission.test_marks.view' },
-      { id: 'admission-interviews', kind: 'link', label: 'Interviews', path: paths.admin.admission.interviews, icon: Users, permission: 'admission.interview.view' },
+      {
+        id: 'admission-tests',
+        kind: 'link',
+        label: 'Entry Test',
+        path: paths.admin.admission.tests,
+        icon: CalendarCheck,
+        permission: 'admission.test.view',
+        tabPermissions: [
+          { permission: 'admission.test.view', path: paths.admin.admission.tests },
+          { permission: 'admission.test_marks.view', path: paths.admin.admission.testMarks },
+        ],
+      },
+      { id: 'admission-interviews', kind: 'link', label: 'Interviews and Reviews', path: paths.admin.admission.interviews, icon: Users, permission: 'admission.interview.view' },
     ]),
     group('admission-merit-offers', 'Merit and Offers', Award, [
       { id: 'admission-merit-lists', kind: 'link', label: 'Merit Lists', path: paths.admin.admission.meritLists, icon: BarChart3, permission: 'admission.merit.view' },
-      { id: 'admission-offers', kind: 'link', label: 'Offers and Letters', path: paths.admin.admission.offers, icon: FileText, permission: 'admission.offer.view' },
-      { id: 'admission-waitlist', kind: 'link', label: 'Waitlist and Seat Movement', path: paths.admin.admission.waitlist, icon: ArrowRightLeft, permission: 'admission.waitlist.view' },
+      {
+        id: 'admission-offers',
+        kind: 'link',
+        label: 'Offers and Waitlist',
+        path: paths.admin.admission.offers,
+        icon: FileText,
+        permission: 'admission.offer.view',
+        tabPermissions: [
+          { permission: 'admission.offer.view', path: paths.admin.admission.offers },
+          { permission: 'admission.waitlist.view', path: paths.admin.admission.waitlist },
+        ],
+      },
     ]),
-    group('admission-fee-enrollment', 'Fee and Enrollment', Wallet, [
-      { id: 'admission-payments', kind: 'link', label: 'Application Payments', path: paths.admin.admission.payments, icon: CreditCard, permission: 'admission.payment.view' },
-      { id: 'admission-challans', kind: 'link', label: 'Fee Challans', path: paths.admin.admission.challans, icon: Banknote, permission: 'admission.challan.view' },
+    group('admission-fee-enrollment', 'Fees and Enrollment', Wallet, [
+      {
+        id: 'admission-payments',
+        kind: 'link',
+        label: 'Payments',
+        path: paths.admin.admission.payments,
+        icon: CreditCard,
+        permission: 'admission.payment.view',
+        tabPermissions: [
+          { permission: 'admission.payment.view', path: paths.admin.admission.payments },
+          { permission: 'admission.challan.view', path: paths.admin.admission.challans },
+        ],
+      },
       { id: 'admission-enrollment', kind: 'link', label: 'Enrollment', path: paths.admin.admission.enrollment, icon: GraduationCap, permission: 'admission.enrollment.view' },
+      { id: 'admission-scholarships', kind: 'link', label: 'Scholarships and Aid', path: paths.admin.admission.scholarships, icon: Award, permission: 'admission.scholarship.view' },
     ]),
     group('admission-support-reports', 'Support and Reports', FileBarChart2, [
-      { id: 'admission-grievances', kind: 'link', label: 'Applicant Grievances', path: paths.admin.admission.grievances, icon: MessageSquare, permission: 'admission.grievance.view' },
-      { id: 'admission-reports', kind: 'link', label: 'Admission Reports', path: paths.admin.admission.reports, icon: FileBarChart2, permission: 'admission.report.view' },
+      {
+        id: 'admission-support',
+        kind: 'link',
+        label: 'Grievances and Reports',
+        path: paths.admin.admission.support,
+        icon: FileBarChart2,
+        permission: 'admission.grievance.view',
+        tabPermissions: [
+          { permission: 'admission.grievance.view', path: paths.admin.admission.grievances },
+          { permission: 'admission.report.view', path: paths.admin.admission.reports },
+        ],
+      },
     ]),
   ];
 }
@@ -132,7 +192,6 @@ function admissionNavigation(): NavItem[] {
 function sisNavigation(): NavItem[] {
   const group = (id: string, label: string, icon: NavIcon, children: NavLink[]): NavGroup => ({ id, kind: 'group', label, icon, children });
   return [
-    { id: 'sis-dashboard', kind: 'link', label: 'SIS Dashboard', path: paths.admin.sis.dashboard, icon: LayoutDashboard, permission: 'sis.dashboard.view' },
     group('sis-student-records', 'Student Records', Users, [
       { id: 'sis-students', kind: 'link', label: 'Students', path: paths.admin.sis.students, icon: UserRound, permission: 'sis.student.view' },
       { id: 'sis-guardians', kind: 'link', label: 'Guardians and Contacts', path: paths.admin.sis.guardians, icon: Users, permission: 'sis.guardian.view' },
@@ -168,48 +227,61 @@ function sisNavigation(): NavItem[] {
 export const sidebarCatalog: NavSection[] = [
   {
     key: 'workspace',
-    groupLabel: 'APPLICATION WORKSPACES',
+    groupLabel: 'CENTRAL WORKSPACE',
     items: [
       { id: 'dashboard', kind: 'link', label: 'Application Workspace', shortLabel: 'Overview', path: paths.admin.dashboard, icon: LayoutDashboard },
-      { id: 'academic-module', kind: 'group', label: 'Academic Module', shortLabel: 'Academics', icon: School, children: [{ id: 'academic-dashboard', kind: 'link', label: 'Academic Dashboard', path: paths.admin.academic.dashboard, icon: LayoutDashboard }, ...academicNavigation()] },
+    ],
+  },
+  {
+    key: 'core-operations',
+    groupLabel: 'CORE UNIVERSITY OPERATIONS',
+    items: [
       {
         id: 'admission-module', kind: 'group', label: 'Admission Module', shortLabel: 'Admission', icon: ClipboardList, children: admissionNavigation(),
       },
-      { id: 'administration', kind: 'group', label: 'Campus Administration', shortLabel: 'Admin', icon: Building2, children: [
-        { id: 'administration-dashboard', kind: 'link', label: 'Administration Dashboard', path: '/admin/administration', icon: LayoutDashboard },
-        { id: 'administration-buildings', kind: 'link', label: 'Buildings & Blocks', path: '/admin/administration/buildings', icon: Building2 },
-        { id: 'administration-rooms', kind: 'link', label: 'Rooms & Spaces', path: '/admin/administration/rooms', icon: DoorOpen },
-        { id: 'administration-assets', kind: 'link', label: 'Campus Assets', path: '/admin/administration/assets', icon: ClipboardList },
-        { id: 'administration-maintenance', kind: 'link', label: 'Maintenance Requests', path: '/admin/administration/maintenance', icon: Wrench },
-        { id: 'administration-security', kind: 'link', label: 'Security & Incidents', path: '/admin/administration/security', icon: ShieldCheck },
-        { id: 'administration-utilities', kind: 'link', label: 'Utilities & Services', path: '/admin/administration/utilities', icon: Settings2 },
-      ] },
-      { id: 'library-management', kind: 'group', label: 'Library Management', shortLabel: 'Library', icon: Library, children: [
-        { id: 'library-dashboard', kind: 'link', label: 'Library Dashboard', path: '/admin/library', icon: LayoutDashboard },
-        { id: 'library-catalogue', kind: 'link', label: 'Book Catalogue', path: '/admin/library/catalogue', icon: BookOpen },
-        { id: 'library-circulation', kind: 'link', label: 'Issue & Returns', path: '/admin/library/circulation', icon: ClipboardCheck },
-        { id: 'library-members', kind: 'link', label: 'Library Members', path: '/admin/library/members', icon: Users },
-        { id: 'library-fines', kind: 'link', label: 'Fines & Overdues', path: '/admin/library/fines', icon: Receipt },
-        { id: 'library-inventory', kind: 'link', label: 'Inventory & Acquisitions', path: '/admin/library/inventory', icon: ClipboardList },
-      ] },
-      { id: 'hostel-management', kind: 'group', label: 'Hostel Management', shortLabel: 'Hostels', icon: BedDouble, children: [
-        { id: 'hostel-dashboard', kind: 'link', label: 'Hostel Dashboard', path: '/admin/hostel', icon: LayoutDashboard },
-        { id: 'hostel-buildings', kind: 'link', label: 'Hostel Buildings', path: '/admin/hostel/buildings', icon: Building2 },
-        { id: 'hostel-rooms', kind: 'link', label: 'Room Allocation', path: '/admin/hostel/rooms', icon: BedDouble },
-        { id: 'hostel-residents', kind: 'link', label: 'Resident Records', path: '/admin/hostel/residents', icon: Users },
-        { id: 'hostel-requests', kind: 'link', label: 'Complaints & Requests', path: '/admin/hostel/requests', icon: ClipboardList },
-        { id: 'hostel-fees', kind: 'link', label: 'Hostel Charges', path: '/admin/hostel/fees', icon: CreditCard },
-      ] },
-      { id: 'transport-management', kind: 'group', label: 'Transport Management', shortLabel: 'Transport', icon: Bus, children: [
-        { id: 'transport-dashboard', kind: 'link', label: 'Transport Dashboard', path: '/admin/transport', icon: LayoutDashboard },
-        { id: 'transport-fleet', kind: 'link', label: 'Fleet & Vehicles', path: '/admin/transport/fleet', icon: Bus },
-        { id: 'transport-routes', kind: 'link', label: 'Routes & Stops', path: '/admin/transport/routes', icon: Route },
-        { id: 'transport-assignments', kind: 'link', label: 'Student Assignments', path: '/admin/transport/assignments', icon: Users },
-        { id: 'transport-maintenance', kind: 'link', label: 'Vehicle Maintenance', path: '/admin/transport/maintenance', icon: Wrench },
-        { id: 'transport-fuel', kind: 'link', label: 'Fuel & Expenses', path: '/admin/transport/fuel', icon: Receipt },
-      ] },
+      { id: 'sis', kind: 'group', label: 'SIS Module', shortLabel: 'SIS', icon: Users, children: sisNavigation() },
+      { id: 'academic-module', kind: 'group', label: 'Academic Module', shortLabel: 'Academics', icon: School, children: academicNavigation() },
+    ],
+  },
+  {
+    key: 'teaching-learning',
+    groupLabel: 'TEACHING & LEARNING',
+    items: [
+      {
+        id: 'student-portal', kind: 'group', label: 'Student Portal & LMS', shortLabel: 'Students', icon: GraduationCap, children: [
+          { id: 'student-lms-courses', kind: 'link', label: 'Course Management', path: '/admin/student-lms/courses', icon: BookOpen },
+          { id: 'student-lms-assignments', kind: 'link', label: 'Assignments', path: '/admin/student-lms/assignments', icon: ClipboardCheck },
+          { id: 'student-lms-materials', kind: 'link', label: 'Learning Materials', path: '/admin/student-lms/learning-materials', icon: Library },
+          { id: 'student-lms-attendance', kind: 'link', label: 'Attendance', path: '/admin/student-lms/attendance', icon: CalendarCheck },
+          { id: 'student-lms-results', kind: 'link', label: 'Results & Grades', path: '/admin/student-lms/results', icon: BarChart3 },
+          { id: 'student-lms-timetable', kind: 'link', label: 'Timetable', path: '/admin/student-lms/timetable', icon: CalendarDays },
+          { id: 'student-lms-fees', kind: 'link', label: 'Fees & Payments', path: '/admin/student-lms/fees', icon: CreditCard },
+          { id: 'student-lms-profile', kind: 'link', label: 'Student Records & Profiles', path: '/admin/student-lms/student-records', icon: UserRound },
+        ],
+      },
+      {
+        id: 'teacher-portal', kind: 'group', label: 'Teacher Portal & LMS', shortLabel: 'Faculty', icon: Presentation, children: [
+          { id: 'teacher-lms-courses', kind: 'link', label: 'Course Management', path: '/admin/teacher-lms/courses', icon: BookOpen },
+          { id: 'teacher-lms-roster', kind: 'link', label: 'Class & Student Roster', path: '/admin/teacher-lms/class-roster', icon: Users },
+          { id: 'teacher-lms-timetable', kind: 'link', label: 'Teaching Timetable', path: '/admin/teacher-lms/timetable', icon: CalendarDays },
+          { id: 'teacher-lms-attendance', kind: 'link', label: 'Attendance Management', path: '/admin/teacher-lms/attendance', icon: CalendarCheck },
+          { id: 'teacher-lms-assignments', kind: 'link', label: 'Assignment Management', path: '/admin/teacher-lms/assignments', icon: ClipboardCheck },
+          { id: 'teacher-lms-submissions', kind: 'link', label: 'Submission Review', path: '/admin/teacher-lms/submissions', icon: FileText },
+          { id: 'teacher-lms-assessments', kind: 'link', label: 'Quizzes & Examinations', path: '/admin/teacher-lms/assessments', icon: Award },
+          { id: 'teacher-lms-gradebook', kind: 'link', label: 'Gradebook & Marks', path: '/admin/teacher-lms/gradebook', icon: BarChart3 },
+          { id: 'teacher-lms-materials', kind: 'link', label: 'Learning Materials', path: '/admin/teacher-lms/learning-materials', icon: Library },
+          { id: 'teacher-lms-progress', kind: 'link', label: 'Student Progress', path: '/admin/teacher-lms/student-progress', icon: BarChart3 },
+          { id: 'teacher-lms-messages', kind: 'link', label: 'Announcements & Messages', path: '/admin/teacher-lms/communications', icon: MessageSquare },
+          { id: 'teacher-lms-profile', kind: 'link', label: 'Faculty & Teacher Records', path: '/admin/teacher-lms/teacher-records', icon: UserRound },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'institutional-management',
+    groupLabel: 'INSTITUTIONAL MANAGEMENT',
+    items: [
       { id: 'finance', kind: 'group', label: 'Finance', shortLabel: 'Finance', icon: Landmark, children: [
-        { id: 'finance-dashboard', kind: 'link', label: 'Finance Dashboard', path: paths.admin.finance, icon: LayoutDashboard },
         { id: 'finance-fees', kind: 'link', label: 'Fee Management', path: '/admin/finance/fees', icon: Receipt },
         { id: 'finance-billing', kind: 'link', label: 'Billing & Vouchers', path: '/admin/finance/billing', icon: FileText },
         { id: 'finance-payments', kind: 'link', label: 'Payments & Receipts', path: '/admin/finance/payments', icon: CreditCard },
@@ -229,7 +301,6 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'finance-settings', kind: 'link', label: 'Finance Settings', path: '/admin/finance/settings', icon: Settings2 },
       ] },
       { id: 'hrms', kind: 'group', label: 'HRMS', icon: BriefcaseBusiness, children: [
-        { id: 'hrms-dashboard', kind: 'link', label: 'Overview', path: paths.admin.hrms, icon: LayoutDashboard },
       { id: 'hrms-employees', kind: 'link', label: 'Employees', path: '/admin/hrms/employees/employee-directory', icon: Users },
       { id: 'hrms-employee-administration', kind: 'group', label: 'Employee Records', icon: UserCog, children: [
         { id: 'hrms-employees-designations-positions', kind: 'link', label: 'Positions & Designations', path: '/admin/hrms/employees/designations-positions' },
@@ -257,7 +328,6 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'hrms-faculty-teaching-assignments', kind: 'link', label: 'Teaching Assignments', path: '/admin/hrms/faculty/teaching-assignments' },
       ] },
       { id: 'hrms-attendance', kind: 'group', label: 'Time & Leave', icon: CalendarCheck, children: [
-        { id: 'hrms-attendance-attendance-dashboard', kind: 'link', label: 'Attendance Dashboard', path: '/admin/hrms/attendance/attendance-dashboard' },
         { id: 'hrms-attendance-attendance-leave-reports', kind: 'link', label: 'Attendance Leave Reports', path: '/admin/hrms/attendance/attendance-leave-reports' },
         { id: 'hrms-attendance-attendance-records', kind: 'link', label: 'Attendance Records', path: '/admin/hrms/attendance/attendance-records' },
         { id: 'hrms-attendance-attendance-regularization', kind: 'link', label: 'Attendance Regularization', path: '/admin/hrms/attendance/attendance-regularization' },
@@ -272,7 +342,6 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'hrms-payroll-create-payroll-run', kind: 'link', label: 'Create Payroll Run', path: '/admin/hrms/payroll/create-payroll-run' },
         { id: 'hrms-payroll-employee-compensation', kind: 'link', label: 'Employee Compensation', path: '/admin/hrms/payroll/employee-compensation' },
         { id: 'hrms-payroll-payroll-components', kind: 'link', label: 'Payroll Components', path: '/admin/hrms/payroll/payroll-components' },
-        { id: 'hrms-payroll-payroll-dashboard', kind: 'link', label: 'Payroll Dashboard', path: '/admin/hrms/payroll/payroll-dashboard' },
         { id: 'hrms-payroll-payroll-reports', kind: 'link', label: 'Payroll Reports', path: '/admin/hrms/payroll/payroll-reports' },
         { id: 'hrms-payroll-payroll-run-details', kind: 'link', label: 'Payroll Run Details', path: '/admin/hrms/payroll/payroll-run-details' },
         { id: 'hrms-payroll-payroll-runs', kind: 'link', label: 'Payroll Runs', path: '/admin/hrms/payroll/payroll-runs' },
@@ -286,7 +355,6 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'hrms-contracts-contract-renewals', kind: 'link', label: 'Contract Renewals', path: '/admin/hrms/contracts/contract-renewals' },
         { id: 'hrms-contracts-contract-reports', kind: 'link', label: 'Contract Reports', path: '/admin/hrms/contracts/contract-reports' },
         { id: 'hrms-contracts-contract-templates', kind: 'link', label: 'Contract Templates', path: '/admin/hrms/contracts/contract-templates' },
-        { id: 'hrms-contracts-contracts-dashboard', kind: 'link', label: 'Contracts Dashboard', path: '/admin/hrms/contracts/contracts-dashboard' },
         { id: 'hrms-contracts-contracts-list', kind: 'link', label: 'Contracts List', path: '/admin/hrms/contracts/contracts-list' },
         { id: 'hrms-contracts-create-contract', kind: 'link', label: 'Create Contract', path: '/admin/hrms/contracts/create-contract' },
         { id: 'hrms-contracts-probation-reviews', kind: 'link', label: 'Probation Reviews', path: '/admin/hrms/contracts/probation-reviews' },
@@ -299,7 +367,6 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'hrms-performance-feedback360', kind: 'link', label: '360 Feedback', path: '/admin/hrms/performance/feedback360' },
         { id: 'hrms-performance-goals-management', kind: 'link', label: 'Goals Management', path: '/admin/hrms/performance/goals-management' },
         { id: 'hrms-performance-performance-cycles', kind: 'link', label: 'Performance Cycles', path: '/admin/hrms/performance/performance-cycles' },
-        { id: 'hrms-performance-performance-dashboard', kind: 'link', label: 'Performance Dashboard', path: '/admin/hrms/performance/performance-dashboard' },
         { id: 'hrms-performance-performance-reports', kind: 'link', label: 'Performance Reports', path: '/admin/hrms/performance/performance-reports' },
         { id: 'hrms-performance-performance-review-details', kind: 'link', label: 'Performance Review Details', path: '/admin/hrms/performance/performance-review-details' },
         { id: 'hrms-performance-performance-reviews', kind: 'link', label: 'Performance Reviews', path: '/admin/hrms/performance/performance-reviews' },
@@ -310,44 +377,53 @@ export const sidebarCatalog: NavSection[] = [
         { id: 'hrms-reports-settings-organization-settings', kind: 'link', label: 'Organization Settings', path: '/admin/hrms/reports-settings/organization-settings' },
         { id: 'hrms-reports-settings-report-builder', kind: 'link', label: 'Report Builder', path: '/admin/hrms/reports-settings/report-builder' },
         { id: 'hrms-reports-settings-report-catalog', kind: 'link', label: 'Report Catalog', path: '/admin/hrms/reports-settings/report-catalog' },
-        { id: 'hrms-reports-settings-reports-dashboard', kind: 'link', label: 'Reports Dashboard', path: '/admin/hrms/reports-settings/reports-dashboard' },
         { id: 'hrms-reports-settings-roles-permissions', kind: 'link', label: 'Roles Permissions', path: '/admin/hrms/reports-settings/roles-permissions' },
         { id: 'hrms-reports-settings-scheduled-reports', kind: 'link', label: 'Scheduled Reports', path: '/admin/hrms/reports-settings/scheduled-reports' },
         { id: 'hrms-reports-settings-system-preferences', kind: 'link', label: 'System Preferences', path: '/admin/hrms/reports-settings/system-preferences' },
         { id: 'hrms-reports-settings-workflow-settings', kind: 'link', label: 'Workflow Settings', path: '/admin/hrms/reports-settings/workflow-settings' },
       ] },
       ] },
-      { id: 'sis', kind: 'group', label: 'SIS Module', shortLabel: 'SIS', icon: Users, children: sisNavigation() },
-      {
-        id: 'student-portal', kind: 'group', label: 'Student Portal & LMS', shortLabel: 'Students', icon: GraduationCap, children: [
-          { id: 'student-lms-dashboard', kind: 'link', label: 'Dashboard', path: '/admin/student-lms', icon: LayoutDashboard },
-          { id: 'student-lms-courses', kind: 'link', label: 'Course Management', path: '/admin/student-lms/courses', icon: BookOpen },
-          { id: 'student-lms-assignments', kind: 'link', label: 'Assignments', path: '/admin/student-lms/assignments', icon: ClipboardCheck },
-          { id: 'student-lms-materials', kind: 'link', label: 'Learning Materials', path: '/admin/student-lms/learning-materials', icon: Library },
-          { id: 'student-lms-attendance', kind: 'link', label: 'Attendance', path: '/admin/student-lms/attendance', icon: CalendarCheck },
-          { id: 'student-lms-results', kind: 'link', label: 'Results & Grades', path: '/admin/student-lms/results', icon: BarChart3 },
-          { id: 'student-lms-timetable', kind: 'link', label: 'Timetable', path: '/admin/student-lms/timetable', icon: CalendarDays },
-          { id: 'student-lms-fees', kind: 'link', label: 'Fees & Payments', path: '/admin/student-lms/fees', icon: CreditCard },
-          { id: 'student-lms-profile', kind: 'link', label: 'Student Records & Profiles', path: '/admin/student-lms/student-records', icon: UserRound },
-        ]
-      },
-      {
-        id: 'teacher-portal', kind: 'group', label: 'Teacher Portal & LMS', shortLabel: 'Faculty', icon: Presentation, children: [
-          { id: 'teacher-lms-dashboard', kind: 'link', label: 'Dashboard', path: '/admin/teacher-lms', icon: LayoutDashboard },
-          { id: 'teacher-lms-courses', kind: 'link', label: 'Course Management', path: '/admin/teacher-lms/courses', icon: BookOpen },
-          { id: 'teacher-lms-roster', kind: 'link', label: 'Class & Student Roster', path: '/admin/teacher-lms/class-roster', icon: Users },
-          { id: 'teacher-lms-timetable', kind: 'link', label: 'Teaching Timetable', path: '/admin/teacher-lms/timetable', icon: CalendarDays },
-          { id: 'teacher-lms-attendance', kind: 'link', label: 'Attendance Management', path: '/admin/teacher-lms/attendance', icon: CalendarCheck },
-          { id: 'teacher-lms-assignments', kind: 'link', label: 'Assignment Management', path: '/admin/teacher-lms/assignments', icon: ClipboardCheck },
-          { id: 'teacher-lms-submissions', kind: 'link', label: 'Submission Review', path: '/admin/teacher-lms/submissions', icon: FileText },
-          { id: 'teacher-lms-assessments', kind: 'link', label: 'Quizzes & Examinations', path: '/admin/teacher-lms/assessments', icon: Award },
-          { id: 'teacher-lms-gradebook', kind: 'link', label: 'Gradebook & Marks', path: '/admin/teacher-lms/gradebook', icon: BarChart3 },
-          { id: 'teacher-lms-materials', kind: 'link', label: 'Learning Materials', path: '/admin/teacher-lms/learning-materials', icon: Library },
-          { id: 'teacher-lms-progress', kind: 'link', label: 'Student Progress', path: '/admin/teacher-lms/student-progress', icon: BarChart3 },
-          { id: 'teacher-lms-messages', kind: 'link', label: 'Announcements & Messages', path: '/admin/teacher-lms/communications', icon: MessageSquare },
-          { id: 'teacher-lms-profile', kind: 'link', label: 'Faculty & Teacher Records', path: '/admin/teacher-lms/teacher-records', icon: UserRound },
-        ]
-      },
+      { id: 'administration', kind: 'group', label: 'Campus Administration', shortLabel: 'Admin', icon: Building2, children: [
+        { id: 'administration-buildings', kind: 'link', label: 'Buildings & Blocks', path: '/admin/administration/buildings', icon: Building2 },
+        { id: 'administration-rooms', kind: 'link', label: 'Rooms & Spaces', path: '/admin/administration/rooms', icon: DoorOpen },
+        { id: 'administration-assets', kind: 'link', label: 'Campus Assets', path: '/admin/administration/assets', icon: ClipboardList },
+        { id: 'administration-maintenance', kind: 'link', label: 'Maintenance Requests', path: '/admin/administration/maintenance', icon: Wrench },
+        { id: 'administration-security', kind: 'link', label: 'Security & Incidents', path: '/admin/administration/security', icon: ShieldCheck },
+        { id: 'administration-utilities', kind: 'link', label: 'Utilities & Services', path: '/admin/administration/utilities', icon: Settings2 },
+      ] },
+    ],
+  },
+  {
+    key: 'campus-services',
+    groupLabel: 'CAMPUS SERVICES',
+    items: [
+      { id: 'library-management', kind: 'group', label: 'Library Management', shortLabel: 'Library', icon: Library, children: [
+        { id: 'library-catalogue', kind: 'link', label: 'Book Catalogue', path: '/admin/library/catalogue', icon: BookOpen },
+        { id: 'library-circulation', kind: 'link', label: 'Issue & Returns', path: '/admin/library/circulation', icon: ClipboardCheck },
+        { id: 'library-members', kind: 'link', label: 'Library Members', path: '/admin/library/members', icon: Users },
+        { id: 'library-fines', kind: 'link', label: 'Fines & Overdues', path: '/admin/library/fines', icon: Receipt },
+        { id: 'library-inventory', kind: 'link', label: 'Inventory & Acquisitions', path: '/admin/library/inventory', icon: ClipboardList },
+      ] },
+      { id: 'hostel-management', kind: 'group', label: 'Hostel Management', shortLabel: 'Hostels', icon: BedDouble, children: [
+        { id: 'hostel-buildings', kind: 'link', label: 'Hostel Buildings', path: '/admin/hostel/buildings', icon: Building2 },
+        { id: 'hostel-rooms', kind: 'link', label: 'Room Allocation', path: '/admin/hostel/rooms', icon: BedDouble },
+        { id: 'hostel-residents', kind: 'link', label: 'Resident Records', path: '/admin/hostel/residents', icon: Users },
+        { id: 'hostel-requests', kind: 'link', label: 'Complaints & Requests', path: '/admin/hostel/requests', icon: ClipboardList },
+        { id: 'hostel-fees', kind: 'link', label: 'Hostel Charges', path: '/admin/hostel/fees', icon: CreditCard },
+      ] },
+      { id: 'transport-management', kind: 'group', label: 'Transport Management', shortLabel: 'Transport', icon: Bus, children: [
+        { id: 'transport-fleet', kind: 'link', label: 'Fleet & Vehicles', path: '/admin/transport/fleet', icon: Bus },
+        { id: 'transport-routes', kind: 'link', label: 'Routes & Stops', path: '/admin/transport/routes', icon: Route },
+        { id: 'transport-assignments', kind: 'link', label: 'Student Assignments', path: '/admin/transport/assignments', icon: Users },
+        { id: 'transport-maintenance', kind: 'link', label: 'Vehicle Maintenance', path: '/admin/transport/maintenance', icon: Wrench },
+        { id: 'transport-fuel', kind: 'link', label: 'Fuel & Expenses', path: '/admin/transport/fuel', icon: Receipt },
+      ] },
+    ],
+  },
+  {
+    key: 'governance',
+    groupLabel: 'GOVERNANCE & INSIGHTS',
+    items: [
       { id: 'reports', kind: 'link', label: 'Reports & Insights', shortLabel: 'Reports', path: paths.admin.reports, icon: FileBarChart2 },
       { id: 'access-control', kind: 'group', label: 'Security & Access', shortLabel: 'Security', icon: ShieldCheck, children: [
         { id: 'access-control-overview', kind: 'link', label: 'Groups & Permissions', path: paths.admin.accessControl, icon: ShieldCheck },

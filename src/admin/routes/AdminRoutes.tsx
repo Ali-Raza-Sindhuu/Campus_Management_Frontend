@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate, useLocation, useParams, type RouteObject } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { store as campusStore } from '@/apps/campus-erp/store';
 import { AuthLayout } from '@/layouts/AuthLayout';
@@ -22,7 +22,6 @@ import { SISDocumentsPage } from '@/admin/sis/SISDocumentsPage';
 import { SISDisciplinePage } from '@/admin/sis/SISDisciplinePage';
 import { SISGraduationPage } from '@/admin/sis/SISGraduationPage';
 import { SISReportsSettingsPage } from '@/admin/sis/SISReportsSettingsPage';
-import { useParams } from 'react-router-dom';
 import { AdminReportsPage } from '@/admin/reports/pages/AdminReportsPage';
 import { AdminAccessControlPage } from '@/admin/access/AdminAccessControlPage';
 import { AdminAccessPagesPage } from '@/admin/access/AdminAccessPagesPage';
@@ -37,15 +36,44 @@ import { AdminAdmissionWorkspacePage } from '@/admin/admissions/AdminAdmissionWo
 import { AdminScholarshipsPage } from '@/admin/admissions/AdminScholarshipsPage';
 import { ModuleWorkspaceSync } from '@/apps/campus-erp/ModuleWorkspaceSync';
 import { AdmissionAdvertisementsPage } from '@/admin/admissions/AdmissionAdvertisementsPage';
+import { AdmissionCycleProvider } from '@/admin/admissions/components/cycleContext';
 import { AcademicDesignPage } from '@/admin/academic/AcademicDesignPage';
 import { AcademicDesignCheckPage } from '@/admin/academic/AcademicDesignCheckPage';
 import { AcademicResourcePage } from '@/admin/academic/AcademicResourcePage';
 
-const AdmissionPlaceholderPage = lazy(() => import('@/admin/admissions/AdmissionPlaceholderPage').then((module) => ({ default: module.AdmissionPlaceholderPage })));
+const AdmissionCyclesPage = lazy(() => import('@/admin/admissions/pages/AdmissionCyclesPage').then((m) => ({ default: m.AdmissionCyclesPage })));
+const AdmissionApplicationsPage = lazy(() => import('@/admin/admissions/pages/AdmissionApplicationsPage').then((m) => ({ default: m.AdmissionApplicationsPage })));
+const DocumentScrutinyPage = lazy(() => import('@/admin/admissions/pages/DocumentScrutinyPage').then((m) => ({ default: m.DocumentScrutinyPage })));
+const SpecialApplicantsPage = lazy(() => import('@/admin/admissions/pages/SpecialApplicantsPage').then((m) => ({ default: m.SpecialApplicantsPage })));
+const LeadsOutreachPage = lazy(() => import('@/admin/admissions/pages/LeadsOutreachPage').then((m) => ({ default: m.LeadsOutreachPage })));
+const EntryTestPage = lazy(() => import('@/admin/admissions/pages/EntryTestPage').then((m) => ({ default: m.EntryTestPage })));
+const InterviewsReviewsPage = lazy(() => import('@/admin/admissions/pages/InterviewsReviewsPage').then((m) => ({ default: m.InterviewsReviewsPage })));
+const MeritListsPage = lazy(() => import('@/admin/admissions/pages/MeritListsPage').then((m) => ({ default: m.MeritListsPage })));
+const OffersWaitlistPage = lazy(() => import('@/admin/admissions/pages/OffersWaitlistPage').then((m) => ({ default: m.OffersWaitlistPage })));
+const PaymentsPage = lazy(() => import('@/admin/admissions/pages/PaymentsPage').then((m) => ({ default: m.PaymentsPage })));
+const EnrollmentPage = lazy(() => import('@/admin/admissions/pages/EnrollmentPage').then((m) => ({ default: m.EnrollmentPage })));
+const ScholarshipsAidPage = lazy(() => import('@/admin/admissions/pages/ScholarshipsAidPage').then((m) => ({ default: m.ScholarshipsAidPage })));
+const GrievancesReportsPage = lazy(() => import('@/admin/admissions/pages/GrievancesReportsPage').then((m) => ({ default: m.GrievancesReportsPage })));
 const SISPlaceholderPage = lazy(() => import('@/admin/sis/SISPlaceholderPage').then((module) => ({ default: module.SISPlaceholderPage })));
 
-function AdmissionPlaceholderRoute() {
-  return <Suspense fallback={<p className="p-6 text-sm text-ink-muted">Loading Admission workspace…</p>}><AdmissionPlaceholderPage /></Suspense>;
+function AdmissionPageRoute({ children }: { children: React.ReactNode }) {
+  return (
+    <AdmissionCycleProvider>
+      <Suspense fallback={<p className="p-6 text-sm text-ink-muted">Loading Admission workspace…</p>}>
+        {children}
+      </Suspense>
+    </AdmissionCycleProvider>
+  );
+}
+
+function AdmissionRedirect({ to, tab }: { to: string; tab?: string }) {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  if (tab && !params.has('tab')) {
+    params.set('tab', tab);
+  }
+  const query = params.toString();
+  return <Navigate to={query ? `${to}?${query}` : to} replace />;
 }
 
 function SISPlaceholderRoute() {
@@ -89,30 +117,39 @@ export const adminRoutes: RouteObject[] = [
           { index: true, element: <AdminDashboardPage /> },
           { path: 'dashboard', element: <AdminDashboardPage /> },
           { path: 'profile', element: <AdminProfilePage /> },
-          { path: 'admissions', element: <Navigate to="/admin/admission" replace /> },
-          { path: 'admission', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/cycles', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/program-seats', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/eligibility-rules', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/merit-formulas', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/document-checklists', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/fee-setup', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/applicants', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/applications', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/scrutiny', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/leads', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/tests', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/roll-slips', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/test-marks', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/interviews', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/merit-lists', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/offers', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/waitlist', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/payments', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/challans', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/enrollment', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/grievances', element: <AdmissionPlaceholderRoute /> },
-          { path: 'admission/reports', element: <AdmissionPlaceholderRoute /> },
+          { path: 'admissions', element: <AdmissionRedirect to="/admin/admission/cycles" /> },
+          { path: 'admission', element: <AdmissionRedirect to="/admin/admission/cycles" /> },
+          { path: 'admission/cycles', element: <AdmissionPageRoute><AdmissionCyclesPage /></AdmissionPageRoute> },
+          { path: 'admission/program-seats', element: <AdmissionRedirect to="/admin/admission/cycles" tab="seats" /> },
+          { path: 'admission/eligibility-rules', element: <AdmissionRedirect to="/admin/admission/cycles" tab="eligibility" /> },
+          { path: 'admission/merit-formulas', element: <AdmissionRedirect to="/admin/admission/cycles" tab="merit-formula" /> },
+          { path: 'admission/document-checklists', element: <AdmissionRedirect to="/admin/admission/cycles" tab="documents" /> },
+          { path: 'admission/fee-setup', element: <AdmissionRedirect to="/admin/admission/cycles" tab="fees" /> },
+          { path: 'admission/applicants', element: <AdmissionRedirect to="/admin/admission/applications" tab="applicants" /> },
+          { path: 'admission/applications', element: <AdmissionPageRoute><AdmissionApplicationsPage /></AdmissionPageRoute> },
+          { path: 'admission/scrutiny', element: <AdmissionPageRoute><DocumentScrutinyPage /></AdmissionPageRoute> },
+          { path: 'admission/special-applicants', element: <AdmissionPageRoute><SpecialApplicantsPage /></AdmissionPageRoute> },
+          { path: 'admission/transfer-credits', element: <AdmissionRedirect to="/admin/admission/special-applicants" tab="transfer" /> },
+          { path: 'admission/leads', element: <AdmissionPageRoute><LeadsOutreachPage /></AdmissionPageRoute> },
+          { path: 'admission/communications', element: <AdmissionRedirect to="/admin/admission/leads" tab="communications" /> },
+          { path: 'admission/tests', element: <AdmissionPageRoute><EntryTestPage /></AdmissionPageRoute> },
+          { path: 'admission/roll-slips', element: <AdmissionRedirect to="/admin/admission/tests" tab="slips" /> },
+          { path: 'admission/test-marks', element: <AdmissionRedirect to="/admin/admission/tests" tab="marks" /> },
+          { path: 'admission/interviews', element: <AdmissionPageRoute><InterviewsReviewsPage /></AdmissionPageRoute> },
+          { path: 'admission/committee-reviews', element: <AdmissionRedirect to="/admin/admission/interviews" tab="committee" /> },
+          { path: 'admission/merit-lists', element: <AdmissionPageRoute><MeritListsPage /></AdmissionPageRoute> },
+          { path: 'admission/offers', element: <AdmissionPageRoute><OffersWaitlistPage /></AdmissionPageRoute> },
+          { path: 'admission/waitlist', element: <AdmissionRedirect to="/admin/admission/offers" tab="waitlist" /> },
+          { path: 'admission/payments', element: <AdmissionPageRoute><PaymentsPage /></AdmissionPageRoute> },
+          { path: 'admission/challans', element: <AdmissionRedirect to="/admin/admission/payments" tab="challans" /> },
+          { path: 'admission/enrollment', element: <AdmissionPageRoute><EnrollmentPage /></AdmissionPageRoute> },
+          { path: 'admission/scholarships', element: <AdmissionPageRoute><ScholarshipsAidPage /></AdmissionPageRoute> },
+          { path: 'admission/scholarship-schemes', element: <AdmissionRedirect to="/admin/admission/scholarships" tab="schemes" /> },
+          { path: 'admission/scholarship-applications', element: <AdmissionRedirect to="/admin/admission/scholarships" tab="applications" /> },
+          { path: 'admission/scholarship-awards', element: <AdmissionRedirect to="/admin/admission/scholarships" tab="awards" /> },
+          { path: 'admission/support', element: <AdmissionPageRoute><GrievancesReportsPage /></AdmissionPageRoute> },
+          { path: 'admission/grievances', element: <AdmissionRedirect to="/admin/admission/support" tab="grievances" /> },
+          { path: 'admission/reports', element: <AdmissionRedirect to="/admin/admission/support" tab="reports" /> },
           { path: 'admission/advertisements', element: <AdmissionAdvertisementsPage /> },
           { path: 'admission/:module', element: <AdminAdmissionWorkspacePage /> },
           { path: 'admission/:module/:id', element: <AdminAdmissionWorkspacePage /> },
@@ -161,7 +198,7 @@ export const adminRoutes: RouteObject[] = [
           { path: 'campus-erp/facilities-rooms', element: <Navigate to="/admin/administration/rooms" replace /> },
           { path: 'campus-erp/hr', element: <Navigate to="/admin/hrms" replace /> },
           { path: 'campus-erp/hr-directory', element: <Navigate to="/admin/hrms/employees/employee-directory" replace /> },
-          { path: 'campus-erp/adm-workflow', element: <Navigate to="/admin/admission" replace /> },
+          { path: 'campus-erp/adm-workflow', element: <AdmissionRedirect to="/admin/admission/cycles" /> },
           { path: 'campus-erp/adm-desk', element: <Navigate to="/admin/admission/manual-applications" replace /> },
           { path: 'campus-erp/stu', element: <Navigate to="/admin/sis/student-records" replace /> },
           { path: 'campus-erp', element: <CampusERPRoute /> },

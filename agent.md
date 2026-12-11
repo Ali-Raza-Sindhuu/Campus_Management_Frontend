@@ -1,5 +1,7 @@
 # Campus Management Frontend — Day 1 baseline
 
+Admission UI slice progress: pages merged into 13 tabbed items, dashboard removed.
+
 ## Purpose
 
 React frontend for the university Campus Management System. All identity, public content, academic records, HR, admissions, and operational records must come from the backend API or appear as an explicit empty/unavailable state.

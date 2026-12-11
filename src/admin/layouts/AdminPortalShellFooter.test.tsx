@@ -3,6 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { AdminPortalShell } from './AdminPortalShell';
 
+vi.mock('@/modules/academic/calendar/components/AcademicTermSelector', () => ({
+  AcademicTermSelector: () => <div>Academic term selector</div>,
+}));
+
 describe('AdminPortalShell footer', () => {
   afterEach(cleanup);
 

@@ -68,7 +68,7 @@ export function AdminScholarshipsPage() {
   </div>;
 }
 
-function SchemesPanel() {
+export function SchemesPanel() {
   const client = useQueryClient();
   const schemes = useQuery({
     queryKey: ['admin-scholarship-schemes'],
@@ -215,7 +215,7 @@ function MeritBands({ bands, disabled, onChange, onSave, saving }: { bands: Meri
   </section>;
 }
 
-function ApplicationsPanel() {
+export function ApplicationsPanel() {
   const client = useQueryClient();
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);

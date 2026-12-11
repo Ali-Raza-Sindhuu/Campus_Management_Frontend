@@ -8,7 +8,7 @@ import { queryClient } from '@/lib/queryClient';
 import { ThemeProvider } from '@/lib/theme-provider';
 import { NotificationToaster } from '@/shared/ui/NotificationToaster';
 import App from './App';
-import '@fontsource-variable/montserrat';
+import '@fontsource-variable/manrope';
 import './index.css';
 
 const fontPreconnect = document.createElement('link');

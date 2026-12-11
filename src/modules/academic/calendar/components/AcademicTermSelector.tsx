@@ -4,6 +4,7 @@ import { CalendarDays } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/apps/campus-erp/store';
 import { setSelectedAcademicTermId } from '@/store/slices/uiSlice';
 import { listTerms } from '../api/calendarApi';
+import BasicDropdown, { type DropdownItem } from '@/components/ui/accordion-2';
 
 export function AcademicTermSelector() {
   const dispatch = useAppDispatch();
@@ -22,6 +23,11 @@ export function AcademicTermSelector() {
     staleTime: 300_000,
   });
   const terms = termsQuery.data ?? [];
+  const items: DropdownItem[] = terms.map((term) => ({
+    id: term.id,
+    label: term.label,
+    icon: <CalendarDays className="size-4" />,
+  }));
 
   useEffect(() => {
     if (!termsQuery.data) return;
@@ -32,22 +38,24 @@ export function AcademicTermSelector() {
     }
   }, [dispatch, selectedId, termsQuery.data]);
 
-  return <label className="nb-term-select" title={termsQuery.error instanceof Error ? termsQuery.error.message : 'Select academic term'}>
-    <CalendarDays className="size-4 shrink-0" />
-    <select
-      aria-label="Academic term"
-      value={selectedId ?? ''}
+  const placeholder = termsQuery.isPending
+    ? 'Loading terms...'
+    : termsQuery.isError
+      ? 'Unable to load terms'
+      : terms.length === 0
+        ? 'No terms available'
+        : 'Select academic term';
+
+  return (
+    <BasicDropdown
+      label={placeholder}
+      items={items}
+      value={selectedId}
       disabled={termsQuery.isPending || termsQuery.isError || terms.length === 0}
-      onChange={(event) => {
-        const id = Number(event.target.value);
-        if (Number.isSafeInteger(id) && id > 0) dispatch(setSelectedAcademicTermId(id));
-        else dispatch(setSelectedAcademicTermId(null));
-      }}
-    >
-      {termsQuery.isPending && <option value="">Loading terms...</option>}
-      {termsQuery.isError && <option value="">Unable to load terms</option>}
-      {!termsQuery.isPending && !termsQuery.isError && terms.length === 0 && <option value="">No terms available</option>}
-      {terms.map((term) => <option key={term.id} value={term.id}>{term.label}</option>)}
-    </select>
-  </label>;
+      onChange={(item) => dispatch(setSelectedAcademicTermId(Number(item.id)))}
+      className="nb-term-select"
+      buttonAriaLabel="Academic term"
+      title={termsQuery.error instanceof Error ? termsQuery.error.message : 'Select academic term'}
+    />
+  );
 }

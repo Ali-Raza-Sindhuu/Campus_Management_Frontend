@@ -144,7 +144,7 @@ export const paths = {
     teachers: '/admin/teachers',
     staff: '/admin/staff',
     admissions: '/admin/admissions',
-    admissionOverview: '/admin/admission',
+    admissionOverview: '/admin/admission/cycles',
     admissionApplications: '/admin/admission/applications',
     manualApplications: '/admin/admission/manual-applications',
     /** Full-page application detail (opened from the queue in a new tab). */
@@ -168,7 +168,6 @@ export const paths = {
     admissionReports: '/admin/admission/reports',
     admissionSettings: '/admin/admission/settings',
     admission: {
-      dashboard: '/admin/admission',
       cycles: '/admin/admission/cycles',
       programSeats: '/admin/admission/program-seats',
       eligibilityRules: '/admin/admission/eligibility-rules',
@@ -178,6 +177,7 @@ export const paths = {
       applicants: '/admin/admission/applicants',
       applications: '/admin/admission/applications',
       scrutiny: '/admin/admission/scrutiny',
+      specialApplicants: '/admin/admission/special-applicants',
       leads: '/admin/admission/leads',
       tests: '/admin/admission/tests',
       rollSlips: '/admin/admission/roll-slips',
@@ -189,7 +189,9 @@ export const paths = {
       payments: '/admin/admission/payments',
       challans: '/admin/admission/challans',
       enrollment: '/admin/admission/enrollment',
+      scholarships: '/admin/admission/scholarships',
       grievances: '/admin/admission/grievances',
+      support: '/admin/admission/support',
       reports: '/admin/admission/reports',
     },
     sis: {

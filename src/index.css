@@ -72,9 +72,9 @@
   --color-brand-soft: #fdf2f4;
   --color-canvas: #f8fafc;
   --color-muted-ink: #475569;
-  --font-display: "Montserrat Variable", sans-serif;
-  --font-heading: "Montserrat Variable", sans-serif;
-  --font-body: "Montserrat Variable", sans-serif;
+  --font-display: "Manrope Variable", sans-serif;
+  --font-heading: "Manrope Variable", sans-serif;
+  --font-body: "Manrope Variable", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   /* Brand */
@@ -119,7 +119,7 @@
   --color-portal-gold: #d99a36;
   --color-portal-paper: #f3f4f6;
 
-  --font-sans: "Montserrat Variable", sans-serif;
+  --font-sans: "Manrope Variable", sans-serif;
 }
 
 @utility page-container {

@@ -12,6 +12,7 @@ import { getMyGroupPermissions } from '@/admin/access/adminAccessApi';
 import { apiDataClient } from '@/services/apiClient';
 import { endpoints } from '@/services/endpoints';
 import { getAcademicSidebarBadges } from '@/services/academicModuleService';
+import { ADMISSION_SIDEBAR_BADGES } from '@/admin/admissions/components/admissionConstants';
 import type { NavItem } from '@/config/sidebarCatalog';
 
 type HrNotificationItem = {
@@ -25,13 +26,6 @@ type HrNotificationItem = {
 
 type HrNotificationEnvelope = { success: boolean; message: string; data: HrNotificationItem[] };
 
-// UI-only placeholder counts until the Admission dashboard has live data.
-const ADMISSION_SIDEBAR_COUNTS: Record<string, number> = {
-  'Document Scrutiny': 12,
-  'Offers and Letters': 4,
-  'Application Payments': 8,
-  'Applicant Grievances': 3,
-};
 // UI-only SIS placeholder counts until the SIS dashboard has live data.
 const SIS_SIDEBAR_COUNTS: Record<string, number> = {
   'Data Correction Requests': 7,
@@ -67,7 +61,7 @@ export function AdminLayout() {
   const unreadNotifications = notifications.filter((item) => !item.readAt);
   const navGroups = useMemo(() => {
     const badges = academicBadges.data ?? {};
-    const badgeByLabel: Record<string, number | undefined> = { 'Add/Drop Requests': badges.pendingAddDropRequests, 'Advisor Approvals': badges.pendingAdvisorApprovals, 'Result Approval and Publishing': badges.resultsAwaitingApproval, 'Publishing Queue': badges.programOfferingsInReview, Curricula: badges.curriculaInDraft, ...ADMISSION_SIDEBAR_COUNTS, ...SIS_SIDEBAR_COUNTS };
+    const badgeByLabel: Record<string, number | undefined> = { 'Add/Drop Requests': badges.pendingAddDropRequests, 'Advisor Approvals': badges.pendingAdvisorApprovals, 'Result Approval and Publishing': badges.resultsAwaitingApproval, 'Publishing Queue': badges.programOfferingsInReview, Curricula: badges.curriculaInDraft, ...ADMISSION_SIDEBAR_BADGES, ...SIS_SIDEBAR_COUNTS };
     const decorate = (items: NavItem[]): NavItem[] => items.map((item) => item.kind === 'link' ? { ...item, count: badgeByLabel[item.label] } : { ...item, children: decorate(item.children) });
     return filterAdminNav(sidebarCatalog.map((section) => ({ ...section, items: decorate(section.items) })), activeRole);
   }, [academicBadges.data, activeRole, permissionRevision]);
@@ -104,7 +98,7 @@ export function AdminLayout() {
         : notificationsQuery.isPending
           ? <p className="text-xs text-ink-muted">Loading notifications…</p>
           : notifications.length
-            ? <div className="max-h-80 space-y-2 overflow-y-auto">{notifications.slice(0, 8).map((item) => <Link key={item.id} to={item.link ?? paths.admin.dashboard} onClick={() => { if (!item.readAt) markNotificationRead.mutate(item.id); }} className={`block rounded-lg p-3 text-left hover:bg-slate-50 ${item.readAt ? 'opacity-70' : 'bg-blue-50/60'}`}><p className="text-xs font-semibold text-slate-800">{item.title ?? 'HR notification'}</p><p className="mt-1 text-xs leading-5 text-slate-600">{item.message}</p><time className="mt-1 block text-[10px] text-slate-400">{new Date(item.createdAt).toLocaleString()}</time></Link>)}</div>
+            ? <div className="max-h-80 space-y-2 overflow-y-auto">{notifications.slice(0, 8).map((item) => <Link key={item.id} to={item.link ?? paths.admin.dashboard} onClick={() => { if (!item.readAt) markNotificationRead.mutate(item.id); }} className={`block rounded-lg p-3 text-left hover:bg-slate-50 ${item.readAt ? 'opacity-70' : 'bg-blue-50/60'}`}><p className="nb-notification-title">{item.title ?? 'HR notification'}</p><p className="nb-notification-description">{item.message}</p><time className="nb-notification-time">{new Date(item.createdAt).toLocaleString()}</time></Link>)}</div>
             : <p className="text-xs text-ink-muted">No new notifications.</p>}
       onLogout={handleLogout}
     >

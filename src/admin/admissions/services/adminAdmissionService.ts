@@ -219,17 +219,17 @@ export async function getAdminDashboard(): Promise<DashboardData> {
 export async function getAdminApplications(
   filters: ApplicationFilters = {}
 ): Promise<PagedResult<ApplicationRow>> {
-  const response = await localDataClient.get<ApiResponse<PagedResult<ApplicationRow>> & { meta?: { page: number; pageSize: number; total: number } }>(
+  const response = await localDataClient.get<ApiResponse<ApplicationRow[]> & { meta?: { page: number; pageSize: number; total: number } }>(
     endpoints.admin.applications,
     {
       params: filters,
     }
   );
   return {
-    ...response.data.data,
-    page: response.data.meta?.page ?? response.data.data.page,
-    pageSize: response.data.meta?.pageSize ?? response.data.data.pageSize,
-    total: response.data.meta?.total ?? response.data.data.total,
+    items: response.data.data,
+    page: response.data.meta?.page ?? filters.page ?? 1,
+    pageSize: response.data.meta?.pageSize ?? filters.pageSize ?? 25,
+    total: response.data.meta?.total ?? response.data.data.length,
   };
 }
 

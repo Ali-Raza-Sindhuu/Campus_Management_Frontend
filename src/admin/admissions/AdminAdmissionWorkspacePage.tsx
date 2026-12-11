@@ -66,6 +66,8 @@ import {
 import { AdminInternationalDetailsPanel } from '@/admin/admissions/AdminInternationalDetailsPanel';
 import { getApiErrorMessage } from '@/services/apiErrors';
 import { FileUpload } from '@/components/ui/file-upload';
+import { DateTimePicker, UniversalDropdown } from '@/components/ui';
+import { Timeline, type TimelineItem } from '@/components/ui/timeline';
 import type {
   ApplicationDetail,
   ApplicationFilters,
@@ -73,7 +75,7 @@ import type {
   DashboardData
 } from '@/admin/types/admin';
 import { getAdminAdmissionSteps, type AdminAdmissionStepId } from '@/admin/admissions/lib/admissionTimeline';
-import { AdmissionStepCard, AdmissionStepper } from '@/pages/student/admission/AdmissionStepper';
+import { ADMISSION_STEPS, AdmissionStepCard } from '@/pages/student/admission/AdmissionStepper';
 import { university } from '@/data/university';
 import { paths } from '@/routes/paths';
 
@@ -146,82 +148,8 @@ export function AdminAdmissionWorkspacePage() {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  // Tab definitions
-  const tabs = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard, path: '/admin/admission' },
-    { id: 'applications', label: 'Applications Queue', icon: FileText, path: '/admin/admission/applications' },
-    { id: 'manual-applications', label: 'Manual Entry', icon: UserPlus, path: '/admin/admission/manual-applications' },
-    { id: 'sessions', label: 'Sessions & Seats', icon: Calendar, path: '/admin/admission/sessions' },
-    { id: 'offers', label: 'Admission Offers', icon: Award, path: '/admin/admission/offers' },
-    { id: 'enrollments', label: 'Enrollments', icon: GraduationCap, path: '/admin/admission/enrollments' },
-    { id: 'payments', label: 'Payment Verification', icon: CreditCard, path: '/admin/admission/payments' },
-    { id: 'inquiries', label: 'Inquiries', icon: Mail, path: '/admin/admission/inquiries' },
-    { id: 'letters', label: 'Offer Letters', icon: FileCheck2, path: '/admin/admission/letters' },
-    { id: 'settings', label: 'Settings', icon: Settings2, path: '/admin/admission/settings' },
-  ];
-
   return (
     <div className="space-y-6 pb-12">
-      {/* Workspace Header */}
-      <div className="rounded-2xl border border-rose-900/20 bg-gradient-to-r from-rose-950 via-slate-900 to-rose-900 p-6 text-white shadow-md">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-md bg-amber-400/20 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-300">
-                Admissions Directorate
-              </span>
-              <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-slate-200">
-                <ActiveAdmissionSessionBadge />
-              </span>
-            </div>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl">
-              Admissions & Enrollment Management
-            </h1>
-            <p className="mt-1 text-sm text-slate-300">
-              Complete applicant lifecycle: screening, document and fee verification, merit evaluation, offers, and student matriculation.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              to="/admin/admission/manual-applications"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-300"
-            >
-              <Plus className="size-4" />
-              New Manual Application
-            </Link>
-            <Link
-              to="/admin/admission/applications"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-white/20"
-            >
-              <FileText className="size-4" />
-              Applications Queue
-            </Link>
-          </div>
-        </div>
-
-        {/* Workspace Navigation Bar */}
-        <div className="mt-6 flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeModule === tab.id && !detailId;
-            return (
-              <Link
-                key={tab.id}
-                to={tab.path}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-white text-rose-950 shadow-sm font-semibold'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                <Icon className={`size-3.5 ${isActive ? 'text-rose-900' : 'text-slate-300'}`} />
-                {tab.label}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Global Action Feedback Alert */}
       {notice && (
         <div
@@ -2019,8 +1947,16 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
     </div>
   );
 
+  const timelineItems: TimelineItem[] = ADMISSION_STEPS.map((step) => ({
+    id: String(step.id),
+    title: step.title,
+    description: step.description,
+    status: step.id < currentStep ? 'completed' : step.id === currentStep ? 'active' : 'pending',
+    icon: step.id < currentStep ? undefined : <span>{step.id}</span>,
+  }));
+
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Walk-in & Staff-Assisted Application</h2>
         <p className="mt-1 text-sm text-slate-500">Complete the applicant record one step at a time, following the online admission flow.</p>
@@ -2032,10 +1968,7 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
         </div>
       )}
 
-      <div className="overflow-x-auto border border-slate-200 bg-white px-4 py-2">
-        <AdmissionStepper currentStep={currentStep} />
-      </div>
-
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <form
         onSubmit={currentStep === 7 ? handleSubmit : (event) => {
           event.preventDefault();
@@ -2048,13 +1981,32 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
         <div className="space-y-6">
         <div>
         <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">Applicant identity</h3>
-          <div className="grid gap-3 sm:grid-cols-2 text-xs">
+          <div className="grid gap-3.5 sm:grid-cols-2 text-sm">
             <InputField label="First Name *" value={form.firstName} onChange={(v) => setForm({ ...form, firstName: v })} required />
             <InputField label="Last Name *" value={form.lastName} onChange={(v) => setForm({ ...form, lastName: v })} required />
             <InputField label="Email Address *" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} required />
             <InputField label="Contact Number *" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} required />
             <InputField label="CNIC / B-Form *" value={form.cnic} onChange={(v) => setForm({ ...form, cnic: v })} placeholder="35202-XXXXXXX-X" required />
-            <InputField label="Date of Birth *" type="date" value={form.dateOfBirth} onChange={(v) => setForm({ ...form, dateOfBirth: v })} required />
+            <div className="block">
+              <span className="mb-1 block text-[13px] font-medium text-slate-700">Date of Birth *</span>
+              <DateTimePicker
+                value={form.dateOfBirth ? new Date(`${form.dateOfBirth}T00:00:00`) : null}
+                onChange={(nextDate) => {
+                  if (!nextDate) {
+                    setForm({ ...form, dateOfBirth: '' });
+                    return;
+                  }
+                  const year = nextDate.getFullYear();
+                  const month = String(nextDate.getMonth() + 1).padStart(2, '0');
+                  const day = String(nextDate.getDate()).padStart(2, '0');
+                  setForm({ ...form, dateOfBirth: `${year}-${month}-${day}` });
+                }}
+                showTime={false}
+                showSummary={false}
+                placeholder="Select date of birth"
+                buttonClassName="h-10 w-full rounded-xl border-slate-200 bg-white px-3 text-sm font-normal"
+              />
+            </div>
             <div className="sm:col-span-2">
               <InputField label="Residential Address *" value={form.address} onChange={(v) => setForm({ ...form, address: v })} required />
             </div>
@@ -2064,46 +2016,42 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
         {/* Academic Program Choice */}
         <div className="border-t border-slate-100 pt-5">
           <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-rose-900">Target programme & intake session</h3>
-          <div className="grid gap-3 sm:grid-cols-2 text-xs">
-            <label className="block">
-              <span className="mb-1 block font-medium text-slate-700">Admission Session *</span>
-              <select
-                value={form.sessionId}
-                required
+          <div className="grid gap-3.5 sm:grid-cols-2 text-sm">
+            <div className="block">
+              <span className="mb-1 block text-[13px] font-medium text-slate-700">Admission Session *</span>
+              <UniversalDropdown
+                label={loadingOptions ? 'Loading admission sessions…' : sessions.length === 0 ? 'No active sessions' : 'Select admission session'}
+                items={sessions.map((s) => ({ id: s.id, label: `${s.name} (${s.status})` }))}
+                value={form.sessionId || null}
                 disabled={loadingOptions || sessions.length === 0}
-                onChange={(e) => {
-                  const sessionId = Number(e.target.value);
-                  const session = sessions.find((item) => item.id === sessionId);
+                onChange={(item) => {
+                  const sessionId = Number(item.id);
+                  const session = sessions.find((s) => s.id === sessionId);
                   const programs = session?.programs.filter((program) => program.isAvailable) ?? [];
                   setForm({ ...form, sessionId, programOfferingId: programs[0]?.id ?? 0 });
                 }}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 outline-none"
-              >
-                {loadingOptions && <option value={0}>Loading admission sessions…</option>}
-                {!loadingOptions && sessions.length === 0 && <option value={0}>No active sessions</option>}
-                {sessions.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} ({s.status})</option>
-                ))}
-              </select>
-            </label>
+                className="w-full"
+                buttonClassName="h-10 rounded-xl border-slate-200 bg-white px-3 text-[15px] font-normal"
+                buttonAriaLabel="Admission Session"
+              />
+            </div>
 
-            <label className="block">
-              <span className="mb-1 block font-medium text-slate-700">Degree Programme *</span>
-              <select
-                value={form.programOfferingId}
-                required
+            <div className="block">
+              <span className="mb-1 block text-[13px] font-medium text-slate-700">Degree Programme *</span>
+              <UniversalDropdown
+                label={activePrograms.length === 0 ? 'No available programmes' : 'Select degree programme'}
+                items={activePrograms.map((p) => ({
+                  id: p.id,
+                  label: `${p.program?.name ?? 'Programme'} (Fee: PKR ${p.applicationFee})`,
+                }))}
+                value={form.programOfferingId || null}
                 disabled={loadingOptions || activePrograms.length === 0}
-                onChange={(e) => setForm({ ...form, programOfferingId: Number(e.target.value) })}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 outline-none"
-              >
-                {activePrograms.length === 0 && <option value={0}>No available programmes</option>}
-                {activePrograms.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.program?.name} (Fee: PKR {p.applicationFee})
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={(item) => setForm({ ...form, programOfferingId: Number(item.id) })}
+                className="w-full"
+                buttonClassName="h-10 rounded-xl border-slate-200 bg-white px-3 text-[15px] font-normal"
+                buttonAriaLabel="Degree Programme"
+              />
+            </div>
           </div>
         </div>
 
@@ -2369,6 +2317,17 @@ function ManualApplicationView({ notify }: { notify: (type: 'success' | 'error',
           )}
         </div>
       </form>
+
+      <aside className="rounded-xl border border-slate-200 bg-white p-5 lg:sticky lg:top-20" aria-label="Application progress">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Application Steps</p>
+        <Timeline
+          items={timelineItems}
+          orientation="vertical"
+          showTimestamps={false}
+          variant="default"
+        />
+      </aside>
+      </div>
     </div>
   );
 }
@@ -3315,14 +3274,14 @@ function InputField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-medium text-slate-700">{label}</span>
+      <span className="mb-1 block text-[13px] font-medium text-slate-700">{label}</span>
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         required={required}
-        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-rose-900 focus:ring-1 focus:ring-rose-900"
+        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-rose-900 focus:ring-1 focus:ring-rose-900"
       />
     </label>
   );

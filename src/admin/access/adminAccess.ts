@@ -123,6 +123,26 @@ const extraPages: AdminPageDescriptor[] = [
   { id: 'library-settings', label: 'Library Settings', path: '/admin/library/settings', module: 'Library', section: 'LIBRARY MANAGEMENT' },
   { id: 'library-reports', label: 'Library Reports', path: '/admin/library/reports', module: 'Library', section: 'LIBRARY MANAGEMENT' },
   { id: 'library-jobs', label: 'Library Jobs', path: '/admin/library/jobs', module: 'Library', section: 'LIBRARY MANAGEMENT' },
+  { id: 'academic-dashboard', label: 'Academic Dashboard', path: '/admin/academic/dashboard', module: 'Academic Management', section: 'ACADEMICS' },
+  { id: 'admission-program-seats', label: 'Program Seats and Quotas', path: '/admin/admission/program-seats', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-eligibility-rules', label: 'Eligibility Rules', path: '/admin/admission/eligibility-rules', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-merit-formulas', label: 'Merit Formulas', path: '/admin/admission/merit-formulas', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-document-checklists', label: 'Document Checklists', path: '/admin/admission/document-checklists', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-fee-setup', label: 'Application Fee Setup', path: '/admin/admission/fee-setup', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-applicants', label: 'Applicants', path: '/admin/admission/applicants', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-roll-slips', label: 'Roll No. Slips', path: '/admin/admission/roll-slips', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-test-marks', label: 'Test Marks Entry', path: '/admin/admission/test-marks', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-waitlist', label: 'Waitlist and Seat Movement', path: '/admin/admission/waitlist', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-challans', label: 'Fee Challans', path: '/admin/admission/challans', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-grievances', label: 'Applicant Grievances', path: '/admin/admission/grievances', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'admission-reports', label: 'Admission Reports', path: '/admin/admission/reports', module: 'Admissions', section: 'ADMISSIONS' },
+  { id: 'administration-dashboard', label: 'Administration Dashboard', path: '/admin/administration', module: 'Campus Administration', section: 'CAMPUS ADMINISTRATION' },
+  { id: 'library-dashboard', label: 'Library Dashboard', path: '/admin/library', module: 'Library', section: 'LIBRARY MANAGEMENT' },
+  { id: 'hostel-dashboard', label: 'Hostel Dashboard', path: '/admin/hostel', module: 'Hostel', section: 'HOSTEL MANAGEMENT' },
+  { id: 'transport-dashboard', label: 'Transport Dashboard', path: '/admin/transport', module: 'Transport', section: 'TRANSPORT MANAGEMENT' },
+  { id: 'finance-dashboard', label: 'Finance Dashboard', path: '/admin/finance', module: 'Finance', section: 'FINANCE' },
+  { id: 'student-lms-dashboard', label: 'Student Portal Dashboard', path: '/admin/student-lms', module: 'Workspace', section: 'STUDENT PORTAL & LMS' },
+  { id: 'teacher-lms-dashboard', label: 'Teacher Portal Dashboard', path: '/admin/teacher-lms', module: 'Workspace', section: 'TEACHER PORTAL & LMS' },
 ];
 
 const basePages = sidebarCatalog.flatMap((section) =>
@@ -292,13 +312,30 @@ export function canAccessAdminPath(pathname: string, action: PermissionAction = 
   return false;
 }
 
+export function hasAdminPermission(permissionKey: string, fallbackPath?: string, role = getActiveAdminRole()): boolean {
+  if (!role) return false;
+  if (role === 'SUPER_ADMIN') return true;
+  const raw = serverUserPermissions ?? serverPermissionCache.get(role) ?? {};
+  if (Object.prototype.hasOwnProperty.call(raw, permissionKey)) {
+    return Boolean(raw[permissionKey]?.view);
+  }
+  return fallbackPath ? canAccessAdminPath(fallbackPath, 'view', role) : false;
+}
+
 export function canPerformAdminAction(pathname: string, action: Exclude<PermissionAction, 'view'>, role = getActiveAdminRole()): boolean {
   return canAccessAdminPath(pathname, action, role);
 }
 
 export function filterAdminNav(sections: NavSection[], role: AdminRole | null): NavSection[] {
   const filterItems = (items: NavItem[]): NavItem[] => items.flatMap<NavItem>((item) => {
-    if (item.kind === 'link') return canAccessAdminPath(item.path, 'view', role) ? [item] : [];
+    if (item.kind === 'link') {
+      const allowed = item.tabPermissions?.length
+        ? item.tabPermissions.some((tab) => hasAdminPermission(tab.permission, tab.path, role))
+        : item.permission
+          ? hasAdminPermission(item.permission, item.path, role)
+          : canAccessAdminPath(item.path, 'view', role);
+      return allowed ? [item] : [];
+    }
     const children = filterItems(item.children ?? []);
     return children.length ? [{ ...item, children }] : [];
   });
