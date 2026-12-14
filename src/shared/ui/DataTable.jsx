@@ -1,0 +1,198 @@
+import { useEffect, useState } from 'react';
+import { DropdownMenu } from 'radix-ui';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, MoreHorizontal, Search, SearchX, X } from 'lucide-react';
+import { cn } from '@/shared/lib/cn';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { Button } from './Button';
+import { ErrorState } from './States';
+
+/* DataTable — docs/10 §5.4. Server-side sort/filter/pagination; state lives in the URL (useListParams). */
+
+/** Search box for the toolbar; reports the debounced value (250 ms). */
+export function SearchInput({ value, onChange, placeholder = 'Search…', label = 'Search', className }) {
+  const [text, setText] = useState(value ?? '');
+  const debounced = useDebouncedValue(text);
+  useEffect(() => { setText(value ?? ''); }, [value]);
+  useEffect(() => { if (debounced !== (value ?? '')) onChange(debounced); }, [debounced]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className={cn('relative w-full sm:max-w-xs', className)}>
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
+      <input type="search" value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} aria-label={label}
+        className="h-10 w-full rounded-md border border-ink-300 bg-white pl-9 pr-9 text-sm shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+      {text && (
+        <button type="button" onClick={() => setText('')} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Clear search">
+          <X className="size-3.5" aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Compact select used as a toolbar filter. `options`: [{ value, label }]; empty value = all. */
+export function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
+  return (
+    <label className="flex h-10 items-center gap-2 rounded-md border border-ink-300 bg-white pl-3 text-sm shadow-xs transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
+      <span className="whitespace-nowrap text-ink-500">{label}</span>
+      <select value={value ?? ''} onChange={(event) => onChange(event.target.value)} className="h-full cursor-pointer rounded-md bg-transparent pr-2 font-medium text-ink-900 focus:outline-none">
+        <option value="">{allLabel}</option>
+        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** Toolbar row: search + filters on the left, actions on the right, active-filter chips underneath. */
+export function TableToolbar({ children, actions, chips, onClearAll }) {
+  return (
+    <div className="space-y-3 border-b border-ink-200 p-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-2.5">{children}</div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      </div>
+      {chips?.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {chips.map((chip) => (
+            <span key={chip.key} className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pl-3 pr-1 font-medium text-brand-700 ring-1 ring-brand-100">
+              {chip.label}
+              <button type="button" onClick={chip.onRemove} className="flex size-5 items-center justify-center rounded-full hover:bg-brand-100" aria-label={`Remove filter ${chip.label}`}><X className="size-3" aria-hidden="true" /></button>
+            </span>
+          ))}
+          <button type="button" onClick={onClearAll} className="font-semibold text-ink-500 hover:text-ink-900">Clear all</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SortButton({ column, sort, onSort }) {
+  const active = sort?.replace(/^-/, '') === column.sortKey;
+  const desc = active && sort.startsWith('-');
+  const Icon = !active ? ArrowUpDown : desc ? ArrowDown : ArrowUp;
+  return (
+    <button type="button" onClick={() => onSort(active && !desc ? `-${column.sortKey}` : column.sortKey)}
+      className={cn('-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:bg-ink-100 hover:text-ink-900', active && 'text-ink-900', column.align === 'right' && 'flex-row-reverse')}>
+      {column.header}
+      <Icon className={cn('size-3.5', !active && 'text-ink-300')} aria-hidden="true" />
+    </button>
+  );
+}
+
+/** ⋯ menu for a row. `items`: [{ label, icon, onSelect, danger, disabled, hidden }] — danger items go last after a separator. */
+export function RowActions({ items, label = 'Row actions' }) {
+  const visible = items.filter((item) => !item.hidden);
+  if (!visible.length) return null;
+  const normal = visible.filter((item) => !item.danger);
+  const danger = visible.filter((item) => item.danger);
+  const itemClass = 'flex h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-700 outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-ink-100 [&_svg]:size-4 [&_svg]:text-ink-500';
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger className="flex size-8 items-center justify-center rounded-md text-ink-500 transition hover:bg-ink-100 hover:text-ink-900 focus-visible:shadow-focus focus-visible:outline-none data-[state=open]:bg-ink-100" aria-label={label} onClick={(event) => event.stopPropagation()}>
+        <MoreHorizontal className="size-4" aria-hidden="true" />
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content align="end" sideOffset={4} className="z-50 min-w-48 rounded-lg border border-ink-200 bg-white p-1.5 shadow-overlay data-[state=open]:animate-[fade-in_120ms_ease-out]" onClick={(event) => event.stopPropagation()}>
+          {normal.map(({ label: text, icon: Icon, onSelect, disabled }) => <DropdownMenu.Item key={text} className={itemClass} disabled={disabled} onSelect={onSelect}>{Icon && <Icon />}{text}</DropdownMenu.Item>)}
+          {danger.length > 0 && normal.length > 0 && <DropdownMenu.Separator className="my-1 h-px bg-ink-100" />}
+          {danger.map(({ label: text, icon: Icon, onSelect, disabled }) => (
+            <DropdownMenu.Item key={text} className={cn(itemClass, 'text-danger-700 data-[highlighted]:bg-danger-50 [&_svg]:text-danger-700')} disabled={disabled} onSelect={onSelect}>{Icon && <Icon />}{text}</DropdownMenu.Item>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
+
+/** "Rows 1–25 of 312  ‹ ›" footer. */
+export function TablePagination({ meta, onPageChange }) {
+  if (!meta || meta.total === 0) return null;
+  const from = (meta.page - 1) * meta.pageSize + 1;
+  const to = Math.min(meta.total, meta.page * meta.pageSize);
+  return (
+    <nav aria-label="Pagination" className="flex items-center justify-between gap-4 border-t border-ink-200 px-4 py-3 text-sm text-ink-500">
+      <p>Rows <span className="font-semibold text-ink-800">{from}–{to}</span> of <span className="font-semibold text-ink-800">{meta.total}</span></p>
+      {meta.totalPages > 1 && (
+        <div className="flex items-center gap-1.5">
+          <Button variant="secondary" size="icon-sm" disabled={meta.page <= 1} onClick={() => onPageChange(meta.page - 1)} aria-label="Previous page"><ChevronLeft aria-hidden="true" /></Button>
+          <span className="px-2">Page {meta.page} of {meta.totalPages}</span>
+          <Button variant="secondary" size="icon-sm" disabled={meta.page >= meta.totalPages} onClick={() => onPageChange(meta.page + 1)} aria-label="Next page"><ChevronRight aria-hidden="true" /></Button>
+        </div>
+      )}
+    </nav>
+  );
+}
+
+function renderCell(column, row) {
+  if (typeof column.cell === 'function') return column.cell(row);
+  const value = row[column.key];
+  return value === null || value === undefined || value === '' ? <span className="text-ink-400">—</span> : value;
+}
+
+/**
+ * columns: [{ key, header, cell(row), sortKey?, align?, className?, priority? }]
+ *   — `priority` (1–3) marks the columns shown on the stacked mobile cards (< md); the first column is the card title.
+ * rowActions(row) → items for RowActions. onRowClick(row) makes the row clickable (the first cell should hold the real link).
+ */
+export function DataTable({ caption, columns, rows, loading, error, onRetry, sort, onSort, rowActions, onRowClick, empty, filtered, onClearFilters, rowKey = 'id' }) {
+  if (error) return <div className="p-6"><ErrorState error={error} onRetry={onRetry} /></div>;
+  const showEmpty = !loading && rows?.length === 0;
+  const mobileColumns = columns.filter((column) => column.priority);
+
+  return (
+    <>
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full text-sm">
+          <caption className="sr-only">{caption}</caption>
+          <thead className="sticky top-16 z-[1] bg-ink-25">
+            <tr className="border-b border-ink-200">
+              {columns.map((column) => (
+                <th key={column.key} scope="col" aria-sort={column.sortKey && sort?.replace(/^-/, '') === column.sortKey ? (sort.startsWith('-') ? 'descending' : 'ascending') : undefined}
+                  className={cn('h-11 whitespace-nowrap px-4 text-left text-xs font-semibold text-ink-600', column.align === 'right' && 'text-right', column.headerClassName)}>
+                  {column.sortKey && onSort ? <SortButton column={column} sort={sort} onSort={onSort} /> : column.header}
+                </th>
+              ))}
+              {rowActions && <th scope="col" className="w-14 px-4"><span className="sr-only">Actions</span></th>}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-ink-100">
+            {loading && Array.from({ length: 6 }, (_, index) => (
+              <tr key={`skeleton-${index}`} aria-hidden="true">
+                {columns.map((column) => <td key={column.key} className="h-[52px] px-4"><span className="block h-3.5 w-3/4 animate-pulse rounded bg-ink-100" /></td>)}
+                {rowActions && <td />}
+              </tr>
+            ))}
+            {!loading && rows?.map((row) => (
+              <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('h-[52px] transition-colors hover:bg-ink-25', onRowClick && 'cursor-pointer')}>
+                {columns.map((column) => <td key={column.key} className={cn('px-4 py-2.5 text-ink-700', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row)}</td>)}
+                {rowActions && <td className="px-4 text-right"><RowActions items={rowActions(row)} label={`Actions for ${row.code ?? row.name ?? 'row'}`} /></td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ul className="divide-y divide-ink-100 md:hidden">
+        {loading && Array.from({ length: 4 }, (_, index) => <li key={index} className="p-4" aria-hidden="true"><span className="block h-4 w-2/3 animate-pulse rounded bg-ink-100" /><span className="mt-2 block h-3 w-1/2 animate-pulse rounded bg-ink-100" /></li>)}
+        {!loading && rows?.map((row) => (
+          <li key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('flex gap-3 p-4', onRowClick && 'cursor-pointer active:bg-ink-25')}>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              {columns[0] && renderCell(columns[0], row)}
+              <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
+                {mobileColumns.filter((column) => column !== columns[0]).map((column) => <div key={column.key} className="flex items-center gap-1"><dt>{column.header}:</dt><dd className="text-ink-800">{renderCell(column, row)}</dd></div>)}
+              </dl>
+            </div>
+            {rowActions && <RowActions items={rowActions(row)} />}
+          </li>
+        ))}
+      </ul>
+
+      {showEmpty && (filtered ? (
+        <div className="flex flex-col items-center px-6 py-14 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-ink-100 text-ink-400"><SearchX className="size-6" aria-hidden="true" /></span>
+          <p className="mt-4 font-semibold text-ink-900">No results for these filters</p>
+          <p className="mt-1 text-sm text-ink-500">Try a different search or clear the filters.</p>
+          {onClearFilters && <Button variant="secondary" size="sm" className="mt-4" onClick={onClearFilters}>Clear filters</Button>}
+        </div>
+      ) : empty)}
+    </>
+  );
+}

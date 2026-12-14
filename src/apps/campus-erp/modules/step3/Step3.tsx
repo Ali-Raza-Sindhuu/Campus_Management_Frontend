@@ -1,2 +1,0 @@
-import { ModuleNotConnectedPage } from '@/components/ModuleNotConnectedPage';
-export default function Step3() { return <ModuleNotConnectedPage title="Admissions fee assessment" description="Use the connected Finance workspace for fee assessment and challan issuance. This legacy ERP walk-in panel no longer keeps local finance records." plannedContent={['Finance API assessment generation', 'Server-issued challans', 'Ledger-backed payment status']} />; }

@@ -1,0 +1,62 @@
+/** The only network transport in the app — docs/11 §2.1 rule 2. */
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
+
+export class ApiError extends Error {
+  constructor({ status, code, message, errors = [], requestId }) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.errors = errors;
+    this.requestId = requestId;
+  }
+}
+
+function buildUrl(path, params) {
+  const url = new URL(`${API_BASE_URL}/${path.replace(/^\/+/, '')}`);
+  Object.entries(params ?? {}).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === '' || value === false) return;
+    url.searchParams.set(key, String(value));
+  });
+  return url.toString();
+}
+
+/**
+ * Performs a request and unwraps the `{ success, data, meta }` envelope.
+ * @returns {Promise<{ data: any, meta?: object, message?: string }>}
+ */
+export async function request(path, { method = 'GET', params, body, signal, headers: extraHeaders = {} } = {}) {
+  const isForm = body instanceof FormData;
+  let response;
+  try {
+    response = await fetch(buildUrl(path, params), {
+      method,
+      signal,
+      credentials: 'include',
+      headers: { ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}), Accept: 'application/json', ...extraHeaders },
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+    });
+  } catch (error) {
+    if (error.name === 'AbortError') throw error;
+    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: 'We could not reach the server. Check your connection and try again.' });
+  }
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.success) {
+    throw new ApiError({
+      status: response.status,
+      code: payload?.code ?? 'INTERNAL_ERROR',
+      message: payload?.message ?? 'Something went wrong. Please try again.',
+      errors: payload?.errors ?? [],
+      requestId: payload?.requestId,
+    });
+  }
+  return { data: payload.data, meta: payload.meta, message: payload.message };
+}
+
+export const get = async (path, params, signal) => (await request(path, { params, signal })).data;
+export const getPage = async (path, params, signal) => {
+  const { data, meta } = await request(path, { params, signal });
+  return { items: data, meta };
+};
+export const post = (path, body) => request(path, { method: 'POST', body });
+export const patch = (path, body) => request(path, { method: 'PATCH', body });
+export const del = (path) => request(path, { method: 'DELETE' });

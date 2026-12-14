@@ -1,0 +1,76 @@
+import { lazyPage } from '@/app/lazyPage';
+import { PublicShell } from './components/PublicShell';
+
+const page = lazyPage;
+const HomePage = page(() => import('./pages/HomePage'));
+const AboutPage = page(() => import('./pages/AboutPage'));
+const LeadershipPage = page(() => import('./pages/LeadershipPage'));
+const FacultiesPage = page(() => import('./pages/FacultiesPage'));
+const FacultyDetailPage = page(() => import('./pages/FacultyDetailPage'));
+const DepartmentsPage = page(() => import('./pages/DepartmentsPage'));
+const DepartmentDetailPage = page(() => import('./pages/DepartmentDetailPage'));
+const ProgramsPage = page(() => import('./pages/ProgramsPage'));
+const ProgramDetailPage = page(() => import('./pages/ProgramDetailPage'));
+const AcademicCalendarPage = page(() => import('./pages/AcademicCalendarPage'));
+const AdmissionsPage = page(() => import('./pages/AdmissionsPage'));
+const EligibilityPage = page(() => import('./pages/EligibilityPage'));
+const FeeStructurePage = page(() => import('./pages/FeeStructurePage'));
+const ScholarshipsPage = page(() => import('./pages/ScholarshipsPage'));
+const InquiryPage = page(() => import('./pages/InquiryPage'));
+const CampusFacilitiesPage = page(() => import('./pages/CampusFacilitiesPage'));
+const CmsPage = page(() => import('./pages/CmsPage'));
+const NewsPage = page(() => import('./pages/NewsPage'));
+const EventsPage = page(() => import('./pages/EventsPage'));
+const PostDetailPage = page(() => import('./pages/PostDetailPage'));
+const CareersPage = page(() => import('./pages/CareersPage'));
+const VacancyDetailPage = page(() => import('./pages/VacancyDetailPage'));
+const LibraryPage = page(() => import('./pages/LibraryPage'));
+const ContactPage = page(() => import('./pages/ContactPage'));
+const FaqsPage = page(() => import('./pages/FaqsPage'));
+const ApplyComingSoonPage = page(() => import('./pages/ApplyComingSoonPage'));
+const NotFoundPage = page(() => import('./pages/NotFoundPage'));
+
+const campus = [{ label: 'Campus Life', to: '/campus/life' }];
+const admissions = [{ label: 'Admissions', to: '/admissions' }];
+
+/** Public website routes — docs/12 (P-01 … P-10). Portals have their own route trees and are never linked from here. */
+export const publicRoutes = {
+  element: <PublicShell />,
+  children: [
+    { index: true, element: <HomePage /> },
+    { path: 'about', element: <AboutPage /> },
+    { path: 'about/leadership', element: <LeadershipPage /> },
+    { path: 'academics', element: <ProgramsPage /> },
+    { path: 'academics/programs', element: <ProgramsPage /> },
+    { path: 'academics/programs/:code', element: <ProgramDetailPage /> },
+    { path: 'academics/faculties', element: <FacultiesPage /> },
+    { path: 'academics/faculties/:code', element: <FacultyDetailPage /> },
+    { path: 'academics/departments', element: <DepartmentsPage /> },
+    { path: 'academics/departments/:code', element: <DepartmentDetailPage /> },
+    { path: 'academics/calendar', element: <AcademicCalendarPage /> },
+    { path: 'admissions', element: <AdmissionsPage /> },
+    { path: 'admissions/eligibility', element: <EligibilityPage /> },
+    { path: 'admissions/fee-structure', element: <FeeStructurePage /> },
+    { path: 'admissions/scholarships', element: <ScholarshipsPage /> },
+    { path: 'admissions/inquiry', element: <InquiryPage /> },
+    { path: 'admissions/international', element: <CmsPage key="international" slug="international-students" breadcrumbs={admissions} /> },
+    { path: 'campus/facilities', element: <CampusFacilitiesPage /> },
+    { path: 'campus/life', element: <CmsPage key="life" slug="campus-life" /> },
+    { path: 'campus/hostel', element: <CmsPage key="hostel" slug="hostel" breadcrumbs={campus} /> },
+    { path: 'campus/transport', element: <CmsPage key="transport" slug="transport" breadcrumbs={campus} /> },
+    { path: 'research', element: <CmsPage key="research" slug="research" /> },
+    { path: 'privacy', element: <CmsPage key="privacy" slug="privacy" /> },
+    { path: 'terms', element: <CmsPage key="terms" slug="terms" /> },
+    { path: 'news', element: <NewsPage /> },
+    { path: 'news/:slug', element: <PostDetailPage /> },
+    { path: 'events', element: <EventsPage /> },
+    { path: 'events/:slug', element: <PostDetailPage /> },
+    { path: 'careers', element: <CareersPage /> },
+    { path: 'careers/:slug', element: <VacancyDetailPage /> },
+    { path: 'library', element: <LibraryPage /> },
+    { path: 'contact', element: <ContactPage /> },
+    { path: 'faqs', element: <FaqsPage /> },
+    { path: 'apply', element: <ApplyComingSoonPage /> },
+    { path: '*', element: <NotFoundPage /> },
+  ],
+};

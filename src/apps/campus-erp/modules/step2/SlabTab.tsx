@@ -1,1 +1,0 @@
-export default function SlabTab() { return <section className="rounded-3xl bg-white p-6 text-sm text-slate-600 shadow-sm">Scholarship and waiver records are managed from the connected Finance API.</section>; }
