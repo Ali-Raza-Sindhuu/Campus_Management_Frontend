@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -8,7 +8,7 @@ import { zodResolver, applyServerErrors } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useAdminPrograms, useProgramMutations, useAdminProgram, useLookupFaculties, useLookupDepartments, useLookupDegreeLevels } from '@/features/academic/queries';
-import { PageHeader, Button, StatusBadge, EmptyState } from '@/shared/ui';
+import { Badge, PageHeader, Button, StatusBadge, EmptyState } from '@/shared/ui';
 import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
@@ -158,7 +158,7 @@ export default function ProgrammesPage() {
   const departmentOptions = (departments ?? []).map((d) => ({ value: d.code, label: d.label }));
   const levelOptions = (levels ?? []).map((l) => ({ value: l.code, label: l.label }));
 
-  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 25, search: '', sort: 'name', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' });
+  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 10, search: '', sort: 'name', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' });
   const { data, isLoading, error, refetch } = useAdminPrograms(params);
   const mutations = useProgramMutations();
 
@@ -198,15 +198,61 @@ export default function ProgrammesPage() {
   };
 
   const columns = [
-    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-mono font-semibold text-ink-900' },
-    { key: 'name', header: 'Name', sortKey: 'name', priority: 2, className: 'font-medium text-ink-900' },
-    { key: 'department', header: 'Department', sortKey: 'department', cell: (row) => `${row.departmentCode} · ${row.departmentName}` },
-    { key: 'level', header: 'Level', sortKey: 'level', cell: (row) => row.levelName },
-    { key: 'duration', header: 'Duration', sortKey: 'duration', align: 'right', cell: (row) => `${row.durationYears}y / ${row.totalSemesters}s` },
-    { key: 'credits', header: 'Credits', sortKey: 'credits', align: 'right', cell: (row) => row.totalCreditHours },
-    { key: 'mode', header: 'Mode', cell: (row) => row.mode.charAt(0).toUpperCase() + row.mode.slice(1) },
-    { key: 'curriculum', header: 'Curriculum', cell: (row) => row.activeCurriculum || <span className="text-ink-400">—</span> },
-    { key: 'admission', header: 'Admission', cell: (row) => row.admissionOpen ? <span className="text-xs font-semibold text-success-700">Open</span> : <span className="text-xs text-ink-400">Closed</span> },
+    {
+      key: 'code',
+      header: 'Code',
+      sortKey: 'code',
+      priority: 1,
+      className: 'whitespace-nowrap',
+      cell: (row) => (
+        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-ink-800">
+          {row.code}
+        </span>
+      ),
+    },
+    {
+      key: 'name',
+      header: 'Programme',
+      sortKey: 'name',
+      priority: 2,
+      cell: (row) => (
+        <div className="min-w-0">
+          <Link
+            to={`/admin/academic/programs/${row.id}`}
+            className="font-medium text-ink-900 hover:text-brand-700 hover:underline"
+          >
+            {row.name}
+          </Link>
+          <p className="text-xs text-ink-500">
+            {row.levelName} · {row.mode.charAt(0).toUpperCase() + row.mode.slice(1)}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'department',
+      header: 'Department',
+      sortKey: 'department',
+      cell: (row) => <span className="text-ink-700">{row.departmentName}</span>,
+    },
+    {
+      key: 'duration',
+      header: 'Duration & credits',
+      sortKey: 'duration',
+      align: 'right',
+      className: 'whitespace-nowrap',
+      cell: (row) => `${row.durationYears} yrs · ${row.totalCreditHours} cr`,
+    },
+    {
+      key: 'admission',
+      header: 'Admission',
+      className: 'whitespace-nowrap',
+      cell: (row) => (
+        <Badge intent={row.admissionOpen ? 'success' : 'neutral'} dot>
+          {row.admissionOpen ? 'Open' : 'Closed'}
+        </Badge>
+      ),
+    },
     { key: 'status', header: 'Status', priority: 3, cell: (row) => <StatusBadge status={row.status} /> },
   ];
 
@@ -235,7 +281,7 @@ export default function ProgrammesPage() {
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>}
       />
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-ink-200 bg-white shadow-sm">
+      <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
         <TableToolbar chips={chips} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' })}>
           <SearchInput value={params.search} onChange={(v) => update({ search: v })} placeholder="Search code, name…" />
           <FilterSelect label="Faculty" value={params['filter[faculty]']} onChange={(v) => update({ 'filter[faculty]': v })} options={facultyOptions} />
@@ -249,7 +295,7 @@ export default function ProgrammesPage() {
           onClearFilters={() => update({ search: '', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' })}
           empty={<EmptyState icon={GraduationCap} title="No programmes yet" description="Create your first degree programme." action={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>} />}
         />
-        <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} />
+        <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
       </div>
 
       <Drawer open={drawer.open} onOpenChange={(open) => !open && closeDrawer()} title={drawer.id ? `Edit ${editing?.code ?? 'programme'}` : 'Add programme'} dirty={false} width="preview"

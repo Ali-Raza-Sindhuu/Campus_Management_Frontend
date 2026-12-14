@@ -150,10 +150,11 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 | `Field` wrapper | Label (caption 500, gray-700) + required `*` in brand-600 · control · helper (body-sm gray-500) or error (body-sm danger, with icon). Gap 6 px |
 | `Input` | h 40, radius-md, border gray-300, shadow-xs, px 12; hover border gray-400; focus ring; error border danger + soft danger ring; prefix/suffix slots (icons, "PKR", "%") |
 | `Textarea` | min-h 96, auto-grow to 320, character counter when `maxLength` |
-| `Select` | Radix select, same frame as Input; >10 options → `Combobox` with search |
+| `Select` | Always use the shared Radix-based `Select` (or `FilterSelect` in toolbars) styled with `bg-white`, `border-ink-300`, `radius-md`, `shadow-overlay` menu, `ink-50` hover, and `brand-50` / `brand-700` active item (never raw native `<select>`); >10 options → `Combobox` / `AsyncSelect` with search |
 | `Combobox` / `AsyncSelect` | Searches `/admin/lookups/*`, debounced 250 ms, shows code + label (`CS-101 · Programming Fundamentals`) |
 | `MultiSelect` | Chips inside, max 3 visible + "+n" |
 | `DatePicker` / `DateRangePicker` | Displays `13 Dec 2026`; sends ISO `2026-12-13` |
+| `DateTimePicker` | Always use the shared `DateTimePicker` (`src/shared/ui/DateTimePicker.jsx`) built on `Popover` + `Calendar` (`react-day-picker`) + 12-hour `Select` time controls (`Hour`, `Minute` in 15-min steps, `AM`/`PM`) instead of raw `<input type="datetime-local">` |
 | `TimePicker` | 15-min steps, shows `09:30 AM` |
 | `Checkbox` / `Radio` | 16 px, radius-sm, checked brand-600 |
 | `Switch` | 36×20, on brand-600, for immediate settings (not for form submit fields) |
@@ -219,8 +220,8 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 |---|---|
 | `Dialog` | max-w 480 (confirm) / 640 (form) / 880 (preview); radius-lg; shadow-lg; overlay gray-900 / 50 % + 2 px blur; title h3; close icon top-right; Esc closes unless dirty |
 | `ConfirmDialog` | Icon tile (danger/warning), title "Delete room ENG-1-104?", consequence text, for irreversible actions **type-to-confirm** the code; buttons Cancel / danger action |
-| `Drawer` (Sheet) | Right side, 560 px (form) / 720 px (detail preview), full-height, sticky header & footer |
-| `Toast` (sonner) | Bottom-right, 4 s, success/error/info icons; errors persist until dismissed and show requestId |
+| `Drawer` (Sheet) | Right side, 560 px (form) / 720 px (detail preview) / 960 px (wide), floating with `12 px` viewport inset (`8 px` mobile) and smooth `rounded-2xl` top & bottom corners, blurred non-blocking backdrop, clean header (no divider line or top-right cross icon), and form action buttons placed directly below the form content |
+| `Toast` (`MorphToaster`) | Top-center MorphIsland pill (`bg-black text-white rounded-full`), `motion/react` spring transition, circular status icon (`#3ecf6e` check for success, rose for error), 4 s auto-dismiss; mounted globally in `App.jsx` via `<MorphToaster />` |
 | `Tooltip` | gray-900 bg, white caption, 6 px radius, 300 ms delay |
 | `DropdownMenu` | shadow-md, radius-md, items h 36, icons 16, danger items last after separator |
 | `Banner` (inline alert) | Full-width inside page: intent colours, icon, title, text, optional action (used for holds, closed windows, read-only states) |

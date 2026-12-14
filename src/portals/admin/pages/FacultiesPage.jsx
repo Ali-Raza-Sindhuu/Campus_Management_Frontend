@@ -109,7 +109,7 @@ function FacultyForm({ faculty, onSubmit, loading }) {
 export default function FacultiesPage() {
   useDocumentTitle('Faculties — Admin');
   const navigate = useNavigate();
-  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 25, search: '', sort: 'order', 'filter[status]': '' });
+  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 10, search: '', sort: 'order', 'filter[status]': '' });
   const { data, isLoading, error, refetch } = useAdminFaculties(params);
   const mutations = useFacultyMutations();
 
@@ -153,7 +153,7 @@ export default function FacultiesPage() {
   };
 
   const columns = [
-    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-mono font-semibold text-ink-900', cell: (row) => <Link to={`/admin/academic/departments?faculty=${row.code}`} className="hover:text-brand-700 hover:underline">{row.code}</Link> },
+    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-semibold tracking-wide text-ink-900 whitespace-nowrap', cell: (row) => <Link to={`/admin/academic/departments?faculty=${row.code}`} className="hover:text-brand-700 hover:underline">{row.code}</Link> },
     { key: 'name', header: 'Name', sortKey: 'name', priority: 2, className: 'font-medium text-ink-900', cell: (row) => row.name },
     { key: 'dean', header: 'Dean', cell: (row) => row.deanName || <span className="text-ink-400">—</span> },
     { key: 'departments', header: 'Departments', sortKey: 'departments', align: 'right', cell: (row) => row.departmentCount },
@@ -195,7 +195,7 @@ export default function FacultiesPage() {
           onClearFilters={() => update({ search: '', 'filter[status]': '' })}
           empty={<EmptyState icon={Building2} title="No faculties yet" description="Create your first faculty to organise departments and programmes." action={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>} />}
         />
-        <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} />
+        <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
       </div>
 
       <Drawer open={drawer.open} onOpenChange={(open) => !open && closeDrawer()} title={drawer.id ? `Edit ${editing?.code ?? 'faculty'}` : 'Add faculty'} dirty={false}

@@ -15,7 +15,7 @@ export function SectionHeading({ eyebrow, title, description, align = 'left', ac
     <div className={cn('mb-10 flex flex-col gap-6 md:mb-12', align === 'center' ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between', className)}>
       <div className={cn('max-w-2xl', align === 'center' && 'mx-auto')}>
         {eyebrow && <p className={cn('mb-3 text-xs font-semibold uppercase tracking-[0.14em]', light ? 'text-gold-300' : 'text-brand-600')}>{eyebrow}</p>}
-        <h2 className={cn('text-balance text-3xl font-extrabold leading-tight md:text-[40px] md:leading-[1.15]', light && 'text-white')}>{title}</h2>
+        <h2 className={cn('text-balance text-3xl font-bold leading-tight md:text-[40px] md:leading-[1.15]', light && 'text-white')}>{title}</h2>
         {description && <p className={cn('mt-4 text-lg leading-8', light ? 'text-white/75' : 'text-ink-500')}>{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

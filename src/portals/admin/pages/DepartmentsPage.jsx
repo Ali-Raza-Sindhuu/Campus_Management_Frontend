@@ -100,7 +100,7 @@ function DepartmentForm({ department, onSubmit, loading }) {
 export default function DepartmentsPage() {
   useDocumentTitle('Departments — Admin');
   const navigate = useNavigate();
-  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 25, search: '', sort: 'faculty', 'filter[status]': '', 'filter[faculty]': '' });
+  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 10, search: '', sort: 'faculty', 'filter[status]': '', 'filter[faculty]': '' });
   const { data, isLoading, error, refetch } = useAdminDepartments(params);
   const mutations = useDepartmentMutations();
   const { data: faculties = [] } = useLookupFaculties();
@@ -147,7 +147,7 @@ export default function DepartmentsPage() {
   const facultyOptions = faculties.map((f) => ({ value: f.code, label: `${f.code} — ${f.label}` }));
 
   const columns = [
-    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-mono font-semibold text-ink-900', cell: (row) => <Link to={`/admin/academic/departments/${row.code}`} className="hover:text-brand-700 hover:underline">{row.code}</Link> },
+    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-semibold tracking-wide text-ink-900 whitespace-nowrap', cell: (row) => <Link to={`/admin/academic/departments/${row.code}`} className="hover:text-brand-700 hover:underline">{row.code}</Link> },
     { key: 'name', header: 'Name', sortKey: 'name', priority: 2, className: 'font-medium text-ink-900', cell: (row) => row.name },
     { key: 'faculty', header: 'Faculty', sortKey: 'faculty', priority: 3, cell: (row) => row.facultyCode },
     { key: 'hod', header: 'HOD', cell: (row) => row.hodName || <span className="text-ink-400">—</span> },
@@ -191,7 +191,7 @@ export default function DepartmentsPage() {
           onRowClick={(row) => navigate(`/admin/academic/departments/${row.code}`)}
           empty={<EmptyState icon={GraduationCap} title="No departments yet" description="Create a faculty first, then add departments." action={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add department</Button>} />}
         />
-        <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} />
+        <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
       </div>
 
       <Drawer open={drawer.open} onOpenChange={(open) => !open && closeDrawer()} title={drawer.id ? `Edit ${editing?.code ?? 'department'}` : 'Add department'} dirty={false}

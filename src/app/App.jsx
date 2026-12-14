@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router-dom';
-import { Toaster } from 'sonner';
+import { MorphToaster } from '@/shared/ui';
 import { queryClient } from './queryClient';
 import { router } from './router';
 
@@ -15,7 +15,7 @@ export function App() {
       <Suspense fallback={<PageLoader />}>
         <RouterProvider router={router} />
       </Suspense>
-      <Toaster position="top-right" richColors closeButton />
+      <MorphToaster />
     </QueryClientProvider>
   );
 }

@@ -31,6 +31,7 @@ const WorkloadPage = lazy(() => import('./pages/WorkloadPage'));
 const ModulePreviewPage = lazy(() => import('./pages/ModulePreviewPage'));
 const AdmissionsDashboardPage = lazy(() => import('./pages/AdmissionsDashboardPage'));
 const AdmissionCyclesPage = lazy(() => import('./pages/AdmissionCyclesPage'));
+const AdmissionCycleSeatsPage = lazy(() => import('./pages/AdmissionCycleSeatsPage'));
 const AdmissionsSetupPage = lazy(() => import('./pages/AdmissionsSetupPage'));
 const AdmissionsLeadsPage = lazy(() => import('./pages/AdmissionsLeadsPage'));
 const AdmissionsApplicationsPage = lazy(() => import('./pages/AdmissionsApplicationsPage'));
@@ -87,6 +88,7 @@ export default function AdminPortal() {
         { path: 'academic/workload', element: <WorkloadPage /> },
         { path: 'admissions', element: <AdmissionsDashboardPage /> },
         { path: 'admissions/cycles', element: <AdmissionCyclesPage /> },
+        { path: 'admissions/cycles/:id/seats', element: <AdmissionCycleSeatsPage /> },
         { path: 'admissions/setup', element: <AdmissionsSetupPage /> },
         { path: 'admissions/leads', element: <AdmissionsLeadsPage /> },
         { path: 'admissions/applications', element: <AdmissionsApplicationsPage /> },
@@ -125,6 +127,9 @@ export default function AdminPortal() {
         { path: 'finance/scholarships', element: <FinancePage section="scholarships" /> },
         { path: 'finance/refunds', element: <FinancePage section="refunds" /> },
         { path: 'finance/fines', element: <FinancePage section="fines" /> },
+        { path: 'finance/budgets', element: <FinancePage section="budgets" /> },
+        { path: 'finance/vendors', element: <FinancePage section="vendors" /> },
+        { path: 'finance/bills', element: <FinancePage section="bills" /> },
         { path: 'finance/reports', element: <FinancePage section="reports" /> },
         { path: 'hr', element: <HrAdminPage /> },
         { path: 'hr/employees', element: <HrAdminPage /> },

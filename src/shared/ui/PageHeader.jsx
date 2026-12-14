@@ -19,7 +19,7 @@ export function PageHeader({ title, description, breadcrumbs = [], actions, badg
           </nav>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-ink-900">{title}</h1>
+          <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-ink-900">{title}</h1>
           {badge}
         </div>
         {description && <p className="mt-1.5 max-w-2xl text-[15px] text-ink-500">{description}</p>}

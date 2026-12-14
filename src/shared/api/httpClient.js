@@ -52,7 +52,14 @@ export async function request(path, { method = 'GET', params, body, signal, head
   return { data: payload.data, meta: payload.meta, message: payload.message };
 }
 
-export const get = async (path, params, signal) => (await request(path, { params, signal })).data;
+// Keep legacy query functions compatible while all new code uses the unwrapped value directly.
+const withLegacyDataProperty = (value) => {
+  if (value && typeof value === 'object' && !Object.prototype.hasOwnProperty.call(value, 'data')) {
+    Object.defineProperty(value, 'data', { value, enumerable: false, configurable: true });
+  }
+  return value;
+};
+export const get = async (path, params, signal) => withLegacyDataProperty((await request(path, { params, signal })).data);
 export const getPage = async (path, params, signal) => {
   const { data, meta } = await request(path, { params, signal });
   return { items: data, meta };

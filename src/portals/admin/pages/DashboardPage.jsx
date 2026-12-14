@@ -385,7 +385,7 @@ function DashboardSkeleton() {
 
 /** A-001 Dashboard — clean, minimal admin overview. */
 export default function DashboardPage() {
-  useDocumentTitle('Dashboard · Admin');
+  useDocumentTitle('Overview · Admin');
   const { data: me } = useMe();
   const { data, isPending, isError, error, refetch, dataUpdatedAt, isFetching } = useAdminDashboard();
   const now = useNow();

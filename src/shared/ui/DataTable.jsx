@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, MoreHorizon
 import { cn } from '@/shared/lib/cn';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { Button } from './Button';
+import { Select } from './Field';
 import { ErrorState } from './States';
 
 /* DataTable — docs/10 §5.4. Server-side sort/filter/pagination; state lives in the URL (useListParams). */
@@ -15,7 +16,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
   useEffect(() => { setText(value ?? ''); }, [value]);
   useEffect(() => { if (debounced !== (value ?? '')) onChange(debounced); }, [debounced]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className={cn('relative w-full sm:max-w-xs', className)}>
+    <div className={cn('relative w-full sm:max-w-xs lg:mr-auto', className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
       <input type="search" value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} aria-label={label}
         className="h-10 w-full rounded-md border border-ink-300 bg-white pl-9 pr-9 text-sm shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
@@ -31,13 +32,18 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
 /** Compact select used as a toolbar filter. `options`: [{ value, label }]; empty value = all. */
 export function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
   return (
-    <label className="flex h-10 items-center gap-2 rounded-md border border-ink-300 bg-white pl-3 text-sm shadow-xs transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
+    <div className="inline-flex h-10 items-center gap-2 rounded-md border border-ink-300 bg-white pl-3 pr-1 text-sm shadow-xs transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
       <span className="whitespace-nowrap text-ink-500">{label}</span>
-      <select value={value ?? ''} onChange={(event) => onChange(event.target.value)} className="h-full cursor-pointer rounded-md bg-transparent pr-2 font-medium text-ink-900 focus:outline-none">
+      <Select
+        aria-label={label}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-8 w-auto min-w-20 border-0 bg-transparent px-2 text-sm font-medium text-ink-900 shadow-none focus:border-0 focus:shadow-none"
+      >
         <option value="">{allLabel}</option>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
-    </label>
+      </Select>
+    </div>
   );
 }
 
@@ -70,9 +76,9 @@ function SortButton({ column, sort, onSort }) {
   const Icon = !active ? ArrowUpDown : desc ? ArrowDown : ArrowUp;
   return (
     <button type="button" onClick={() => onSort(active && !desc ? `-${column.sortKey}` : column.sortKey)}
-      className={cn('-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:bg-ink-100 hover:text-ink-900', active && 'text-ink-900', column.align === 'right' && 'flex-row-reverse')}>
+      className={cn('-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-white hover:bg-brand-700 hover:text-white', active && 'text-white', column.align === 'right' && 'flex-row-reverse')}>
       {column.header}
-      <Icon className={cn('size-3.5', !active && 'text-ink-300')} aria-hidden="true" />
+      <Icon className={cn('size-3.5', !active && 'text-white/70')} aria-hidden="true" />
     </button>
   );
 }
@@ -102,21 +108,89 @@ export function RowActions({ items, label = 'Row actions' }) {
   );
 }
 
-/** "Rows 1–25 of 312  ‹ ›" footer. */
-export function TablePagination({ meta, onPageChange }) {
+/** "Rows per page [10 ▾]    1 - 10 of 12  < [1] 2 >" footer. */
+export function TablePagination({ meta, onPageChange, onPageSizeChange }) {
   if (!meta || meta.total === 0) return null;
   const from = (meta.page - 1) * meta.pageSize + 1;
   const to = Math.min(meta.total, meta.page * meta.pageSize);
+  const totalPages = Math.max(1, meta.totalPages ?? Math.ceil(meta.total / meta.pageSize));
+  const pages = Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+    if (totalPages <= 5) return i + 1;
+    if (meta.page <= 3) return i + 1;
+    if (meta.page >= totalPages - 2) return totalPages - 4 + i;
+    return meta.page - 2 + i;
+  });
+
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-4 border-t border-ink-200 px-4 py-3 text-sm text-ink-500">
-      <p>Rows <span className="font-semibold text-ink-800">{from}–{to}</span> of <span className="font-semibold text-ink-800">{meta.total}</span></p>
-      {meta.totalPages > 1 && (
-        <div className="flex items-center gap-1.5">
-          <Button variant="secondary" size="icon-sm" disabled={meta.page <= 1} onClick={() => onPageChange(meta.page - 1)} aria-label="Previous page"><ChevronLeft aria-hidden="true" /></Button>
-          <span className="px-2">Page {meta.page} of {meta.totalPages}</span>
-          <Button variant="secondary" size="icon-sm" disabled={meta.page >= meta.totalPages} onClick={() => onPageChange(meta.page + 1)} aria-label="Next page"><ChevronRight aria-hidden="true" /></Button>
-        </div>
-      )}
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-4 border-t border-ink-200 px-4 py-3 text-sm text-ink-500">
+      <div className="flex items-center gap-2.5">
+        {onPageSizeChange ? (
+          <>
+            <span className="text-ink-600">Rows per page</span>
+            <Select
+              aria-label="Rows per page"
+              value={String(meta.pageSize)}
+              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+              className="h-9 w-[72px]"
+            >
+              {[5, 10, 25, 50].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </Select>
+          </>
+        ) : (
+          <p>
+            Rows <span className="font-semibold text-ink-800">{from}–{to}</span> of{' '}
+            <span className="font-semibold text-ink-800">{meta.total}</span>
+          </p>
+        )}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <span className="tabular-nums text-ink-600">
+          {from} – {to} of {meta.total}
+        </span>
+        {totalPages > 1 && (
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              disabled={meta.page <= 1}
+              onClick={() => onPageChange(meta.page - 1)}
+              aria-label="Previous page"
+            >
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            {pages.map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => onPageChange(p)}
+                aria-current={p === meta.page ? 'page' : undefined}
+                className={cn(
+                  'flex size-8 cursor-pointer items-center justify-center rounded-md text-sm font-medium tabular-nums transition',
+                  p === meta.page
+                    ? 'bg-brand-600 text-white shadow-xs'
+                    : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900',
+                )}
+              >
+                {p}
+              </button>
+            ))}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              disabled={meta.page >= totalPages}
+              onClick={() => onPageChange(meta.page + 1)}
+              aria-label="Next page"
+            >
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+      </div>
     </nav>
   );
 }
@@ -132,36 +206,53 @@ function renderCell(column, row) {
  *   — `priority` (1–3) marks the columns shown on the stacked mobile cards (< md); the first column is the card title.
  * rowActions(row) → items for RowActions. onRowClick(row) makes the row clickable (the first cell should hold the real link).
  */
-export function DataTable({ caption, columns, rows, loading, error, onRetry, sort, onSort, rowActions, onRowClick, empty, filtered, onClearFilters, rowKey = 'id' }) {
+export function DataTable({ caption, columns, rows, loading, error, onRetry, sort, onSort, rowActions, onRowClick, empty, filtered, onClearFilters, rowKey = 'id', meta, paginate = false, defaultPageSize = 10 }) {
+  const [clientPage, setClientPage] = useState(1);
+  const [clientPageSize, setClientPageSize] = useState(defaultPageSize);
+  const allRows = rows ?? [];
+  const effectiveMeta = meta ?? (paginate && allRows.length > 0 ? {
+    page: clientPage,
+    pageSize: clientPageSize,
+    total: allRows.length,
+    totalPages: Math.max(1, Math.ceil(allRows.length / clientPageSize)),
+  } : null);
+  const visibleRows = paginate && !meta
+    ? allRows.slice((clientPage - 1) * clientPageSize, clientPage * clientPageSize)
+    : allRows;
+
   if (error) return <div className="p-6"><ErrorState error={error} onRetry={onRetry} /></div>;
-  const showEmpty = !loading && rows?.length === 0;
+  const showEmpty = !loading && allRows.length === 0;
   const mobileColumns = columns.filter((column) => column.priority);
+  const serialOffset = effectiveMeta ? (effectiveMeta.page - 1) * effectiveMeta.pageSize : 0;
 
   return (
     <>
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="sticky top-16 z-[1] bg-ink-25">
-            <tr className="border-b border-ink-200">
+          <thead className="bg-brand-600 text-white">
+            <tr className="border-b border-brand-700/40">
+              <th scope="col" className="h-11 w-12 whitespace-nowrap px-4 text-left text-sm font-semibold text-white">#</th>
               {columns.map((column) => (
                 <th key={column.key} scope="col" aria-sort={column.sortKey && sort?.replace(/^-/, '') === column.sortKey ? (sort.startsWith('-') ? 'descending' : 'ascending') : undefined}
-                  className={cn('h-11 whitespace-nowrap px-4 text-left text-xs font-semibold text-ink-600', column.align === 'right' && 'text-right', column.headerClassName)}>
+                  className={cn('h-11 whitespace-nowrap px-4 text-left text-sm font-semibold text-white', column.align === 'right' && 'text-right', column.headerClassName)}>
                   {column.sortKey && onSort ? <SortButton column={column} sort={sort} onSort={onSort} /> : column.header}
                 </th>
               ))}
-              {rowActions && <th scope="col" className="w-14 px-4"><span className="sr-only">Actions</span></th>}
+              {rowActions && <th scope="col" className="w-14 px-4 text-white"><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
             {loading && Array.from({ length: 6 }, (_, index) => (
               <tr key={`skeleton-${index}`} aria-hidden="true">
+                <td className="h-[52px] px-4"><span className="block h-3.5 w-5 animate-pulse rounded bg-ink-100" /></td>
                 {columns.map((column) => <td key={column.key} className="h-[52px] px-4"><span className="block h-3.5 w-3/4 animate-pulse rounded bg-ink-100" /></td>)}
                 {rowActions && <td />}
               </tr>
             ))}
-            {!loading && rows?.map((row) => (
+            {!loading && visibleRows.map((row, rowIndex) => (
               <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('h-[52px] transition-colors hover:bg-ink-25', onRowClick && 'cursor-pointer')}>
+                <td className="px-4 py-2.5 text-ink-500 tabular-nums">{serialOffset + rowIndex + 1}</td>
                 {columns.map((column) => <td key={column.key} className={cn('px-4 py-2.5 text-ink-700', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row)}</td>)}
                 {rowActions && <td className="px-4 text-right"><RowActions items={rowActions(row)} label={`Actions for ${row.code ?? row.name ?? 'row'}`} /></td>}
               </tr>
@@ -172,7 +263,7 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
 
       <ul className="divide-y divide-ink-100 md:hidden">
         {loading && Array.from({ length: 4 }, (_, index) => <li key={index} className="p-4" aria-hidden="true"><span className="block h-4 w-2/3 animate-pulse rounded bg-ink-100" /><span className="mt-2 block h-3 w-1/2 animate-pulse rounded bg-ink-100" /></li>)}
-        {!loading && rows?.map((row) => (
+        {!loading && visibleRows.map((row) => (
           <li key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('flex gap-3 p-4', onRowClick && 'cursor-pointer active:bg-ink-25')}>
             <div className="min-w-0 flex-1 space-y-1.5">
               {columns[0] && renderCell(columns[0], row)}
@@ -193,6 +284,16 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
           {onClearFilters && <Button variant="secondary" size="sm" className="mt-4" onClick={onClearFilters}>Clear filters</Button>}
         </div>
       ) : empty)}
+      {paginate && !meta && !loading && allRows.length > 0 && (
+        <TablePagination
+          meta={effectiveMeta}
+          onPageChange={setClientPage}
+          onPageSizeChange={(nextSize) => {
+            setClientPageSize(nextSize);
+            setClientPage(1);
+          }}
+        />
+      )}
     </>
   );
 }

@@ -103,7 +103,9 @@ export default function HomePage() {
   if (isPending) return <HomeSkeleton />;
   if (isError) return <div className="container-page py-20"><ErrorState error={error} onRetry={refetch} /></div>;
 
-  const { banners, stats, highlights, faculties, featuredPrograms, news, events, notices, testimonials, buildings, openCycle, institution } = data;
+  const { banners, stats, highlights, faculties, featuredPrograms, news, events, notices, testimonials, buildings, openCycle } = data;
+  const institution = data.institution ?? { name: 'Northbridge University', tagline: 'A connected campus for ambitious learners.', about: 'Northbridge University brings academic excellence, opportunity and community together.', establishedYear: null };
+  const establishedYear = institution.establishedYear ? Number(institution.establishedYear) : null;
   const daysLeft = openCycle ? daysUntil(openCycle.closesAt) : null;
 
   return (
@@ -125,8 +127,7 @@ export default function HomePage() {
           <div className="relative">
             <div className="overflow-hidden rounded-2xl shadow-overlay"><img src="/images/students.png" alt="Students on the Northbridge campus" className="aspect-[4/3] w-full object-cover" loading="lazy" /></div>
             <div className="absolute -bottom-6 -right-4 hidden rounded-xl bg-white p-5 shadow-overlay ring-1 ring-ink-200 sm:block">
-              <p className="font-display text-3xl font-extrabold text-brand-700">Since {institution.establishedYear}</p>
-              <p className="text-sm text-ink-500">Educating leaders for {new Date().getFullYear() - institution.establishedYear} years</p>
+              {establishedYear ? <><p className="font-display text-3xl font-extrabold text-brand-700">Since {establishedYear}</p><p className="text-sm text-ink-500">Educating leaders for {new Date().getFullYear() - establishedYear} years</p></> : <p className="font-display text-2xl font-extrabold text-brand-700">Welcome to Northbridge</p>}
             </div>
           </div>
           <div>

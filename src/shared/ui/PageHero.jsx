@@ -23,7 +23,7 @@ export function PageHero({ title, description, breadcrumbs = [], image, children
             </ol>
           </nav>
         )}
-        <h1 className="max-w-4xl text-balance text-4xl font-extrabold leading-[1.1] text-white md:text-[56px]">{title}</h1>
+        <h1 className="max-w-4xl text-balance text-4xl font-bold leading-[1.1] text-white md:text-[56px]">{title}</h1>
         {description && <p className="mt-5 max-w-2xl text-lg leading-8 text-white/80 md:text-xl">{description}</p>}
         {children && <div className="mt-8">{children}</div>}
       </div>

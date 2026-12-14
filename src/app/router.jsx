@@ -14,4 +14,4 @@ export const router = createBrowserRouter([
   { path: '/student/*', errorElement: <RouteError />, element: <StudentPortal /> },
   { path: '/teacher/*', errorElement: <RouteError />, element: <TeacherPortal /> },
   { path: '/', errorElement: <RouteError />, ...publicRoutes },
-]);
+], { future: { v7_startTransition: true } });

@@ -3,7 +3,8 @@ import { toast } from 'sonner';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useAcademicPolicies, useAcademicPolicyMutations, useGradingSchemes } from '@/features/academic/queries';
-import { Button, PageHeader, StatusBadge, Tabs } from '@/shared/ui';
+import { Badge, Button, PageHeader, StatusBadge, Tabs } from '@/shared/ui';
+import { DataTable } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input, Textarea } from '@/shared/ui/Field';
 
@@ -37,11 +38,22 @@ export default function GradingPoliciesPage() {
     catch (error) { toast.error(error.message); }
   };
   const schemes = schemesQuery.data ?? [];
-  const schemePanel = <section className="overflow-hidden rounded-xl border border-ink-200 bg-white shadow-sm">
+  const bandColumns = [
+    { key: 'letter', header: 'Letter', className: 'font-semibold text-ink-900' },
+    { key: 'minPercent', header: 'Min %', align: 'right' },
+    { key: 'maxPercent', header: 'Max %', align: 'right' },
+    { key: 'gradePoint', header: 'Grade points', align: 'right' },
+    {
+      key: 'isPassing',
+      header: 'Passing',
+      cell: (band) => <Badge intent={band.isPassing ? 'success' : 'neutral'}>{band.isPassing ? 'Yes' : 'No'}</Badge>,
+    },
+  ];
+  const schemePanel = <section className="overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
     <div className="flex items-center justify-between border-b border-ink-200 p-4"><div><h2 className="font-semibold">Grading schemes</h2><p className="text-sm text-ink-500">Define score bands, grade points and passing thresholds.</p></div><Button onClick={() => setScheme(emptyScheme())}><Plus className="size-4" />Add scheme</Button></div>
-    {schemesQuery.isLoading ? <p className="p-6 text-sm text-ink-500">Loading grading schemes…</p> : schemesQuery.error ? <p role="alert" className="p-6 text-sm text-danger-700">{schemesQuery.error.message}</p> : schemes.length === 0 ? <p className="p-8 text-center text-sm text-ink-500">No grading schemes configured.</p> : <div className="divide-y divide-ink-100">{schemes.map((item) => <article key={item.id} className="p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2"><h3 className="font-semibold">{item.name}</h3>{item.isDefault && <StatusBadge status="active" />}</div><p className="font-mono text-xs text-ink-500">{item.code}</p></div><Button variant="secondary" size="sm" onClick={() => setScheme({ ...item, bands: item.bands.map((band) => ({ ...band })) })}>Edit bands</Button></div><div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-xs text-ink-500"><tr><th className="py-2">Letter</th><th>Min %</th><th>Max %</th><th>Grade points</th><th>Passing</th></tr></thead><tbody>{item.bands.map((band) => <tr key={band.id} className="border-t border-ink-100"><td className="py-2 font-semibold">{band.letter}</td><td>{band.minPercent}</td><td>{band.maxPercent}</td><td>{band.gradePoint}</td><td>{band.isPassing ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div></article>)}</div>}
+    {schemesQuery.isLoading ? <p className="p-6 text-sm text-ink-500">Loading grading schemes…</p> : schemesQuery.error ? <p role="alert" className="p-6 text-sm text-danger-700">{schemesQuery.error.message}</p> : schemes.length === 0 ? <p className="p-8 text-center text-sm text-ink-500">No grading schemes configured.</p> : <div className="divide-y divide-ink-100">{schemes.map((item) => <article key={item.id} className="p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2"><h3 className="font-semibold">{item.name}</h3>{item.isDefault && <StatusBadge status="active" />}</div><p className="font-mono text-xs text-ink-500">{item.code}</p></div><Button variant="secondary" size="sm" onClick={() => setScheme({ ...item, bands: item.bands.map((band) => ({ ...band })) })}>Edit bands</Button></div><div className="mt-4 overflow-hidden rounded-lg border border-ink-200"><DataTable caption={`${item.name} grade bands`} columns={bandColumns} rows={item.bands} /></div></article>)}</div>}
   </section>;
-  const policyPanel = <section className="rounded-xl border border-ink-200 bg-white p-5 shadow-sm"><div className="mb-5"><h2 className="font-semibold">Academic policies</h2><p className="text-sm text-ink-500">Set effective academic thresholds and repeat rules.</p></div>
+  const policyPanel = <section className="rounded-lg border border-ink-200 bg-white p-5 shadow-xs"><div className="mb-5"><h2 className="font-semibold">Academic policies</h2><p className="text-sm text-ink-500">Set effective academic thresholds and repeat rules.</p></div>
     {policiesQuery.isLoading ? <p className="text-sm text-ink-500">Loading policies…</p> : policiesQuery.error ? <p role="alert" className="text-sm text-danger-700">{policiesQuery.error.message}</p> : <div className="space-y-4">
       {Object.entries(POLICY_LABELS).map(([code, label]) => <Field key={code} label={label} helper={code === 'REPEAT_RULES' ? 'Enter a JSON value describing repeat and replacement rules.' : `Code: ${code}`}>
         {(props) => code === 'REPEAT_RULES' ? <Textarea {...props} rows={3} value={policyValues[code] === undefined ? '' : JSON.stringify(policyValues[code], null, 2)} onChange={(event) => { try { setPolicyValues((values) => ({ ...values, [code]: event.target.value ? JSON.parse(event.target.value) : '' })); } catch { setPolicyValues((values) => ({ ...values, [code]: event.target.value })); } }} placeholder="JSON value" /> : <Input {...props} type="number" step={code.includes('CGPA') || code.includes('PERCENT') ? '0.01' : '1'} value={policyValues[code] ?? ''} onChange={(event) => setPolicyValues((values) => ({ ...values, [code]: event.target.value === '' ? '' : Number(event.target.value) }))} />}

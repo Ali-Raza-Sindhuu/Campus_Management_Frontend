@@ -1,6 +1,6 @@
 import {
-  Activity, BadgeCheck, Banknote, BarChart3, BedDouble, BookOpen, Building2, Bus, CalendarDays, ClipboardCheck, ClipboardList,
-  FileText, GraduationCap, Inbox, LayoutDashboard, Library, Megaphone, Newspaper, ScrollText, Settings, ShieldCheck, UserCog,
+  Activity, BadgeCheck, Banknote, BarChart3, BedDouble, BookOpen, Building2, Bus, CalendarDays, ClipboardList,
+  FileText, GraduationCap, LayoutDashboard, Library, Megaphone, Newspaper, ScrollText, Settings, ShieldCheck, UserCog,
   Users, Wallet,
 } from 'lucide-react';
 
@@ -20,9 +20,7 @@ export const adminNav = [
   {
     title: 'Overview',
     items: [
-      { id: 'A-001', label: 'Dashboard', to: '/admin', icon: LayoutDashboard, permission: 'dashboard.overview.view', status: 'live', end: true },
-      { id: 'A-002', label: 'My tasks', to: '/admin/tasks', icon: ClipboardCheck, phase: 'P1', template: 'List', summary: 'One approvals inbox for curricula, fee structures, payments, refunds, grade changes, leave, add/drop and bookings — approve or reject inline with a comment.' },
-      { id: 'A-003', label: 'Notifications', to: '/admin/notifications', icon: Inbox, phase: 'P1', template: 'List', summary: 'Every in-app notification addressed to you, newest first, with mark-all-read.' },
+      { id: 'A-001', label: 'Overview', to: '/admin', icon: LayoutDashboard, permission: 'dashboard.overview.view', status: 'live', end: true },
     ],
   },
   {
@@ -127,6 +125,9 @@ export const adminNav = [
           page('A-606', 'Scholarships', '/admin/finance/scholarships', 'finance.scholarships.view', 'P3', 'List', 'Scholarship schemes, applications, awards and renewals.'),
           page('A-608', 'Refunds & fines', '/admin/finance/refunds', 'finance.refunds.view', 'P3', 'List', 'Refund requests and fines with approvals.'),
           page('A-607', 'Fines', '/admin/finance/fines', 'finance.fines.view', 'P3', 'List', 'Student fines and waivers.'),
+          page('A-610', 'Budgets', '/admin/finance/budgets', 'finance.accounts.view', 'P3', 'List', 'Fiscal-year budgets and spending.'),
+          page('A-611', 'Vendors & bills', '/admin/finance/vendors', 'finance.accounts.view', 'P3', 'List', 'Vendor register and accounts payable bills.'),
+          page('A-613', 'Bills', '/admin/finance/bills', 'finance.accounts.view', 'P3', 'List', 'Draft and approved vendor bills.'),
           page('A-609', 'Accounting', '/admin/finance/accounting', 'finance.journals.view', 'P3', 'List', 'Chart of accounts, journals, budgets, vendors and financial statements.'),
           page('A-612', 'Finance reports', '/admin/finance/reports', 'finance.reports.view', 'P3', 'List', 'Trial balance, statements, receivables aging, defaulters, collections and scholarship reports.'),
         ],

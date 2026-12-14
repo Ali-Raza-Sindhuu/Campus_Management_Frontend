@@ -89,7 +89,7 @@ function CloEditor({ index, register, setValue, remove }) {
 
 export default function CoursesPage() {
   useDocumentTitle('Course catalogue — Admin');
-  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 25, search: '', sort: 'title', 'filter[status]': '', 'filter[department]': '', 'filter[type]': '' });
+  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 10, search: '', sort: 'title', 'filter[status]': '', 'filter[department]': '', 'filter[type]': '' });
   const { data, isLoading, error, refetch } = useAdminCourses(params);
   const { data: departments = [] } = useLookupDepartments();
   const mutations = useCourseMutations();
@@ -104,13 +104,48 @@ export default function CoursesPage() {
   };
   const remove = async () => { try { await mutations.remove.mutateAsync(deleting.id); toast.success(`${deleting.code} deleted`); } catch (err) { toast.error(err.message); } finally { setDeleting(null); } };
   const columns = [
-    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-mono font-semibold text-ink-900' },
-    { key: 'title', header: 'Title', sortKey: 'title', priority: 2, className: 'font-medium text-ink-900' },
-    { key: 'department', header: 'Department', sortKey: 'department', cell: (row) => `${row.departmentCode} · ${row.departmentName}` },
-    { key: 'credits', header: 'Credits', sortKey: 'credits', align: 'right', cell: (row) => `${row.creditHoursTheory}+${row.creditHoursLab}` },
-    { key: 'type', header: 'Type', sortKey: 'type', cell: (row) => row.courseType },
-    { key: 'prerequisites', header: 'Prerequisites', cell: (row) => row.prerequisites?.length ? row.prerequisites.map((p) => p.code).join(', ') : '—' },
-    { key: 'curricula', header: 'Curricula', align: 'right', cell: (row) => row.curriculumCount },
+    {
+      key: 'code',
+      header: 'Code',
+      sortKey: 'code',
+      priority: 1,
+      className: 'whitespace-nowrap',
+      cell: (row) => (
+        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-ink-800">
+          {row.code}
+        </span>
+      ),
+    },
+    {
+      key: 'title',
+      header: 'Course',
+      sortKey: 'title',
+      priority: 2,
+      cell: (row) => (
+        <div className="min-w-0">
+          <p className="font-medium text-ink-900">{row.title}</p>
+          <p className="text-xs capitalize text-ink-500">
+            {row.courseType}
+            {row.curriculumCount ? ` · ${row.curriculumCount} ${row.curriculumCount === 1 ? 'curriculum' : 'curricula'}` : ''}
+            {row.prerequisites?.length ? ` · Prereq: ${row.prerequisites.map((p) => p.code).join(', ')}` : ''}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'department',
+      header: 'Department',
+      sortKey: 'department',
+      cell: (row) => <span className="text-ink-700">{row.departmentName}</span>,
+    },
+    {
+      key: 'credits',
+      header: 'Credits',
+      sortKey: 'credits',
+      align: 'right',
+      className: 'whitespace-nowrap',
+      cell: (row) => `${row.creditHoursTheory}+${row.creditHoursLab}`,
+    },
     { key: 'status', header: 'Status', sortKey: 'status', cell: (row) => <StatusBadge status={row.status} /> },
   ];
   const rowActions = (row) => [
@@ -120,7 +155,7 @@ export default function CoursesPage() {
   ];
   return <div>
     <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Course catalogue' }]} title="Course catalogue" description="Manage courses, credit values, learning outcomes and prerequisite relationships." actions={<Button onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>} />
-    <div className="mt-6 overflow-hidden rounded-xl border border-ink-200 bg-white shadow-sm">
+    <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
       <TableToolbar chips={activeFilters.map((key) => ({ key, label: key === 'search' ? `“${params.search}”` : `${key.match(/\[(.+)\]/)?.[1]}: ${params[key]}`, onRemove: () => update({ [key]: '' }) }))} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[department]': '', 'filter[type]': '' })}>
         <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search code, title, department…" />
         <FilterSelect label="Department" value={params['filter[department]']} onChange={(value) => update({ 'filter[department]': value })} options={departments.map((d) => ({ value: d.code, label: d.label }))} />
@@ -128,9 +163,9 @@ export default function CoursesPage() {
         <FilterSelect label="Status" value={params['filter[status]']} onChange={(value) => update({ 'filter[status]': value })} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} />
       </TableToolbar>
       <DataTable caption="Courses" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch} sort={params.sort} onSort={(sort) => update({ sort })} rowActions={rowActions} filtered={activeFilters.length > 0} empty={<EmptyState icon={BookOpen} title="No courses yet" description="Add a course to the academic catalogue." action={<Button onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>} />} />
-      <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} />
+      <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
     </div>
-    <Drawer open={drawer.open} onOpenChange={(open) => !open && close()} title={drawer.id ? `Edit ${editing?.code ?? 'course'}` : 'Add course'} width="preview" footer={({ requestClose }) => <div className="flex justify-end gap-2"><Button variant="secondary" onClick={requestClose}>Cancel</Button><Button type="submit" form="course-form" loading={mutations.create.isPending || mutations.update.isPending}>{drawer.id ? 'Save changes' : 'Create course'}</Button></div>}>
+    <Drawer open={drawer.open} onOpenChange={(open) => !open && close()} title={drawer.id ? `Edit ${editing?.code ?? 'course'}` : 'Add course'} size="preview" footer={({ requestClose }) => <div className="flex justify-end gap-2"><Button variant="secondary" onClick={requestClose}>Cancel</Button><Button type="submit" form="course-form" loading={mutations.create.isPending || mutations.update.isPending}>{drawer.id ? 'Save changes' : 'Create course'}</Button></div>}>
       {drawer.open && (!drawer.id || editing) && <CourseForm key={drawer.id ?? 'new'} course={drawer.id ? editing : null} onSubmit={save} />}
     </Drawer>
     <ConfirmDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)} title={`Delete ${deleting?.code}?`} description="Courses used by a curriculum cannot be deleted." confirmLabel="Delete course" confirmText={deleting?.code} loading={mutations.remove.isPending} onConfirm={remove} />

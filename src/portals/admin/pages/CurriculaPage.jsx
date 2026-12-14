@@ -29,7 +29,7 @@ export default function CurriculaPage() {
   useDocumentTitle('Curricula — Admin');
   const navigate = useNavigate();
   const { data: programs = [] } = useCurriculumPrograms();
-  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 25, search: '', sort: 'program', 'filter[status]': '', 'filter[program]': '' });
+  const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 10, search: '', sort: 'program', 'filter[status]': '', 'filter[program]': '' });
   const { data, isLoading, error, refetch } = useAdminCurricula(params);
   const mutations = useCurriculumMutations();
   const [drawer, setDrawer] = useState(false);
@@ -37,13 +37,58 @@ export default function CurriculaPage() {
   const save = async (body) => { const { data: result } = await mutations.create.mutateAsync(body); toast.success(`${result.code} created`); setDrawer(false); navigate(`/admin/academic/curricula/${result.id}`); };
   const remove = async () => { try { await mutations.remove.mutateAsync(deleting.id); toast.success(`${deleting.code} deleted`); } catch (err) { toast.error(err.message); } finally { setDeleting(null); } };
   const columns = [
-    { key: 'code', header: 'Code', sortKey: 'code', className: 'font-mono font-semibold text-ink-900' },
-    { key: 'program', header: 'Programme', sortKey: 'program', cell: (row) => `${row.programCode} · ${row.programName}` },
-    { key: 'name', header: 'Name', sortKey: 'name' },
-    { key: 'batch', header: 'Effective batch', sortKey: 'batchYear', align: 'right', cell: (row) => row.effectiveFromBatchYear },
-    { key: 'credits', header: 'Planned / required credits', sortKey: 'credits', align: 'right', cell: (row) => <span className={row.plannedCreditHours !== row.totalCreditHours || row.totalCreditHours !== row.requiredCreditHours ? 'font-semibold text-danger-700' : ''}>{row.plannedCreditHours} / {row.totalCreditHours} · {row.requiredCreditHours} required</span> },
+    {
+      key: 'code',
+      header: 'Code',
+      sortKey: 'code',
+      className: 'whitespace-nowrap',
+      cell: (row) => (
+        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-ink-800">
+          {row.code}
+        </span>
+      ),
+    },
+    {
+      key: 'name',
+      header: 'Curriculum',
+      sortKey: 'name',
+      cell: (row) => (
+        <div className="min-w-0">
+          <p className="font-medium text-ink-900">{row.name}</p>
+          <p className="text-xs text-ink-500">
+            {row.programCode} · {row.programName}
+            {row.approvedByName ? ` · Approved by ${row.approvedByName}` : ''}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'batch',
+      header: 'Effective batch',
+      sortKey: 'batchYear',
+      align: 'right',
+      className: 'whitespace-nowrap',
+      cell: (row) => row.effectiveFromBatchYear,
+    },
+    {
+      key: 'credits',
+      header: 'Credits',
+      sortKey: 'credits',
+      align: 'right',
+      className: 'whitespace-nowrap',
+      cell: (row) => (
+        <span
+          className={
+            row.plannedCreditHours !== row.totalCreditHours || row.totalCreditHours !== row.requiredCreditHours
+              ? 'font-semibold text-danger-700'
+              : 'text-ink-700'
+          }
+        >
+          {row.plannedCreditHours} / {row.totalCreditHours} cr
+        </span>
+      ),
+    },
     { key: 'status', header: 'Status', sortKey: 'status', cell: (row) => <StatusBadge status={row.status} /> },
-    { key: 'approvedBy', header: 'Approved by', cell: (row) => row.approvedByName || '—' },
   ];
   const actions = (row) => [
     { label: 'Open builder', icon: Eye, onSelect: () => navigate(`/admin/academic/curricula/${row.id}`) },
@@ -51,14 +96,14 @@ export default function CurriculaPage() {
   ];
   return <div>
     <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Curricula' }]} title="Curricula" description="Manage versioned schemes of study and track their planned credit totals." actions={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />
-    <div className="mt-6 overflow-hidden rounded-xl border border-ink-200 bg-white shadow-sm">
+    <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
       <TableToolbar chips={activeFilters.map((key) => ({ key, label: key === 'search' ? `“${params.search}”` : `${key.match(/\[(.+)\]/)?.[1]}: ${params[key]}`, onRemove: () => update({ [key]: '' }) }))} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[program]': '' })}>
         <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search curriculum, programme…" />
         <FilterSelect label="Programme" value={params['filter[program]']} onChange={(value) => update({ 'filter[program]': value })} options={programs.map((p) => ({ value: p.code, label: p.code }))} />
         <FilterSelect label="Status" value={params['filter[status]']} onChange={(value) => update({ 'filter[status]': value })} options={['draft','submitted','approved','active','retired'].map((status) => ({ value: status, label: status }))} />
       </TableToolbar>
       <DataTable caption="Curricula" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch} sort={params.sort} onSort={(sort) => update({ sort })} rowActions={actions} filtered={activeFilters.length > 0} empty={<EmptyState icon={ClipboardList} title="No curricula yet" description="Create the first programme scheme of study." action={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />} />
-      <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} />
+      <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
     </div>
     <Drawer open={drawer} onOpenChange={setDrawer} title="New curriculum" footer={({ requestClose }) => <div className="flex justify-end gap-2"><Button variant="secondary" onClick={requestClose}>Cancel</Button><Button type="submit" form="curriculum-form" loading={mutations.create.isPending}>Create curriculum</Button></div>}>
       {drawer && <CurriculumForm programs={programs} onSubmit={save} />}

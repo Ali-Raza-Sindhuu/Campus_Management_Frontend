@@ -1,0 +1,207 @@
+import { forwardRef, useMemo, useState } from 'react';
+import { format, isValid } from 'date-fns';
+import { Calendar as CalendarIcon, Clock } from 'lucide-react';
+import { cn } from '@/shared/lib/cn';
+import { Calendar } from './Calendar';
+import { Select } from './Field';
+import { Popover, PopoverContent, PopoverTrigger } from './Popover';
+
+const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+const BASE_MINUTES = ['00', '15', '30', '45'];
+
+function parseDateTimeValue(value) {
+  if (!value) return null;
+  const parsed = value instanceof Date ? value : new Date(value);
+  return isValid(parsed) ? parsed : null;
+}
+
+function toParts(dateObj) {
+  if (!dateObj) {
+    return { date: undefined, hour: '12', minute: '00', ampm: 'AM' };
+  }
+  const h24 = dateObj.getHours();
+  const ampm = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 || 12;
+  return {
+    date: dateObj,
+    hour: String(h12).padStart(2, '0'),
+    minute: String(dateObj.getMinutes()).padStart(2, '0'),
+    ampm,
+  };
+}
+
+function combineDateTime(date, hour, minute, ampm) {
+  if (!date) return null;
+  const next = new Date(date);
+  let h = parseInt(hour, 10);
+  if (ampm === 'PM' && h < 12) h += 12;
+  if (ampm === 'AM' && h === 12) h = 0;
+  next.setHours(h, parseInt(minute, 10), 0, 0);
+  return next;
+}
+
+function toLocalDateTimeString(dateObj) {
+  return dateObj ? format(dateObj, "yyyy-MM-dd'T'HH:mm") : '';
+}
+
+/**
+ * Standard Date & Time picker (docs/10 §5.2).
+ * Accepts and emits `YYYY-MM-DDTHH:mm` strings via `value` / `onChange` so it drops into
+ * existing forms identically to `<Input type="datetime-local" />`.
+ */
+export const DateTimePicker = forwardRef(function DateTimePicker(
+  {
+    value,
+    defaultValue,
+    onChange,
+    onValueChange,
+    name,
+    id,
+    disabled,
+    required,
+    invalid,
+    placeholder = 'Pick a date',
+    showSummary = false,
+    className,
+    'aria-label': ariaLabel,
+    'aria-describedby': ariaDescribedBy,
+  },
+  ref,
+) {
+  const isControlled = value !== undefined;
+  const [uncontrolledValue, setUncontrolledValue] = useState(() => defaultValue ?? '');
+  const [open, setOpen] = useState(false);
+
+  const rawValue = isControlled ? value : uncontrolledValue;
+  const parsed = useMemo(() => parseDateTimeValue(rawValue), [rawValue]);
+  const parts = useMemo(() => toParts(parsed), [parsed]);
+
+  const [fallbackTime, setFallbackTime] = useState({ hour: '12', minute: '00', ampm: 'AM' });
+  const hour = parsed ? parts.hour : fallbackTime.hour;
+  const minute = parsed ? parts.minute : fallbackTime.minute;
+  const ampm = parsed ? parts.ampm : fallbackTime.ampm;
+
+  const minuteOptions = useMemo(
+    () => (BASE_MINUTES.includes(minute) ? BASE_MINUTES : [...BASE_MINUTES, minute].sort()),
+    [minute],
+  );
+
+  const emit = (nextDateObj) => {
+    const nextString = toLocalDateTimeString(nextDateObj);
+    if (!isControlled) {
+      setUncontrolledValue(nextString);
+    }
+    onValueChange?.(nextString);
+    onChange?.({
+      target: { value: nextString, name },
+      currentTarget: { value: nextString, name },
+    });
+  };
+
+  const handleDateSelect = (nextDate) => {
+    if (!nextDate) {
+      emit(null);
+      return;
+    }
+    emit(combineDateTime(nextDate, hour, minute, ampm));
+    setOpen(false);
+  };
+
+  const handleTimeChange = (nextHour, nextMinute, nextAmpm) => {
+    setFallbackTime({ hour: nextHour, minute: nextMinute, ampm: nextAmpm });
+    if (parts.date) {
+      emit(combineDateTime(parts.date, nextHour, nextMinute, nextAmpm));
+    }
+  };
+
+  return (
+    <div className={cn('flex flex-col gap-2', className)}>
+      {name ? <input type="hidden" name={name} value={rawValue ?? ''} required={required} /> : null}
+      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <button
+              ref={ref}
+              id={id}
+              type="button"
+              disabled={disabled}
+              aria-label={ariaLabel}
+              aria-describedby={ariaDescribedBy}
+              aria-invalid={invalid || undefined}
+              className={cn(
+                'flex h-10 min-w-[155px] flex-1 cursor-pointer items-center justify-start gap-2 rounded-md border bg-white px-3 text-left text-sm text-ink-900 shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
+                invalid
+                  ? 'border-danger-700 focus:border-danger-700 focus:shadow-[0_0_0_3px_rgb(180_35_24/0.15)]'
+                  : 'border-ink-300',
+                !parts.date && 'text-ink-400',
+              )}
+            >
+              <CalendarIcon className="size-4 shrink-0 text-ink-500" aria-hidden="true" />
+              <span className="truncate">
+                {parts.date ? format(parts.date, 'PPP') : placeholder}
+              </span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="w-fit p-2" align="start">
+            <Calendar
+              mode="single"
+              selected={parts.date}
+              onSelect={handleDateSelect}
+              defaultMonth={parts.date}
+            />
+          </PopoverContent>
+        </Popover>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Clock className="size-4 shrink-0 text-ink-500" aria-hidden="true" />
+          <Select
+            aria-label="Hour"
+            value={hour}
+            disabled={disabled}
+            onValueChange={(val) => handleTimeChange(val, minute, ampm)}
+            className="w-[66px]"
+          >
+            {HOURS.map((h) => (
+              <option key={h} value={h}>
+                {h}
+              </option>
+            ))}
+          </Select>
+
+          <span className="text-sm font-medium text-ink-500">:</span>
+
+          <Select
+            aria-label="Minute"
+            value={minute}
+            disabled={disabled}
+            onValueChange={(val) => handleTimeChange(hour, val, ampm)}
+            className="w-[66px]"
+          >
+            {minuteOptions.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </Select>
+
+          <Select
+            aria-label="AM or PM"
+            value={ampm}
+            disabled={disabled}
+            onValueChange={(val) => handleTimeChange(hour, minute, val)}
+            className="w-[72px]"
+          >
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+          </Select>
+        </div>
+      </div>
+
+      {showSummary ? (
+        <p className="text-xs text-ink-500">
+          Selected: {parsed ? format(parsed, 'PPP p') : 'No date & time selected'}
+        </p>
+      ) : null}
+    </div>
+  );
+});
