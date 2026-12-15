@@ -51,7 +51,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-ink-200 bg-white px-4 py-3 shadow-xs">
         <div>
-          <h2 className="font-display text-base font-bold text-ink-900">Programmes &amp; seat configuration</h2>
+          <h2 className="font-display text-base font-semibold text-ink-900">Programmes &amp; seat configuration</h2>
           <p className="text-xs text-ink-500">
             Choose programmes, quota allocations, eligibility and merit settings before opening the cycle.
           </p>
@@ -103,7 +103,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 bg-ink-25 px-4 py-3">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-50 text-xs font-bold text-brand-700">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-50 text-xs font-semibold text-brand-700">
                       {index + 1}
                     </span>
                     <div className="min-w-[220px] max-w-md flex-1">
@@ -127,9 +127,9 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
                     <span
                       className={`rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums ${
                         allocationState === 'balanced'
-                          ? 'bg-emerald-50 text-emerald-700'
+                          ? 'bg-success-50 text-success-700'
                           : allocationState === 'over'
-                            ? 'bg-rose-50 text-rose-700'
+                            ? 'bg-danger-50 text-danger-700'
                             : 'bg-ink-100 text-ink-700'
                       }`}
                     >
@@ -138,7 +138,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-ink-500 hover:bg-rose-50 hover:text-rose-700"
+                      className="text-ink-500 hover:bg-danger-50 hover:text-danger-700"
                       onClick={() => setRows((items) => items.filter((_, i) => i !== index))}
                     >
                       <Trash2 className="size-4" />

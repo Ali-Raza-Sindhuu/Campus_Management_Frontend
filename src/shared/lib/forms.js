@@ -3,10 +3,16 @@ export function zodResolver(schema) {
   return async (values) => {
     const result = await schema.safeParseAsync(values);
     if (result.success) return { values: result.data, errors: {} };
+    // Errors are NESTED like react-hook-form's own state (errors.personal.fullName), so nested and array fields show their messages.
     const errors = {};
     for (const issue of result.error.issues) {
-      const path = issue.path.join('.');
-      if (!errors[path]) errors[path] = { type: issue.code, message: issue.message };
+      if (issue.path.length === 0) continue;
+      let node = errors;
+      issue.path.forEach((key, index) => {
+        if (index === issue.path.length - 1) { node[key] ??= { type: issue.code, message: issue.message }; return; }
+        node[key] ??= typeof issue.path[index + 1] === 'number' ? [] : {};
+        node = node[key];
+      });
     }
     return { values: {}, errors };
   };

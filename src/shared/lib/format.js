@@ -9,6 +9,8 @@ const toDate = (value) => (value instanceof Date ? value : new Date(typeof value
 export const formatDate = (value) => (value ? dateFormatter.format(toDate(value)) : '—');
 /** 9:30 AM */
 export const formatTime = (value) => (value ? timeFormatter.format(toDate(value)) : '');
+/** 13 Dec 2026, 9:30 AM */
+export const formatDateTime = (value) => (value ? `${formatDate(value)}, ${formatTime(value)}` : '—');
 /** PKR 125,000 */
 export const formatMoney = (value) => (value === null || value === undefined ? '—' : `PKR ${moneyFormatter.format(value)}`);
 export const formatNumber = (value) => (value === null || value === undefined ? '—' : numberFormatter.format(value));
@@ -27,3 +29,17 @@ export function daysUntil(value) {
 
 /** pending_verification → Pending verification */
 export const humanize = (value) => (value ? value.replaceAll('_', ' ').replace(/^\w/, (letter) => letter.toUpperCase()) : '');
+
+/**
+ * Human label for an active list filter chip: `filter[termId]`, '2' → "Term: SP27".
+ * `displays` maps a filter key to the value's readable form when the page knows it.
+ */
+export const filterChipLabel = (key, value, displays = {}) => {
+  const name = key
+    .replace(/^filter\[/, '')
+    .replace(/\]$/, '')
+    .replace(/Id$/, '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/^\w/, (letter) => letter.toUpperCase());
+  return `${name}: ${displays[key] ?? value}`;
+};

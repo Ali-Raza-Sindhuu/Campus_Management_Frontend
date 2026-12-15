@@ -36,7 +36,7 @@ export default function ChangePasswordPage() {
   return (
     <AuthLayout>
       <span className="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><KeyRound className="size-6" aria-hidden="true" /></span>
-      <h1 className="mt-5 text-[28px] font-extrabold tracking-tight">Set a new password</h1>
+      <h1 className="mt-5 text-[28px] font-semibold tracking-tight">Set a new password</h1>
       <p className="mt-2 text-[15px] text-ink-500">For your security, replace the temporary password before continuing.</p>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
         <Field label="Current password" error={errors.currentPassword?.message}>{(field) => <Input id={field.id} invalid={field.invalid} aria-describedby={field.describedBy} type="password" autoComplete="current-password" className="h-12" {...register('currentPassword')} />}</Field>

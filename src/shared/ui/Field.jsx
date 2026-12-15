@@ -1,4 +1,4 @@
-import { Children, forwardRef, isValidElement, useId, useState } from 'react';
+import { Children, forwardRef, isValidElement, useCallback, useId, useRef, useState } from 'react';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { AlertCircle, Check, ChevronDown, Upload } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
@@ -10,7 +10,7 @@ export function Field({ label, required, helper, error, className, children }) {
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-ink-700">
+        <label htmlFor={id} className="text-[13px] font-medium text-ink-700">
           {label}
           {required && <span className="ml-0.5 text-brand-600" aria-hidden="true">*</span>}
         </label>
@@ -31,12 +31,12 @@ export function Field({ label, required, helper, error, className, children }) {
 const controlBase = 'w-full rounded-md border bg-white px-3 text-sm text-ink-900 shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500';
 const controlState = (invalid) => (invalid ? 'border-danger-700 focus:border-danger-700 focus:shadow-[0_0_0_3px_rgb(180_35_24/0.15)]' : 'border-ink-300');
 
-export const Input = forwardRef(function Input({ invalid, className, ...props }, ref) {
-  return <input ref={ref} aria-invalid={invalid || undefined} className={cn(controlBase, 'h-10', controlState(invalid), className)} {...props} />;
+export const Input = forwardRef(function Input({ invalid, describedBy, className, ...props }, ref) {
+  return <input ref={ref} aria-invalid={invalid || undefined} aria-describedby={describedBy} className={cn(controlBase, 'h-9', controlState(invalid), className)} {...props} />;
 });
 
-export const Textarea = forwardRef(function Textarea({ invalid, className, rows = 5, ...props }, ref) {
-  return <textarea ref={ref} rows={rows} aria-invalid={invalid || undefined} className={cn(controlBase, 'min-h-28 resize-y py-2.5 leading-6', controlState(invalid), className)} {...props} />;
+export const Textarea = forwardRef(function Textarea({ invalid, describedBy, className, rows = 4, ...props }, ref) {
+  return <textarea ref={ref} rows={rows} aria-invalid={invalid || undefined} aria-describedby={describedBy} className={cn(controlBase, 'min-h-20 resize-y py-2 leading-6', controlState(invalid), className)} {...props} />;
 });
 
 const EMPTY_OPTION_VALUE = '__radix_select_empty__';
@@ -75,11 +75,14 @@ export const Select = forwardRef(function Select(
     id,
     disabled,
     required,
-    'aria-describedby': ariaDescribedBy,
+    'aria-describedby': ariaDescribedByProp,
+    describedBy,
     'aria-label': ariaLabel,
+    align = 'start',
   },
   ref,
 ) {
+  const ariaDescribedBy = ariaDescribedByProp ?? describedBy;
   const options = extractSelectOptions(children);
   const isControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState(() =>
@@ -90,8 +93,31 @@ export const Select = forwardRef(function Select(
   const hasCurrentOption = options.some((option) => option.value === currentValue);
   const selectedOption = options.find((option) => option.value === currentValue);
 
+  // react-hook-form's register() gives no value prop: it writes the default / reset value to `ref.value`.
+  // The ref is a hidden input whose value setter feeds the displayed selection, so edit forms show the saved value.
+  const triggerRef = useRef(null);
+  const hiddenRef = useRef(null);
+  const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  const bindInput = useCallback((node) => {
+    hiddenRef.current = node;
+    if (node && !node.dataset.bound) {
+      node.dataset.bound = 'true';
+      Object.defineProperty(node, 'value', {
+        configurable: true,
+        get() { return nativeValue.get.call(this); },
+        set(next) { nativeValue.set.call(this, next ?? ''); setUncontrolledValue(next === null || next === undefined ? '' : String(next)); },
+      });
+      node.focus = () => triggerRef.current?.focus();
+    }
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
+  }, [ref]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleValueChange = (nextRadixValue) => {
     const nextValue = nextRadixValue === EMPTY_OPTION_VALUE ? '' : nextRadixValue;
+    // The hidden input carries `name`, so FormData reads the real value and never Radix's
+    // internal empty-option sentinel. Written natively to skip the setter defined above.
+    if (hiddenRef.current) nativeValue.set.call(hiddenRef.current, nextValue);
     if (!isControlled) {
       setUncontrolledValue(nextValue);
     }
@@ -108,10 +134,10 @@ export const Select = forwardRef(function Select(
       onValueChange={handleValueChange}
       disabled={disabled}
       required={required}
-      name={name}
     >
+      <input ref={bindInput} type="hidden" name={name} defaultValue={currentValue} aria-hidden="true" tabIndex={-1} />
       <SelectPrimitive.Trigger
-        ref={ref}
+        ref={triggerRef}
         id={id}
         aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
@@ -119,7 +145,7 @@ export const Select = forwardRef(function Select(
         onBlur={onBlur}
         className={cn(
           controlBase,
-          'flex h-10 cursor-pointer items-center justify-between gap-2 text-left',
+          'flex h-9 cursor-pointer items-center justify-between gap-2 text-left',
           controlState(invalid),
           className,
         )}
@@ -137,8 +163,12 @@ export const Select = forwardRef(function Select(
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
           position="popper"
+          side="bottom"
+          align={align}
           sideOffset={4}
-          className="z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-md border border-ink-200 bg-white text-ink-900 shadow-overlay data-[state=open]:animate-[fade-in_120ms_ease-out]"
+          avoidCollisions
+          collisionPadding={{ top: 120, bottom: 12, left: 12, right: 12 }}
+          className="z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] max-w-[min(28rem,calc(100vw-24px))] overflow-y-auto rounded-md border border-ink-200 bg-white text-ink-900 shadow-overlay data-[state=open]:animate-[fade-in_120ms_ease-out]"
         >
           <SelectPrimitive.Viewport className="p-1">
             {options.map((option) => {
@@ -173,12 +203,30 @@ export const Checkbox = forwardRef(function Checkbox({ label, className, ...prop
   );
 });
 
-/** Dropzone-style file input showing the chosen file name. */
-export const FileInput = forwardRef(function FileInput({ invalid, accept, hint, fileName, className, ...props }, ref) {
+/**
+ * Dropzone file input — click to browse OR drag & drop a file onto it. Dropped files are put on the
+ * real <input type="file"> and a native `change` event is fired, so callers' onChange handlers work unchanged.
+ */
+export const FileInput = forwardRef(function FileInput({ invalid, describedBy: _describedBy, accept, hint, fileName, className, ...props }, ref) {
+  const [dragging, setDragging] = useState(false);
+  const onDrop = (event) => {
+    event.preventDefault();
+    setDragging(false);
+    const input = event.currentTarget.querySelector('input[type="file"]');
+    if (!input || !event.dataTransfer?.files?.length) return;
+    input.files = event.dataTransfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
   return (
-    <label className={cn('flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed bg-ink-25 px-6 py-7 text-center transition hover:border-brand-300 hover:bg-brand-50/40 focus-within:shadow-focus', invalid ? 'border-danger-700' : 'border-ink-300', className)}>
+    <label
+      onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={onDrop}
+      className={cn('flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-7 text-center transition focus-within:shadow-focus',
+        dragging ? 'border-brand-500 bg-brand-50' : 'bg-ink-25 hover:border-brand-300 hover:bg-brand-50/40',
+        invalid ? 'border-danger-700' : !dragging && 'border-ink-300', className)}>
       <span className="flex size-10 items-center justify-center rounded-full bg-white text-brand-600 shadow-xs"><Upload className="size-5" aria-hidden="true" /></span>
-      <span className="text-sm font-medium text-ink-800">{fileName ?? <><span className="text-brand-600">Choose a file</span> or drag it here</>}</span>
+      <span className="text-sm font-medium text-ink-800">{dragging ? 'Drop the file to upload' : fileName ?? <><span className="text-brand-600">Choose a file</span> or drag it here</>}</span>
       {hint && <span className="text-xs text-ink-500">{hint}</span>}
       <input ref={ref} type="file" accept={accept} className="sr-only" {...props} />
     </label>

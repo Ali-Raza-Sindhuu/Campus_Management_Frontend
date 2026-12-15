@@ -44,7 +44,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout>
-      <h1 className="text-[32px] font-extrabold tracking-tight text-ink-900">Welcome back</h1>
+      <h1 className="text-[32px] font-semibold tracking-tight text-ink-900">Welcome back</h1>
       <p className="mt-2 text-[15px] text-ink-500">Sign in to the Northbridge administration portal.</p>
 
       {(serverError || denied) && (

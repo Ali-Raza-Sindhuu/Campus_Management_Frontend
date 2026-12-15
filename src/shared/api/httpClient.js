@@ -3,7 +3,12 @@ export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localh
 
 export class ApiError extends Error {
   constructor({ status, code, message, errors = [], requestId }) {
-    super(message);
+    // A field-level 422 carries the useful text in errors[]; the envelope message is generic,
+    // so surface the first field message to anything that only shows error.message.
+    const detail = code === 'VALIDATION_FAILED' && errors[0]?.message
+      ? `${errors[0].path ? `${errors[0].path}: ` : ''}${errors[0].message}`
+      : null;
+    super(detail ? `${message} — ${detail}` : message);
     this.status = status;
     this.code = code;
     this.errors = errors;

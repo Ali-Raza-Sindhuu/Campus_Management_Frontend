@@ -59,6 +59,13 @@ export const activateCourse = (id) => post(`admin/academic/courses/${id}/activat
 export const deactivateCourse = (id) => post(`admin/academic/courses/${id}/deactivate`);
 export const deleteCourse = (id) => del(`admin/academic/courses/${id}`);
 export const lookupCourses = (search, signal) => get('admin/lookups/courses', { search }, signal);
+export const fetchPrerequisiteMap = (params, signal) => get('admin/academic/courses/prerequisite-map', params, signal);
+
+/* ── Admin — A-210 Degree levels ───────────────────────────────────── */
+export const listAdminDegreeLevels = (signal) => get('admin/academic/degree-levels', undefined, signal);
+export const createDegreeLevel = async (body) => (await post('admin/academic/degree-levels', body)).data;
+export const updateDegreeLevel = async (id, body) => (await patch(`admin/academic/degree-levels/${id}`, body)).data;
+export const deleteDegreeLevel = (id) => del(`admin/academic/degree-levels/${id}`);
 export const lookupProgramPlos = (search, signal) => get('admin/lookups/program-plos', { search }, signal);
 
 /* ── Admin — A-207/A-208 Curricula ─────────────────────────────────── */

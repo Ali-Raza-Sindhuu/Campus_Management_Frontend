@@ -34,7 +34,7 @@ export function AsyncSelect({ id, value, valueLabel, onChange, load, queryKey, p
     <Popover.Root open={open} onOpenChange={setOpen}>
       <div className="relative">
         <Popover.Trigger id={id} disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy}
-          className={cn('flex h-11 w-full items-center gap-2 rounded-md border bg-white pl-3 pr-9 text-left text-[15px] shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50',
+          className={cn('flex h-9 w-full items-center gap-2 rounded-md border bg-white pl-3 pr-9 text-left text-sm shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50',
             invalid ? 'border-danger-700' : 'border-ink-300', !value && 'text-ink-400')}>
           <span className="truncate">{value ? label ?? `#${value}` : placeholder}</span>
           <ChevronsUpDown className="absolute right-3 size-4 text-ink-400" aria-hidden="true" />
@@ -50,7 +50,7 @@ export function AsyncSelect({ id, value, valueLabel, onChange, load, queryKey, p
           <div className="relative border-b border-ink-100">
             <input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder}
               role="combobox" aria-expanded="true" aria-controls={`${id}-options`} aria-activedescendant={options[active] ? `${id}-option-${options[active].id}` : undefined}
-              className="h-11 w-full px-3 text-sm focus:outline-none" />
+              className="h-10 w-full px-3 text-sm focus:outline-none" />
             {isFetching && <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-ink-400" aria-hidden="true" />}
           </div>
           <ul id={`${id}-options`} ref={listRef} role="listbox" className="max-h-64 overflow-y-auto p-1">

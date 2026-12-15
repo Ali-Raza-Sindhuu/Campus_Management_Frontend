@@ -15,11 +15,11 @@ const dots = { success: 'bg-success-700', info: 'bg-info-700', warning: 'bg-warn
 
 /** Status → intent map (single list for the whole app) — docs/10 §6. */
 const STATUS_INTENT = {
-  success: ['active', 'approved', 'published', 'paid', 'verified', 'enrolled', 'open', 'available', 'confirmed', 'completed'],
-  info: ['submitted', 'in_progress', 'registration', 'scheduled', 'issued', 'offered', 'current', 'reserved', 'on_loan'],
-  warning: ['draft', 'pending', 'planned', 'under_construction', 'under_maintenance', 'under_renovation', 'waitlisted'],
-  danger: ['rejected', 'overdue', 'cancelled', 'expired', 'lost'],
-  neutral: ['archived', 'retired', 'closed', 'graduated', 'inactive'],
+  success: ['active', 'approved', 'published', 'paid', 'verified', 'enrolled', 'open', 'available', 'confirmed', 'completed', 'present', 'passed', 'cleared', 'hired', 'posted', 'accepted', 'resolved'],
+  info: ['submitted', 'under_scrutiny', 'in_progress', 'registration', 'scheduled', 'issued', 'offered', 'current', 'reserved', 'on_loan', 'contacted', 'interested', 'applied'],
+  warning: ['draft', 'pending', 'pending_verification', 'partially_paid', 'on_leave', 'probation', 'planned', 'under_construction', 'under_maintenance', 'under_renovation', 'waitlisted', 'correction_requested', 'late', 'new'],
+  danger: ['rejected', 'overdue', 'suspended', 'dismissed', 'absent', 'failed', 'cancelled', 'revoked', 'expired', 'lost', 'terminated', 'locked'],
+  neutral: ['archived', 'retired', 'closed', 'graduated', 'inactive', 'withdrawn', 'vacated'],
 };
 export const intentForStatus = (status) => Object.keys(STATUS_INTENT).find((intent) => STATUS_INTENT[intent].includes(status)) ?? 'neutral';
 

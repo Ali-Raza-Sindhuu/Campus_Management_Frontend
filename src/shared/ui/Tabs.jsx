@@ -1,10 +1,19 @@
 import { Tabs as Primitive } from 'radix-ui';
 import { cn } from '@/shared/lib/cn';
 
-/** Tabs — docs/10 §5.3 underline style for pages; counts shown as a neutral badge. `tabs`: [{ value, label, icon?, count?, content }]. */
-export function Tabs({ value, onValueChange, tabs, label, className }) {
+/**
+ * Tabs — docs/10 §5.3 underline style for pages; counts shown as a neutral badge.
+ * `tabs`: [{ value, label, icon?, count?, content }].
+ * Controlled with `value` + `onValueChange`; without them it runs uncontrolled and opens
+ * `defaultValue`, or the first tab.
+ */
+export function Tabs({ value, onValueChange, defaultValue, tabs, label, className }) {
+  const controlled = value !== undefined;
   return (
-    <Primitive.Root value={value} onValueChange={onValueChange} className={className}>
+    <Primitive.Root
+      {...(controlled ? { value, onValueChange } : { defaultValue: defaultValue ?? tabs[0]?.value })}
+      className={className}
+    >
       <Primitive.List
         aria-label={label}
         className="mb-6 flex gap-6 overflow-x-auto overflow-y-hidden border-b border-ink-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

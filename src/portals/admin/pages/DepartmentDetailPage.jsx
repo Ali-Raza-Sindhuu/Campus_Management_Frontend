@@ -7,6 +7,7 @@ import { PageHeader, Button, StatusBadge, Badge, Card, EmptyState } from '@/shar
 import { DescriptionList } from '@/shared/ui/DescriptionList';
 import { Tabs } from '@/shared/ui/Tabs';
 import { Skeleton } from '@/shared/ui/States';
+import { formatDateTime } from '@/shared/lib/format';
 
 function OverviewTab({ dept }) {
   return (
@@ -88,7 +89,7 @@ function ActivityTab({ id }) {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-ink-900">{entry.actorName ?? 'System'} <span className="font-normal text-ink-500">{entry.action}</span></p>
             {entry.after && <pre className="mt-1 text-xs text-ink-500">{JSON.stringify(entry.after, null, 2)}</pre>}
-            <time className="mt-1 block text-xs text-ink-400" dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString()}</time>
+            <time className="mt-1 block text-xs text-ink-400" dateTime={entry.createdAt}>{formatDateTime(entry.createdAt)}</time>
           </div>
         </li>
       ))}
@@ -140,7 +141,7 @@ function StatMini({ label, value }) {
   return (
     <div className="rounded-lg border border-ink-200 bg-white px-4 py-3 shadow-sm">
       <p className="text-xs text-ink-500">{label}</p>
-      <p className="mt-0.5 text-lg font-bold text-ink-900">{value}</p>
+      <p className="mt-0.5 text-lg font-semibold text-ink-900">{value}</p>
     </div>
   );
 }

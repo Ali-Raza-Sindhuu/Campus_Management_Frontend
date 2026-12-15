@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -13,9 +13,11 @@ import {
   useRegistrationActions,
   useWindows,
 } from '@/features/registration/queries';
-import { Button, DateTimePicker, EmptyState, PageHeader, StatusBadge } from '@/shared/ui';
+import { Button, DateTimePicker, EmptyState, PageHeader, StatusBadge, usePrompt } from '@/shared/ui';
 import { Field, Input, Select } from '@/shared/ui/Field';
 import { DataTable } from '@/shared/ui/DataTable';
+import { formatDateTime } from '@/shared/lib/format';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 const panel = 'mt-4 rounded-lg border border-ink-200 bg-white p-4 shadow-xs';
 const tablePanel = 'mt-4 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs';
@@ -28,6 +30,8 @@ function Terms() {
 }
 
 export default function RegistrationPage() {
+  useDocumentTitle('Course registration — Admin');
+  const [ask, promptDialog] = usePrompt();
   const path = useLocation().pathname;
   const mode = path.endsWith('/windows')
     ? 'windows'
@@ -81,6 +85,14 @@ export default function RegistrationPage() {
   });
 
   const [selectedSection, setSelectedSection] = useState('');
+  const [selectedSectionLabel, setSelectedSectionLabel] = useState('');
+  const attendanceRef = useRef(null);
+  // Name the section in the panel heading and bring the panel into view, so "Manage" visibly does something.
+  const openSectionAttendance = (row) => {
+    setSelectedSection(String(row.classSectionId));
+    setSelectedSectionLabel(`${row.courseCode} · ${row.sectionCode} — ${row.courseTitle}`);
+    requestAnimationFrame(() => attendanceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
   const [sessionForm, setSessionForm] = useState({ sessionDate: '', startTime: '', endTime: '', topic: '' });
   const [sessionId, setSessionId] = useState('');
   const marks = useAttendanceMarks(sessionId);
@@ -89,7 +101,23 @@ export default function RegistrationPage() {
 
   const run = async (promise, message) => {
     try {
-      await promise;
+      const result = await promise;
+      // Bulk registration reports per-student outcomes and never throws: say how many actually
+      // registered, and give the first reason when some or all were rejected.
+      if (result && Array.isArray(result.results)) {
+        const failed = result.results.filter((row) => row.error);
+        const done = result.results.length - failed.length;
+        if (!done) {
+          toast.error(`No student was registered — ${failed[0]?.error ?? 'nothing to register.'}`);
+          return;
+        }
+        if (failed.length) {
+          toast.warning(`${done} of ${result.results.length} students registered — ${failed[0].error}`);
+          return;
+        }
+        toast.success(`${done} student${done === 1 ? '' : 's'} registered`);
+        return;
+      }
       toast.success(message);
     } catch (e) {
       toast.error(e.message);
@@ -118,6 +146,7 @@ export default function RegistrationPage() {
 
   return (
     <div className="mx-auto max-w-7xl">
+      {promptDialog}
       <PageHeader
         title={titles[mode]}
         description="Registration and attendance operations connected to terms, student records and Academic sections."
@@ -247,8 +276,8 @@ export default function RegistrationPage() {
             [
               { key: 'termCode', header: 'Term' },
               { key: 'windowType', header: 'Type' },
-              { key: 'opensAt', header: 'Opens', cell: (r) => new Date(r.opensAt).toLocaleString() },
-              { key: 'closesAt', header: 'Closes', cell: (r) => new Date(r.closesAt).toLocaleString() },
+              { key: 'opensAt', header: 'Opens', cell: (r) => formatDateTime(r.opensAt) },
+              { key: 'closesAt', header: 'Closes', cell: (r) => formatDateTime(r.closesAt) },
               {
                 key: 'appliesTo',
                 header: 'Applies to',
@@ -261,7 +290,7 @@ export default function RegistrationPage() {
                       );
                 },
               },
-              { key: 'status', header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },
+              { key: 'currentStatus', header: 'Status', cell: (r) => <StatusBadge status={r.currentStatus ?? r.status} /> },
             ],
             windows.data,
             windows.isLoading,
@@ -357,11 +386,12 @@ export default function RegistrationPage() {
                       <Button
                         size="sm"
                         variant="secondary"
-                        onClick={() => {
-                          const reason = window.prompt('Reason for dropping this enrollment');
-                          if (reason?.trim()) {
-                            run(actions.dropEnrollment.mutateAsync({ id: r.id, reason }), 'Enrollment dropped');
-                          }
+                        onClick={async () => {
+                          const values = await ask({
+                            title: 'Drop enrollment', description: 'The student loses the seat in this section. The reason is kept on the record.', submitLabel: 'Drop enrollment', danger: true,
+                            fields: [{ name: 'reason', label: 'Reason', type: 'textarea', required: true }],
+                          });
+                          if (values) run(actions.dropEnrollment.mutateAsync({ id: r.id, reason: values.reason.trim() }), 'Enrollment dropped');
                         }}
                       >
                         Drop
@@ -438,10 +468,10 @@ export default function RegistrationPage() {
                         </strong>
                         <p className="text-sm">{row.courseTitle}</p>
                         <p className="text-xs text-ink-500">
-                          {row.enrolledCount} enrolled · {row.sessionsCount} sessions · {row.averageAttendance ?? '—'}% average
+                          {row.enrolledCount} enrolled · {row.sessionsCount} session{Number(row.sessionsCount) === 1 ? '' : 's'} · {row.averageAttendance ?? '—'}% average
                         </p>
                       </div>
-                      <Button size="sm" variant="secondary" onClick={() => setSelectedSection(String(row.classSectionId))}>
+                      <Button size="sm" variant="secondary" onClick={() => openSectionAttendance(row)}>
                         Manage
                       </Button>
                     </div>
@@ -453,8 +483,10 @@ export default function RegistrationPage() {
             )}
           </div>
           {selectedSection && (
-            <div className={`${panel} space-y-4`}>
-              <h2 className="font-display text-lg font-semibold">Section {selectedSection} attendance</h2>
+            <div ref={attendanceRef} className={`${panel} space-y-4`}>
+              <h2 className="font-display text-lg font-semibold">
+                Attendance — {selectedSectionLabel || `section ${selectedSection}`}
+              </h2>
               <form
                 className="grid items-end gap-3 sm:grid-cols-4"
                 onSubmit={(e) => {

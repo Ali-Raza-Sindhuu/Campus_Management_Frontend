@@ -16,10 +16,10 @@ export function AuthLayout({ children }) {
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(160deg,rgb(79_7_22/0.92)_0%,rgb(79_7_22/0.78)_45%,rgb(17_24_39/0.55)_100%)]" aria-hidden="true" />
         <div className="flex items-center gap-3 p-6 lg:p-10">
           <BrandMark className="size-10" />
-          <span className="leading-tight"><span className="block font-display text-lg font-extrabold text-white">Northbridge University</span><span className="block text-xs font-medium uppercase tracking-[0.18em] text-white/60">Administration</span></span>
+          <span className="leading-tight"><span className="block font-display text-lg font-semibold text-white">Northbridge University</span><span className="block text-xs font-medium uppercase tracking-[0.18em] text-white/60">Administration</span></span>
         </div>
         <div className="mt-auto hidden p-10 pb-14 lg:block xl:p-14">
-          <h2 className="max-w-lg text-balance text-[42px] font-extrabold leading-[1.1] text-white">Run the whole university from one place.</h2>
+          <h2 className="max-w-lg text-balance text-[42px] font-semibold leading-[1.1] text-white">Run the whole university from one place.</h2>
           <ul className="mt-10 grid max-w-xl gap-5">
             {points.map(([Icon, title, text]) => (
               <li key={title} className="flex gap-4">

@@ -27,7 +27,8 @@ const VacancyDetailPage = page(() => import('./pages/VacancyDetailPage'));
 const LibraryPage = page(() => import('./pages/LibraryPage'));
 const ContactPage = page(() => import('./pages/ContactPage'));
 const FaqsPage = page(() => import('./pages/FaqsPage'));
-const ApplyComingSoonPage = page(() => import('./pages/ApplyComingSoonPage'));
+const ApplyPage = page(() => import('./pages/ApplyPage'));
+const TrackApplicationPage = page(() => import('./pages/TrackApplicationPage'));
 const NotFoundPage = page(() => import('./pages/NotFoundPage'));
 
 const campus = [{ label: 'Campus Life', to: '/campus/life' }];
@@ -70,7 +71,8 @@ export const publicRoutes = {
     { path: 'library', element: <LibraryPage /> },
     { path: 'contact', element: <ContactPage /> },
     { path: 'faqs', element: <FaqsPage /> },
-    { path: 'apply', element: <ApplyComingSoonPage /> },
+    { path: 'apply', element: <ApplyPage /> },
+    { path: 'apply/track', element: <TrackApplicationPage /> },
     { path: '*', element: <NotFoundPage /> },
   ],
 };

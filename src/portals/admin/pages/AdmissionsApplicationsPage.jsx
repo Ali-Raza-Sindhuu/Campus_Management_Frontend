@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, Download, ListFilter, Search } from 'lucide-react';
+import { Building2, ChevronDown, Download, Globe2, ListFilter, Plus, Search } from 'lucide-react';
 import { useAdmissionsLookups, useApplications, useCycles } from '@/features/admissions/queries';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -16,7 +16,7 @@ const mask=(value)=>value?`${value.slice(0,5)}${'•'.repeat(Math.max(0,value.le
 /** A-304 Application register. */
 export default function AdmissionsApplicationsPage() {
   useDocumentTitle('Admissions applications');
-  const [params,update]=useListParams({page:1,pageSize:10,search:'',sort:'-submitted','filter[cycleId]':'','filter[program]':'','filter[status]':'','filter[quotaId]':'','filter[feeStatus]':'','filter[international]':'','filter[from]':'','filter[to]':''});
+  const [params,update]=useListParams({page:1,pageSize:10,search:'',sort:'-submitted','filter[cycleId]':'','filter[program]':'','filter[status]':'','filter[quotaId]':'','filter[feeStatus]':'','filter[international]':'','filter[channel]':'','filter[from]':'','filter[to]':''});
   const [filtersOpen,setFiltersOpen]=useState(false);
   const apps=useApplications(params);
   const cycles=useCycles({page:1,pageSize:100,sort:'-opens'});
@@ -27,22 +27,23 @@ export default function AdmissionsApplicationsPage() {
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='admissions-applications.csv';a.click();URL.revokeObjectURL(url);
   };
   const columns=[
-    {key:'applicationNo',header:'Application no.',sortKey:'application',className:'font-mono font-semibold'},
-    {key:'applicantName',header:'Applicant',sortKey:'applicant',priority:1,className:'font-semibold'},
+    {key:'applicationNo',header:'Application no.',sortKey:'application',className:'font-mono text-[13px] text-ink-900'},
+    {key:'applicantName',header:'Applicant',sortKey:'applicant',priority:1,className:'font-medium text-ink-900'},
     {key:'cnic',header:'CNIC',cell:(row)=>mask(row.cnic)},
     {key:'firstProgramCode',header:'First preference',sortKey:'program',cell:(row)=>row.firstProgramCode?`${row.firstProgramCode} · ${row.firstProgramName}`:'Not selected'},
     {key:'quotaName',header:'Quota'},
+    {key:'channel',header:'Channel',cell:(row)=>row.channel==='walk_in'?<span className="inline-flex items-center gap-1.5 text-ink-700"><Building2 className="size-3.5 text-brand-600" aria-hidden="true"/>Walk-in</span>:<span className="inline-flex items-center gap-1.5 text-ink-700"><Globe2 className="size-3.5 text-ink-400" aria-hidden="true"/>Online</span>},
     {key:'submittedAt',header:'Submitted',sortKey:'submitted',cell:(row)=>row.submittedAt?formatDate(row.submittedAt):'Draft'},
     {key:'feeStatus',header:'Fee',cell:(row)=><StatusBadge status={row.feeStatus}/>},
     {key:'documents',header:'Docs',align:'right',cell:(row)=>`${row.verifiedDocuments}/${row.totalDocuments}`},
     {key:'status',header:'Status',cell:(row)=><StatusBadge status={row.status}/>},
-    {key:'open',header:'',cell:(row)=><Link className="font-semibold text-brand-700 hover:underline" to={`/admin/admissions/applications/${row.id}`}>Open</Link>},
+    {key:'open',header:'',cell:(row)=><Link className="font-medium text-brand-700 hover:underline" to={`/admin/admissions/applications/${row.id}`}>Open</Link>},
   ];
   const filterChips=Object.keys(params).filter((key)=>key.startsWith('filter[')&&params[key]).map((key)=>({key,label:`${key.replace('filter[','').replace(']','')}: ${params[key]}`,onRemove:()=>update({[key]:''})}));
-  const activeFilterCount=['filter[cycleId]','filter[program]','filter[status]','filter[feeStatus]','filter[international]'].filter((key)=>Boolean(params[key])).length;
-  const clearSelectFilters=()=>update({'filter[cycleId]':'','filter[program]':'','filter[status]':'','filter[feeStatus]':'','filter[international]':''});
+  const activeFilterCount=['filter[cycleId]','filter[program]','filter[status]','filter[feeStatus]','filter[international]','filter[channel]'].filter((key)=>Boolean(params[key])).length;
+  const clearSelectFilters=()=>update({'filter[cycleId]':'','filter[program]':'','filter[status]':'','filter[feeStatus]':'','filter[international]':'','filter[channel]':''});
 
-  return <div><PageHeader title="Applications" description="Review applicant records, fee status, documents and decisions." actions={<Button variant="secondary" onClick={download}><Download className="size-4"/>Export CSV</Button>}/>
+  return <div><PageHeader title="Applications" description="Review applicant records, fee status, documents and decisions." actions={<><Button variant="secondary" onClick={download}><Download className="size-4"/>Export CSV</Button><Button asChild><Link to="/admin/admissions/applications/walk-in"><Plus/>Walk-in application</Link></Button></>}/>
     <div className="mt-6 overflow-hidden rounded-xl border border-ink-200 bg-white">
       <TableToolbar
         chips={filterChips}
@@ -54,7 +55,7 @@ export default function AdmissionsApplicationsPage() {
               type="button"
               aria-expanded={filtersOpen}
               onClick={()=>setFiltersOpen((open)=>!open)}
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-ink-300 bg-white px-3 text-sm font-medium text-ink-700 shadow-xs transition hover:border-ink-400 hover:bg-ink-25"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-ink-300 bg-white px-3 text-sm font-medium text-ink-700 shadow-xs transition hover:border-ink-400 hover:bg-ink-25"
             >
               <ListFilter className="size-4 text-ink-500" aria-hidden="true"/>
               <span>Filters</span>
@@ -89,12 +90,13 @@ export default function AdmissionsApplicationsPage() {
                   </button>
                 )}
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 text-sm">
-                <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink-700">Cycle</span><Select value={params['filter[cycleId]']} onChange={(e)=>update({'filter[cycleId]':e.target.value})}><option value="">All cycles</option>{(cycles.data?.items??[]).map((c)=><option key={c.id} value={c.id}>{c.code}</option>)}</Select></label>
-                <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink-700">Programme</span><Select value={params['filter[program]']} onChange={(e)=>update({'filter[program]':e.target.value})}><option value="">All programmes</option>{(lookups.data?.programs??[]).map((p)=><option key={p.code} value={p.code}>{p.code}</option>)}</Select></label>
-                <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink-700">Status</span><Select value={params['filter[status]']} onChange={(e)=>update({'filter[status]':e.target.value})}><option value="">All statuses</option>{statusOptions.map((value)=><option key={value} value={value}>{value.replaceAll('_',' ')}</option>)}</Select></label>
-                <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink-700">Fee</span><Select value={params['filter[feeStatus]']} onChange={(e)=>update({'filter[feeStatus]':e.target.value})}><option value="">All fee statuses</option>{['unpaid','pending','paid','waived'].map((value)=><option key={value} value={value}>{value}</option>)}</Select></label>
-                <label className="block"><span className="mb-1.5 block text-sm font-medium text-ink-700">International</span><Select value={params['filter[international]']} onChange={(e)=>update({'filter[international]':e.target.value})}><option value="">All applicants</option><option value="true">Yes</option><option value="false">No</option></Select></label>
+              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6 text-sm">
+                <label className="block"><span className="mb-1.5 block text-[13px] font-medium text-ink-700">Cycle</span><Select value={params['filter[cycleId]']} onChange={(e)=>update({'filter[cycleId]':e.target.value})}><option value="">All cycles</option>{(cycles.data?.items??[]).map((c)=><option key={c.id} value={c.id}>{c.code}</option>)}</Select></label>
+                <label className="block"><span className="mb-1.5 block text-[13px] font-medium text-ink-700">Programme</span><Select value={params['filter[program]']} onChange={(e)=>update({'filter[program]':e.target.value})}><option value="">All programmes</option>{(lookups.data?.programs??[]).map((p)=><option key={p.code} value={p.code}>{p.code}</option>)}</Select></label>
+                <label className="block"><span className="mb-1.5 block text-[13px] font-medium text-ink-700">Status</span><Select value={params['filter[status]']} onChange={(e)=>update({'filter[status]':e.target.value})}><option value="">All statuses</option>{statusOptions.map((value)=><option key={value} value={value}>{value.replaceAll('_',' ')}</option>)}</Select></label>
+                <label className="block"><span className="mb-1.5 block text-[13px] font-medium text-ink-700">Fee</span><Select value={params['filter[feeStatus]']} onChange={(e)=>update({'filter[feeStatus]':e.target.value})}><option value="">All fee statuses</option>{['unpaid','pending','paid','waived'].map((value)=><option key={value} value={value}>{value}</option>)}</Select></label>
+                <label className="block"><span className="mb-1.5 block text-[13px] font-medium text-ink-700">International</span><Select value={params['filter[international]']} onChange={(e)=>update({'filter[international]':e.target.value})}><option value="">All applicants</option><option value="true">Yes</option><option value="false">No</option></Select></label>
+                <label className="block"><span className="mb-1.5 block text-[13px] font-medium text-ink-700">Channel</span><Select value={params['filter[channel]']} onChange={(e)=>update({'filter[channel]':e.target.value})}><option value="">All channels</option><option value="online">Online</option><option value="walk_in">Walk-in</option></Select></label>
               </div>
             </div>
           </motion.div>

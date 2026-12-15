@@ -188,7 +188,7 @@ export function DateRangePicker({ from, to, onApply }) {
         <button
           type="button"
           className={cn(
-            'inline-flex h-10 items-center gap-2 rounded-md border border-ink-300 bg-white px-3 text-sm font-medium shadow-xs transition hover:border-ink-400 hover:bg-ink-25',
+            'inline-flex h-9 items-center gap-2 rounded-md border border-ink-300 bg-white px-3 text-sm font-medium shadow-xs transition hover:border-ink-400 hover:bg-ink-25',
             from || to ? 'text-ink-900' : 'text-ink-600',
           )}
         >

@@ -84,7 +84,7 @@ export default function ProfilePage() {
       <div className="mb-6 flex items-center gap-5 rounded-xl border border-ink-200 bg-white p-6 shadow-xs">
         <Avatar name={me.user.fullName} size="lg" />
         <div>
-          <p className="font-display text-xl font-extrabold">{me.user.fullName}</p>
+          <p className="font-display text-xl font-semibold">{me.user.fullName}</p>
           <p className="text-sm text-ink-500">@{me.user.username} · {me.user.email}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">{me.roles.map((role) => <Badge key={role.code + role.scopeType} intent="brand">{role.name}</Badge>)}</div>
         </div>
@@ -108,8 +108,8 @@ export default function ProfilePage() {
         )}
         {tab === 'security' && (
           <div className="grid gap-10 xl:grid-cols-[1fr_1.3fr]">
-            <section><h2 className="text-base font-bold">Change password</h2><p className="mb-5 mt-1 text-sm text-ink-500">Changing your password signs out your other sessions.</p><ChangePasswordForm /></section>
-            <section><h2 className="text-base font-bold">Active sessions</h2><p className="mb-5 mt-1 text-sm text-ink-500">Devices currently signed in to your account.</p><Sessions /></section>
+            <section><h2 className="text-base font-semibold">Change password</h2><p className="mb-5 mt-1 text-sm text-ink-500">Changing your password signs out your other sessions.</p><ChangePasswordForm /></section>
+            <section><h2 className="text-base font-semibold">Active sessions</h2><p className="mb-5 mt-1 text-sm text-ink-500">Devices currently signed in to your account.</p><Sessions /></section>
           </div>
         )}
         {tab === 'roles' && (
@@ -123,7 +123,7 @@ export default function ProfilePage() {
               ))}
             </ul>
             <div>
-              <h2 className="text-base font-bold">Permissions by module</h2>
+              <h2 className="text-base font-semibold">Permissions by module</h2>
               <p className="mt-1 text-sm text-ink-500">{me.isSuperAdmin ? 'Super Admin passes every permission check.' : 'What your roles allow, grouped by module.'} {me.permissions.length} permissions in total.</p>
               <ul className="mt-4 flex flex-wrap gap-2">{Object.entries(byModule).map(([module, count]) => <li key={module} className="rounded-full bg-ink-100 px-3 py-1 text-sm text-ink-700">{humanize(module)} <span className="font-semibold text-ink-900">{count}</span></li>)}</ul>
             </div>

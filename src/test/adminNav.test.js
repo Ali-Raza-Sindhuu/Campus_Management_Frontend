@@ -20,7 +20,7 @@ describe('admin nav', () => {
     expect(visible.some((item) => item.permission === 'campus.buildings.view')).toBe(false);
     const sections = navFor(registrar, hasPermission);
     expect(sections.every((section) => section.items.length > 0 && section.items.every((entry) => !entry.children || entry.children.length > 0))).toBe(true);
-    expect(sections.flatMap((section) => section.items).find((entry) => entry.key === 'academics')?.children.map((child) => child.id)).toEqual(['A-200', 'A-203']);
+    expect(sections.flatMap((section) => section.items).find((entry) => entry.key === 'academics')?.children.map((child) => child.id)).toEqual(['A-200', 'A-210', 'A-203']);
   });
 
   it('finds the nav item for nested paths and ignores unknown ones', () => {

@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { PrerequisiteMap } from '@/features/academic/components/PrerequisiteMap';
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver, applyServerErrors } from '@/shared/lib/forms';
 import { toast } from 'sonner';
-import { BookOpen, Plus, Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
+import { BookOpen, GitBranch, List, Plus, Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useAdminCourses, useAdminCourse, useCourseMutations, useLookupDepartments, useCourseLookup, useProgramPloLookup } from '@/features/academic/queries';
@@ -21,17 +23,17 @@ const schema = z.object({
   contactHours: z.coerce.number().int().min(0).max(60), courseType: z.enum(TYPES), level: z.string().max(30).optional(),
   description: z.string().max(5000).optional(),
   clos: z.array(z.object({ code: z.string().min(1).max(10), statement: z.string().min(1).max(500), bloomLevel: z.string().max(30).optional(), mappedPlos: z.array(z.object({ id: z.number(), label: z.string() })) })),
-  prerequisites: z.array(z.object({ courseId: z.coerce.number().positive(), code: z.string(), minGrade: z.string().max(5), ruleGroup: z.coerce.number().int().min(1).max(99) })),
+  prerequisites: z.array(z.object({ courseId: z.coerce.number().positive(), code: z.string(), title: z.string().optional(), minGrade: z.string().max(5), ruleGroup: z.coerce.number().int().min(1).max(99) })),
   equivalents: z.array(z.object({ id: z.coerce.number().positive(), code: z.string() })),
 }).refine((value) => value.creditHoursTheory + value.creditHoursLab > 0, { path: ['creditHoursTheory'], message: 'Theory or lab credits must be greater than zero' });
 const empty = { code: '', title: '', departmentId: '', creditHoursTheory: 3, creditHoursLab: 0, contactHours: 3, courseType: 'core', level: '', description: '', clos: [], prerequisites: [], equivalents: [] };
 
 function CourseForm({ course, onSubmit }) {
   const { data: departments = [] } = useLookupDepartments();
-  const { register, control, handleSubmit, setError, setValue, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: course ? {
+  const { register, control, handleSubmit, setError, setValue, getValues, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: course ? {
     code: course.code, title: course.title, departmentId: course.departmentId, creditHoursTheory: course.creditHoursTheory, creditHoursLab: course.creditHoursLab,
     contactHours: course.contactHours, courseType: course.courseType, level: course.level ?? '', description: course.description ?? '', clos: (course.clos ?? []).map((clo) => ({ ...clo, mappedPlos: (clo.mappedPlos ?? []).map((plo) => ({ ...plo, label: `${plo.programCode} · ${plo.code} — ${plo.statement}` })) })),
-    prerequisites: (course.prerequisites ?? []).map((row) => ({ courseId: row.courseId, code: row.code, minGrade: row.minGrade ?? '', ruleGroup: row.ruleGroup })),
+    prerequisites: (course.prerequisites ?? []).map((row) => ({ courseId: row.courseId, code: row.code, title: row.title, minGrade: row.minGrade ?? '', ruleGroup: row.ruleGroup })),
     equivalents: (course.equivalents ?? []).map((row) => ({ id: row.id, code: row.code })),
   } : empty });
   const clos = useFieldArray({ control, name: 'clos' });
@@ -44,7 +46,9 @@ function CourseForm({ course, onSubmit }) {
       equivalents: values.equivalents.map(({ id }) => id) }); }
     catch (error) { if (!applyServerErrors(error, setError)) toast.error(error.message); }
   });
-  const addCourse = (field, course) => { if (course && !field.fields.some((item) => (item.courseId ?? item.id) === course.id)) field.append(field === prerequisites ? { courseId: course.id, code: course.code, minGrade: '', ruleGroup: 1 } : { id: course.id, code: course.code }); };
+  // A new prerequisite is its own (required) group; type an existing group number to make it an either-or alternative.
+  const nextGroup = () => Math.max(0, ...(getValues('prerequisites') ?? []).map((row) => Number(row.ruleGroup) || 0)) + 1;
+  const addCourse = (field, course) => { if (course && !field.fields.some((item) => (item.courseId ?? item.id) === course.id)) field.append(field === prerequisites ? { courseId: course.id, code: course.code, title: course.label, minGrade: '', ruleGroup: nextGroup() } : { id: course.id, code: course.code }); };
   return <form id="course-form" onSubmit={save} className="space-y-5">
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Course code" required error={errors.code?.message}>{(props) => <Input {...register('code')} disabled={Boolean(course)} placeholder="CS-101" {...props} />}</Field>
@@ -65,10 +69,25 @@ function CourseForm({ course, onSubmit }) {
       {clos.fields.map((field, index) => <CloEditor key={field.id} index={index} register={register} setValue={setValue} remove={() => clos.remove(index)} />)}
       <Button type="button" variant="secondary" size="sm" onClick={() => clos.append({ code: `CLO${clos.fields.length + 1}`, statement: '', bloomLevel: '', mappedPlos: [] })}><Plus className="size-4" />Add outcome</Button>
     </section>
-    <section className="space-y-3 border-t border-ink-100 pt-4"><h3 className="text-sm font-semibold text-ink-800">Prerequisites</h3>
+    <section className="space-y-3 border-t border-ink-100 pt-4">
+      <div>
+        <h3 className="text-sm font-semibold text-ink-800">Prerequisites</h3>
+        <p className="text-[13px] text-ink-500">Each group must be passed. Give two courses the <strong className="font-medium text-ink-700">same group number</strong> when either one is enough.</p>
+      </div>
       <AsyncSelect id="course-prerequisite" value={null} onChange={(_id, option) => addCourse(prerequisites, option)} load={useCourseLookup} queryKey={['admin','lookups','courses']} placeholder="Add prerequisite…" />
-      {prerequisites.fields.map((field, index) => <div key={field.id} className="grid items-center gap-2 sm:grid-cols-[1fr_140px_120px_auto]"><span className="text-sm font-medium">{field.code}</span><Input {...register(`prerequisites.${index}.minGrade`)} placeholder="Minimum grade" aria-label={`Minimum grade for ${field.code}`} /><Input type="number" min="1" {...register(`prerequisites.${index}.ruleGroup`)} aria-label={`OR group for ${field.code}`} /><Button type="button" variant="ghost" onClick={() => prerequisites.remove(index)}><Trash2 className="size-4" /></Button></div>)}
-      <p className="text-xs text-ink-500">Prerequisites sharing an OR group satisfy the same alternative requirement.</p>
+      {prerequisites.fields.length > 0 && (
+        <div className="overflow-hidden rounded-lg border border-ink-200">
+          <div className="grid grid-cols-[1fr_120px_96px_36px] gap-2 border-b border-ink-100 bg-ink-25 px-3 py-2 text-xs font-medium uppercase tracking-wide text-ink-500"><span>Course</span><span>Min. grade</span><span>Group</span><span className="sr-only">Remove</span></div>
+          {prerequisites.fields.map((field, index) => (
+            <div key={field.id} className="grid grid-cols-[1fr_120px_96px_36px] items-center gap-2 border-b border-ink-100 px-3 py-2 last:border-b-0">
+              <span className="min-w-0 truncate text-sm"><span className="font-semibold text-ink-900">{field.code}</span>{field.title ? <span className="text-ink-500"> {String(field.title).replace(`${field.code} · `, '· ')}</span> : null}</span>
+              <Input {...register(`prerequisites.${index}.minGrade`)} placeholder="Any pass" aria-label={`Minimum grade for ${field.code}`} />
+              <Input type="number" min="1" {...register(`prerequisites.${index}.ruleGroup`)} aria-label={`Group for ${field.code}`} />
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => prerequisites.remove(index)} aria-label={`Remove ${field.code}`}><Trash2 className="size-4" /></Button>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
     <section className="space-y-3 border-t border-ink-100 pt-4"><h3 className="text-sm font-semibold text-ink-800">Equivalent courses</h3>
       <AsyncSelect id="course-equivalent" value={null} onChange={(_id, option) => addCourse(equivalents, option)} load={useCourseLookup} queryKey={['admin','lookups','courses']} placeholder="Add equivalent…" />
@@ -90,6 +109,9 @@ function CloEditor({ index, register, setValue, remove }) {
 export default function CoursesPage() {
   useDocumentTitle('Course catalogue — Admin');
   const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 10, search: '', sort: 'title', 'filter[status]': '', 'filter[department]': '', 'filter[type]': '' });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get('view') === 'map' ? 'map' : 'list';
+  const setView = (next) => setSearchParams((current) => { const copy = new URLSearchParams(current); if (next === 'map') copy.set('view', 'map'); else copy.delete('view'); return copy; }, { replace: true });
   const { data, isLoading, error, refetch } = useAdminCourses(params);
   const { data: departments = [] } = useLookupDepartments();
   const mutations = useCourseMutations();
@@ -154,8 +176,22 @@ export default function CoursesPage() {
     { label: 'Delete', icon: Trash2, danger: true, onSelect: () => setDeleting(row) },
   ];
   return <div>
-    <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Course catalogue' }]} title="Course catalogue" description="Manage courses, credit values, learning outcomes and prerequisite relationships." actions={<Button onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>} />
-    <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+    <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Course catalogue' }]} title="Course catalogue" description="Manage courses, credit values, learning outcomes and prerequisite relationships."
+      actions={<>
+        <div role="tablist" aria-label="Catalogue view" className="inline-flex h-9 items-center gap-0.5 rounded-lg bg-ink-100 p-0.5">
+          {[['list', 'List', List], ['map', 'Prerequisite map', GitBranch]].map(([value, label, Icon]) => (
+            <button key={value} type="button" role="tab" aria-selected={view === value} onClick={() => setView(value)}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition ${view === value ? 'bg-white text-ink-900 shadow-xs' : 'text-ink-600 hover:text-ink-900'}`}>
+              <Icon className="size-4" aria-hidden="true" />{label}
+            </button>
+          ))}
+        </div>
+        <Button onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>
+      </>} />
+    {view === 'map' ? (
+      <div key="map" className="mt-5 animate-[page-in_240ms_var(--ease-out-soft)]"><PrerequisiteMap onEdit={(id) => setDrawer({ open: true, id })} /></div>
+    ) : (
+    <div key="list" className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs animate-[page-in_240ms_var(--ease-out-soft)]">
       <TableToolbar chips={activeFilters.map((key) => ({ key, label: key === 'search' ? `“${params.search}”` : `${key.match(/\[(.+)\]/)?.[1]}: ${params[key]}`, onRemove: () => update({ [key]: '' }) }))} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[department]': '', 'filter[type]': '' })}>
         <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search code, title, department…" />
         <FilterSelect label="Department" value={params['filter[department]']} onChange={(value) => update({ 'filter[department]': value })} options={departments.map((d) => ({ value: d.code, label: d.label }))} />
@@ -165,6 +201,7 @@ export default function CoursesPage() {
       <DataTable caption="Courses" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch} sort={params.sort} onSort={(sort) => update({ sort })} rowActions={rowActions} filtered={activeFilters.length > 0} empty={<EmptyState icon={BookOpen} title="No courses yet" description="Add a course to the academic catalogue." action={<Button onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>} />} />
       <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
     </div>
+    )}
     <Drawer open={drawer.open} onOpenChange={(open) => !open && close()} title={drawer.id ? `Edit ${editing?.code ?? 'course'}` : 'Add course'} size="preview" footer={({ requestClose }) => <div className="flex justify-end gap-2"><Button variant="secondary" onClick={requestClose}>Cancel</Button><Button type="submit" form="course-form" loading={mutations.create.isPending || mutations.update.isPending}>{drawer.id ? 'Save changes' : 'Create course'}</Button></div>}>
       {drawer.open && (!drawer.id || editing) && <CourseForm key={drawer.id ?? 'new'} course={drawer.id ? editing : null} onSubmit={save} />}
     </Drawer>

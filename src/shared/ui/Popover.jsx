@@ -16,6 +16,7 @@ export const PopoverContent = forwardRef(function PopoverContent(
         ref={ref}
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={{ top: 72, bottom: 12, left: 12, right: 12 }}
         className={cn(
           'z-50 w-auto rounded-md border border-ink-200 bg-white p-3 text-ink-900 shadow-overlay outline-none data-[state=open]:animate-[fade-in_120ms_ease-out]',
           className,

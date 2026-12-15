@@ -22,3 +22,6 @@ export const fetchStudentPrograms=(signal)=>get('student/programs',undefined,sig
 export const submitStudentTransfer=(body)=>post('student/transfers',body);
 export const submitStudentStatusRequest=(body)=>post('student/status-requests',body);
 export const startStudentClearance=(body)=>post('student/clearance',body);
+
+/** Student lookup for AsyncSelect: [{ id, label }] — registration no · name. */
+export const lookupStudents=async(search,signal)=>{const page=await getPage('admin/students',{search,pageSize:20,page:1},signal);return (page.items??[]).map((s)=>({id:s.id,label:`${s.registrationNo??'—'} · ${s.fullName}`}));};

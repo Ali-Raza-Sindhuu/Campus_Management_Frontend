@@ -261,7 +261,7 @@ function ResourcePanel({ resource }) {
               <Icon className="size-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-display text-base font-bold text-ink-900">{meta.label}</h2>
+              <h2 className="font-display text-base font-semibold text-ink-900">{meta.label}</h2>
               <p className="text-xs text-ink-500">{meta.description}</p>
             </div>
           </div>
@@ -318,7 +318,7 @@ function ResourcePanel({ resource }) {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="text-ink-500 hover:bg-rose-50 hover:text-rose-700"
+                        className="text-ink-500 hover:bg-danger-50 hover:text-danger-700"
                         onClick={() => remove(row.id)}
                       >
                         <Trash2 className="size-3.5" />
@@ -338,7 +338,7 @@ function ResourcePanel({ resource }) {
         className="h-fit space-y-4 rounded-md border border-ink-200 bg-white p-5 shadow-card"
       >
         <div className="border-b border-ink-100 pb-3">
-          <h2 className="font-display text-base font-bold text-ink-900">
+          <h2 className="font-display text-base font-semibold text-ink-900">
             {form.id ? `Edit ${meta.singular}` : `Add ${meta.singular}`}
           </h2>
           <p className="mt-0.5 text-xs text-ink-500">Changes are used by cycle setup and application review.</p>

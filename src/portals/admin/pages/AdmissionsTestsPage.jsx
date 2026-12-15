@@ -86,12 +86,15 @@ function SessionForm({ cycles, lookups, onSave, busy }) {
             <Select
               aria-label="Exam venue room"
               value={room.roomId}
-              onChange={(e) => roomEdit(index, 'roomId', e.target.value)}
+              onChange={(e) => {
+                const picked = lookups.rooms.find((item) => String(item.id) === e.target.value);
+                set('rooms', form.rooms.map((current, i) => (i === index ? { roomId: e.target.value, seatCapacity: picked?.examCapacity || current.seatCapacity } : current)));
+              }}
             >
               <option value="">Choose room…</option>
-              {lookups.rooms.map((item) => (
+              {lookups.rooms.filter((item) => Number(item.examCapacity) > 0 && !form.rooms.some((other, i) => i !== index && String(other.roomId) === String(item.id))).map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.buildingName} · {item.code} (capacity {item.examCapacity})
+                  {item.buildingName} · {item.code} · {item.examCapacity} exam seats
                 </option>
               ))}
             </Select>
@@ -120,7 +123,7 @@ function SessionForm({ cycles, lookups, onSave, busy }) {
   );
 }
 
-function SessionDetail({ id, operations }) {
+function SessionDetail({ id, operations, onSaved }) {
   const query = useTestSession(id);
   const [marks, setMarks] = useState([]);
 
@@ -192,6 +195,7 @@ function SessionDetail({ id, operations }) {
         })),
       });
       toast.success('Marks saved');
+      onSaved?.();
     } catch (error) {
       toast.error(error.message);
     }
@@ -337,6 +341,7 @@ function SessionDetail({ id, operations }) {
 
 /** A-307 Admission test sessions, room allocations, roll slips and marks grid. */
 export default function AdmissionsTestsPage() {
+  const [savedAt, setSavedAt] = useState(0);
   useDocumentTitle('Admission tests');
   const [cycleId, setCycleId] = useState('');
   const [selectedId, setSelectedId] = useState(null);
@@ -463,6 +468,7 @@ export default function AdmissionsTestsPage() {
         open={Boolean(selectedId)}
         onOpenChange={(value) => !value && setSelectedId(null)}
         title="Test session details"
+        saved={savedAt}
         size="wide"
         footer={({ requestClose }) => (
           <div className="flex justify-end">
@@ -472,7 +478,7 @@ export default function AdmissionsTestsPage() {
           </div>
         )}
       >
-        {selectedId && <SessionDetail id={selectedId} operations={operations} />}
+        {selectedId && <SessionDetail id={selectedId} operations={operations} onSaved={() => setSavedAt(Date.now())} />}
       </Drawer>
     </div>
   );

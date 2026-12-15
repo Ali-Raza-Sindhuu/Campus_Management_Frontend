@@ -129,7 +129,7 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
               aria-describedby={ariaDescribedBy}
               aria-invalid={invalid || undefined}
               className={cn(
-                'flex h-10 min-w-[155px] flex-1 cursor-pointer items-center justify-start gap-2 rounded-md border bg-white px-3 text-left text-sm text-ink-900 shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
+                'flex h-9 min-w-[155px] flex-1 cursor-pointer items-center justify-start gap-2 rounded-md border bg-white px-3 text-left text-sm text-ink-900 shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
                 invalid
                   ? 'border-danger-700 focus:border-danger-700 focus:shadow-[0_0_0_3px_rgb(180_35_24/0.15)]'
                   : 'border-ink-300',
@@ -159,7 +159,7 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
             value={hour}
             disabled={disabled}
             onValueChange={(val) => handleTimeChange(val, minute, ampm)}
-            className="w-[66px]"
+            className="w-[74px] shrink-0"
           >
             {HOURS.map((h) => (
               <option key={h} value={h}>
@@ -175,7 +175,7 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
             value={minute}
             disabled={disabled}
             onValueChange={(val) => handleTimeChange(hour, val, ampm)}
-            className="w-[66px]"
+            className="w-[74px] shrink-0"
           >
             {minuteOptions.map((m) => (
               <option key={m} value={m}>
@@ -189,7 +189,7 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
             value={ampm}
             disabled={disabled}
             onValueChange={(val) => handleTimeChange(hour, minute, val)}
-            className="w-[72px]"
+            className="w-[76px] shrink-0"
           >
             <option value="AM">AM</option>
             <option value="PM">PM</option>

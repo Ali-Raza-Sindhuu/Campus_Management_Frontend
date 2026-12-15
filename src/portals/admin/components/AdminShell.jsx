@@ -5,7 +5,9 @@ import { toast } from 'sonner';
 import { ChevronDown, ChevronsLeft, ChevronsRight, KeyRound, LogOut, Menu, Search, UserRound, X } from 'lucide-react';
 import { hasPermission, useLogout, useMe } from '@/features/identity/queries';
 import { cn } from '@/shared/lib/cn';
-import { findNavItem, isModule, navFor } from '../nav';
+import { findNavItem, groupsOf, isModule, navFor } from '../nav';
+import { PageGroupHeader, PageGroupProvider } from '@/shared/ui/PageGroup';
+import { PageSkeleton, RouteProgress } from '@/shared/ui/Loader';
 import { Avatar, BrandMark } from './Brand';
 import { CommandPalette } from './CommandPalette';
 
@@ -17,7 +19,7 @@ function SidebarLink({ item, collapsed, onNavigate }) {
   const Icon = item.icon;
   const link = (
     <NavLink to={item.to} end={item.end} onClick={onNavigate}
-    className={({ isActive }) => cn(linkBase, 'h-10 px-3 text-[15px] font-medium', collapsed && 'justify-center px-0',
+    className={({ isActive }) => cn(linkBase, 'h-10 px-3 text-[14px] font-medium', collapsed && 'justify-center px-0',
         isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900')}>
       {({ isActive }) => (
         <>
@@ -37,86 +39,91 @@ function SidebarLink({ item, collapsed, onNavigate }) {
   );
 }
 
-/** Flat children of a module. Section metadata remains available to search, but is not shown in the sidebar. */
-function ModuleChildren({ module, onNavigate, flyout = false }) {
-  return module.children.map((child) => (
-    <NavLink key={child.id} to={child.to} end={child.end} onClick={onNavigate}
-      className={({ isActive }) => cn('relative flex h-9 items-center rounded-md pr-2 text-[14px] transition-colors',
-        flyout ? 'px-3' : 'pl-[38px]',
-        isActive ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900')}>
-      {({ isActive }) => (
+/**
+ * A module in the sidebar — v2.0: ONE entry per module (no dropdown). It opens the module's first page;
+ * the module's sub-pages are tabs at the top of the content area (ModuleTabs), so every module reads as one page.
+ */
+function SidebarModule({ module, active, collapsed, onNavigate }) {
+  const Icon = module.icon;
+  const first = module.children[0];
+  const link = (
+    <Link to={first.to} onClick={onNavigate} aria-current={active ? 'page' : undefined}
+      className={cn(linkBase, 'h-10 px-3 text-[14px] font-medium outline-none focus-visible:shadow-focus', collapsed && 'justify-center px-0',
+        active ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900')}>
+      {active && <span className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-600" aria-hidden="true" />}
+      <Icon className={cn('size-[18px] shrink-0', active ? 'text-brand-600' : 'text-ink-400 group-hover:text-ink-700')} aria-hidden="true" />
+      {collapsed ? <span className="sr-only">{module.label}</span> : (
         <>
-          {!flyout && <span className={cn('absolute left-[18px] top-1/2 size-1.5 -translate-y-1/2 rounded-full transition', isActive ? 'scale-125 bg-brand-400 shadow-[0_0_0_3px_rgb(204_42_76/0.25)]' : 'bg-ink-600')} aria-hidden="true" />}
-          <span className="truncate">{child.label}</span>
+          <span className="flex-1 truncate">{module.label}</span>
         </>
       )}
-    </NavLink>
-  ));
+    </Link>
+  );
+  if (!collapsed) return link;
+  return (
+    <Tooltip.Root delayDuration={200}>
+      <Tooltip.Trigger asChild>{link}</Tooltip.Trigger>
+      <Tooltip.Portal><Tooltip.Content side="right" sideOffset={10} className="z-50 rounded-md bg-ink-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-raised">{module.label}</Tooltip.Content></Tooltip.Portal>
+    </Tooltip.Root>
+  );
 }
 
-function SidebarModule({ module, open, active, onToggle, collapsed, onNavigate }) {
+/** Where the current path sits: its module, the module's groups, the active group and page (`exact` = a list page, not a detail page). */
+function useWorkspace(sections) {
+  const { pathname } = useLocation();
+  return useMemo(() => {
+    const item = findNavItem(pathname);
+    const module = item?.moduleKey && sections.flatMap((section) => section.items).find((entry) => isModule(entry) && entry.key === item.moduleKey);
+    if (!module) return null;
+    const groups = groupsOf(module);
+    const group = groups.find((candidate) => candidate.items.some((child) => child.id === item.id));
+    const exact = (pathname.replace(/\/+$/, '') || '/admin') === item.to;
+    return { module, groups, group, item, exact, tabs: group?.items.filter((child) => child.tab !== false) ?? [] };
+  }, [pathname, sections]);
+}
+
+const groupLabel = (group, index) => (index === 0 && group.items.length === 1 && group.items[0].template === 'Dashboard' ? 'Overview' : group.label);
+
+/**
+ * Module bar — the active module's GROUPS as one tab bar (docs/13 §1 v2.1). A group with several pages is one page
+ * whose segmented tabs sit in its header (PageGroupHeader), so the bar stays short: Academics → Overview · Structure · …
+ */
+function ModuleTabs({ workspace }) {
+  if (!workspace || workspace.groups.length < 2) return null;
+  const { module, groups, group: activeGroup } = workspace;
   const Icon = module.icon;
-  if (collapsed) {
-    return (
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger className={cn(linkBase, 'h-10 w-full justify-center outline-none focus-visible:shadow-focus', active ? 'bg-brand-50 text-brand-700' : 'text-ink-500 hover:bg-ink-50 hover:text-ink-900')} aria-label={module.label}>
-          {active && <span className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-500" aria-hidden="true" />}
-          <Icon className={cn('size-[18px]', active ? 'text-brand-600' : 'text-ink-400')} aria-hidden="true" />
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content side="right" align="start" sideOffset={14} className="z-50 max-h-[80vh] w-64 overflow-y-auto rounded-xl border border-ink-200 bg-white p-1.5 shadow-overlay data-[state=open]:animate-[fade-in_120ms_ease-out]">
-            <p className="flex items-center gap-2 px-3 pb-1.5 pt-2 text-sm font-bold text-ink-900"><Icon className="size-4 text-brand-600" aria-hidden="true" />{module.label}</p>
-            <ModuleChildren module={module} flyout onNavigate={onNavigate} />
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
-    );
-  }
-  const panelId = `nav-${module.key}`;
   return (
-    <div>
-      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={panelId}
-        className={cn(linkBase, 'h-10 w-full px-3 text-left text-[15px] font-medium outline-none focus-visible:shadow-focus', active ? 'bg-brand-50 text-brand-700' : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900')}>
-        <Icon className={cn('size-[18px] shrink-0', active ? 'text-brand-600' : 'text-ink-400 group-hover:text-ink-700')} aria-hidden="true" />
-        <span className="flex-1 truncate">{module.label}</span>
-        <ChevronDown className={cn('size-4 shrink-0 text-ink-400 transition-transform duration-200', open && 'rotate-180 text-brand-600')} aria-hidden="true" />
-      </button>
-      <div id={panelId} className={cn('grid transition-[grid-template-rows] duration-300 ease-[var(--ease-out-soft)]', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')} inert={!open || undefined}>
-        <div className="overflow-hidden">
-          <div className="relative space-y-px pb-2 pt-0.5 before:absolute before:bottom-3 before:left-[20px] before:top-1 before:w-px before:bg-ink-200">
-            <ModuleChildren module={module} onNavigate={onNavigate} />
-          </div>
-        </div>
+    <div className="sticky top-16 z-10 border-b border-ink-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <span className="hidden shrink-0 items-center gap-2 border-r border-ink-200 py-3 pr-4 text-sm font-semibold text-ink-900 md:flex">
+          <Icon className="size-4 text-brand-600" aria-hidden="true" />{module.label}
+        </span>
+        <nav aria-label={`${module.label} sections`} className="-mb-px flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
+          {groups.map((group, index) => {
+            const active = group.key === activeGroup?.key;
+            return (
+              <Link key={group.key} to={group.to} aria-current={active ? 'page' : undefined}
+                className={cn('flex h-12 shrink-0 items-center whitespace-nowrap border-b-2 px-3 text-[13.5px] font-medium transition-colors',
+                  active ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-500 hover:border-ink-300 hover:text-ink-900')}>
+                {groupLabel(group, index)}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );
 }
 
-const OPEN_KEY = 'nbu.admin.openModules';
-
 function Sidebar({ sections, collapsed, onToggle, onNavigate, mobile = false }) {
   const { pathname } = useLocation();
   const activeKey = findNavItem(pathname)?.moduleKey;
-  const [openKey, setOpenKey] = useState(() => {
-    const stored = localStorage.getItem(OPEN_KEY);
-    if (!stored) return null;
-    try {
-      const parsed = JSON.parse(stored);
-      return Array.isArray(parsed) ? parsed.at(-1) ?? null : parsed;
-    } catch { return stored; }
-  });
-  useEffect(() => { if (activeKey) setOpenKey(activeKey); }, [activeKey]);
-  useEffect(() => {
-    if (openKey) localStorage.setItem(OPEN_KEY, openKey);
-    else localStorage.removeItem(OPEN_KEY);
-  }, [openKey]);
-  const toggle = (key) => setOpenKey((current) => (current === key ? null : key));
 
   return (
     <div className="flex h-full flex-col bg-white shadow-sm">
       <div className={cn('flex min-h-16 shrink-0 items-center gap-3 border-b border-ink-200', collapsed ? 'flex-col justify-center px-0 py-3' : 'px-5')}>
         <BrandMark />
-        {!collapsed && <span className="leading-tight"><span className="block font-display text-[15px] font-extrabold text-ink-900">Northbridge</span><span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-ink-500">Admin portal</span></span>}
+        {!collapsed && <span className="leading-tight"><span className="block font-display text-[15px] font-semibold text-ink-900">Northbridge</span><span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-ink-500">Admin portal</span></span>}
         {!mobile && (
           <button type="button" onClick={onToggle} className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-500 transition hover:bg-ink-50 hover:text-ink-900', !collapsed && 'ml-auto')} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
             {collapsed ? <ChevronsRight className="size-[18px]" aria-hidden="true" /> : <ChevronsLeft className="size-[18px]" aria-hidden="true" />}
@@ -130,7 +137,7 @@ function Sidebar({ sections, collapsed, onToggle, onNavigate, mobile = false }) 
             {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-ink-200" aria-hidden="true" /> : <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">{section.title}</p>}
             <div className="space-y-0.5">
               {section.items.map((entry) => (isModule(entry)
-                ? <SidebarModule key={entry.key} module={entry} open={openKey === entry.key} active={entry.key === activeKey} onToggle={() => toggle(entry.key)} collapsed={collapsed} onNavigate={onNavigate} />
+                ? <SidebarModule key={entry.key} module={entry} active={entry.key === activeKey} collapsed={collapsed} onNavigate={onNavigate} />
                 : <SidebarLink key={entry.id} item={entry} collapsed={collapsed} onNavigate={onNavigate} />))}
             </div>
           </div>
@@ -170,7 +177,7 @@ function UserMenu({ me }) {
   );
 }
 
-const PageLoader = () => <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading"><span className="size-9 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" /></div>;
+const PageLoader = () => <PageSkeleton />;
 
 /** Admin portal shell — docs/10 §7.1 (dark sidebar 264/72 px, top bar 64 px, Ctrl+K palette). */
 export function AdminShell() {
@@ -182,12 +189,26 @@ export function AdminShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   const sections = useMemo(() => navFor(me, hasPermission), [me]);
+  const workspace = useWorkspace(sections);
+  const grouped = workspace?.exact && workspace.tabs.length > 1;
   const paletteItems = useMemo(() => sections.flatMap((section) => section.items.flatMap((entry) => (isModule(entry)
     ? entry.children.map((child) => ({ ...child, icon: child.icon ?? entry.icon, group: `${entry.label}${child.section ? ` · ${child.section}` : ''}` }))
     : [{ ...entry, group: section.title }]))), [sections]);
 
-  useEffect(() => { localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0'); }, [collapsed]);
-  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0');
+    // Full-page forms (shared/ui/Drawer) sit beside the sidebar: they read this width from :root.
+    document.documentElement.style.setProperty('--app-sidebar-w', collapsed ? '72px' : '264px');
+    return () => document.documentElement.style.removeProperty('--app-sidebar-w');
+  }, [collapsed]);
+  // Height of the fixed chrome: top bar (64px) plus the module tab bar (48px + its border) when that bar is shown.
+  // Full-page forms start below it, so the top bar and module tabs stay visible while a form is open.
+  const showsModuleTabs = Boolean(workspace && workspace.groups.length > 1);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--app-chrome-h', showsModuleTabs ? '113px' : '64px');
+    return () => document.documentElement.style.removeProperty('--app-chrome-h');
+  }, [showsModuleTabs]);
+  useEffect(() => { setMobileOpen(false); window.scrollTo({ top: 0, behavior: 'instant' }); }, [location.pathname]);
   useEffect(() => {
     const onKey = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPaletteOpen((open) => !open); }
@@ -221,18 +242,27 @@ export function AdminShell() {
         )}
         <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[264px]')}>
           <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink-200 bg-white px-4 shadow-xs sm:px-6">
+            <RouteProgress key={location.pathname} />
             <button type="button" onClick={() => setMobileOpen(true)} className="flex size-10 items-center justify-center rounded-lg text-ink-600 hover:bg-ink-100 lg:hidden" aria-label="Open menu"><Menu className="size-5" /></button>
-            <button type="button" onClick={() => setPaletteOpen(true)} className="flex h-10 w-full max-w-md items-center gap-3 rounded-lg border border-ink-200 bg-ink-50 px-3 text-sm text-ink-500 transition hover:border-ink-300 hover:bg-white focus-visible:shadow-focus focus-visible:outline-none">
+            <button type="button" onClick={() => setPaletteOpen(true)} className="flex h-9 w-full max-w-md items-center gap-3 rounded-lg border border-ink-200 bg-ink-50 px-3 text-sm text-ink-500 transition hover:border-ink-300 hover:bg-white focus-visible:shadow-focus focus-visible:outline-none">
               <Search className="size-4" aria-hidden="true" /><span className="flex-1 text-left">Search pages…</span>
               <kbd className="hidden rounded border border-ink-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink-500 sm:inline">Ctrl K</kbd>
             </button>
             <div className="ml-auto flex items-center gap-1.5">
-              <Link to="/" target="_blank" rel="noreferrer" className="hidden h-10 items-center rounded-lg px-3 text-sm font-medium text-ink-600 hover:bg-ink-100 hover:text-ink-900 xl:flex">View website</Link>
+              <Link to="/" target="_blank" rel="noreferrer" className="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-ink-600 hover:bg-ink-100 hover:text-ink-900 xl:flex">View website</Link>
               {me && <UserMenu me={me} />}
             </div>
           </header>
-          <main id="admin-main" className="flex-1 px-4 py-8 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-[1400px]"><Suspense fallback={<PageLoader />}><Outlet /></Suspense></div>
+          <ModuleTabs workspace={workspace} />
+          <main id="admin-main" className="portal-main flex-1 px-4 py-7 text-sm sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-[1400px]">
+              {grouped && <PageGroupHeader title={workspace.group.label} items={workspace.tabs} />}
+              <PageGroupProvider value={grouped ? workspace.group : null}>
+                <div key={location.pathname} className="animate-[page-in_240ms_var(--ease-out-soft)]">
+                  <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
+                </div>
+              </PageGroupProvider>
+            </div>
           </main>
         </div>
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />

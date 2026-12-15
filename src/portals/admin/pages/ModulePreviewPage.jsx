@@ -65,7 +65,7 @@ export default function ModulePreviewPage() {
                 {item.workflow.map((step, index) => (
                   <li key={step} className="flex items-center gap-2">
                     <span className="flex items-center gap-2 rounded-full border border-ink-200 bg-ink-25 py-1 pl-1 pr-3 text-sm font-medium text-ink-800">
-                      <span className="flex size-6 items-center justify-center rounded-full bg-[image:var(--gradient-indigo)] text-[11px] font-bold text-white">{index + 1}</span>{step}
+                      <span className="flex size-6 items-center justify-center rounded-full bg-[image:var(--gradient-indigo)] text-[11px] font-semibold text-white">{index + 1}</span>{step}
                     </span>
                     {index < item.workflow.length - 1 && <span className="h-px w-4 bg-ink-300" aria-hidden="true" />}
                   </li>

@@ -12,7 +12,7 @@ export { Pagination } from './Pagination';
 export { PageHeader } from './PageHeader';
 export { StatCard } from './StatCard';
 export { DataTable, TableToolbar, SearchInput, FilterSelect, RowActions, TablePagination } from './DataTable';
-export { Drawer } from './Drawer';
+export { Drawer, FormPage, FormBar } from './Drawer';
 export { ConfirmDialog } from './ConfirmDialog';
 export { AsyncSelect } from './AsyncSelect';
 export { Tabs } from './Tabs';
@@ -22,3 +22,6 @@ export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from './Popove
 export { Calendar } from './Calendar';
 export { DateTimePicker } from './DateTimePicker';
 export { MorphIsland, MorphToaster } from './MorphIsland';
+export { usePrompt } from './PromptDialog';
+export { PageGroupHeader } from './PageGroup';
+export { SegmentedControl } from './SegmentedControl';

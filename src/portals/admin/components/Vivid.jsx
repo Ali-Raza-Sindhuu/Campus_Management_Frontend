@@ -43,32 +43,26 @@ export function Reveal({ index = 0, className, children }) {
   );
 }
 
-const gradients = {
-  indigo: 'bg-[image:var(--gradient-indigo)]',
-  teal: 'bg-[image:var(--gradient-teal)]',
-  sunset: 'bg-[image:var(--gradient-sunset)]',
-  ocean: 'bg-[image:var(--gradient-ocean)]',
-  violet: 'bg-[image:var(--gradient-violet)]',
-  gold: 'bg-[image:var(--gradient-gold)]',
-  aurora: 'bg-[image:var(--gradient-aurora)]',
-};
-
-/** KPI tile on a gradient with a glass icon, counting number, optional delta and a tiny real-data visual. */
-export function GradientTile({ gradient = 'indigo', label, value, icon: Icon, footer, delta, deltaLabel, visual, to }) {
+/**
+ * KPI tile — v2.0 (docs/10 §5.3): white card, one crimson icon tile, big dark number, optional delta
+ * and a tiny brand-coloured visual. The `gradient` prop is kept for compatibility but no longer adds colour.
+ */
+// eslint-disable-next-line no-unused-vars
+export function GradientTile({ gradient, label, value, icon: Icon, footer, delta, deltaLabel, visual, to }) {
   const up = typeof delta === 'number' && delta >= 0;
   const body = (
-    <div className={cn('group relative isolate flex h-full flex-col overflow-hidden rounded-2xl p-5 text-white shadow-raised transition duration-300 hover:-translate-y-1 hover:shadow-overlay', gradients[gradient])}>
-      <span className="absolute -right-10 -top-12 -z-10 size-40 rounded-full bg-white/20 blur-2xl transition duration-500 group-hover:scale-125" aria-hidden="true" />
-      <span className="absolute -bottom-14 -left-10 -z-10 size-36 rounded-full bg-black/10 blur-2xl" aria-hidden="true" />
+    <div className="group relative flex h-full flex-col rounded-2xl border border-ink-200 bg-white p-5 shadow-xs transition duration-200 hover:border-ink-300 hover:shadow-card">
       <div className="flex items-start justify-between gap-3">
-        {Icon && <span className="flex size-11 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30 backdrop-blur"><Icon className="size-5" aria-hidden="true" /></span>}
-        {visual && <div className="h-12 w-24 shrink-0" aria-hidden="true">{visual}</div>}
+        <p className="text-[13px] font-medium text-ink-500">{label}</p>
+        {Icon && <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Icon className="size-[18px]" aria-hidden="true" /></span>}
       </div>
-      <p className="mt-5 text-sm font-semibold text-white/90">{label}</p>
-      <p className="mt-1 font-display text-[34px] font-extrabold leading-none tracking-tight">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[13px] font-medium text-white/90">
+      <div className="mt-2 flex items-end justify-between gap-3">
+        <p className="font-display text-[30px] font-semibold leading-none tracking-tight text-ink-900">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
+        {visual && <div className="h-10 w-24 shrink-0 text-brand-500" aria-hidden="true">{visual}</div>}
+      </div>
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-[13px] text-ink-500">
         {typeof delta === 'number' && (
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-white/20 px-2 py-0.5 text-xs font-bold ring-1 ring-white/25">
+          <span className={cn('inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold', up ? 'bg-success-50 text-success-700' : 'bg-danger-50 text-danger-700')}>
             {up ? <ArrowUpRight className="size-3.5" aria-hidden="true" /> : <ArrowDownRight className="size-3.5" aria-hidden="true" />}{Math.abs(delta)}
           </span>
         )}
@@ -77,7 +71,7 @@ export function GradientTile({ gradient = 'indigo', label, value, icon: Icon, fo
       </div>
     </div>
   );
-  return to ? <Link to={to} className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">{body}</Link> : body;
+  return to ? <Link to={to} className="block h-full rounded-2xl focus-visible:shadow-focus focus-visible:outline-none">{body}</Link> : body;
 }
 
 /** Circular progress (value 0–1). Colour follows `currentColor`. */
@@ -108,9 +102,9 @@ export function Sparkline({ data }) {
   const line = points.map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
   return (
     <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="h-full w-full overflow-visible">
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fff" stopOpacity="0.45" /><stop offset="100%" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity="0.25" /><stop offset="100%" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
       <path d={`${line} L100,32 L0,32 Z`} fill={`url(#${id})`} />
-      <path d={line} fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path d={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -121,22 +115,18 @@ export function MiniBars({ data }) {
   const max = Math.max(1, ...data);
   return (
     <div className="flex h-full items-end justify-end gap-1">
-      {data.map((value, index) => <span key={index} className="w-2.5 rounded-t-[3px] bg-white/80" style={{ height: `${Math.max(10, (value / max) * 100)}%`, opacity: 0.45 + (value / max) * 0.55 }} />)}
+      {data.map((value, index) => <span key={index} className="w-2.5 rounded-t-[3px] bg-current" style={{ height: `${Math.max(10, (value / max) * 100)}%`, opacity: 0.45 + (value / max) * 0.55 }} />)}
     </div>
   );
 }
 
-const accents = { brand: 'bg-brand-500', indigo: 'bg-indigo-500', teal: 'bg-teal-600', rose: 'bg-rose-500', amber: 'bg-amber-400', cyan: 'bg-cyan-500', violet: 'bg-violet-500', emerald: 'bg-emerald-400', sky: 'bg-sky-400', orange: 'bg-orange-400' };
-
-/** White bento panel with a coloured accent bar beside the title. */
-export function Panel({ title, description, accent = 'brand', action, children, className, bodyClassName }) {
+/** White panel — v2.0: no coloured accent bars; a quiet title row with a hairline divider. `accent` kept for compatibility. */
+// eslint-disable-next-line no-unused-vars
+export function Panel({ title, description, accent, action, children, className, bodyClassName }) {
   return (
-    <section className={cn('flex h-full flex-col rounded-2xl border border-ink-200/70 bg-white shadow-card', className)}>
-      <header className="flex items-start justify-between gap-4 px-5 pt-5">
-        <div className="flex gap-3">
-          <span className={cn('mt-1 h-4 w-1.5 shrink-0 rounded-full', accents[accent])} aria-hidden="true" />
-          <div><h2 className="text-[15px] font-bold text-ink-900">{title}</h2>{description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}</div>
-        </div>
+    <section className={cn('flex h-full flex-col rounded-2xl border border-ink-200 bg-white shadow-xs', className)}>
+      <header className="flex items-start justify-between gap-4 border-b border-ink-100 px-5 py-4">
+        <div><h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>{description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}</div>
         {action}
       </header>
       <div className={cn('flex-1 p-5', bodyClassName)}>{children}</div>
@@ -148,8 +138,7 @@ export function Panel({ title, description, accent = 'brand', action, children, 
 export function Hero({ children, className }) {
   return (
     <section className={cn('relative isolate overflow-hidden rounded-3xl bg-[image:var(--gradient-aurora)] p-6 text-white shadow-raised sm:p-8 lg:p-9', className)}>
-      <span className="absolute -right-24 -top-28 -z-10 size-96 rounded-full bg-orange-400/35 blur-3xl" aria-hidden="true" />
-      <span className="absolute -bottom-32 left-1/4 -z-10 size-80 rounded-full bg-fuchsia-500/25 blur-3xl" aria-hidden="true" />
+      <span className="absolute -right-24 -top-28 -z-10 size-96 rounded-full bg-brand-600/30 blur-3xl" aria-hidden="true" />
       <span className="absolute inset-0 -z-10 bg-[radial-gradient(rgb(255_255_255/0.14)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_right,transparent,black_40%,black)]" aria-hidden="true" />
       {children}
     </section>

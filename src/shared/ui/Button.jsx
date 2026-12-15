@@ -18,11 +18,11 @@ const variants = {
 
 const sizes = {
   sm: 'h-8 px-3 text-[13px] gap-1.5 [&_svg]:size-4',
-  md: 'h-10 px-4 text-sm gap-2 [&_svg]:size-[18px]',
-  lg: 'h-12 px-5 text-[15px] gap-2 [&_svg]:size-5',
+  md: 'h-9 px-3.5 text-[13.5px] gap-2 [&_svg]:size-4',
+  lg: 'h-11 px-5 text-[15px] gap-2 [&_svg]:size-5',
   xl: 'h-[52px] px-7 text-base gap-2.5 [&_svg]:size-5',
   'icon-sm': 'size-8 [&_svg]:size-4',
-  'icon-md': 'size-10 [&_svg]:size-[18px]',
+  'icon-md': 'size-9 [&_svg]:size-4',
 };
 
 /**

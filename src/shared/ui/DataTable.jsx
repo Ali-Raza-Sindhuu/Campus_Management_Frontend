@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DropdownMenu } from 'radix-ui';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, MoreHorizontal, Search, SearchX, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Inbox, MoreHorizontal, Search, SearchX, X } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { Button } from './Button';
@@ -19,7 +19,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
     <div className={cn('relative w-full sm:max-w-xs lg:mr-auto', className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
       <input type="search" value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} aria-label={label}
-        className="h-10 w-full rounded-md border border-ink-300 bg-white pl-9 pr-9 text-sm shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+        className="h-9 w-full rounded-md border border-ink-300 bg-white pl-9 pr-9 text-sm shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
       {text && (
         <button type="button" onClick={() => setText('')} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Clear search">
           <X className="size-3.5" aria-hidden="true" />
@@ -32,13 +32,14 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
 /** Compact select used as a toolbar filter. `options`: [{ value, label }]; empty value = all. */
 export function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
   return (
-    <div className="inline-flex h-10 items-center gap-2 rounded-md border border-ink-300 bg-white pl-3 pr-1 text-sm shadow-xs transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
+    <div className="inline-flex h-9 items-center gap-2 rounded-md border border-ink-300 bg-white pl-3 pr-1 text-sm shadow-xs transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
       <span className="whitespace-nowrap text-ink-500">{label}</span>
       <Select
         aria-label={label}
+        align="end"
         value={value ?? ''}
         onChange={(event) => onChange(event.target.value)}
-        className="h-8 w-auto min-w-20 border-0 bg-transparent px-2 text-sm font-medium text-ink-900 shadow-none focus:border-0 focus:shadow-none"
+        className="h-7 w-auto min-w-20 border-0 bg-transparent px-2 text-sm font-medium text-ink-900 shadow-none focus:border-0 focus:shadow-none"
       >
         <option value="">{allLabel}</option>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -76,9 +77,9 @@ function SortButton({ column, sort, onSort }) {
   const Icon = !active ? ArrowUpDown : desc ? ArrowDown : ArrowUp;
   return (
     <button type="button" onClick={() => onSort(active && !desc ? `-${column.sortKey}` : column.sortKey)}
-      className={cn('-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-white hover:bg-brand-700 hover:text-white', active && 'text-white', column.align === 'right' && 'flex-row-reverse')}>
+      className={cn('-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-ink-500 hover:bg-ink-100 hover:text-ink-900', active && 'text-ink-900', column.align === 'right' && 'flex-row-reverse')}>
       {column.header}
-      <Icon className={cn('size-3.5', !active && 'text-white/70')} aria-hidden="true" />
+      <Icon className={cn('size-3.5', active ? 'text-brand-600' : 'text-ink-300')} aria-hidden="true" />
     </button>
   );
 }
@@ -109,7 +110,10 @@ export function RowActions({ items, label = 'Row actions' }) {
 }
 
 /** "Rows per page [10 ▾]    1 - 10 of 12  < [1] 2 >" footer. */
-export function TablePagination({ meta, onPageChange, onPageSizeChange }) {
+export function TablePagination({ meta: incoming, onPageChange, onPageSizeChange }) {
+  const lastMeta = useRef(null);
+  if (incoming) lastMeta.current = incoming;
+  const meta = incoming ?? lastMeta.current;
   if (!meta || meta.total === 0) return null;
   const from = (meta.page - 1) * meta.pageSize + 1;
   const to = Math.min(meta.total, meta.page * meta.pageSize);
@@ -195,21 +199,30 @@ export function TablePagination({ meta, onPageChange, onPageSizeChange }) {
   );
 }
 
-function renderCell(column, row) {
-  if (typeof column.cell === 'function') return column.cell(row);
+function renderCell(column, row, rowIndex) {
+  // `rowIndex` is the row's position in the rendered page: cells that edit a parallel state array need it.
+  if (typeof column.cell === 'function') return column.cell(row, rowIndex);
   const value = row[column.key];
   return value === null || value === undefined || value === '' ? <span className="text-ink-400">—</span> : value;
 }
 
 /**
- * columns: [{ key, header, cell(row), sortKey?, align?, className?, priority? }]
+ * columns: [{ key, header, cell(row, rowIndex), sortKey?, align?, className?, priority? }]
  *   — `priority` (1–3) marks the columns shown on the stacked mobile cards (< md); the first column is the card title.
  * rowActions(row) → items for RowActions. onRowClick(row) makes the row clickable (the first cell should hold the real link).
  */
+/** Long-text columns wrap (with a sensible minimum width); every other column stays on one line. */
+const WRAPS = new Set(['name', 'title', 'description', 'summary', 'notes', 'message', 'subject', 'reason', 'remarks', 'courseTitle', 'programName']);
+
 export function DataTable({ caption, columns, rows, loading, error, onRetry, sort, onSort, rowActions, onRowClick, empty, filtered, onClearFilters, rowKey = 'id', meta, paginate = false, defaultPageSize = 10 }) {
   const [clientPage, setClientPage] = useState(1);
   const [clientPageSize, setClientPageSize] = useState(defaultPageSize);
-  const allRows = rows ?? [];
+  // Keep the last rows on screen while a new search / filter / page loads, so the table never collapses and re-grows.
+  const lastRows = useRef(null);
+  if (!loading && rows) lastRows.current = rows;
+  const refreshing = Boolean(loading && lastRows.current?.length > 0);
+  if (refreshing) loading = false;
+  const allRows = refreshing ? lastRows.current : (rows ?? []);
   const effectiveMeta = meta ?? (paginate && allRows.length > 0 ? {
     page: clientPage,
     pageSize: clientPageSize,
@@ -227,19 +240,20 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
 
   return (
     <>
-      <div className="hidden overflow-x-auto md:block">
+      {refreshing && <div className="relative h-0.5 overflow-hidden bg-brand-50" role="status" aria-label="Updating"><span className="absolute inset-y-0 w-1/3 animate-[shimmer_1.1s_ease-in-out_infinite] bg-brand-500" /></div>}
+      <div className={cn('hidden overflow-x-auto transition-opacity duration-200 md:block', refreshing && 'opacity-60')}>
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-brand-600 text-white">
-            <tr className="border-b border-brand-700/40">
-              <th scope="col" className="h-11 w-12 whitespace-nowrap px-4 text-left text-sm font-semibold text-white">#</th>
+          <thead className="sticky top-0 z-[1] bg-ink-25">
+            <tr className="border-b border-ink-200">
+              <th scope="col" className="h-11 w-12 whitespace-nowrap px-4 text-left text-xs font-semibold uppercase tracking-[0.04em] text-ink-500">#</th>
               {columns.map((column) => (
                 <th key={column.key} scope="col" aria-sort={column.sortKey && sort?.replace(/^-/, '') === column.sortKey ? (sort.startsWith('-') ? 'descending' : 'ascending') : undefined}
-                  className={cn('h-11 whitespace-nowrap px-4 text-left text-sm font-semibold text-white', column.align === 'right' && 'text-right', column.headerClassName)}>
+                  className={cn('h-11 whitespace-nowrap px-4 text-left text-xs font-semibold uppercase tracking-[0.04em] text-ink-500', column.align === 'right' && 'text-right', column.headerClassName)}>
                   {column.sortKey && onSort ? <SortButton column={column} sort={sort} onSort={onSort} /> : column.header}
                 </th>
               ))}
-              {rowActions && <th scope="col" className="w-14 px-4 text-white"><span className="sr-only">Actions</span></th>}
+              {rowActions && <th scope="col" className="w-14 px-4"><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
@@ -251,9 +265,9 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
               </tr>
             ))}
             {!loading && visibleRows.map((row, rowIndex) => (
-              <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('h-[52px] transition-colors hover:bg-ink-25', onRowClick && 'cursor-pointer')}>
-                <td className="px-4 py-2.5 text-ink-500 tabular-nums">{serialOffset + rowIndex + 1}</td>
-                {columns.map((column) => <td key={column.key} className={cn('px-4 py-2.5 text-ink-700', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row)}</td>)}
+              <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('h-[52px] transition-colors hover:bg-brand-50/40', onRowClick && 'cursor-pointer')}>
+                <td className="px-4 py-2.5 text-ink-400 tabular-nums">{serialOffset + rowIndex + 1}</td>
+                {columns.map((column) => <td key={column.key} className={cn('px-4 py-2.5 text-ink-700', WRAPS.has(column.key) || column.wrap ? 'min-w-56' : 'whitespace-nowrap', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row, rowIndex)}</td>)}
                 {rowActions && <td className="px-4 text-right"><RowActions items={rowActions(row)} label={`Actions for ${row.code ?? row.name ?? 'row'}`} /></td>}
               </tr>
             ))}
@@ -263,12 +277,12 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
 
       <ul className="divide-y divide-ink-100 md:hidden">
         {loading && Array.from({ length: 4 }, (_, index) => <li key={index} className="p-4" aria-hidden="true"><span className="block h-4 w-2/3 animate-pulse rounded bg-ink-100" /><span className="mt-2 block h-3 w-1/2 animate-pulse rounded bg-ink-100" /></li>)}
-        {!loading && visibleRows.map((row) => (
+        {!loading && visibleRows.map((row, rowIndex) => (
           <li key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('flex gap-3 p-4', onRowClick && 'cursor-pointer active:bg-ink-25')}>
             <div className="min-w-0 flex-1 space-y-1.5">
               {columns[0] && renderCell(columns[0], row)}
               <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
-                {mobileColumns.filter((column) => column !== columns[0]).map((column) => <div key={column.key} className="flex items-center gap-1"><dt>{column.header}:</dt><dd className="text-ink-800">{renderCell(column, row)}</dd></div>)}
+                {mobileColumns.filter((column) => column !== columns[0]).map((column) => <div key={column.key} className="flex items-center gap-1"><dt>{column.header}:</dt><dd className="text-ink-800">{renderCell(column, row, rowIndex)}</dd></div>)}
               </dl>
             </div>
             {rowActions && <RowActions items={rowActions(row)} />}
@@ -283,7 +297,14 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
           <p className="mt-1 text-sm text-ink-500">Try a different search or clear the filters.</p>
           {onClearFilters && <Button variant="secondary" size="sm" className="mt-4" onClick={onClearFilters}>Clear filters</Button>}
         </div>
-      ) : empty)}
+      ) : (empty ?? (
+        // Every table says something when it has no rows; pass `empty` for a more specific message.
+        <div className="flex flex-col items-center px-6 py-14 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-ink-100 text-ink-400"><Inbox className="size-6" aria-hidden="true" /></span>
+          <p className="mt-4 font-semibold text-ink-900">Nothing here yet</p>
+          <p className="mt-1 text-sm text-ink-500">{caption ? `${caption} will appear here once added.` : 'Rows will appear here once added.'}</p>
+        </div>
+      )))}
       {paginate && !meta && !loading && allRows.length > 0 && (
         <TablePagination
           meta={effectiveMeta}

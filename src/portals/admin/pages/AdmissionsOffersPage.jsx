@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Check, Clock3, Send, X } from 'lucide-react';
+import { Check, Clock3, Send, X, ThumbsUp } from 'lucide-react';
 import {
   useAdmissionsOperations,
   useCycle,
@@ -10,12 +10,13 @@ import {
   useSeatLedger,
 } from '@/features/admissions/queries';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { Button, DateTimePicker, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
+import { Button, DateTimePicker, EmptyState, PageHeader, Select, StatusBadge, usePrompt } from '@/shared/ui';
 import { DataTable, TableToolbar } from '@/shared/ui/DataTable';
 import { formatDate } from '@/shared/lib/format';
 
 /** A-310 Offer issue and response tracking, with the Academic intake seat ledger. */
 export default function AdmissionsOffersPage() {
+  const [ask, promptDialog] = usePrompt();
   useDocumentTitle('Admission offers');
   const [cycleId, setCycleId] = useState('');
   const [runId, setRunId] = useState('');
@@ -88,21 +89,39 @@ export default function AdmissionsOffersPage() {
               size="sm"
               variant="secondary"
               title="Extend expiry"
-              onClick={() => {
-                const next = window.prompt(
-                  'New expiry (ISO date/time)',
-                  new Date(Date.now() + 7 * 86400000).toISOString(),
-                );
-                if (next) act(o.id, 'extend', { expiresAt: new Date(next).toISOString() });
+              onClick={async () => {
+                const values = await ask({
+                  title: 'Extend offer expiry', description: `${o.offerNo ?? 'Offer'} — choose the new deadline for the applicant's response.`, submitLabel: 'Extend offer',
+                  fields: [{ name: 'expiresAt', label: 'New expiry', type: 'datetime', required: true, defaultValue: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16) }],
+                });
+                if (values) act(o.id, 'extend', { expiresAt: new Date(values.expiresAt).toISOString() });
               }}
             >
               <Clock3 className="size-4" />
             </Button>
+            {o.status === 'issued' && (
+              <Button
+                size="sm"
+                variant="secondary"
+                title="Record acceptance at the counter"
+                onClick={async () => {
+                  const values = await ask({
+                    title: `Record acceptance — ${o.applicantName ?? o.offerNo}`,
+                    description: 'Use this when the applicant accepts in person. Online applicants accept from the applicant portal.',
+                    submitLabel: 'Record acceptance',
+                    fields: [{ name: 'reason', label: 'Note (optional)', type: 'textarea', placeholder: 'Accepted at the admissions counter' }],
+                  });
+                  if (values) act(o.id, 'accept', { reason: values.reason || undefined });
+                }}
+              >
+                <ThumbsUp className="size-4" />
+              </Button>
+            )}
             <Button
               size="sm"
               variant="secondary"
-              title="Confirm enrollment"
-              disabled={o.feeStatus !== 'paid'}
+              title={o.status === 'issued' ? 'Record the acceptance first' : o.feeStatus !== 'paid' ? 'Admission fee is not paid yet' : 'Confirm enrollment'}
+              disabled={o.feeStatus !== 'paid' || o.status === 'issued'}
               onClick={() => act(o.id, 'confirm-enrollment')}
             >
               <Check className="size-4" />
@@ -122,6 +141,7 @@ export default function AdmissionsOffersPage() {
 
   return (
     <div>
+      {promptDialog}
       <PageHeader
         title="Offers & enrollment"
         description="Issue offers from published merit lists, track applicant responses, and hand confirmed seats to Academic."
@@ -129,7 +149,7 @@ export default function AdmissionsOffersPage() {
 
       <section className="mt-5 rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
         <h2 className="font-display text-base font-semibold text-ink-900">Issue offers</h2>
-        <div className="mt-3 grid items-center gap-3 lg:grid-cols-[1fr_1fr_auto_auto]">
+        <div className="mt-3 grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
           <Select
             aria-label="Admission cycle"
             value={cycleId}

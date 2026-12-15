@@ -4,7 +4,7 @@ export const fetchOpenCycles = (signal) => get('public/admissions/open-cycles', 
 export const fetchEligibility = (signal) => get('public/admissions/eligibility', undefined, signal);
 export const submitInquiry = (body) => post('public/admissions/leads', body);
 
-export const fetchAdmissionsDashboard = (cycleId, signal) => get('admin/admissions/dashboard', { cycleId }, signal);
+export const fetchAdmissionsDashboard = (cycleId, period, signal) => get('admin/admissions/dashboard', { cycleId, period }, signal);
 export const fetchAdmissionsLookups = (signal) => get('admin/admissions/lookups', undefined, signal);
 export const listCycles = (params, signal) => getPage('admin/admissions/cycles', params, signal);
 export const getCycle = (id, signal) => get(`admin/admissions/cycles/${id}`, undefined, signal);
@@ -43,3 +43,9 @@ export const fetchSeatLedger = (id,signal) => get(`admin/admissions/cycle-progra
 export const updateOffer = (id,action,body={}) => post(`admin/admissions/offers/${id}/${action}`,body);
 export const listGrievances = (params,signal) => get('admin/admissions/grievances',params,signal);
 export const respondGrievance = (id,body) => patch(`admin/admissions/grievances/${id}`,body);
+
+// Intake — one form, two channels (docs/12 P-04 online, docs/13 A-305 walk-in).
+export const fetchApplyOptions = (signal) => get('public/admissions/apply-options', undefined, signal);
+export const submitOnlineApplication = async (body) => (await post('public/admissions/applications', body)).data;
+export const trackApplication = (params, signal) => get('public/admissions/applications/track', params, signal);
+export const createWalkInApplication = async (body) => (await post('admin/admissions/applications/walk-in', body)).data;

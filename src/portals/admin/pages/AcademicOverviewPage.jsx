@@ -51,11 +51,11 @@ function TermCard({ term }) {
           trackClassName="text-ink-200"
           label={`${Math.round(elapsed * 100)}% of ${term.name} elapsed`}
         >
-          <span className="font-display text-xl font-bold text-ink-900">{Math.round(elapsed * 100)}%</span>
+          <span className="font-display text-xl font-semibold text-ink-900">{Math.round(elapsed * 100)}%</span>
           <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">elapsed</span>
         </Ring>
         <div className="min-w-0">
-          <p className="text-lg font-bold text-ink-900">{term.name}</p>
+          <p className="text-lg font-semibold text-ink-900">{term.name}</p>
           <p className="mt-0.5 text-sm text-ink-500">{formatDate(term.startsOn)} – {formatDate(term.endsOn)}</p>
         </div>
       </div>
@@ -84,7 +84,7 @@ function TermCard({ term }) {
   );
 }
 
-const CHART_COLORS = ['#0f766e', '#2563eb', '#6366f1', '#0ea5e9', '#64748b'];
+const CHART_COLORS = ['#b01030', '#343a48', '#e4637f', '#6b7385', '#cdd2da'];
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -123,8 +123,8 @@ function FacultyTable({ rows }) {
               <XAxis dataKey="code" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTooltip />} cursor={{ fill: '#f8fafc' }} />
-              <Bar dataKey="Courses" fill="#0f766e" radius={[6, 6, 0, 0]} maxBarSize={32} />
-              <Bar dataKey="Programmes" fill="#6366f1" radius={[6, 6, 0, 0]} maxBarSize={32} />
+              <Bar dataKey="Courses" fill="#b01030" radius={[6, 6, 0, 0]} maxBarSize={32} />
+              <Bar dataKey="Programmes" fill="#cdd2da" radius={[6, 6, 0, 0]} maxBarSize={32} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -146,7 +146,7 @@ function FacultyTable({ rows }) {
               <tr key={row.code} className="transition hover:bg-ink-25">
                 <td className="py-2.5 pr-3">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink-100 text-[11px] font-bold text-ink-700">{row.code}</span>
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink-100 text-[11px] font-semibold text-ink-700">{row.code}</span>
                     <span className="min-w-0">
                       <span className="block truncate font-semibold text-ink-900">{row.name}</span>
                       <span className="block truncate text-xs text-ink-500">{row.deanName ? `Dean: ${row.deanName}` : 'Dean not set'}</span>
@@ -178,8 +178,8 @@ function Readiness({ data }) {
   return (
     <Panel title="Term readiness" description="What must be true before classes start" accent="teal">
       <div className="flex items-center gap-4 rounded-xl border border-ink-100 bg-ink-25/70 p-3.5">
-        <Ring value={done / checks.length} size={60} stroke={6} className="text-emerald-600" trackClassName="text-ink-200" label={`${done} of ${checks.length} readiness checks done`}>
-          <span className="text-sm font-bold text-ink-900">{done}/{checks.length}</span>
+        <Ring value={done / checks.length} size={60} stroke={6} className="text-success-700" trackClassName="text-ink-200" label={`${done} of ${checks.length} readiness checks done`}>
+          <span className="text-sm font-semibold text-ink-900">{done}/{checks.length}</span>
         </Ring>
         <div>
           <p className="text-sm font-semibold text-ink-900">{Math.round((done / checks.length) * 100)}% ready</p>
@@ -189,7 +189,7 @@ function Readiness({ data }) {
       <ul className="mt-4 space-y-3">
         {checks.map((check) => (
           <li key={check.label} className="flex gap-3">
-            <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full', check.done ? 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200' : check.pending ? 'text-ink-300' : 'bg-rose-50 text-rose-600 ring-1 ring-rose-200')}>
+            <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full', check.done ? 'bg-success-50 text-success-700 ring-1 ring-success-200' : check.pending ? 'text-ink-300' : 'bg-danger-50 text-danger-700 ring-1 ring-danger-200')}>
               {check.done ? <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" /> : <CircleDashed className="size-4" aria-hidden="true" />}
             </span>
             <span>
@@ -229,7 +229,7 @@ function LevelsAndTypes({ levels, types }) {
               <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} allowDecimals={false} />
               <YAxis type="category" dataKey="name" width={175} tick={{ fontSize: 12, fill: '#334155' }} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTooltip />} cursor={{ fill: '#f8fafc' }} />
-              <Bar dataKey="Programmes" fill="#2563eb" radius={[0, 6, 6, 0]} barSize={16} />
+              <Bar dataKey="Programmes" fill="#b01030" radius={[0, 6, 6, 0]} barSize={16} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -279,10 +279,10 @@ function KeyDates({ rows }) {
             return (
               <li key={`${row.title}-${row.startsOn}`} className="flex items-center gap-3.5 rounded-xl border border-transparent p-1.5 transition hover:border-ink-200/70 hover:bg-ink-25">
                 <span className="flex w-13 shrink-0 flex-col overflow-hidden rounded-xl border border-ink-200 bg-white text-center">
-                  <span className="bg-brand-50 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-700">
+                  <span className="bg-brand-50 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-700">
                     {date.toLocaleDateString('en-GB', { month: 'short' })}
                   </span>
-                  <span className="py-1 font-display text-lg font-bold leading-none text-ink-900">{date.getDate()}</span>
+                  <span className="py-1 font-display text-lg font-semibold leading-none text-ink-900">{date.getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-ink-900">{row.title}</span>
@@ -374,7 +374,7 @@ function MetricCard({ label, value, icon: Icon, footer, visual, to }) {
         {visual}
       </div>
       <p className="mt-4 text-sm font-medium text-ink-500">{label}</p>
-      <p className="mt-1 font-display text-3xl font-bold leading-none tracking-tight text-ink-900">
+      <p className="mt-1 font-display text-[26px] font-semibold leading-none tracking-tight text-ink-900">
         {typeof value === 'number' ? <CountUp value={value} /> : value}
       </p>
       <p className="mt-auto pt-3 text-xs font-medium text-ink-500">{footer}</p>
@@ -400,7 +400,7 @@ export default function AcademicOverviewPage() {
               <nav aria-label="Breadcrumb" className="text-xs font-medium text-ink-500">
                 <Link to="/admin" className="hover:text-ink-900">Dashboard</Link> <span aria-hidden="true">/</span> Academics
               </nav>
-              <h1 className="mt-3 flex items-center gap-3 font-display text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+              <h1 className="mt-3 flex items-center gap-3 font-display text-[22px] font-semibold tracking-tight text-ink-900">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                   <GraduationCap className="size-5" aria-hidden="true" />
                 </span>
@@ -413,7 +413,7 @@ export default function AcademicOverviewPage() {
                 {[['Faculties', totals.faculties], ['Departments', totals.departments], ['Credit hours', totals.courseCreditHours]].map(([label, value]) => (
                   <div key={label} className="rounded-xl border border-ink-200/70 bg-ink-25 px-4 py-3">
                     <dt className="text-xs font-medium text-ink-500">{label}</dt>
-                    <dd className="mt-1 font-display text-xl font-bold text-ink-900"><CountUp value={value} /></dd>
+                    <dd className="mt-1 font-display text-xl font-semibold text-ink-900"><CountUp value={value} /></dd>
                   </div>
                 ))}
               </dl>
@@ -441,7 +441,7 @@ export default function AcademicOverviewPage() {
       </div>
 
       <section aria-labelledby="work-areas">
-        <h2 id="work-areas" className="mb-3 text-lg font-bold text-ink-900">Work areas</h2>
+        <h2 id="work-areas" className="mb-3 text-lg font-semibold text-ink-900">Work areas</h2>
         <WorkAreas me={me} />
       </section>
     </div>

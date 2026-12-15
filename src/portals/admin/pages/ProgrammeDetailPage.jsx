@@ -6,7 +6,7 @@ import { useAdminProgram, useProgramActivity, useProgramMutations } from '@/feat
 import { PageHeader, Button, StatusBadge, Skeleton, ErrorState } from '@/shared/ui';
 import { Tabs } from '@/shared/ui/Tabs';
 import { DescriptionList } from '@/shared/ui/DescriptionList';
-import { formatNumber, humanize } from '@/shared/lib/format';
+import { formatNumber, humanize, formatDateTime } from '@/shared/lib/format';
 
 function OverviewTab({ program }) {
   const items = [
@@ -110,7 +110,7 @@ function ActivityTab({ programId }) {
           <span className="mt-1.5 size-2 shrink-0 rounded-full bg-ink-300" aria-hidden="true" />
           <div className="min-w-0">
             <p className="text-sm text-ink-700"><span className="font-medium text-ink-900">{entry.actor ?? 'System'}</span> {humanize(entry.action)}</p>
-            <p className="text-xs text-ink-400">{new Date(entry.createdAt).toLocaleString()}</p>
+            <p className="text-xs text-ink-400">{formatDateTime(entry.createdAt)}</p>
           </div>
         </li>
       ))}
@@ -174,7 +174,7 @@ export default function ProgrammeDetailPage() {
         {kpis.map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex items-center gap-4 rounded-xl border border-ink-200 bg-white px-5 py-4">
             <span className="flex size-10 items-center justify-center rounded-lg bg-ink-50 text-ink-500"><Icon className="size-5" /></span>
-            <div><p className="text-xs text-ink-500">{label}</p><p className="font-display text-xl font-bold text-ink-900">{formatNumber(value)}</p></div>
+            <div><p className="text-xs text-ink-500">{label}</p><p className="font-display text-xl font-semibold text-ink-900">{formatNumber(value)}</p></div>
           </div>
         ))}
       </div>

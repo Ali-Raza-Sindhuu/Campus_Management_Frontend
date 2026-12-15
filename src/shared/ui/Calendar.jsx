@@ -11,9 +11,9 @@ export function Calendar({ className, classNames, showOutsideDays = true, ...pro
       classNames={{
         months: 'relative flex flex-col gap-4 sm:flex-row',
         month: 'space-y-3',
-        month_caption: 'relative flex h-9 items-center justify-center',
+        month_caption: 'pointer-events-none relative flex h-9 items-center justify-center',
         caption_label: 'text-sm font-semibold text-ink-900',
-        nav: 'absolute inset-x-0 top-0 flex h-9 items-center justify-between px-1',
+        nav: 'absolute inset-x-0 top-0 z-10 flex h-9 items-center justify-between px-1',
         button_previous:
           'inline-flex size-8 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus',
         button_next:

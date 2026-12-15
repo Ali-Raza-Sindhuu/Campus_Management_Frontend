@@ -62,8 +62,19 @@ export const useAdminCourses = (params) => useQuery({ queryKey: adminKeys.course
 export const useAdminCourse = (id) => useQuery({ queryKey: adminKeys.course(id), queryFn: ({ signal }) => api.getAdminCourse(id, signal), enabled: !!id });
 export const useCourseLookup = (search, signal) => api.lookupCourses(search, signal);
 export const useProgramPloLookup = (search, signal) => api.lookupProgramPlos(search, signal);
+export const usePrerequisiteMap = (params, enabled = true) => useQuery({ queryKey: ['admin', 'courses', 'prerequisite-map', params], queryFn: ({ signal }) => api.fetchPrerequisiteMap(params, signal), placeholderData: keepPreviousData, enabled });
+export const useAdminDegreeLevels = () => useQuery({ queryKey: ['admin', 'degree-levels'], queryFn: ({ signal }) => api.listAdminDegreeLevels(signal) });
+export function useDegreeLevelMutations() {
+  const invalidate = useInvalidate(['admin', 'degree-levels'], ['admin', 'lookups', 'degree-levels'], ['admin', 'programs']);
+  return {
+    create: useMutation({ mutationFn: api.createDegreeLevel, onSuccess: invalidate }),
+    update: useMutation({ mutationFn: ({ id, body }) => api.updateDegreeLevel(id, body), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: api.deleteDegreeLevel, onSuccess: invalidate }),
+  };
+}
+
 export function useCourseMutations() {
-  const invalidate = useInvalidate(['admin', 'courses'], ['admin', 'departments'], ['admin', 'academic', 'overview']);
+  const invalidate = useInvalidate(['admin', 'courses'], ['admin', 'course'], ['admin', 'departments'], ['admin', 'academic', 'overview']);
   return {
     create: useMutation({ mutationFn: api.createCourse, onSuccess: invalidate }),
     update: useMutation({ mutationFn: ({ id, body }) => api.updateCourse(id, body), onSuccess: invalidate }),
@@ -76,7 +87,7 @@ export const useAdminCurricula = (params) => useQuery({ queryKey: adminKeys.curr
 export const useAdminCurriculum = (id) => useQuery({ queryKey: adminKeys.curriculum(id), queryFn: ({ signal }) => api.getAdminCurriculum(id, signal), enabled: !!id });
 export const useCurriculumPrograms = () => useQuery({ queryKey: adminKeys.lookupPrograms, queryFn: ({ signal }) => api.lookupProgramsForCurricula(signal), staleTime: 60_000 });
 export function useCurriculumMutations() {
-  const invalidate = useInvalidate(['admin','curricula'], ['admin','programs'], ['admin','academic','overview']);
+  const invalidate = useInvalidate(['admin','curricula'], ['admin','curriculum'], ['admin','programs'], ['admin','academic','overview']);
   return {
     create: useMutation({ mutationFn: api.createCurriculum, onSuccess: invalidate }),
     update: useMutation({ mutationFn: ({ id, body }) => api.updateCurriculum(id, body), onSuccess: invalidate }),
@@ -122,7 +133,7 @@ export const useAdminBatch = (id) => useQuery({ queryKey: adminKeys.batch(id), q
 export const useCurriculumLookup = (programId) => useQuery({ queryKey: adminKeys.lookupCurricula(programId), queryFn: ({ signal }) => api.lookupCurricula(programId, signal), enabled: !!programId });
 export const useTermLookup = () => useQuery({ queryKey: adminKeys.lookupTerms, queryFn: ({ signal }) => api.lookupTerms(signal), staleTime: 60_000 });
 export function useBatchMutations() {
-  const invalidate = useInvalidate(['admin','academic','batches'], ['admin','academic','overview'], ['admin','programs']);
+  const invalidate = useInvalidate(['admin','academic','batches'], ['admin','academic','batch'], ['admin','academic','overview'], ['admin','programs']);
   return {
     create: useMutation({ mutationFn: api.createBatch, onSuccess: invalidate }),
     update: useMutation({ mutationFn: ({ id, body }) => api.updateBatch(id, body), onSuccess: invalidate }),
@@ -164,7 +175,7 @@ function useInvalidate(...keys) {
 }
 
 export function useFacultyMutations() {
-  const invalidate = useInvalidate(['admin', 'faculties'], ['admin', 'academic', 'overview'], ['admin', 'lookups', 'faculties']);
+  const invalidate = useInvalidate(['admin', 'faculties'], ['admin', 'faculty'], ['admin', 'academic', 'overview'], ['admin', 'lookups', 'faculties']);
   const create = useMutation({ mutationFn: (body) => api.createFaculty(body), onSuccess: invalidate });
   const update = useMutation({ mutationFn: ({ id, body }) => api.updateFaculty(id, body), onSuccess: invalidate });
   const activate = useMutation({ mutationFn: (id) => api.activateFaculty(id), onSuccess: invalidate });
@@ -179,7 +190,7 @@ export const useAdminDepartment = (idOrCode) => useQuery({ queryKey: adminKeys.d
 export const useDepartmentActivity = (id) => useQuery({ queryKey: adminKeys.departmentActivity(id), queryFn: ({ signal }) => api.getDepartmentActivity(id, signal), enabled: !!id });
 
 export function useDepartmentMutations() {
-  const invalidate = useInvalidate(['admin', 'departments'], ['admin', 'faculties'], ['admin', 'academic', 'overview']);
+  const invalidate = useInvalidate(['admin', 'departments'], ['admin', 'department'], ['admin', 'faculties'], ['admin', 'academic', 'overview']);
   const create = useMutation({ mutationFn: (body) => api.createDepartment(body), onSuccess: invalidate });
   const update = useMutation({ mutationFn: ({ id, body }) => api.updateDepartment(id, body), onSuccess: invalidate });
   const activate = useMutation({ mutationFn: (id) => api.activateDepartment(id), onSuccess: invalidate });
@@ -194,7 +205,7 @@ export const useAdminProgram = (id) => useQuery({ queryKey: adminKeys.program(id
 export const useProgramActivity = (id) => useQuery({ queryKey: adminKeys.programActivity(id), queryFn: ({ signal }) => api.getProgramActivity(id, signal), enabled: !!id });
 
 export function useProgramMutations() {
-  const invalidate = useInvalidate(['admin', 'programs'], ['admin', 'departments'], ['admin', 'academic', 'overview']);
+  const invalidate = useInvalidate(['admin', 'programs'], ['admin', 'program'], ['admin', 'departments'], ['admin', 'academic', 'overview']);
   const create = useMutation({ mutationFn: (body) => api.createProgram(body), onSuccess: invalidate });
   const update = useMutation({ mutationFn: ({ id, body }) => api.updateProgram(id, body), onSuccess: invalidate });
   const activate = useMutation({ mutationFn: (id) => api.activateProgram(id), onSuccess: invalidate });

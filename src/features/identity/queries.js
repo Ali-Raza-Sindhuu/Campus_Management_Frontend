@@ -29,3 +29,15 @@ export function useRevokeSession() {
 
 /** Permission check used by nav, buttons and widgets — same codes as the backend (docs/03 §6). */
 export const hasPermission = (me, code) => Boolean(me && (me.isSuperAdmin || !code || me.permissions.includes(code)));
+
+/* Security center (A-960) */
+const securityKey = ['admin', 'security'];
+export const useSecurityOverview = () => useQuery({ queryKey: securityKey, queryFn: ({ signal }) => api.fetchSecurityOverview(signal), refetchInterval: 60_000 });
+export function useSecurityActions() {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: securityKey });
+  return {
+    revoke: useMutation({ mutationFn: api.revokeAnySession, onSuccess: refresh }),
+    unlock: useMutation({ mutationFn: api.unlockAccount, onSuccess: refresh }),
+  };
+}

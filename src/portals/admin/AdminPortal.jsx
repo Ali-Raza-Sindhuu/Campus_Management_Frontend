@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
-import { useRoutes } from 'react-router-dom';
+import { BrandLoader } from '@/shared/ui/Loader';
+import { Navigate, useRoutes } from 'react-router-dom';
 import { lazyPage } from '@/app/lazyPage';
 import { AdminShell } from './components/AdminShell';
 import { RequireAdmin } from './components/RequireAdmin';
@@ -17,6 +18,7 @@ const DepartmentDetailPage = lazy(() => import('./pages/DepartmentDetailPage'));
 const ProgrammesPage = lazy(() => import('./pages/ProgrammesPage'));
 const ProgrammeDetailPage = lazy(() => import('./pages/ProgrammeDetailPage'));
 const CoursesPage = lazy(() => import('./pages/CoursesPage'));
+const DegreeLevelsPage = lazy(() => import('./pages/DegreeLevelsPage'));
 const CurriculaPage = lazy(() => import('./pages/CurriculaPage'));
 const CurriculumBuilderPage = lazy(() => import('./pages/CurriculumBuilderPage'));
 const GradingPoliciesPage = lazy(() => import('./pages/GradingPoliciesPage'));
@@ -29,6 +31,7 @@ const ClassSectionsPage = lazy(() => import('./pages/ClassSectionsPage'));
 const TimetablePage = lazy(() => import('./pages/TimetablePage'));
 const WorkloadPage = lazy(() => import('./pages/WorkloadPage'));
 const ModulePreviewPage = lazy(() => import('./pages/ModulePreviewPage'));
+const SecurityCenterPage = lazy(() => import('./pages/SecurityCenterPage'));
 const AdmissionsDashboardPage = lazy(() => import('./pages/AdmissionsDashboardPage'));
 const AdmissionCyclesPage = lazy(() => import('./pages/AdmissionCyclesPage'));
 const AdmissionCycleSeatsPage = lazy(() => import('./pages/AdmissionCycleSeatsPage'));
@@ -36,6 +39,7 @@ const AdmissionsSetupPage = lazy(() => import('./pages/AdmissionsSetupPage'));
 const AdmissionsLeadsPage = lazy(() => import('./pages/AdmissionsLeadsPage'));
 const AdmissionsApplicationsPage = lazy(() => import('./pages/AdmissionsApplicationsPage'));
 const AdmissionApplicationDetailPage = lazy(() => import('./pages/AdmissionApplicationDetailPage'));
+const AdmissionWalkInPage = lazy(() => import('./pages/AdmissionWalkInPage'));
 const AdmissionsScrutinyPage = lazy(() => import('./pages/AdmissionsScrutinyPage'));
 const AdmissionsTestsPage = lazy(() => import('./pages/AdmissionsTestsPage'));
 const AdmissionsInterviewsPage = lazy(() => import('./pages/AdmissionsInterviewsPage'));
@@ -56,7 +60,7 @@ const HrGrowthPage = lazy(() => import('./pages/HrGrowthPage'));
 const HrSeparationPage = lazy(() => import('./pages/HrSeparationPage'));
 const HrSetupPage = lazy(() => import('./pages/HrSetupPage'));
 
-const Loader = () => <div className="flex min-h-screen items-center justify-center bg-ink-50" role="status" aria-label="Loading"><span className="size-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" /></div>;
+const Loader = () => <BrandLoader className="min-h-screen bg-ink-50" label="Opening admin portal" />;
 
 /** Admin portal — mounted at /admin/* (docs/13) and loaded as its own bundle. Never linked from the public website. */
 export default function AdminPortal() {
@@ -72,6 +76,7 @@ export default function AdminPortal() {
         { path: 'academic/faculties', element: <FacultiesPage /> },
         { path: 'academic/departments', element: <DepartmentsPage /> },
         { path: 'academic/departments/:code', element: <DepartmentDetailPage /> },
+        { path: 'academic/degree-levels', element: <DegreeLevelsPage /> },
         { path: 'academic/programs', element: <ProgrammesPage /> },
         { path: 'academic/programs/:id', element: <ProgrammeDetailPage /> },
         { path: 'academic/courses', element: <CoursesPage /> },
@@ -92,6 +97,7 @@ export default function AdminPortal() {
         { path: 'admissions/setup', element: <AdmissionsSetupPage /> },
         { path: 'admissions/leads', element: <AdmissionsLeadsPage /> },
         { path: 'admissions/applications', element: <AdmissionsApplicationsPage /> },
+        { path: 'admissions/applications/walk-in', element: <AdmissionWalkInPage /> },
         { path: 'admissions/applications/:id', element: <AdmissionApplicationDetailPage /> },
         { path: 'admissions/scrutiny', element: <AdmissionsScrutinyPage /> },
         { path: 'admissions/tests', element: <AdmissionsTestsPage /> },
@@ -107,6 +113,10 @@ export default function AdminPortal() {
         { path: 'students/discipline', element: <StudentsPage /> },
         { path: 'students/id-cards', element: <StudentsPage /> },
         { path: 'students/clearance', element: <StudentsPage /> },
+        // Modules with no overview page: a bare /admin/<module> URL opens the module's first page.
+        { path: 'registration', element: <Navigate to="/admin/registration/windows" replace /> },
+        { path: 'exams', element: <Navigate to="/admin/exams/schedule" replace /> },
+        { path: 'access', element: <Navigate to="/admin/access/security" replace /> },
         { path: 'registration/windows', element: <RegistrationPage /> },
         { path: 'registration/enrollments', element: <RegistrationPage /> },
         { path: 'registration/add-drop', element: <RegistrationPage /> },
@@ -146,6 +156,7 @@ export default function AdminPortal() {
         { path: 'hr/leave', element: <HrAdminPage /> },
         { path: 'hr/attendance', element: <HrAdminPage /> },
         { path: 'hr/setup', element: <HrSetupPage /> },
+        { path: 'access/security', element: <SecurityCenterPage /> },
         { path: '*', element: <ModulePreviewPage /> },
       ],
     },

@@ -32,6 +32,7 @@ export const adminNav = [
           { ...page('A-200', 'Academics overview', '/admin/academic', 'academic.programs.view', 'P1', 'Dashboard', 'The academic year at a glance: structure, curriculum, term readiness and scheduling progress.'), status: 'live', end: true },
           page('A-201', 'Faculties', '/admin/academic/faculties', 'academic.faculties.view', 'P1', 'List', 'Faculties (schools) with their dean, office, departments and programmes, and whether they appear on the public website.', { section: 'Structure', status: 'live' }),
           page('A-202', 'Departments', '/admin/academic/departments', 'academic.departments.view', 'P1', 'List', 'Departments with head of department, faculty members, programmes, courses, owned rooms and students.', { section: 'Structure', status: 'live' }),
+          page('A-210', 'Degree levels', '/admin/academic/degree-levels', 'academic.programs.view', 'P1', 'List', 'Award levels (BS, MS, PhD…) with HEC level, duration window and minimum credit hours, and the programmes offered at each.', { section: 'Structure', status: 'live' }),
           page('A-203', 'Programmes', '/admin/academic/programs', 'academic.programs.view', 'P1', 'List', 'Degree programmes with level, duration, credit hours, mode, learning outcomes (PLOs), curricula and fee structures.', { section: 'Structure', status: 'live' }),
           page('A-206', 'Course catalogue', '/admin/academic/courses', 'academic.courses.view', 'P1', 'List', 'Every approved course: code, credit hours (theory + lab), type, learning outcomes (CLOs), prerequisites with minimum grades and equivalences.', { section: 'Curriculum' }),
           page('A-207', 'Curricula', '/admin/academic/curricula', 'academic.curricula.view', 'P1', 'Builder', 'Scheme of studies per programme and intake: drag courses into semesters, elective groups, credit and prerequisite checks, versioned per batch.', { section: 'Curriculum', status: 'live', workflow: ['Draft', 'Submitted', 'Dean approval', 'Approved', 'Active', 'Retired'] }),
@@ -75,7 +76,6 @@ export const adminNav = [
         key: 'admissions', label: 'Admissions', icon: BadgeCheck,
         children: [
           page('A-301', 'Admissions overview', '/admin/admissions', 'admissions.cycles.view', 'P2', 'Dashboard', 'Cycle funnel: applications, submitted, fee paid, verified, tested, offered and enrolled per programme.', { status: 'live', end: true }),
-          page('A-302', 'Cycles & seats', '/admin/admissions/cycles', 'admissions.cycles.view', 'P2', 'List', 'Admission cycles, programme seats and quotas.', { status: 'live' }),
           page('A-304', 'Applications', '/admin/admissions/applications', 'admissions.applications.view', 'P2', 'List', 'Every application with documents, scrutiny, test scores, merit position and offer status.', { status: 'live' }),
           page('A-306', 'Scrutiny queue', '/admin/admissions/scrutiny', 'admissions.scrutiny.view', 'P2', 'List', 'Verify documents and eligibility, or return applications for correction.', { status: 'live' }),
           page('A-307', 'Admission tests', '/admin/admissions/tests', 'admissions.tests.view', 'P2', 'Calendar', 'Schedule test sessions, allocate rooms and candidates, publish roll slips, enter marks and publish results.', { status: 'live' }),
@@ -84,6 +84,7 @@ export const adminNav = [
           page('A-310', 'Offers & enrollment', '/admin/admissions/offers', 'admissions.offers.view', 'P2', 'List', 'Issue offers, track responses and hand confirmed, fee-paid seats to Academic.', { status: 'live' }),
           page('A-312', 'Grievances', '/admin/admissions/grievances', 'admissions.grievances.view', 'P2', 'List', 'Review applicant concerns, respond, record internal notes and resolve grievances.', { status: 'live' }),
           page('A-311', 'Leads', '/admin/admissions/leads', 'admissions.leads.view', 'P2', 'Board', 'Website inquiries on a pipeline board: new → contacted → interested → applied → lost.', { status: 'live' }),
+          page('A-302', 'Cycles & seats', '/admin/admissions/cycles', 'admissions.cycles.view', 'P2', 'List', 'Admission cycles, programme seats and quotas.', { status: 'live' }),
           page('A-303', 'Admissions setup', '/admin/admissions/setup', 'admissions.setup.view', 'P2', 'Form', 'Quotas, eligibility rules, merit formulas and required documents.', { status: 'live' }),
         ],
       },
@@ -197,8 +198,9 @@ export const adminNav = [
         ],
       },
       {
-        key: 'access', label: 'Access control', icon: ShieldCheck,
+        key: 'access', label: 'Security & access', icon: ShieldCheck,
         children: [
+          page('A-960', 'Security center', '/admin/access/security', 'access.audit-logs.view', 'P1', 'Dashboard', 'Security posture score, controls in force, sign-in activity, live sessions, locked accounts and security events — on one page.', { status: 'live' }),
           page('A-961', 'Users', '/admin/access/users', 'access.users.view', 'P1', 'List', 'Staff and admin accounts, scoped role assignments, lock/unlock and password resets.'),
           page('A-962', 'Roles', '/admin/access/roles', 'access.roles.view', 'P1', 'Editor', 'System and custom roles with a permission matrix by module, resource and action.'),
           page('A-963', 'Permissions', '/admin/access/permissions', 'access.permissions.view', 'P1', 'List', 'The permission catalogue (read-only) and which roles hold each code.'),
@@ -211,6 +213,42 @@ export const adminNav = [
 ];
 
 const isModule = (entry) => Array.isArray(entry.children);
+
+/*
+ * Page groups (docs/13 §1, v2.1). A module shows its GROUPS as the top tab bar; a group with several pages becomes ONE
+ * page whose header carries segmented tabs (e.g. Academics → Structure → Faculties | Departments | Programmes).
+ * Pages not listed here form a group of their own. `tab: false` pages (forms) belong to a group but get no tab.
+ */
+const GROUPS = {
+  'Course registration': ['A-241', 'A-242', 'A-243'], Attendance: ['A-244'],
+  'Exam conduct': ['A-501', 'A-502'], Results: ['A-503', 'A-504'], 'Records & graduation': ['A-505', 'A-506', 'A-507'],
+  Intake: ['A-304', 'A-306'], Assessment: ['A-307', 'A-308', 'A-309'], Decisions: ['A-310', 'A-312'], 'Admissions setup': ['A-302', 'A-303'],
+  'Student records': ['A-401', 'A-408'], Requests: ['A-404', 'A-405', 'A-409'], 'Holds & discipline': ['A-406', 'A-407'],
+  Facilities: ['A-101', 'A-105', 'A-110'], 'Campus operations': ['A-108', 'A-109'],
+  Billing: ['A-602', 'A-603', 'A-604', 'A-605'], 'Student aid': ['A-606', 'A-608', 'A-607'], Accounting: ['A-609', 'A-610', 'A-611', 'A-613'],
+  People: ['A-702', 'A-703', 'A-706', 'A-707', 'A-713'], 'Time & leave': ['A-708', 'A-709'], Development: ['A-711', 'A-712'],
+  Content: ['A-901', 'A-902', 'A-903'], Communication: ['A-911', 'A-912'],
+  Settings: ['A-951', 'A-952', 'A-953', 'A-954'], Accounts: ['A-961', 'A-964'], 'Roles & permissions': ['A-962', 'A-963'],
+};
+const groupOfPage = Object.fromEntries(Object.entries(GROUPS).flatMap(([label, ids]) => ids.map((id) => [id, label])));
+for (const section of adminNav) for (const entry of section.items) {
+  if (!isModule(entry)) continue;
+  for (const child of entry.children) {
+    child.section ??= groupOfPage[child.id];
+    if (child.id === 'A-703') child.tab = false;
+  }
+}
+
+/** A module's pages as ordered groups: [{ key, label, to, items }] — groups appear in the order of their first page. */
+export function groupsOf(module) {
+  const groups = new Map();
+  for (const child of module.children) {
+    const label = child.section ?? child.label;
+    if (groups.has(label)) groups.get(label).items.push(child);
+    else groups.set(label, { key: `${module.key}:${label}`, label, to: child.to, items: [child] });
+  }
+  return [...groups.values()];
+}
 
 /** Every page, flattened: `group` is the module (or section) it belongs to; children inherit their module's icon. */
 export const allNavItems = adminNav.flatMap((section) => section.items.flatMap((entry) => (isModule(entry)

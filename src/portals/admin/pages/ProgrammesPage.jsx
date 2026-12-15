@@ -7,7 +7,7 @@ import { GraduationCap, Pencil, Plus, Power, PowerOff, Trash2, Eye, PauseCircle,
 import { zodResolver, applyServerErrors } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
-import { useAdminPrograms, useProgramMutations, useAdminProgram, useLookupFaculties, useLookupDepartments, useLookupDegreeLevels } from '@/features/academic/queries';
+import { useAdminPrograms, useProgramMutations, useAdminProgram, useLookupFaculties, useLookupDepartments, useLookupDegreeLevels, useAdminDegreeLevels } from '@/features/academic/queries';
 import { Badge, PageHeader, Button, StatusBadge, EmptyState } from '@/shared/ui';
 import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
@@ -152,11 +152,10 @@ export default function ProgrammesPage() {
   const navigate = useNavigate();
   const { data: faculties } = useLookupFaculties();
   const { data: departments } = useLookupDepartments();
-  const { data: levels } = useLookupDegreeLevels();
+  const { data: degreeLevels = [] } = useAdminDegreeLevels();
 
   const facultyOptions = (faculties ?? []).map((f) => ({ value: f.code, label: f.label ?? f.name }));
   const departmentOptions = (departments ?? []).map((d) => ({ value: d.code, label: d.label }));
-  const levelOptions = (levels ?? []).map((l) => ({ value: l.code, label: l.label }));
 
   const [params, update, activeFilters] = useListParams({ page: 1, pageSize: 10, search: '', sort: 'name', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' });
   const { data, isLoading, error, refetch } = useAdminPrograms(params);
@@ -281,12 +280,30 @@ export default function ProgrammesPage() {
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>}
       />
 
-      <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
-        <TableToolbar chips={chips} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' })}>
+      <nav aria-label="Degree level" className="mt-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ink-200 [scrollbar-width:none]">
+        {[{ code: '', label: 'All programmes', count: degreeLevels.reduce((sum, level) => sum + level.programCount, 0) }, ...degreeLevels.filter((level) => level.programCount > 0).map((level) => ({ code: level.code, label: level.code, title: level.name, count: level.programCount }))].map((tab) => {
+          const active = (params['filter[level]'] ?? '') === tab.code;
+          return (
+            <button
+              key={tab.code || 'all'}
+              type="button"
+              title={tab.title}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => update({ 'filter[level]': tab.code, page: 1 })}
+              className={`-mb-px inline-flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 text-[13.5px] font-medium transition ${active ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-600 hover:text-ink-900'}`}
+            >
+              {tab.label}
+              <span className={`rounded-full px-1.5 text-xs tabular-nums ${active ? 'bg-brand-50 text-brand-700' : 'bg-ink-100 text-ink-600'}`}>{tab.count}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="mt-4 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+        <TableToolbar chips={chips.filter((chip) => chip.key !== 'filter[level]')} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' })}>
           <SearchInput value={params.search} onChange={(v) => update({ search: v })} placeholder="Search code, name…" />
           <FilterSelect label="Faculty" value={params['filter[faculty]']} onChange={(v) => update({ 'filter[faculty]': v })} options={facultyOptions} />
           <FilterSelect label="Department" value={params['filter[department]']} onChange={(v) => update({ 'filter[department]': v })} options={departmentOptions} />
-          <FilterSelect label="Level" value={params['filter[level]']} onChange={(v) => update({ 'filter[level]': v })} options={levelOptions} />
           <FilterSelect label="Status" value={params['filter[status]']} onChange={(v) => update({ 'filter[status]': v })} options={STATUS_OPTIONS} />
         </TableToolbar>
         <DataTable

@@ -4,9 +4,12 @@ import * as api from './api';
 export const useOpenCycles = () => useQuery({ queryKey: ['public', 'open-cycles'], queryFn: ({ signal }) => api.fetchOpenCycles(signal) });
 export const useEligibility = () => useQuery({ queryKey: ['public', 'eligibility'], queryFn: ({ signal }) => api.fetchEligibility(signal) });
 export const useSubmitInquiry = () => useMutation({ mutationFn: api.submitInquiry });
+export const useApplyOptions = () => useQuery({ queryKey: ['public', 'apply-options'], queryFn: ({ signal }) => api.fetchApplyOptions(signal), staleTime: 60_000 });
+export const useSubmitOnlineApplication = () => useMutation({ mutationFn: api.submitOnlineApplication });
+export const useTrackApplication = (params) => useQuery({ queryKey: ['public', 'track', params], queryFn: ({ signal }) => api.trackApplication(params, signal), enabled: Boolean(params), retry: false });
 
 const key = {
-  dashboard: (cycleId) => ['admin','admissions','dashboard',cycleId],
+  dashboard: (cycleId, period) => ['admin','admissions','dashboard',cycleId,period],
   lookups: ['admin','admissions','lookups'],
   cycles: (params) => ['admin','admissions','cycles',params],
   cycle: (id) => ['admin','admissions','cycle',id],
@@ -28,7 +31,9 @@ const useInvalidate = (...keys) => {
   const client = useQueryClient();
   return () => Promise.all(keys.map((queryKey) => client.invalidateQueries({ queryKey })));
 };
-export const useAdmissionsDashboard = (cycleId) => useQuery({ queryKey: key.dashboard(cycleId), queryFn: ({ signal }) => api.fetchAdmissionsDashboard(cycleId, signal) });
+// `placeholderData` keeps the previous period's charts on screen while the next one loads, so switching Days/Weeks/Months
+// does not blank the dashboard (docs/10 §5.3 — no rebouncing when a filter changes).
+export const useAdmissionsDashboard = (cycleId, period = 'days') => useQuery({ queryKey: key.dashboard(cycleId, period), queryFn: ({ signal }) => api.fetchAdmissionsDashboard(cycleId, period, signal), placeholderData: (previous) => previous });
 export const useAdmissionsLookups = () => useQuery({ queryKey: key.lookups, queryFn: ({ signal }) => api.fetchAdmissionsLookups(signal), staleTime: 60_000 });
 export const useCycles = (params = {}) => useQuery({ queryKey: key.cycles(params), queryFn: ({ signal }) => api.listCycles(params, signal) });
 export const useCycle = (id) => useQuery({ queryKey: key.cycle(id), queryFn: ({ signal }) => api.getCycle(id, signal), enabled: Boolean(id) });
@@ -72,6 +77,7 @@ export function useApplicationMutations() {
   return {
     action:useMutation({mutationFn:({id,action,body})=>api.applicationAction(id,action,body),onSuccess:invalidate}),
     verifyDocument:useMutation({mutationFn:({id,docId,body})=>api.verifyApplicationDocument(id,docId,body),onSuccess:invalidate}),
+    createWalkIn:useMutation({mutationFn:api.createWalkInApplication,onSuccess:invalidate}),
   };
 }
 export function useAdmissionsOperations() {

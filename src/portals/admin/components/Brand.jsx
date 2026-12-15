@@ -12,7 +12,7 @@ export const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0
 
 export function Avatar({ name, size = 'md', className }) {
   return (
-    <span className={cn('flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-display font-bold text-brand-700', size === 'sm' ? 'size-8 text-xs' : size === 'lg' ? 'size-16 text-xl' : 'size-9 text-sm', className)} aria-hidden="true">
+    <span className={cn('flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-display font-semibold text-brand-700', size === 'sm' ? 'size-8 text-xs' : size === 'lg' ? 'size-16 text-xl' : 'size-9 text-sm', className)} aria-hidden="true">
       {initials(name)}
     </span>
   );

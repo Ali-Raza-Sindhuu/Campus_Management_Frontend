@@ -1,7 +1,23 @@
 # 10 — Design System (every visual decision lives here)
 
-> Status: **FINAL v1.0** — 2026-12-13. System context: `Campus_Management_Backend/docs/01-SYSTEM_ARCHITECTURE.md`.
+> Status: **v2.2** — 2026-12-14 (v2.0 “one red” palette, v2.1 compact controls, page groups, full-page forms, v2.2 header-only form actions, loaders, motion). Changes from v1.0 are listed in §0. System context: `Campus_Management_Backend/docs/01-SYSTEM_ARCHITECTURE.md`.
 > Implementation: tokens in `src/styles/tokens.css`, components in `src/shared/ui/*`. **No page may define its own colours, font sizes, shadows or button styles.** If something is missing, add it here first, then to `shared/ui`.
+
+## 0. What changed in v2.x (2026-12-14)
+
+| Area | v2.x rule |
+|---|---|
+| Palette | **One red.** Crimson brand scale is the only accent. Every former teal / indigo / violet / sky / orange token maps to a crimson or slate shade; `info` is neutral slate. Charts lead with brand-600, then brand tints (`#e4637f`, `#f29bb0`), then slate. |
+| Fonts | Portals: **Geist Variable** (UI + headings). Public site (`.site-public`): **Fraunces** display serif + **Manrope** body. |
+| Weights | Portals never use 700/800 — headings are 600. Page title 22 px. |
+| Controls | Inputs, selects, toolbar search/filters and `md` buttons are **36 px** (was 40). Labels 13 px. |
+| Forms (v2.2) | No side drawers and **no bottom footer**. A form page has ONE sticky header: back arrow · title + description · “Unsaved changes” dot · Cancel + primary action (right). `Drawer`/`FormPage` (overlay over the content area, sidebar stays) and `FormBar` (route pages such as A-313) both render it. Ctrl/⌘+S submits; Esc goes back; leaving a dirty form asks “Discard unsaved changes?” **inline in the header** (Keep editing · Discard). Esc that closes an open menu/calendar never closes the form. Invalid submit scrolls to the first invalid field. Long forms use `FormSection` (title + hint left, fields right). |
+| Navigation | One sidebar entry per module. The module bar shows **groups**; a group of several pages is one workspace with **segmented tabs** in its header (§7.1). |
+| Smoothness | Tables keep the previous rows (dimmed, 2 px progress bar) while a new page / filter / sort loads; pagination keeps its last values; route changes fade in 180 ms; group header never re-mounts. |
+| Motion (v2.2) | List → form: `form-in` 280 ms (slide up + fade), form → list: `form-out` 180 ms; route change: `page-in` 240 ms; a 2 px crimson `RouteProgress` bar runs on every navigation. All motion is off under `prefers-reduced-motion`. |
+| Loaders (v2.2) | `BrandLoader` (crimson orbit ring + N mark) for app/portal boot; `PageSkeleton` (list / dashboard variants) for lazy pages; tables keep previous rows while refreshing. No bare spinners on pages. |
+| Dialogs (v2.2) | Never `window.alert/confirm/prompt`. Use `usePrompt()` (`PromptDialog`) for reason/date/lookup inputs and info results (e.g. temporary passwords). |
+| Menus (v2.2) | Select/Popover content opens below the trigger, flips above only when there is no room, and keeps 120 px clear of the top bars (`collisionPadding`). Tables default to `whitespace-nowrap`; only long-text columns (name, title, description, notes…) wrap. |
 
 ## 1. Design principles
 
@@ -87,16 +103,16 @@ Tokens live in `src/styles/tokens.css` (`--color-*-400/500` vivid partners, `:ro
 
 ## 3. Typography
 
-Two families only (both already installed): **Manrope Variable** for display/headings, **Geist Variable** for UI/body. Remove Inter and Montserrat references.
+Portals: **Geist Variable** for everything (`--font-display` = `--font-sans` = Geist). Public site: **Fraunces Variable** (display) + **Manrope Variable** (body), switched by the `.site-public` class on the public shell. The table below is the portal scale; public display sizes use Fraunces at weight 500–600.
 
 | Token | Family | Size / line-height | Weight | Use |
 |---|---|---|---|---|
 | `display-xl` | Manrope | 60 / 68, tracking -0.02em | 800 | Public hero (desktop) |
 | `display-lg` | Manrope | 48 / 56 | 800 | Public section heroes |
 | `display-md` | Manrope | 36 / 44 | 700 | Public section titles |
-| `h1` | Manrope | 28 / 36 | 700 | Portal page title |
-| `h2` | Manrope | 22 / 30 | 700 | Card/section titles |
-| `h3` | Manrope | 18 / 26 | 600 | Sub-section, dialog title |
+| `h1` | Geist | 22 / 28 | 600 | Portal page title / group title |
+| `h2` | Geist | 15–16 / 24 | 600 | Card/section titles |
+| `h3` | Geist | 15 / 22 | 600 | Form section, dialog title |
 | `h4` | Geist | 16 / 24 | 600 | Card header, form section |
 | `body-lg` | Geist | 18 / 28 | 400 | Public paragraphs |
 | `body` | Geist | 14 / 22 | 400 | **Portal default** |
@@ -110,7 +126,7 @@ Numbers in tables use `font-variant-numeric: tabular-nums`.
 ## 4. Spacing, radius, elevation, motion
 
 - **Spacing scale (px):** 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128. Portal page padding 24 (desktop) / 16 (mobile). Card padding 20. Public section vertical padding 96 (desktop) / 64 (mobile).
-- **Radius:** `--radius-sm 6px` (badges, checkboxes) · `--radius-md 8px` (buttons, inputs) · `--radius-lg 12px` (cards, dialogs) · `--radius-xl 16px` (public cards, hero media) · `--radius-full` (avatars, pills).
+- **Radius:** `--radius-sm 6px` (badges, checkboxes) · `--radius-md 8px` (buttons, inputs) · `--radius-lg 12px` (cards, dialogs, tables) · `--radius-xl 14px` (dashboard cards, form cards) · `--radius-2xl 16px` (public cards, hero media) · `--radius-full` (avatars, pills).
 - **Shadows:** `--shadow-xs 0 1px 2px rgb(16 24 40/.05)` (inputs, buttons) · `--shadow-sm 0 1px 3px rgb(16 24 40/.08), 0 1px 2px rgb(16 24 40/.04)` (cards) · `--shadow-md 0 8px 16px -4px rgb(16 24 40/.08)` (dropdowns, hover cards) · `--shadow-lg 0 20px 24px -4px rgb(16 24 40/.10)` (dialogs, drawers).
 - **Motion:** `--ease-out cubic-bezier(.22,1,.36,1)`; durations 120 ms (hover/press), 200 ms (dropdowns, tabs), 300 ms (drawers, dialogs), 600 ms (public reveal). Library: `motion` only (remove `framer-motion` duplicate). Disable all non-essential motion under `prefers-reduced-motion`.
 - **Breakpoints:** `sm 640` · `md 768` · `lg 1024` · `xl 1280` · `2xl 1536`. Portal content max-width 1440; public content container 1200.
@@ -135,9 +151,9 @@ Numbers in tables use `font-variant-numeric: tabular-nums`.
 | Size | Height | Padding-x | Font | Icon |
 |---|---|---|---|---|
 | `sm` | 32 | 12 | 13 / 600 | 16 |
-| `md` (default) | 40 | 16 | 14 / 600 | 18 |
-| `lg` | 48 | 20 | 15 / 600 | 20 |
-| `icon-sm / icon-md` | 32 / 40 square | — | — | 16 / 18 |
+| `md` (default) | 36 | 14 | 13.5 / 600 | 16 |
+| `lg` | 44 | 20 | 15 / 600 | 20 |
+| `icon-sm / icon-md` | 32 / 36 square | — | — | 16 / 16 |
 
 States: **focus-visible** → focus ring token; **disabled** → opacity .5, no shadow, `cursor-not-allowed`, tooltip explains why when disabled by permission/state; **loading** → spinner replaces leading icon, label stays, width locked, `aria-busy`. Buttons that the user's permissions don't allow are **hidden**, not disabled (except where disabled+tooltip explains a state, e.g. "Registration window closed").
 
@@ -148,8 +164,8 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 | Component | Spec |
 |---|---|
 | `Field` wrapper | Label (caption 500, gray-700) + required `*` in brand-600 · control · helper (body-sm gray-500) or error (body-sm danger, with icon). Gap 6 px |
-| `Input` | h 40, radius-md, border gray-300, shadow-xs, px 12; hover border gray-400; focus ring; error border danger + soft danger ring; prefix/suffix slots (icons, "PKR", "%") |
-| `Textarea` | min-h 96, auto-grow to 320, character counter when `maxLength` |
+| `Input` | h 36, radius-md, border gray-300, shadow-xs, px 12; hover border gray-400; focus ring; error border danger + soft danger ring; prefix/suffix slots (icons, "PKR", "%") |
+| `Textarea` | 4 rows default (min-h 80), auto-grow to 320, character counter when `maxLength` |
 | `Select` | Always use the shared Radix-based `Select` (or `FilterSelect` in toolbars) styled with `bg-white`, `border-ink-300`, `radius-md`, `shadow-overlay` menu, `ink-50` hover, and `brand-50` / `brand-700` active item (never raw native `<select>`); >10 options → `Combobox` / `AsyncSelect` with search |
 | `Combobox` / `AsyncSelect` | Searches `/admin/lookups/*`, debounced 250 ms, shows code + label (`CS-101 · Programming Fundamentals`) |
 | `MultiSelect` | Chips inside, max 3 visible + "+n" |
@@ -164,7 +180,7 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 | `CnicInput` | Mask `00000-0000000-0` |
 
 **Form layout rules**
-- Forms ≤ 8 fields → **Drawer** (right, 560 px). Forms > 8 fields or with sub-tables → **full page** with sections (`FormSection`: h4 title + description on the left 1/3, fields on the right 2/3 on ≥ lg).
+- Every create/edit form is a **full-page form** (`Drawer`/`FormPage` in `shared/ui/Drawer.jsx`): it covers the list (sidebar stays), widths `form` 840 / `preview` 960 / `wide` 1120. Long forms use `FormSection` (title + hint in a 220 px left column, fields right on ≥ lg; stacked inside narrow wizards).
 - Two-column grid on ≥ md for short fields; full width for textareas, uploads, tables.
 - Sticky footer bar on full-page forms: `Cancel` (secondary) · `Save draft` (secondary, optional) · `Save` (primary).
 - Validation with **react-hook-form + zod**; server `422` errors mapped to fields; scroll to first error.
@@ -264,6 +280,7 @@ Labels are humanised (`pending_verification` → "Pending verification").
 - Profile menu: name, role(s), portal switcher (if multiple entitlements), My profile, Change password, Sign out.
 - **Command palette** (Ctrl/⌘ K, also the top-bar search button): lists every page the user may see (same permission-filtered nav config), filter as you type, ↑/↓ + Enter, Esc closes.
 - Sidebar collapsed state is remembered per browser (`localStorage`).
+- **Module bar + page groups (v2.1, admin).** The sidebar has ONE entry per module. Under the top bar a sticky module bar lists the module's **groups** (e.g. Academics → Overview · Structure · Curriculum · Term planning · Scheduling). Groups are declared in `portals/admin/nav.js` (`section` on a page, or the `GROUPS` map); a page without a group is its own group. On a group's list pages the shell renders `PageGroupHeader` (group title left, segmented tabs right) once, and each page's `PageHeader` collapses to one row (description · actions) — no breadcrumb or duplicate title. Detail and form pages (e.g. `/applications/:id`, `/applications/walk-in`) keep the full `PageHeader` with breadcrumbs. Pages flagged `tab: false` (e.g. *New employee*) belong to a group without a tab.
 - Term selector (teacher/student/admin academic pages) sets the global `termId` in URL.
 
 ### 7.2 Public shell
@@ -287,3 +304,16 @@ Split screen ≥ lg: left 55 % full-bleed photo with brand-900 → transparent g
 ## 9. Accessibility checklist (per page, enforced in review)
 
 Contrast ≥ 4.5:1 text / 3:1 UI · all interactive elements reachable by Tab in visual order · visible focus ring · icon-only buttons have `aria-label` · forms: label `for`, `aria-describedby` for helper/error, `aria-invalid` · dialogs trap focus and return it · tables have `<caption>` (visually hidden) and `scope` headers · status never conveyed by colour alone (dot + text) · images have alt text (decorative = empty alt) · skip-to-content link in every shell.
+
+## v2.3 (2026-12-15) — shared component rules
+
+| Rule | Detail |
+| --- | --- |
+| Tabs | `Tabs` works controlled (`value` + `onValueChange`) or uncontrolled. Uncontrolled it opens `defaultValue`, else the first tab — never render a tab set with no selection. |
+| Empty tables | `DataTable` always renders an empty state. Pass `empty` for a specific message; without it a neutral "Nothing here yet" is shown. Never leave a blank panel. |
+| Select values | `Select` puts `name` on its hidden input, so `FormData` reads the chosen value and never Radix's internal empty-option sentinel. An unset optional select submits `''`. |
+| Dates | Render dates with `formatDate` / `formatTime` / `formatDateTime` from `shared/lib/format`. Never `toLocaleString()` / `toLocaleDateString()` in a page. |
+| Filter chips | Build chip labels with `filterChipLabel(key, value, displays)` — never show a raw `filter[xId]: 3`. |
+| Grid toolbars | Use `minmax(0,1fr)` for flexible grid columns so a long value cannot push the action button off-screen. |
+| Detail panels | A row action that reveals a panel further down the page must name its subject in the panel heading and `scrollIntoView` the panel, so the click visibly does something. |
+| Numeric rows | A repeating row of unlabelled number inputs needs a header row (component / type / total marks / weight). |

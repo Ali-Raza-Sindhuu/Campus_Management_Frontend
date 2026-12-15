@@ -40,20 +40,16 @@ function useNow() {
 
 function Stat({ label, value, icon: Icon, sub, to }) {
   const body = (
-    <div className="flex items-center gap-4 rounded-xl border border-ink-200 bg-white px-5 py-4 transition hover:border-ink-300 hover:shadow-xs">
-      {Icon && (
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-500">
-          <Icon className="size-5" aria-hidden="true" />
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-ink-500">{label}</p>
-        <p className="font-display text-2xl font-bold tabular-nums text-ink-900">{typeof value === 'number' ? formatNumber(value) : value}</p>
+    <div className="flex h-full flex-col rounded-xl border border-ink-200 bg-white px-5 py-4 transition hover:border-ink-300 hover:shadow-card">
+      <div className="flex items-center justify-between gap-3">
+        <p className="truncate text-[13px] font-medium text-ink-500">{label}</p>
+        {Icon && <Icon className="size-4 shrink-0 text-ink-400" aria-hidden="true" />}
       </div>
-      {sub && <span className="shrink-0 text-xs text-ink-400">{sub}</span>}
+      <p className="mt-2 text-[26px] font-semibold leading-none tracking-tight tabular-nums text-ink-900">{typeof value === 'number' ? formatNumber(value) : (value ?? '—')}</p>
+      {sub && <p className="mt-2 truncate text-xs text-ink-500">{sub}</p>}
     </div>
   );
-  return to ? <Link to={to} className="block">{body}</Link> : body;
+  return to ? <Link to={to} className="block h-full rounded-xl focus-visible:shadow-focus focus-visible:outline-none">{body}</Link> : body;
 }
 
 /* ---------- Chart tooltip ---------- */
@@ -89,7 +85,7 @@ function Section({ title, description, action, className, children }) {
 
 function InquiriesChart({ data }) {
   const total = data.reduce((sum, row) => sum + row.total, 0);
-  const brand = token('--color-ink-900');
+  const brand = token('--color-brand-600');
   return (
     <div className="relative h-56">
       <ResponsiveContainer width="100%" height="100%">
@@ -137,7 +133,7 @@ function AttentionPanel({ items }) {
               <li key={item.key} className="flex items-center gap-3 rounded-lg bg-ink-25 px-4 py-3 transition hover:bg-ink-50">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-ink-500 shadow-xs"><Icon className="size-4" aria-hidden="true" /></span>
                 <span className="flex-1 text-sm text-ink-700">{item.label}</span>
-                <span className="font-display text-lg font-bold tabular-nums text-ink-900">{item.count}</span>
+                <span className="font-display text-lg font-semibold tabular-nums text-ink-900">{item.count}</span>
               </li>
             );
           })}
@@ -163,7 +159,7 @@ function RoomMix({ rows, campus }) {
               <span className="tabular-nums text-ink-500"><strong className="text-ink-900">{row.total}</strong> · {formatNumber(row.seats)} seats</span>
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink-100">
-              <div className="h-full rounded-full bg-ink-900" style={{ width: `${(row.total / max) * 100}%` }} />
+              <div className="h-full rounded-full bg-brand-600" style={{ width: `${(row.total / max) * 100}%` }} />
             </div>
           </li>
         ))}
@@ -174,7 +170,7 @@ function RoomMix({ rows, campus }) {
 
 /* ---------- Faculty donut ---------- */
 
-const neutralPalette = ['#111827', '#343a48', '#4b5263', '#6b7385', '#9aa3b2', '#cdd2da', '#e3e6eb'];
+const neutralPalette = ['#b01030', '#e4637f', '#f29bb0', '#4b5263', '#9aa3b2', '#cdd2da', '#e3e6eb'];
 
 function FacultyDonut({ rows }) {
   const total = rows.reduce((sum, row) => sum + row.programs, 0);
@@ -191,7 +187,7 @@ function FacultyDonut({ rows }) {
             </PieChart>
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-display text-3xl font-bold text-ink-900">{formatNumber(total)}</span>
+            <span className="font-display text-[26px] font-semibold text-ink-900">{formatNumber(total)}</span>
             <span className="text-[11px] text-ink-500">total</span>
           </div>
         </div>
@@ -228,7 +224,7 @@ function InboxPanel({ widgets }) {
         {tabs.map((item) => (
           <button key={item.key} type="button" role="tab" aria-selected={item.key === tab.key} onClick={() => setActive(item.key)}
             className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition', item.key === tab.key ? 'bg-white text-ink-900 shadow-xs' : 'text-ink-500 hover:text-ink-700')}>
-            {item.label}{item.count > 0 && <span className="rounded-full bg-ink-900 px-1.5 py-px text-[10px] font-semibold text-white">{item.count}</span>}
+            {item.label}{item.count > 0 && <span className="rounded-full bg-brand-600 px-1.5 py-px text-[10px] font-semibold text-white">{item.count}</span>}
           </button>
         ))}
       </div>
@@ -253,7 +249,7 @@ function InboxPanel({ widgets }) {
                 <span className="shrink-0 text-right">
                   {tab.key === 'leads' && <StatusBadge status={row.status} />}
                   {tab.key === 'jobs' && <span className="font-mono text-[11px] text-ink-500">{row.referenceNo}</span>}
-                  {unread && <span className="inline-block size-2 rounded-full bg-ink-900" aria-label="Unread" />}
+                  {unread && <span className="inline-block size-2 rounded-full bg-brand-600" aria-label="Unread" />}
                   <span className="mt-0.5 block text-[11px] text-ink-400">{relative(row.createdAt)}</span>
                 </span>
               </li>
@@ -283,7 +279,7 @@ function EventsPanel({ events }) {
               <li key={event.slug} className="flex items-center gap-3 rounded-lg p-2 transition hover:bg-ink-25">
                 <span className="flex w-12 shrink-0 flex-col items-center rounded-lg border border-ink-200 bg-ink-25 py-1.5">
                   <span className="text-[10px] font-semibold uppercase text-ink-500">{date.toLocaleDateString('en-GB', { month: 'short' })}</span>
-                  <span className="font-display text-lg font-bold leading-none text-ink-900">{date.getDate()}</span>
+                  <span className="font-display text-lg font-semibold leading-none text-ink-900">{date.getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ink-900">{event.title}</span>
@@ -342,10 +338,10 @@ function PulseStack({ widgets }) {
             <div className="relative size-20 shrink-0">
               <svg viewBox="0 0 36 36" className="size-full -rotate-90">
                 <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" stroke="currentColor" className="text-ink-100" />
-                <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" stroke="currentColor" strokeLinecap="round" className="text-ink-900"
+                <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" stroke="currentColor" strokeLinecap="round" className="text-brand-600"
                   strokeDasharray={`${library.copies ? (library.available / library.copies) * 100.5 : 0} 100.5`} />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center font-display text-sm font-bold text-ink-900">{library.copies ? Math.round((library.available / library.copies) * 100) : 0}%</span>
+              <span className="absolute inset-0 flex items-center justify-center font-display text-sm font-semibold text-ink-900">{library.copies ? Math.round((library.available / library.copies) * 100) : 0}%</span>
             </div>
             <div className="text-sm text-ink-600">
               <p className="flex items-center gap-2"><Library className="size-4 text-ink-400" aria-hidden="true" /><strong className="text-ink-900">{formatNumber(library.titles)}</strong> titles</p>
@@ -360,7 +356,7 @@ function PulseStack({ widgets }) {
             {[[Users, 'Users', access.users], [ShieldCheck, 'Roles', access.roles], [Activity, 'Sessions', access.activeSessions]].map(([Icon, label, value]) => (
               <div key={label} className="rounded-lg bg-ink-25 p-3 text-center">
                 <Icon className="mx-auto size-4 text-ink-400" aria-hidden="true" />
-                <p className="mt-1.5 font-display text-lg font-bold text-ink-900">{formatNumber(value)}</p>
+                <p className="mt-1.5 font-display text-lg font-semibold text-ink-900">{formatNumber(value)}</p>
                 <p className="text-[11px] text-ink-500">{label}</p>
               </div>
             ))}
@@ -411,7 +407,7 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink-900">
+          <h1 className="font-display text-[22px] font-semibold text-ink-900">
             {greeting(now.getHours())}{name ? `, ${name}` : ''}
           </h1>
           <p className="mt-1 text-sm text-ink-500">
@@ -428,8 +424,8 @@ export default function DashboardPage() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {w.academics && <Stat label="Active programmes" value={w.academics.programs} icon={GraduationCap} sub={`${w.academics.faculties} faculties`} to="/admin/academic" />}
         {w.campus && <Stat label="Teaching seats" value={w.campus.teachingSeats} icon={DoorOpen} sub={`${formatNumber(w.campus.rooms)} rooms`} to="/admin/campus/rooms" />}
-        {w.leads && <Stat label="Inquiries this week" value={w.leads.thisWeek} icon={UserPlus} sub={w.leads.thisWeek - w.leads.lastWeek >= 0 ? `+${w.leads.thisWeek - w.leads.lastWeek}` : `${w.leads.thisWeek - w.leads.lastWeek}`} to="/admin/admissions/leads" />}
-        {w.recruitment && <Stat label="Job applications" value={w.recruitment.applications} icon={Briefcase} sub={`${w.recruitment.openVacancies} open`} to="/admin/hr/recruitment" />}
+        {w.leads && <Stat label="Inquiries this week" value={Number(w.leads.thisWeek ?? 0)} icon={UserPlus} sub={`${w.leads.thisWeek - w.leads.lastWeek >= 0 ? '+' : ''}${w.leads.thisWeek - w.leads.lastWeek} vs last week`} to="/admin/admissions/leads" />}
+        {w.recruitment && <Stat label="Job applications" value={w.recruitment.applications} icon={Briefcase} sub={`${w.recruitment.openVacancies} open vacancies`} to="/admin/hr/recruitment" />}
       </div>
 
       {/* Chart + attention */}

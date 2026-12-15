@@ -4,8 +4,8 @@ export function Card({ className, interactive = false, as: Component = 'div', ..
   return (
     <Component
       className={cn(
-        'rounded-xl border border-ink-200 bg-white shadow-card',
-        interactive && 'transition duration-300 ease-out hover:-translate-y-1 hover:border-brand-200 hover:shadow-raised',
+        'rounded-2xl border border-ink-200 bg-white shadow-xs',
+        interactive && 'transition duration-200 ease-out hover:border-ink-300 hover:shadow-card',
         className,
       )}
       {...props}

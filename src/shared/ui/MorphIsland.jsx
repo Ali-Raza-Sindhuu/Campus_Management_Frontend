@@ -173,17 +173,17 @@ export function MorphToaster() {
           </span>
         ),
         error: (
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-rose-500 text-white">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-danger-700 text-white">
             <X className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
           </span>
         ),
         warning: (
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-amber-400 text-black">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-warning-700 text-black">
             <AlertCircle className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
           </span>
         ),
         info: (
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sky-400 text-black">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-500 text-black">
             <Info className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
           </span>
         ),
