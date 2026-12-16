@@ -20,7 +20,7 @@ export { DescriptionList } from './DescriptionList';
 export { ImageUploader } from './ImageUploader';
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from './Popover';
 export { Calendar } from './Calendar';
-export { DateTimePicker } from './DateTimePicker';
+export { DatePicker, DateTimePicker } from './DateTimePicker';
 export { MorphIsland, MorphToaster } from './MorphIsland';
 export { usePrompt } from './PromptDialog';
 export { PageGroupHeader } from './PageGroup';

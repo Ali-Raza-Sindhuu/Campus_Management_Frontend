@@ -22,11 +22,11 @@ function SidebarLink({ item, collapsed, onNavigate }) {
   const Icon = item.icon;
   const link = (
     <NavLink to={item.to} end={item.end} onClick={onNavigate}
-    className={({ isActive }) => cn(linkBase, 'h-10 px-3 text-[14px] font-medium', collapsed && 'justify-center px-0',
+    className={({ isActive }) => cn(linkBase, 'h-10 px-3 text-[14px] font-medium', collapsed && 'w-full justify-center px-0',
         isActive ? activeItem : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900')}>
       {({ isActive }) => (
         <>
-          <Icon className={cn('size-[18px] shrink-0', isActive ? 'text-brand-600' : 'text-ink-500 group-hover:text-ink-700')} aria-hidden="true" />
+          <Icon className={cn('size-[18px] shrink-0', collapsed && 'absolute left-1/2 -translate-x-1/2', isActive ? 'text-brand-600' : 'text-ink-500 group-hover:text-ink-700')} aria-hidden="true" />
           {collapsed ? <span className="sr-only">{item.label}</span> : <span className="truncate">{item.label}</span>}
         </>
       )}
@@ -50,9 +50,9 @@ function SidebarModule({ module, active, collapsed, onNavigate }) {
   const first = module.children[0];
   const link = (
     <Link to={first.to} onClick={onNavigate} aria-current={active ? 'page' : undefined}
-      className={cn(linkBase, 'h-10 px-3 text-[14px] font-medium outline-none focus-visible:shadow-focus', collapsed && 'justify-center px-0',
+      className={cn(linkBase, 'h-10 px-3 text-[14px] font-medium outline-none focus-visible:shadow-focus', collapsed && 'w-full justify-center px-0',
         active ? activeItem : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900')}>
-      <Icon className={cn('size-[18px] shrink-0', active ? 'text-brand-600' : 'text-ink-500 group-hover:text-ink-700')} aria-hidden="true" />
+      <Icon className={cn('size-[18px] shrink-0', collapsed && 'absolute left-1/2 -translate-x-1/2', active ? 'text-brand-600' : 'text-ink-500 group-hover:text-ink-700')} aria-hidden="true" />
       {collapsed ? <span className="sr-only">{module.label}</span> : (
         <>
           <span className="flex-1 truncate">{module.label}</span>
@@ -129,7 +129,7 @@ function Sidebar({ sections, collapsed, onNavigate, mobile = false }) {
   const activeKey = findNavItem(pathname)?.moduleKey;
 
   return (
-    <div className="flex h-full flex-col bg-ink-50">
+    <div className="flex h-full flex-col bg-ink-100">
       <div className={cn('flex min-h-16 shrink-0 items-center gap-3', collapsed ? 'flex-col justify-center px-0 py-3' : 'px-5')}>
         <BrandMark />
         {!collapsed && <span className="leading-tight"><span className="block font-display text-[15px] font-semibold text-ink-900">Northbridge</span><span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-ink-500">Admin portal</span></span>}
@@ -138,7 +138,7 @@ function Sidebar({ sections, collapsed, onNavigate, mobile = false }) {
       <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--color-ink-300)_transparent]">
         {sections.map((section) => (
           <div key={section.title} className="mb-5">
-            {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-ink-200" aria-hidden="true" /> : <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">{section.title}</p>}
+            {!collapsed && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">{section.title}</p>}
             <div className="space-y-0.5">
               {section.items.map((entry) => (isModule(entry)
                 ? <SidebarModule key={entry.key} module={entry} active={entry.key === activeKey} collapsed={collapsed} onNavigate={onNavigate} />

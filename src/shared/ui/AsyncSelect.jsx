@@ -34,7 +34,7 @@ export function AsyncSelect({ id, value, valueLabel, onChange, load, queryKey, p
     <Popover.Root open={open} onOpenChange={setOpen}>
       <div className="relative">
         <Popover.Trigger id={id} disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy}
-          className={cn('flex h-9 w-full items-center gap-2 rounded-md border bg-white pl-3 pr-9 text-left text-sm shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50',
+          className={cn('flex h-9 w-full items-center gap-2 rounded-lg border bg-white pl-3 pr-9 text-left text-sm shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50',
             invalid ? 'border-danger-700' : 'border-ink-300', !value && 'text-ink-400')}>
           <span className="truncate">{value ? label ?? `#${value}` : placeholder}</span>
           <ChevronsUpDown className="absolute right-3 size-4 text-ink-400" aria-hidden="true" />

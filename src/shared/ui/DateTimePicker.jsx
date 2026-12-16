@@ -129,7 +129,7 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
               aria-describedby={ariaDescribedBy}
               aria-invalid={invalid || undefined}
               className={cn(
-                'flex h-9 min-w-[155px] flex-1 cursor-pointer items-center justify-start gap-2 rounded-md border bg-white px-3 text-left text-sm text-ink-900 shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
+                'flex h-9 min-w-[155px] flex-1 cursor-pointer items-center justify-start gap-2 rounded-lg border bg-white px-3 text-left text-sm text-ink-900 shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
                 invalid
                   ? 'border-danger-700 focus:border-danger-700 focus:shadow-[0_0_0_3px_rgb(180_35_24/0.15)]'
                   : 'border-ink-300',
@@ -202,6 +202,59 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
           Selected: {parsed ? format(parsed, 'PPP p') : 'No date & time selected'}
         </p>
       ) : null}
+    </div>
+  );
+});
+
+/** Calendar-only picker for date fields that do not need a time value. */
+export const DatePicker = forwardRef(function DatePicker(
+  { value, defaultValue, onChange, onValueChange, name, id, disabled, required, invalid, placeholder = 'Pick a date', className, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy },
+  ref,
+) {
+  const isControlled = value !== undefined;
+  const [uncontrolledValue, setUncontrolledValue] = useState(() => defaultValue ?? '');
+  const [open, setOpen] = useState(false);
+  const rawValue = isControlled ? value : uncontrolledValue;
+  const parsed = useMemo(() => {
+    if (!rawValue) return undefined;
+    const date = new Date(`${rawValue}T00:00:00`);
+    return isValid(date) ? date : undefined;
+  }, [rawValue]);
+
+  const emit = (nextDate) => {
+    const nextValue = nextDate ? format(nextDate, 'yyyy-MM-dd') : '';
+    if (!isControlled) setUncontrolledValue(nextValue);
+    onValueChange?.(nextValue);
+    onChange?.({ target: { value: nextValue, name }, currentTarget: { value: nextValue, name } });
+  };
+
+  return (
+    <div className={cn('w-full', className)}>
+      {name ? <input type="hidden" name={name} value={rawValue ?? ''} required={required} /> : null}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            ref={ref}
+            id={id}
+            type="button"
+            disabled={disabled}
+            aria-label={ariaLabel}
+            aria-describedby={ariaDescribedBy}
+            aria-invalid={invalid || undefined}
+            className={cn(
+              'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-white px-3 text-left text-sm shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
+              invalid ? 'border-danger-700 focus:border-danger-700' : 'border-ink-300',
+              !parsed && 'text-ink-400',
+            )}
+          >
+            <span className="truncate">{parsed ? format(parsed, 'PPP') : placeholder}</span>
+            <CalendarIcon className="size-4 shrink-0 text-ink-500" aria-hidden="true" />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent className="w-fit p-2" align="start">
+          <Calendar mode="single" selected={parsed} onSelect={(nextDate) => { emit(nextDate); setOpen(false); }} defaultMonth={parsed} />
+        </PopoverContent>
+      </Popover>
     </div>
   );
 });

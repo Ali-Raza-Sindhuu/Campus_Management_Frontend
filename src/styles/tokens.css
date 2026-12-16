@@ -8,13 +8,13 @@
   --color-brand-50: #fdf2f4;
   --color-brand-100: #fce7ec;
   --color-brand-200: #f9c9d4;
-  --color-brand-300: #f29bb0;
-  --color-brand-400: #e4637f;
-  --color-brand-500: #cc2a4c;
-  --color-brand-600: #b01030;
-  --color-brand-700: #930d28;
-  --color-brand-800: #760b21;
-  --color-brand-900: #4f0716;
+  --color-brand-300: #c45a6e;
+  --color-brand-400: #b83a54;
+  --color-brand-500: #a91e3b;
+  --color-brand-600: #94142f;
+  --color-brand-700: #7d0f27;
+  --color-brand-800: #650a1f;
+  --color-brand-900: #4d0617;
 
   /* Accent — academic gold */
   --color-gold-100: #fef6e0;
@@ -67,9 +67,9 @@
   /* Legacy vivid names — mapped to brand/slate (no extra hues) */
   --color-indigo-500: #b01030;
   --color-violet-500: #930d28;
-  --color-fuchsia-500: #e4637f;
-  --color-rose-500: #cc2a4c;
-  --color-orange-400: #e4637f;
+  --color-fuchsia-500: #b83a54;
+  --color-rose-500: #a91e3b;
+  --color-orange-400: #b83a54;
   --color-amber-400: #d4a017;
   --color-emerald-400: #6b7385;
   --color-cyan-500: #4b5263;

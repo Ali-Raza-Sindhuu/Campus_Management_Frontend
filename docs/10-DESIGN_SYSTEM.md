@@ -180,11 +180,11 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 | `Field` wrapper | Label (caption 500, gray-700) + required `*` in brand-600 · control · helper (body-sm gray-500) or error (body-sm danger, with icon). Gap 6 px |
 | `Input` | h 36, radius-md, border gray-300, shadow-xs, px 12; hover border gray-400; focus ring; error border danger + soft danger ring; prefix/suffix slots (icons, "PKR", "%") |
 | `Textarea` | 4 rows default (min-h 80), auto-grow to 320, character counter when `maxLength` |
-| `Select` | Always use the shared Radix-based `Select` (or `FilterSelect` in toolbars) styled with `bg-white`, `border-ink-300`, `radius-md`, `shadow-overlay` menu, `ink-50` hover, and `brand-50` / `brand-700` active item (never raw native `<select>`); >10 options → `Combobox` / `AsyncSelect` with search |
+| `Select` | Always use the shared Radix-based `Select` (or `FilterSelect` in toolbars) styled with `bg-white`, `border-ink-300`, `radius-md`, `shadow-overlay` menu, `ink-50` hover, and `brand-50` / `brand-700` active item (never raw native `<select>`). Every dropdown includes an inline search field that filters its options. |
 | `Combobox` / `AsyncSelect` | Searches `/admin/lookups/*`, debounced 250 ms, shows code + label (`CS-101 · Programming Fundamentals`) |
 | `MultiSelect` | Chips inside, max 3 visible + "+n" |
 | `DatePicker` / `DateRangePicker` | Displays `13 Dec 2026`; sends ISO `2026-12-13` |
-| `DateTimePicker` | Always use the shared `DateTimePicker` (`src/shared/ui/DateTimePicker.jsx`) built on `Popover` + `Calendar` (`react-day-picker`) + 12-hour `Select` time controls (`Hour`, `Minute` in 15-min steps, `AM`/`PM`) instead of raw `<input type="datetime-local">` |
+| `DateTimePicker` / `DatePicker` | Always use the shared pickers (`src/shared/ui/DateTimePicker.jsx`) built on `Popover` + `Calendar` (`react-day-picker`) instead of raw date/datetime inputs. `DateTimePicker` adds 12-hour `Select` time controls (`Hour`, `Minute` in 15-min steps, `AM`/`PM`). Clicking the calendar caption opens a year-first picker, then a month picker, with the same crimson/slate calendar styling throughout the project. |
 | `TimePicker` | 15-min steps, shows `09:30 AM` |
 | `Checkbox` / `Radio` | 16 px, radius-sm, checked brand-600 |
 | `Switch` | 36×20, on brand-600, for immediate settings (not for form submit fields) |

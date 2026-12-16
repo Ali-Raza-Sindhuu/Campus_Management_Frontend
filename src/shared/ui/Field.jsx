@@ -28,7 +28,7 @@ export function Field({ label, required, helper, error, className, children }) {
   );
 }
 
-const controlBase = 'w-full rounded-md border bg-white px-3 text-sm text-ink-900 shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500';
+const controlBase = 'w-full rounded-lg border bg-white px-3 text-sm text-ink-900 shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500';
 const controlState = (invalid) => (invalid ? 'border-danger-700 focus:border-danger-700 focus:shadow-[0_0_0_3px_rgb(180_35_24/0.15)]' : 'border-ink-300');
 
 export const Input = forwardRef(function Input({ invalid, describedBy, className, ...props }, ref) {
@@ -79,6 +79,8 @@ export const Select = forwardRef(function Select(
     describedBy,
     'aria-label': ariaLabel,
     align = 'start',
+    searchable = true,
+    searchPlaceholder = 'Search options…',
   },
   ref,
 ) {
@@ -92,6 +94,11 @@ export const Select = forwardRef(function Select(
   const radixValue = currentValue === '' ? EMPTY_OPTION_VALUE : currentValue;
   const hasCurrentOption = options.some((option) => option.value === currentValue);
   const selectedOption = options.find((option) => option.value === currentValue);
+  const [open, setOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const visibleOptions = searchable && searchTerm.trim()
+    ? options.filter((option) => String(option.label).toLowerCase().includes(searchTerm.trim().toLowerCase()))
+    : options;
 
   // react-hook-form's register() gives no value prop: it writes the default / reset value to `ref.value`.
   // The ref is a hidden input whose value setter feeds the displayed selection, so edit forms show the saved value.
@@ -132,6 +139,11 @@ export const Select = forwardRef(function Select(
     <SelectPrimitive.Root
       value={hasCurrentOption ? radixValue : undefined}
       onValueChange={handleValueChange}
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setSearchTerm('');
+      }}
       disabled={disabled}
       required={required}
     >
@@ -170,8 +182,22 @@ export const Select = forwardRef(function Select(
           collisionPadding={{ top: 120, bottom: 12, left: 12, right: 12 }}
           className="z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] max-w-[min(28rem,calc(100vw-24px))] overflow-y-auto rounded-md border border-ink-200 bg-white text-ink-900 shadow-overlay data-[state=open]:animate-[fade-in_120ms_ease-out]"
         >
+          {searchable && (
+            <div className="sticky top-0 z-10 border-b border-ink-100 bg-white p-2">
+              <input
+                autoFocus
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                onKeyDown={(event) => event.stopPropagation()}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                className="h-9 w-full rounded-lg border border-ink-300 bg-white px-3 text-sm text-ink-900 shadow-xs outline-none placeholder:text-ink-400 focus:border-brand-600 focus:shadow-focus"
+              />
+            </div>
+          )}
           <SelectPrimitive.Viewport className="p-1">
-            {options.map((option) => {
+            {visibleOptions.length === 0 && <p className="px-2.5 py-3 text-sm text-ink-500">No matching options</p>}
+            {visibleOptions.map((option) => {
               const itemValue = option.value === '' ? EMPTY_OPTION_VALUE : option.value;
               return (
                 <SelectPrimitive.Item

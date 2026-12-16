@@ -232,6 +232,8 @@ export default function RegistrationPage() {
                 <Select
                   id={f.id}
                   value={windowForm.programIds[0] ?? ''}
+                  searchable
+                  searchPlaceholder="Search programmes…"
                   onChange={(e) =>
                     setWindowForm({ ...windowForm, programIds: e.target.value ? [e.target.value] : [] })
                   }

@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import { Controller, get, useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { GraduationCap, Plus, Trash2 } from 'lucide-react';
-import { Badge, Button, Checkbox, Field, Input, Select, Textarea } from '@/shared/ui';
+import { Badge, Button, Checkbox, DatePicker, Field, Input, Select, Textarea } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 import { GENDERS, QUALIFICATION_LEVELS, RELATIONS, blankQualification, formatCnic } from '../schemas';
@@ -30,12 +30,14 @@ export function FormSection({ title, description, children, className }) {
 
 const errorOf = (errors, name) => get(errors, name)?.message;
 
-function TextField({ name, label, required, className, helper, transform, ...props }) {
+function TextField({ name, label, required, className, helper, transform, type, ...props }) {
   const { register, formState: { errors } } = useFormContext();
   const registered = register(name);
   return (
     <Field label={label} required={required} error={errorOf(errors, name)} helper={helper} className={className}>
-      {(field) => (
+      {(field) => type === 'date' ? (
+        <DatePicker id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} name={registered.name} onBlur={registered.onBlur} ref={registered.ref} onChange={registered.onChange} {...props} />
+      ) : (
         <Input id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} {...props} {...registered}
           onChange={transform ? (event) => { event.target.value = transform(event.target.value); registered.onChange(event); } : registered.onChange} />
       )}

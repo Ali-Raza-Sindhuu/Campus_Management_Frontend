@@ -11,6 +11,7 @@
   /* Native checkboxes / radios / ranges anywhere use the brand accent (docs/10 §5.2). */
   input[type='checkbox'], input[type='radio'], input[type='range'], progress { accent-color: var(--color-brand-600); }
   input[type='checkbox'], input[type='radio'] { width: 1rem; height: 1rem; cursor: pointer; }
+  button:not(:disabled), [role='button']:not([aria-disabled='true']) { cursor: pointer; }
 
   /* Portal tables not built with <DataTable> get the same look (docs/10 §5.4). :where() keeps specificity 0 so utility classes still win. */
   :where(.portal-main) :where(table) { width: 100%; border-collapse: collapse; font-size: 0.875rem; }

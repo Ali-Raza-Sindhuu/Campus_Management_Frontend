@@ -90,9 +90,9 @@ function LevelCard({ level, onEdit, onDelete }) {
         ]} />
       </header>
       <dl className="mt-4 grid grid-cols-3 divide-x divide-ink-100 rounded-lg bg-ink-25 py-2.5 text-center">
-        <div><dt className="text-xs text-ink-500">Duration</dt><dd className="text-sm font-semibold text-ink-900">{level.minYears === level.maxYears ? level.minYears : `${level.minYears}–${level.maxYears}`} yrs</dd></div>
-        <div><dt className="text-xs text-ink-500">Min. credits</dt><dd className="text-sm font-semibold text-ink-900">{level.minCreditHours}</dd></div>
-        <div><dt className="text-xs text-ink-500">Students</dt><dd className="text-sm font-semibold text-ink-900">{level.studentCount}</dd></div>
+        <div><dt className="text-xs font-medium text-ink-700">Duration</dt><dd className="text-sm font-normal text-ink-900">{level.minYears === level.maxYears ? level.minYears : `${level.minYears}–${level.maxYears}`} yrs</dd></div>
+        <div><dt className="text-xs font-medium text-ink-700">Min. credits</dt><dd className="text-sm font-normal text-ink-900">{level.minCreditHours}</dd></div>
+        <div><dt className="text-xs font-medium text-ink-700">Students</dt><dd className="text-sm font-normal text-ink-900">{level.studentCount}</dd></div>
       </dl>
       <div className="mt-4 flex-1">
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-500">{level.programCount} {level.programCount === 1 ? 'programme' : 'programmes'}</p>

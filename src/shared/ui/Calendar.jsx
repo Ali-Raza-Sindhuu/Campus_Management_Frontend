@@ -1,19 +1,83 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { DayPicker } from 'react-day-picker';
+import { addMonths, format, isValid, setMonth, setYear, subMonths } from 'date-fns';
+import { useMemo, useState } from 'react';
 import { cn } from '@/shared/lib/cn';
 
+const MONTHS = Array.from({ length: 12 }, (_, month) => ({ value: month, label: format(new Date(2020, month, 1), 'MMMM') }));
+
 /** Calendar built on react-day-picker v10, styled with Northbridge Crimson tokens. */
-export function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
+export function Calendar({ className, classNames, showOutsideDays = true, month: controlledMonth, defaultMonth, onMonthChange, ...props }) {
+  const initialMonth = controlledMonth ?? defaultMonth ?? new Date();
+  const [internalMonth, setInternalMonth] = useState(() => (isValid(initialMonth) ? initialMonth : new Date()));
+  const [pickerMode, setPickerMode] = useState('calendar');
+  const [yearStart, setYearStart] = useState(() => (isValid(initialMonth) ? initialMonth.getFullYear() - 5 : new Date().getFullYear() - 5));
+  const displayMonth = controlledMonth ?? internalMonth;
+  const years = useMemo(() => {
+    return Array.from({ length: 12 }, (_, index) => yearStart + index);
+  }, [yearStart]);
+  const changeMonth = (nextMonth) => {
+    if (!controlledMonth) setInternalMonth(nextMonth);
+    onMonthChange?.(nextMonth);
+  };
+  const selectYear = (year) => {
+    changeMonth(setYear(displayMonth, year));
+    setPickerMode('months');
+  };
+  const selectMonth = (month) => {
+    changeMonth(setMonth(displayMonth, month));
+    setPickerMode('calendar');
+  };
+
   return (
-    <DayPicker
+    <div className={cn('p-1 text-ink-900', className)}>
+      <div className="mb-1 flex h-9 items-center justify-between gap-2 px-1">
+        {pickerMode === 'calendar' ? (
+          <>
+            <button type="button" onClick={() => changeMonth(subMonths(displayMonth, 1))} className="inline-flex size-8 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Previous month"><ChevronLeft className="size-4" /></button>
+            <button type="button" onClick={() => { setYearStart(displayMonth.getFullYear() - 5); setPickerMode('years'); }} className="rounded-md px-2 text-sm font-semibold text-ink-900 transition hover:bg-ink-50 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Choose month and year">{format(displayMonth, 'MMMM yyyy')}</button>
+            <button type="button" onClick={() => changeMonth(addMonths(displayMonth, 1))} className="inline-flex size-8 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Next month"><ChevronRight className="size-4" /></button>
+          </>
+        ) : (
+          <>
+            {pickerMode === 'years' ? (
+              <>
+                <button type="button" onClick={() => setYearStart((start) => start - 12)} className="inline-flex size-8 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Previous years"><ChevronLeft className="size-4" /></button>
+                <button type="button" onClick={() => setPickerMode('calendar')} className="rounded-md px-2 text-sm font-semibold text-ink-900 transition hover:bg-ink-50 focus-visible:outline-none focus-visible:shadow-focus">Choose year</button>
+                <button type="button" onClick={() => setYearStart((start) => start + 12)} className="inline-flex size-8 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Next years"><ChevronRight className="size-4" /></button>
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={() => setPickerMode('calendar')} className="text-sm font-medium text-ink-500 hover:text-ink-900">Back to calendar</button>
+                <span className="text-sm font-semibold text-ink-900">Choose month · {displayMonth.getFullYear()}</span>
+                <span className="size-8" aria-hidden="true" />
+              </>
+            )}
+          </>
+        )}
+      </div>
+      {pickerMode === 'years' && (
+        <div className="grid grid-cols-3 gap-1 p-1" role="listbox" aria-label="Years">
+          {years.map((year) => <button type="button" key={year} onClick={() => selectYear(year)} className={cn('h-9 rounded-md text-sm transition hover:bg-ink-100', year === displayMonth.getFullYear() ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-800')} aria-selected={year === displayMonth.getFullYear()}>{year}</button>)}
+        </div>
+      )}
+      {pickerMode === 'months' && (
+        <div className="grid grid-cols-3 gap-1 p-1" role="listbox" aria-label="Months">
+          {MONTHS.map((month) => <button type="button" key={month.value} onClick={() => selectMonth(month.value)} className={cn('h-9 rounded-md text-sm transition hover:bg-ink-100', month.value === displayMonth.getMonth() ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-800')} aria-selected={month.value === displayMonth.getMonth()}>{month.label.slice(0, 3)}</button>)}
+        </div>
+      )}
+      {pickerMode === 'calendar' && <DayPicker
+      {...props}
+      month={displayMonth}
+      onMonthChange={changeMonth}
       showOutsideDays={showOutsideDays}
-      className={cn('p-1 text-ink-900', className)}
+      className="p-0"
       classNames={{
         months: 'relative flex flex-col gap-4 sm:flex-row',
         month: 'space-y-3',
-        month_caption: 'pointer-events-none relative flex h-9 items-center justify-center',
-        caption_label: 'text-sm font-semibold text-ink-900',
-        nav: 'absolute inset-x-0 top-0 z-10 flex h-9 items-center justify-between px-1',
+        month_caption: 'hidden',
+        caption_label: 'hidden',
+        nav: 'hidden',
         button_previous:
           'inline-flex size-8 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus',
         button_next:
@@ -43,7 +107,7 @@ export function Calendar({ className, classNames, showOutsideDays = true, ...pro
             <ChevronRight className={cn('size-4', iconClassName)} {...iconProps} />
           ),
       }}
-      {...props}
-    />
+      />}
+    </div>
   );
 }

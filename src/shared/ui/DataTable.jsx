@@ -19,7 +19,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
     <div className={cn('relative w-full sm:max-w-xs lg:mr-auto', className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
       <input type="search" value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} aria-label={label}
-        className="h-9 w-full rounded-md border border-ink-300 bg-white pl-9 pr-9 text-sm shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+        className="h-9 w-full rounded-lg border border-ink-300 bg-white pl-9 pr-9 text-sm shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
       {text && (
         <button type="button" onClick={() => setText('')} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Clear search">
           <X className="size-3.5" aria-hidden="true" />
@@ -32,7 +32,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
 /** Compact select used as a toolbar filter. `options`: [{ value, label }]; empty value = all. */
 export function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
   return (
-    <div className="inline-flex h-9 items-center gap-2 rounded-md border border-ink-300 bg-white pl-3 pr-1 text-sm shadow-xs transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
+    <div className="inline-flex h-9 items-center gap-2 rounded-lg border border-ink-300 bg-white pl-3 pr-1 text-sm shadow-xs transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
       <span className="whitespace-nowrap text-ink-500">{label}</span>
       <Select
         aria-label={label}
