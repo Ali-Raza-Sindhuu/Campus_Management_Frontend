@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BriefcaseBusiness, CalendarOff, UserRound, Users } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -6,6 +7,35 @@ import { get, post, request } from '@/shared/api/httpClient';
 import { Button, EmptyState, PageHeader, Select, StatusBadge, usePrompt } from '@/shared/ui';
 import { Field, Input } from '@/shared/ui/Field';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { formatNumber } from '@/shared/lib/format';
+import { Ring } from '../components/Vivid';
+import {
+  FocusCard, Masthead, MetricRow, OverviewGrid, OverviewPage, OverviewSkeleton, RankedPanel,
+} from '../components/ModuleOverview';
+
+/** The focus of the HR overview: how the headcount splits between teaching and support staff. */
+function HeadcountFocus({ headcount, faculty, staff }) {
+  const share = headcount > 0 ? faculty / headcount : 0;
+  return (
+    <FocusCard>
+      <div className="flex items-center justify-between gap-3">
+        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">Headcount</span>
+        <span className="font-mono text-xs text-ink-500">{formatNumber(headcount)} people</span>
+      </div>
+      <div className="mt-4 flex items-center gap-4">
+        <Ring value={share} size={88} stroke={8} className="text-brand-600" trackClassName="text-ink-200" label={`${Math.round(share * 100)}% of staff are faculty`}>
+          <span className="font-display text-xl font-semibold text-ink-900">{Math.round(share * 100)}%</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">faculty</span>
+        </Ring>
+        <dl className="min-w-0 space-y-2 text-sm">
+          <div><dt className="text-xs text-ink-500">Faculty</dt><dd className="font-semibold text-ink-900">{formatNumber(faculty)}</dd></div>
+          <div><dt className="text-xs text-ink-500">Support staff</dt><dd className="font-semibold text-ink-900">{formatNumber(staff)}</dd></div>
+        </dl>
+      </div>
+    </FocusCard>
+  );
+}
+
 
 const titles = {
   dashboard: 'Human Resources',
@@ -130,14 +160,16 @@ export default function HrAdminPage() {
   return (
     <div className="space-y-5">
       {promptDialog}
-      <PageHeader
-        title={titles[mode]}
-        description="Employee records, staff access, leave and attendance."
-        actions={
-          mode === 'employees' ? <Button onClick={() => navigate('/admin/hr/employees/new')}>Add employee</Button> : undefined
-        }
-      />
-      {query.isLoading && <div className="animate-pulse rounded-xl bg-ink-100 p-12" />}
+      {mode !== 'dashboard' && (
+        <PageHeader
+          title={titles[mode]}
+          description="Employee records, staff access, leave and attendance."
+          actions={
+            mode === 'employees' ? <Button onClick={() => navigate('/admin/hr/employees/new')}>Add employee</Button> : undefined
+          }
+        />
+      )}
+      {query.isLoading && (mode === 'dashboard' ? <OverviewSkeleton label="Loading HR overview" /> : <div className="animate-pulse rounded-xl bg-ink-100 p-12" />)}
       {query.isError && (
         <EmptyState
           title="Could not load HR data"
@@ -146,41 +178,42 @@ export default function HrAdminPage() {
         />
       )}
       {mode === 'dashboard' && query.data && (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {[
-              ['Headcount', query.data.headcount],
-              ['Faculty', query.data.faculty],
-              ['Staff', query.data.staff],
-              ['On leave today', query.data.onLeaveToday],
-              ['Open vacancies', query.data.openVacancies],
-              ['Payroll this month', Number(query.data.payrollThisMonth ?? 0).toFixed(2)],
-            ].map(([label, value]) => (
-              <Card key={label} title={label}>
-                <p className="text-[26px] font-semibold">{value ?? 0}</p>
-              </Card>
-            ))}
-          </div>
-          <div className="grid gap-5 lg:grid-cols-2">
-            <Card title="Headcount by department">
-              {query.data.byDepartment?.map((row) => (
-                <p key={row.name} className="flex justify-between border-b py-2">
-                  <span>{row.name}</span>
-                  <b>{row.count}</b>
-                </p>
-              ))}
-            </Card>
-            <Card title="Faculty by designation">
-              {query.data.facultyByDesignation?.map((row) => (
-                <p key={row.title} className="flex justify-between border-b py-2">
-                  <span>{row.title}</span>
-                  <b>{row.count}</b>
-                </p>
-              ))}
-            </Card>
-          </div>
-          <Button onClick={() => navigate('/admin/hr/employees')}>Manage employees</Button>
-        </>
+        <OverviewPage>
+          <Masthead
+            icon={Users}
+            title="Human resources"
+            lede="Employee records, staff access, leave and attendance for every department."
+            facts={[
+              { label: 'Departments', value: (query.data.byDepartment ?? []).length },
+              { label: 'Designations', value: (query.data.facultyByDesignation ?? []).length },
+              { label: 'Open vacancies', value: Number(query.data.openVacancies ?? 0) },
+            ]}
+            aside={<HeadcountFocus headcount={Number(query.data.headcount ?? 0)} faculty={Number(query.data.faculty ?? 0)} staff={Number(query.data.staff ?? 0)} />}
+          />
+
+          <MetricRow items={[
+            { label: 'Headcount', value: Number(query.data.headcount ?? 0), icon: Users, to: '/admin/hr/employees', footer: `${Number(query.data.faculty ?? 0)} faculty · ${Number(query.data.staff ?? 0)} staff` },
+            { label: 'On leave today', value: Number(query.data.onLeaveToday ?? 0), icon: CalendarOff, to: '/admin/hr/leave', footer: 'Approved absences for today' },
+            { label: 'Open vacancies', value: Number(query.data.openVacancies ?? 0), icon: BriefcaseBusiness, footer: 'Positions being recruited' },
+            { label: 'Payroll this month', value: formatNumber(Number(query.data.payrollThisMonth ?? 0)), icon: UserRound, footer: 'Gross, current cycle' },
+          ]} />
+
+          <OverviewGrid split>
+            <RankedPanel
+              title="Departments"
+              description="Where the people are"
+              empty="No departments yet."
+              measures={[{ value: 'people', label: 'People', valueLabel: 'people', rows: () => (query.data.byDepartment ?? []).map((row) => ({ label: row.name, value: row.count })) }]}
+            />
+            <RankedPanel
+              title="Designations"
+              description="Academic ranks in force"
+              empty="No designations yet."
+              measures={[{ value: 'people', label: 'People', valueLabel: 'people', rows: () => (query.data.facultyByDesignation ?? []).map((row) => ({ label: row.title, value: row.count })) }]}
+            />
+          </OverviewGrid>
+
+        </OverviewPage>
       )}
       {mode === 'employees' && query.data && (
         <Card title={`${query.data.length} employee records`}>

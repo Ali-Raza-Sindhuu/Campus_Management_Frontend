@@ -1,6 +1,6 @@
 # 13 — Admin Portal (page by page)
 
-> Status: **FINAL v1.0** — 2026-12-13. Base route `/admin`. Every page uses a template from §0 and components from `10-DESIGN_SYSTEM.md`.
+> Status: **FINAL v1.0** — 2026-12-13, shell updated v2.4 (2026-12-15, §1). Base route `/admin`. Every page uses a template from §0 and components from `10-DESIGN_SYSTEM.md`.
 > Permission codes and endpoints come from backend doc 03. A page appears in the sidebar only if the user holds its **view** permission.
 
 ## Implementation status (P1a admin, 2026-12-13)
@@ -33,6 +33,18 @@ Notation below: **Cols** = table columns · **Filters** · **Actions** = header/
 ## 1. Sidebar (nav config `portals/admin/nav.js`)
 
 > **v2.1 (2026-12-14) — module bar and page groups.** The sidebar now shows ONE entry per module (no dropdown). Inside a module, a sticky **module bar** lists its groups, and a group with several pages is one workspace with segmented tabs (doc 10 §7.1). Groups per module (declared in `nav.js`): **Academics** Overview · Structure (Faculties | Departments | Programmes) · Curriculum · Term planning · Scheduling — **Registration** Course registration (Windows | Enrollments | Add/drop) · Attendance — **Examinations** Exam conduct · Results · Records & graduation — **Admissions** Overview · Intake (Applications | Scrutiny queue) · Assessment (Tests | Interviews | Merit lists) · Decisions (Offers | Grievances) · Leads · Admissions setup (Cycles & seats | Setup) — **Students** Student records · Requests · Holds & discipline — **Campus** Facilities (Buildings | Rooms | Assets) · Campus operations (Bookings | Maintenance) — **Finance** Overview · Billing · Student aid · Accounting · Reports — **HR** Dashboard · People · Recruitment · Time & leave · Payroll · Development · HR setup — **Security & access** Security center · Accounts (Users | Sessions) · Roles & permissions · Audit log. The tree below is the v1 page inventory and still lists every page.
+
+> **v2.4 (2026-12-15) — module header card.** The module bar is now a **card** on the grey shell, sticky under the top bar:
+>
+> ```
+> ╭──────────────────────────────────────────────────────────────╮
+> │ ▦ Academics                                                  │  identity row h 44: crimson icon tile (size 28,
+> ├──────────────────────────────────────────────────────────────┤  bg brand-50) + module name 15 px semibold
+> │  Overview   Structure   Curriculum   Term planning   …       │  tabs h 48, 15.5 px; active = brand-700 label
+> ╰──────────────────────────────────────────────────────────────╯  + 2 px brand-600 underline on the bottom edge
+> ```
+>
+> Rules: white, `rounded-2xl`, `ring-1 ring-ink-200`, `shadow-xs`; the identity row is **quiet wayfinding, not a heading** — the page's own title stays in its `PageHeader` below. The tabs carry the weight, and the active underline is the only accent, tying the tab to the content beneath it. The card carries **no eyebrow label** ("MODULE NAVIGATION" and the like), no caption and no right-hand ornament. Tab labels are the group labels in **sentence case** (doc 10 §8). More tabs than fit scroll horizontally; the module name truncates. It renders only when the module has **2+ groups**; with one group the content starts straight under the top bar.
 
 Three levels (v1): **section overline → module (dropdown ▾) → page**. Flat links are used only for Overview pages and Reports. A module opens automatically when the current page is inside it; several can be open at once; the collapsed (72 px) sidebar shows a module as an icon whose flyout lists its pages. Large modules group their pages under small sub-headings (`section` in the config).
 
@@ -73,6 +85,39 @@ The sidebar groups the Academics module in exactly this order so admins work top
 ---
 
 ## 2. Overview
+
+### 2.1 Module overview — the common page (v2.4, 2026-12-15)
+
+**Every module's first page is the same page with different data.** It is built only from the kit in
+`portals/admin/components/ModuleOverview.jsx`; a module overview may not invent its own cards, charts,
+panels or spacing. Pages using it today: **A-200 Academics**, **A-301 Admissions**, **A-701 HR**.
+There is no "work areas" block: navigation out of the module belongs to the sidebar and the module header card.
+
+Order is fixed, top to bottom:
+
+| # | Part | What it holds | Component |
+|---|---|---|---|
+| 1 | **Masthead** | Crimson icon tile + module name (26 px) on one row with the module's own controls (period, cycle, primary action). Below: one-sentence lede, then up to three headline **facts**, and on the right one **focus card** — the single thing the person needs on arrival (term progress, cycle seats filled, headcount split), built around a `Ring`. | `Masthead`, `FocusCard` |
+| 2 | **Metric row** | Exactly **four** comparable numbers, same card, same order: label · icon · value (30 px) · footer. Each links into the list it summarises. | `MetricRow` |
+| 3 | **Primary + support** | A 2/3 chart or table beside a 1/3 panel (readiness checklist, work queue). A queue here is capped to the chart's height and scrolls; its "see all" link sits in the panel header. | `OverviewGrid`, `Primary`, `Support` |
+| 4 | **Two equal panels** | Distributions and lists. | `OverviewGrid split` |
+
+Rules:
+- **No breadcrumb.** The sidebar and the module header card already say where you are, and the module name appears in the masthead; a third repeat is noise.
+- **No `PageHeader`** on a module overview — the masthead replaces it. (HR renders `PageHeader` only on its other modes.)
+- Radius: sections **16 px**, tiles inside them **12 px**. Nothing else.
+- **Charts share one theme** — `chartAxis`, `chartGrid`, `chartCursor`, `<OverviewTooltip/>`, `SERIES`, `BAR_RADIUS`. Every value is a token (`var(--color-…)`), never a hex, so charts follow the dark theme (doc 10 §2.8). Crimson leads a series, slate supports it.
+- **Section names are short.** One or two plain words naming the thing — *Faculties*, *Readiness*, *Funnel*, *Trend*, *Programmes*, *Departments*, *Key dates* — with the explanation in the panel's description line, never in its title. No "… at a glance", no "… by …" titles.
+- **A distribution is a `RankedPanel`**: rows reading left to right (name and value on one line, comparison bar under it, detail below), sorted high to low, with the measures to rank by as **buttons in the panel header** (Faculties → Courses · Programmes · Departments). Grouped column charts are not used for this — they force the reader to decode a legend before they can compare two rows. **A zero draws no bar.**
+- **A composition is a `MixBar`**: one bar read left to right, parts largest first along a single crimson→slate ramp, with counts and shares listed beneath and the total under a hairline. Use it for "what is this made of"; use `RankedPanel` for "which is biggest".
+- **Filters sit in the panel they act on**, as a `<PeriodFilter>` (or measure buttons) in that panel's header — never in the page heading, which would claim to filter the whole page. Where one dataset backs several panels (Admissions: one request per period), each timed panel shows the control and they move together.
+- Headline **facts in the masthead may not repeat the metric row** below them.
+- A list beside a chart is capped to that chart's height and scrolls, so the row never ends ragged; its "see all" link sits in the panel header.
+- Category axis labels are never rotated. If they do not fit horizontally, the chart is laid out `vertical` (bars reading left to right) instead.
+- Loading uses `OverviewSkeleton`; each chart carries its own empty state so a quiet period reads as quiet, not broken.
+- Counts are pluralised ("1 department", "2 departments").
+
+Modules whose overview is still a design preview (`ModulePreviewPage`) — Finance A-601, Registration, Examinations, Students, Campus — adopt this page when they are built. **A-001 `/admin` is not a module overview** and keeps its own dashboard design.
 
 **A-001 Dashboard** `/admin` · DASHBOARD · any admin
 Widgets appear only for permitted modules: KPIs (Active students, Faculty, Applications this cycle, Fee collected this term vs target, Room utilisation %) · Charts (enrollment by programme bar, collections by week line, applications funnel) · "Needs attention" list (pending approvals count per type, maintenance open, overdue invoices, unpublished results) · Today (classes running now count, exams today, events) · Quick actions (Add student request, Record payment, Book room).

@@ -6,7 +6,7 @@ import { useAdmissionsLookups, useApplications, useCycles } from '@/features/adm
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
-import { DataTable, SearchInput, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
+import { DataTable, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { formatDate } from '@/shared/lib/format';
 import { DateRangePicker } from '../components/DateRangePicker';
 
@@ -44,7 +44,7 @@ export default function AdmissionsApplicationsPage() {
   const clearSelectFilters=()=>update({'filter[cycleId]':'','filter[program]':'','filter[status]':'','filter[feeStatus]':'','filter[international]':'','filter[channel]':''});
 
   return <div><PageHeader title="Applications" description="Review applicant records, fee status, documents and decisions." actions={<><Button variant="secondary" onClick={download}><Download className="size-4"/>Export CSV</Button><Button asChild><Link to="/admin/admissions/applications/walk-in"><Plus/>Walk-in application</Link></Button></>}/>
-    <div className="mt-6 overflow-hidden rounded-xl border border-ink-200 bg-white">
+    <TableCard className="mt-6">
       <TableToolbar
         chips={filterChips}
         onClearAll={()=>update(Object.fromEntries(Object.keys(params).filter((key)=>key.startsWith('filter[')).map((key)=>[key,''])))}
@@ -105,5 +105,5 @@ export default function AdmissionsApplicationsPage() {
 
       <DataTable caption="Admissions applications" columns={columns} rows={rows} loading={apps.isLoading} error={apps.error} onRetry={apps.refetch} sort={params.sort} onSort={(sort)=>update({sort})} filtered={filterChips.length>0} meta={apps.data?.meta} empty={<EmptyState icon={Search} title="No applications found" description="Applications submitted by applicants will appear here."/>}/>
       <TablePagination meta={apps.data?.meta} onPageChange={(page)=>update({page})} onPageSizeChange={(pageSize)=>update({pageSize,page:1})}/>
-    </div></div>;
+    </TableCard></div>;
 }

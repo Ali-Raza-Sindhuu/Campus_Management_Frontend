@@ -9,7 +9,7 @@ import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useAdminPrograms, useProgramMutations, useAdminProgram, useLookupFaculties, useLookupDepartments, useLookupDegreeLevels, useAdminDegreeLevels } from '@/features/academic/queries';
 import { Badge, PageHeader, Button, StatusBadge, EmptyState } from '@/shared/ui';
-import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
+import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Textarea, Select, Checkbox } from '@/shared/ui/Field';
@@ -299,7 +299,7 @@ export default function ProgrammesPage() {
         })}
       </nav>
 
-      <div className="mt-4 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <TableCard className="mt-4">
         <TableToolbar chips={chips.filter((chip) => chip.key !== 'filter[level]')} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' })}>
           <SearchInput value={params.search} onChange={(v) => update({ search: v })} placeholder="Search code, name…" />
           <FilterSelect label="Faculty" value={params['filter[faculty]']} onChange={(v) => update({ 'filter[faculty]': v })} options={facultyOptions} />
@@ -313,7 +313,7 @@ export default function ProgrammesPage() {
           empty={<EmptyState icon={GraduationCap} title="No programmes yet" description="Create your first degree programme." action={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>} />}
         />
         <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
-      </div>
+      </TableCard>
 
       <Drawer open={drawer.open} onOpenChange={(open) => !open && closeDrawer()} title={drawer.id ? `Edit ${editing?.code ?? 'programme'}` : 'Add programme'} dirty={false} width="preview"
         footer={({ requestClose }) => (

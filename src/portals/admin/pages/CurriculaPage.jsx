@@ -9,7 +9,7 @@ import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useAdminCurricula, useCurriculumPrograms, useCurriculumMutations } from '@/features/academic/queries';
 import { PageHeader, Button, StatusBadge, EmptyState } from '@/shared/ui';
-import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
+import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Select } from '@/shared/ui/Field';
@@ -96,7 +96,7 @@ export default function CurriculaPage() {
   ];
   return <div>
     <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Curricula' }]} title="Curricula" description="Manage versioned schemes of study and track their planned credit totals." actions={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />
-    <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+    <TableCard className="mt-5">
       <TableToolbar chips={activeFilters.map((key) => ({ key, label: key === 'search' ? `“${params.search}”` : `${key.match(/\[(.+)\]/)?.[1]}: ${params[key]}`, onRemove: () => update({ [key]: '' }) }))} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[program]': '' })}>
         <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search curriculum, programme…" />
         <FilterSelect label="Programme" value={params['filter[program]']} onChange={(value) => update({ 'filter[program]': value })} options={programs.map((p) => ({ value: p.code, label: p.code }))} />
@@ -104,7 +104,7 @@ export default function CurriculaPage() {
       </TableToolbar>
       <DataTable caption="Curricula" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch} sort={params.sort} onSort={(sort) => update({ sort })} rowActions={actions} filtered={activeFilters.length > 0} empty={<EmptyState icon={ClipboardList} title="No curricula yet" description="Create the first programme scheme of study." action={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />} />
       <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
-    </div>
+    </TableCard>
     <Drawer open={drawer} onOpenChange={setDrawer} title="New curriculum" footer={({ requestClose }) => <div className="flex justify-end gap-2"><Button variant="secondary" onClick={requestClose}>Cancel</Button><Button type="submit" form="curriculum-form" loading={mutations.create.isPending}>Create curriculum</Button></div>}>
       {drawer && <CurriculumForm programs={programs} onSubmit={save} />}
     </Drawer>

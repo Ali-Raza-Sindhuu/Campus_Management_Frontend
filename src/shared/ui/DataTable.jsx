@@ -49,6 +49,14 @@ export function FilterSelect({ label, value, onChange, options, allLabel = 'All'
 }
 
 /** Toolbar row: search + filters on the left, actions on the right, active-filter chips underneath. */
+/**
+ * The shell every list page puts its toolbar, table and pagination in — docs/10 §5.4. One radius for
+ * every table in the portal (16 px), so no page hand-rolls its own border, shadow or corner.
+ */
+export function TableCard({ className, children }) {
+  return <div className={cn('overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs', className)}>{children}</div>;
+}
+
 export function TableToolbar({ children, actions, chips, onClearAll }) {
   return (
     <div className="space-y-3 border-b border-ink-200 p-4">

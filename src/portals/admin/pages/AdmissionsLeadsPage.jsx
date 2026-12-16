@@ -5,7 +5,7 @@ import { useAdmissionsLookups, useLeadMutations, useLeads } from '@/features/adm
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
-import { DataTable, FilterSelect, SearchInput, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
+import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input, Textarea } from '@/shared/ui/Field';
 import { formatDate } from '@/shared/lib/format';
@@ -157,7 +157,7 @@ export default function AdmissionsLeadsPage() {
           </Button>
         }
       />
-      <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <TableCard className="mt-5">
         <TableToolbar
           chips={
             params['filter[status]']
@@ -249,7 +249,7 @@ export default function AdmissionsLeadsPage() {
             ))}
           </div>
         )}
-      </div>
+      </TableCard>
       <Drawer
         open={open}
         onOpenChange={setOpen}

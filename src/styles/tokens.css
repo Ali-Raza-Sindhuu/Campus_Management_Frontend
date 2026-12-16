@@ -117,3 +117,66 @@
   --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-sans);
 }
+
+/*
+ * Dark theme (docs/10 §2.8) — set by the top-bar light/dark toggle, which puts `class="dark"`
+ * on <html>. Only token values change here, so every component and page follows automatically;
+ * no component may define its own dark colours.
+ */
+.dark {
+  color-scheme: dark;
+
+  /*
+   * `white` and `black` are theme colours in Tailwind v4, so bg-white / text-white across every
+   * existing page flip with the theme and no page markup has to change.
+   */
+  --color-white: #14161c;
+  --color-black: #f5f7fa;
+
+  /* Neutrals invert: ink-0 is the darkest surface, ink-900 the brightest text. */
+  --color-ink-0: #14161c;
+  --color-ink-25: #181b22;
+  --color-ink-50: #1c1f27;
+  --color-ink-100: #23272f;
+  --color-ink-200: #2e333d;
+  --color-ink-300: #3d434f;
+  --color-ink-400: #6c7484;
+  --color-ink-500: #98a0b0;
+  --color-ink-600: #b6bdc9;
+  --color-ink-700: #d2d7e0;
+  --color-ink-800: #e7eaf0;
+  --color-ink-900: #f5f7fa;
+
+  /* Brand reds lighten so they stay legible on dark surfaces. */
+  --color-brand-50: #2a1218;
+  --color-brand-100: #3a1620;
+  --color-brand-200: #5b1b2b;
+  --color-brand-300: #8d2440;
+  --color-brand-400: #c43f5f;
+  --color-brand-500: #e2566f;
+  --color-brand-600: #ef7087;
+  --color-brand-700: #f79aaa;
+  --color-brand-800: #fbc3cd;
+  --color-brand-900: #fde4e9;
+
+  /* Semantic tints on dark surfaces. */
+  --color-success-50: #0e2a1d;
+  --color-success-200: #1d5a3b;
+  --color-success-700: #5fd39b;
+  --color-warning-50: #2b1f0b;
+  --color-warning-200: #5e4512;
+  --color-warning-700: #e9b45c;
+  --color-danger-50: #2d1512;
+  --color-danger-200: #5e2620;
+  --color-danger-700: #f08a7e;
+  --color-danger-800: #f6a79d;
+  --color-info-50: #1c1f27;
+  --color-info-200: #2e333d;
+  --color-info-700: #b6bdc9;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-raised: 0 8px 16px -4px rgb(0 0 0 / 0.5), 0 4px 6px -2px rgb(0 0 0 / 0.3);
+  --shadow-overlay: 0 20px 24px -4px rgb(0 0 0 / 0.55), 0 8px 8px -4px rgb(0 0 0 / 0.35);
+  --shadow-focus: 0 0 0 3px rgb(239 112 135 / 0.3);
+}

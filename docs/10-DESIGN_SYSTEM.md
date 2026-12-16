@@ -1,6 +1,6 @@
 # 10 — Design System (every visual decision lives here)
 
-> Status: **v2.2** — 2026-12-14 (v2.0 “one red” palette, v2.1 compact controls, page groups, full-page forms, v2.2 header-only form actions, loaders, motion). Changes from v1.0 are listed in §0. System context: `Campus_Management_Backend/docs/01-SYSTEM_ARCHITECTURE.md`.
+> Status: **v2.4** — 2026-12-15 (v2.0 “one red” palette, v2.1 compact controls, page groups, full-page forms, v2.2 header-only form actions, loaders, motion, v2.3 shared component rules, v2.4 one-surface portal shell + dark theme). Changes from v1.0 are listed in §0; v2.4 is at the end of this file. System context: `Campus_Management_Backend/docs/01-SYSTEM_ARCHITECTURE.md`.
 > Implementation: tokens in `src/styles/tokens.css`, components in `src/shared/ui/*`. **No page may define its own colours, font sizes, shadows or button styles.** If something is missing, add it here first, then to `shared/ui`.
 
 ## 0. What changed in v2.x (2026-12-14)
@@ -100,6 +100,20 @@ Dashboard-type pages (A-001, A-200, module overviews) use an energetic "bento" l
 - **Motion**: panels fade-up 12 px with a 40 ms stagger, numbers count up over 0.9 s; everything is disabled under `prefers-reduced-motion`.
 
 Tokens live in `src/styles/tokens.css` (`--color-*-400/500` vivid partners, `:root --gradient-*`).
+
+### 2.8 Dark theme (v2.4)
+
+The portals ship a dark theme. It is **tokens only**: `.dark` on `<html>` re-points the values in `tokens.css`, so every component and page follows with no markup change. **A component or page may never define its own dark colours** (no `dark:` utilities in pages) — if something reads wrong in dark, fix the token.
+
+| Token group | Dark behaviour |
+|---|---|
+| Neutrals | The ink scale inverts: `ink-0` is the darkest surface (`#14161c`), `ink-900` the brightest text (`#f5f7fa`). Existing `bg-ink-50` / `text-ink-900` pairs keep their meaning. |
+| `white` / `black` | Also tokens in Tailwind v4, so they are re-pointed too (`white` → `#14161c`). This is why the hundreds of existing `bg-white` cards and `text-white` buttons flip correctly without being touched. |
+| Brand | Crimson lightens (`brand-600` → `#ef7087`) so it stays legible on dark surfaces; `brand-50`/`100` become dark crimson tints for fills. |
+| Semantic | `success` / `warning` / `danger` follow the same pattern: dark tint for `-50`/`-200`, light text colour for `-700`. |
+| Elevation | Shadows deepen to black alphas; the focus ring uses the lightened crimson. |
+
+Switching: the light/dark button in the portal top bar (§7.1). The choice is stored per browser in `localStorage` (`nbu.theme`); with nothing stored the portal follows the operating system (`prefers-color-scheme`). The hook is `src/shared/lib/theme.js` (`useTheme`, `readTheme`, `applyTheme`). The **public website is always light** — leaving the portal shell removes the class.
 
 ## 3. Typography
 
@@ -257,30 +271,37 @@ Labels are humanised (`pending_verification` → "Pending verification").
 
 ## 7. Layout shells
 
-### 7.1 Portal shell (admin / teacher / student)
+### 7.1 Portal shell (admin / teacher / student) — v2.4
+
+**One surface.** Sidebar, top bar and content area share the same grey (`ink-50`); nothing draws a line between them. White is reserved for what sits *on* the surface — cards, panels, tables, the active nav item and the search field. There is no border or shadow between the sidebar and the content, and none under the top bar.
 
 ```
-┌──────────┬───────────────────────────────────────────────────────────────────────┐
-│  LOGO    │  [☰]  🔍 Search (Ctrl K)                    [Term: Fall 2026 ▾] 🔔 (3) [AR ▾] │  top bar h 64, white, bottom border
-│          ├───────────────────────────────────────────────────────────────────────┤
-│ OVERVIEW │  Home / Campus / Rooms                                                │
-│ ▣ Dashbd │  Rooms                                   [Export] [+ Add room]        │  PageHeader
-│ CAMPUS   │  Manage every room across 12 buildings                                │
-│ ▸ Build. │  ┌──────────────────────── content ───────────────────────────────┐  │
-│ ▸ Rooms  │  │                                                                │  │
-│ …        │  └────────────────────────────────────────────────────────────────┘  │
-│ [≡ coll.]│                                                                       │
-└──────────┴───────────────────────────────────────────────────────────────────────┘
+┌───────────────────┬──────────────────────────────────────────────────────────────┐
+│  N  Northbridge   │ [▥]  🔍 Search          Ctrl K            ☾   🔔   (AR)      │ top bar h 64, ink-50, NO bottom border
+│     ADMIN PORTAL  │                                                              │
+│                   │  ╭────────────────────────────────────────────────────────╮  │
+│ OVERVIEW          │  │ ▦ Academics                                            │  │ module header card (admin, §13 §1)
+│ ▣ Overview        │  ├────────────────────────────────────────────────────────┤  │ rounded-2xl, white, ring ink-200
+│ ACADEMIC AFFAIRS  │  │ Overview  Structure  Curriculum  Term planning  …      │  │ active: crimson label + 2 px underline
+│ ▣ Academics  ◀━━━ │  ╰────────────────────────────────────────────────────────╯  │
+│ ▣ Registration    │                                                              │
+│ ▣ Examinations    │   Structure                        [Faculties|Departments…]  │ PageGroupHeader
+│ …                 │   ╭──────────────────────── content ─────────────────────╮   │
+│                   │   │  white cards / tables on the grey                    │   │
+└───────────────────┴──────────────────────────────────────────────────────────────┘
  sidebar 264 px (collapsed 72 px, icons + tooltips), nav item h 40, group overline titles,
- active item: left 3 px brand bar (admin dark) / brand-50 fill (light sidebars)
+ active nav item: white pill — `bg-white shadow-xs ring-1 ring-ink-200`, crimson icon (no left bar)
 ```
 
-- Sidebar is generated from the **nav config** (`portals/<p>/nav.ts`) filtered by permissions — one config, no hard-coded menus in layouts.
-- Mobile (< lg): sidebar becomes an off-canvas drawer; top bar keeps search icon, notifications, avatar.
-- Profile menu: name, role(s), portal switcher (if multiple entitlements), My profile, Change password, Sign out.
-- **Command palette** (Ctrl/⌘ K, also the top-bar search button): lists every page the user may see (same permission-filtered nav config), filter as you type, ↑/↓ + Enter, Esc closes.
-- Sidebar collapsed state is remembered per browser (`localStorage`).
-- **Module bar + page groups (v2.1, admin).** The sidebar has ONE entry per module. Under the top bar a sticky module bar lists the module's **groups** (e.g. Academics → Overview · Structure · Curriculum · Term planning · Scheduling). Groups are declared in `portals/admin/nav.js` (`section` on a page, or the `GROUPS` map); a page without a group is its own group. On a group's list pages the shell renders `PageGroupHeader` (group title left, segmented tabs right) once, and each page's `PageHeader` collapses to one row (description · actions) — no breadcrumb or duplicate title. Detail and form pages (e.g. `/applications/:id`, `/applications/walk-in`) keep the full `PageHeader` with breadcrumbs. Pages flagged `tab: false` (e.g. *New employee*) belong to a group without a tab.
+- Sidebar is generated from the **nav config** (`portals/<p>/nav.js`) filtered by permissions — one config, no hard-coded menus in layouts.
+- **Sidebar holds navigation only.** No support, settings, log-out, profile card or collapse control at its foot — everything about the person lives in the top bar.
+- The sidebar scrollbar is invisible until the sidebar is hovered, so its track never reads as a divider.
+- **Top bar (h 64, `ink-50`, no border).** Left → right: sidebar toggle (`PanelLeft`), search field (white, `ink-200` ring, opens the command palette, `Ctrl K` hint); then right-aligned: **light/dark toggle** (§2.8), **notifications bell**, **profile avatar** (icon only — the account menu opens from it). Nothing else; the portal never puts a page action here.
+- Mobile (< lg): sidebar becomes an off-canvas drawer; the top bar keeps the menu button, search, and the three right-hand icons.
+- Profile menu: name, email, role chips, My profile, Change password, Sign out.
+- **Command palette** (Ctrl/⌘ K, also the top-bar search field): lists every page the user may see (same permission-filtered nav config), filter as you type, ↑/↓ + Enter, Esc closes.
+- Sidebar collapsed state is remembered per browser (`localStorage`); its width is published as `--app-sidebar-w`, and the fixed chrome height as `--app-chrome-h` (64 px, or 185 px when the module header card is shown), which full-page forms read so they start below it.
+- **Module header + page groups (v2.1, card in v2.4, admin).** The sidebar has ONE entry per module. Under the top bar a sticky **module header card** names the module and lists its **groups** as tabs (e.g. Academics → Overview · Structure · Curriculum · Term planning · Scheduling) — full spec in `13-PAGES_ADMIN.md` §1. Groups are declared in `portals/admin/nav.js` (`section` on a page, or the `GROUPS` map); a page without a group is its own group. On a group's list pages the shell renders `PageGroupHeader` (group title left, segmented tabs right) once, and each page's `PageHeader` collapses to one row (description · actions) — no breadcrumb or duplicate title. Detail and form pages (e.g. `/applications/:id`, `/applications/walk-in`) keep the full `PageHeader` with breadcrumbs. Pages flagged `tab: false` (e.g. *New employee*) belong to a group without a tab.
 - Term selector (teacher/student/admin academic pages) sets the global `termId` in URL.
 
 ### 7.2 Public shell
@@ -317,3 +338,19 @@ Contrast ≥ 4.5:1 text / 3:1 UI · all interactive elements reachable by Tab in
 | Grid toolbars | Use `minmax(0,1fr)` for flexible grid columns so a long value cannot push the action button off-screen. |
 | Detail panels | A row action that reveals a panel further down the page must name its subject in the panel heading and `scrollIntoView` the panel, so the click visibly does something. |
 | Numeric rows | A repeating row of unlabelled number inputs needs a header row (component / type / total marks / weight). |
+
+## v2.4 (2026-12-15) — one-surface portal shell, dark theme
+
+| Rule | Detail |
+| --- | --- |
+| One surface | Sidebar, top bar and content area are all `ink-50`. **No divider, border or shadow between them.** White belongs only to what sits on the surface: cards, panels, tables, the active nav item, the search field. |
+| Active nav item | A white pill — `bg-white shadow-xs ring-1 ring-ink-200` with a crimson icon. The v2.1 left 3 px brand bar and the `brand-50` fill are retired. |
+| Sidebar foot | Navigation only. No support / settings / log-out / profile / collapse control at the bottom of any portal sidebar. |
+| Top bar | Sidebar toggle · search field · (right) light/dark toggle · notifications bell · profile avatar. No page actions, no "View website" link. |
+| Module header | The admin module bar is a card (`rounded-2xl`, white, `ring-ink-200`): identity row (crimson icon tile + module name 15 px) over a hairline over the section tabs (15.5 px, active = crimson label + 2 px underline flush to the card's bottom edge). Spec: `13-PAGES_ADMIN.md` §1. |
+| Dark theme | Tokens only — see §2.8. No `dark:` utilities in pages or components. |
+| Chrome height | `--app-chrome-h` is 64 px, or **185 px** when the module header card is shown. Full-page forms read it. |
+| Module overviews | Every module's overview page is one shared page — masthead (no breadcrumb) · four metrics · primary + support · two panels — built only from `ModuleOverview.jsx`. Spec: `13-PAGES_ADMIN.md` §2.1. |
+| Section names | Panel titles are one or two plain words (*Faculties*, *Funnel*, *Trend*, *Key dates*); the explanation goes in the description line under the title. |
+| Panel filters | A control that changes what a panel shows (period, measure) sits in **that panel's header**, not in the page heading. `PeriodFilter`, or `RankedPanel`'s measure buttons. |
+| Chart theme | Charts use the shared theme from that kit (`chartAxis`, `chartGrid`, `OverviewTooltip`, `SERIES`). **Chart colours are tokens, never hex literals**, so charts follow the dark theme. |

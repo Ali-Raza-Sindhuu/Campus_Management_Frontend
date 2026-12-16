@@ -10,7 +10,7 @@ import {
 } from '@/features/admissions/queries';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
-import { DataTable, FilterSelect, TableToolbar } from '@/shared/ui/DataTable';
+import { DataTable, FilterSelect, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input } from '@/shared/ui/Field';
 import { DateTimePicker } from '@/shared/ui/DateTimePicker';
@@ -322,7 +322,7 @@ function SessionDetail({ id, operations, onSaved }) {
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-ink-200 bg-white">
+      <TableCard>
         <DataTable
           caption="Test candidates and marks"
           columns={candidateColumns}
@@ -334,7 +334,7 @@ function SessionDetail({ id, operations, onSaved }) {
             </div>
           }
         />
-      </div>
+      </TableCard>
     </div>
   );
 }
@@ -401,7 +401,7 @@ export default function AdmissionsTestsPage() {
         }
       />
 
-      <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <TableCard className="mt-5">
         <TableToolbar>
           <FilterSelect
             label="Cycle"
@@ -436,7 +436,7 @@ export default function AdmissionsTestsPage() {
             />
           }
         />
-      </div>
+      </TableCard>
 
       <Drawer
         open={open}

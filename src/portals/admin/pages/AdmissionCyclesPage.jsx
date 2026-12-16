@@ -6,7 +6,7 @@ import { useAdmissionsLookups, useCycleMutations, useCycles } from '@/features/a
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button, DateTimePicker, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
-import { DataTable, FilterSelect, SearchInput, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
+import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input } from '@/shared/ui/Field';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -179,7 +179,7 @@ export default function AdmissionCyclesPage() {
           </Button>
         }
       />
-      <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <TableCard className="mt-5">
         <TableToolbar>
           <SearchInput value={params.search} onChange={(search) => update({ search })} placeholder="Search cycle code or name…" />
           <FilterSelect
@@ -217,7 +217,7 @@ export default function AdmissionCyclesPage() {
           onPageChange={(page) => update({ page })}
           onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })}
         />
-      </div>
+      </TableCard>
       <Drawer
         open={createOpen}
         onOpenChange={setCreateOpen}

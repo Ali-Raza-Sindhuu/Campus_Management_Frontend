@@ -10,7 +10,7 @@ import { useListParams } from '@/shared/hooks/useListParams';
 import { useAdminFaculties, useFacultyMutations, useAdminFaculty, useLookupRooms } from '@/features/academic/queries';
 import { lookupRooms, uploadFacultyHeroImage } from '@/features/academic/api';
 import { PageHeader, Button, StatusBadge, EmptyState } from '@/shared/ui';
-import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
+import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { AsyncSelect } from '@/shared/ui/AsyncSelect';
@@ -184,7 +184,7 @@ export default function FacultiesPage() {
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>}
       />
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-ink-200 bg-white shadow-sm">
+      <TableCard className="mt-6">
         <TableToolbar chips={chips} onClearAll={() => update({ search: '', 'filter[status]': '' })}>
           <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search code, name or dean…" />
           <FilterSelect label="Status" value={params['filter[status]']} onChange={(value) => update({ 'filter[status]': value })} options={STATUS_OPTIONS} />
@@ -196,7 +196,7 @@ export default function FacultiesPage() {
           empty={<EmptyState icon={Building2} title="No faculties yet" description="Create your first faculty to organise departments and programmes." action={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>} />}
         />
         <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
-      </div>
+      </TableCard>
 
       <Drawer open={drawer.open} onOpenChange={(open) => !open && closeDrawer()} title={drawer.id ? `Edit ${editing?.code ?? 'faculty'}` : 'Add faculty'} dirty={false}
         footer={({ requestClose }) => (

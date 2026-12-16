@@ -12,7 +12,7 @@ import {
   useBatchMutations,
 } from '@/features/academic/queries';
 import { Button, PageHeader, StatusBadge } from '@/shared/ui';
-import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
+import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Select } from '@/shared/ui/Field';
@@ -161,7 +161,7 @@ export default function BatchesPage() {
           </Button>
         }
       />
-      <div className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <TableCard className="mt-5">
         <TableToolbar
           chips={activeFilters.map((key) => ({ key, label: filterChipLabel(key, params[key], chipDisplays), onRemove: () => update({ [key]: '' }) }))}
           onClearAll={() => update({ search: '', 'filter[program]': '', 'filter[status]': '' })}
@@ -206,7 +206,7 @@ export default function BatchesPage() {
           onPageChange={(page) => update({ page })}
           onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })}
         />
-      </div>
+      </TableCard>
       <Drawer
         open={open}
         onOpenChange={setOpen}
