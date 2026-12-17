@@ -85,6 +85,8 @@ export function useCourseMutations() {
 }
 export const useAdminCurricula = (params) => useQuery({ queryKey: adminKeys.curricula(params), queryFn: ({ signal }) => api.listAdminCurricula(params, signal), placeholderData: keepPreviousData });
 export const useAdminCurriculum = (id) => useQuery({ queryKey: adminKeys.curriculum(id), queryFn: ({ signal }) => api.getAdminCurriculum(id, signal), enabled: !!id });
+export const useCurriculumVersions = (id) => useQuery({ queryKey: ['admin', 'curriculum', id, 'versions'], queryFn: ({ signal }) => api.getCurriculumVersions(id, signal), enabled: !!id });
+export const useCurriculumCompare = (id, otherId) => useQuery({ queryKey: ['admin', 'curriculum', id, 'compare', otherId], queryFn: ({ signal }) => api.compareCurricula(id, otherId, signal), enabled: !!id && !!otherId });
 export const useCurriculumPrograms = () => useQuery({ queryKey: adminKeys.lookupPrograms, queryFn: ({ signal }) => api.lookupProgramsForCurricula(signal), staleTime: 60_000 });
 export function useCurriculumMutations() {
   const invalidate = useInvalidate(['admin','curricula'], ['admin','curriculum'], ['admin','programs'], ['admin','academic','overview']);
@@ -93,7 +95,7 @@ export function useCurriculumMutations() {
     update: useMutation({ mutationFn: ({ id, body }) => api.updateCurriculum(id, body), onSuccess: invalidate }),
     savePlan: useMutation({ mutationFn: ({ id, body }) => api.saveCurriculumPlan(id, body), onSuccess: invalidate }),
     clone: useMutation({ mutationFn: ({ id, body }) => api.cloneCurriculum(id, body), onSuccess: invalidate }),
-    transition: useMutation({ mutationFn: ({ id, action }) => api.transitionCurriculum(id, action), onSuccess: invalidate }),
+    transition: useMutation({ mutationFn: ({ id, action, note }) => api.transitionCurriculum(id, action, note ? { note } : undefined), onSuccess: invalidate }),
     remove: useMutation({ mutationFn: api.deleteCurriculum, onSuccess: invalidate }),
   };
 }
@@ -108,11 +110,16 @@ export function useAcademicPolicyMutations() {
   };
 }
 export const useAcademicYears = () => useQuery({ queryKey: adminKeys.years, queryFn: ({ signal }) => api.listAcademicYears(signal) });
+export const useAdminTerm = (id) => useQuery({ queryKey: ['admin', 'academic', 'term', id], queryFn: ({ signal }) => api.getAdminTerm(id, signal), enabled: !!id });
 export const useAdminTerms = (params) => useQuery({ queryKey: adminKeys.terms(params), queryFn: ({ signal }) => api.listAdminTerms(params, signal), placeholderData: keepPreviousData });
 export function useTermMutations() {
-  const invalidate = useInvalidate(adminKeys.years, ['admin','academic','terms']);
+  const invalidate = useInvalidate(adminKeys.years, ['admin','academic','terms'], ['admin','academic','term'], ['admin','academic','calendar-events'], adminKeys.lookupTerms);
   return {
     createYear: useMutation({ mutationFn: api.createAcademicYear, onSuccess: invalidate }),
+    updateYear: useMutation({ mutationFn: ({ id, body }) => api.updateAcademicYear(id, body), onSuccess: invalidate }),
+    transitionYear: useMutation({ mutationFn: ({ id, action }) => api.transitionAcademicYear(id, action), onSuccess: invalidate }),
+    removeYear: useMutation({ mutationFn: api.deleteAcademicYear, onSuccess: invalidate }),
+    removeTerm: useMutation({ mutationFn: api.deleteTerm, onSuccess: invalidate }),
     createTerm: useMutation({ mutationFn: api.createTerm, onSuccess: invalidate }),
     update: useMutation({ mutationFn: ({ id, body }) => api.updateTerm(id, body), onSuccess: invalidate }),
     transition: useMutation({ mutationFn: ({ id, action }) => api.transitionTerm(id, action), onSuccess: invalidate }),
@@ -130,7 +137,7 @@ export function useCalendarEventMutations() {
 }
 export const useAdminBatches = (params) => useQuery({ queryKey: adminKeys.batches(params), queryFn: ({ signal }) => api.listAdminBatches(params, signal), placeholderData: keepPreviousData });
 export const useAdminBatch = (id) => useQuery({ queryKey: adminKeys.batch(id), queryFn: ({ signal }) => api.getAdminBatch(id, signal), enabled: !!id });
-export const useCurriculumLookup = (programId) => useQuery({ queryKey: adminKeys.lookupCurricula(programId), queryFn: ({ signal }) => api.lookupCurricula(programId, signal), enabled: !!programId });
+export const useCurriculumLookup = (programId, intakeYear) => useQuery({ queryKey: [...adminKeys.lookupCurricula(programId), intakeYear ?? null], queryFn: ({ signal }) => api.lookupCurricula(programId, signal, intakeYear), enabled: !!programId });
 export const useTermLookup = () => useQuery({ queryKey: adminKeys.lookupTerms, queryFn: ({ signal }) => api.lookupTerms(signal), staleTime: 60_000 });
 export function useBatchMutations() {
   const invalidate = useInvalidate(['admin','academic','batches'], ['admin','academic','batch'], ['admin','academic','overview'], ['admin','programs']);
@@ -138,6 +145,8 @@ export function useBatchMutations() {
     create: useMutation({ mutationFn: api.createBatch, onSuccess: invalidate }),
     update: useMutation({ mutationFn: ({ id, body }) => api.updateBatch(id, body), onSuccess: invalidate }),
     addSection: useMutation({ mutationFn: ({ id, body }) => api.createBatchSection(id, body), onSuccess: invalidate }),
+    updateSection: useMutation({ mutationFn: ({ id, sectionId, body }) => api.updateBatchSection(id, sectionId, body), onSuccess: invalidate }),
+    removeSection: useMutation({ mutationFn: ({ id, sectionId }) => api.deleteBatchSection(id, sectionId), onSuccess: invalidate }),
     remove: useMutation({ mutationFn: api.deleteBatch, onSuccess: invalidate }),
   };
 }
@@ -149,6 +158,7 @@ export function useOfferingMutations() {
     generate: useMutation({ mutationFn: api.generateOfferings, onSuccess: invalidate }),
     create: useMutation({ mutationFn: api.createOffering, onSuccess: invalidate }),
     transition: useMutation({ mutationFn: ({ id, action }) => api.transitionOffering(id, action), onSuccess: invalidate }),
+    remove: useMutation({ mutationFn: api.deleteOffering, onSuccess: invalidate }),
   };
 }
 export const useAdminClassSections = (params) => useQuery({ queryKey: adminKeys.classSections(params), queryFn: ({ signal }) => api.listClassSections(params, signal), placeholderData: keepPreviousData, enabled: Boolean(params['filter[termId]']) });
@@ -160,6 +170,8 @@ export function useSchedulingMutations() {
   return {
     createSection: useMutation({ mutationFn: api.createClassSection, onSuccess: invalidate }),
     updateSection: useMutation({ mutationFn: ({ id, body }) => api.updateClassSection(id, body), onSuccess: invalidate }),
+    cancelSection: useMutation({ mutationFn: api.cancelClassSection, onSuccess: invalidate }),
+    deleteSection: useMutation({ mutationFn: api.deleteClassSection, onSuccess: invalidate }),
     createSlot: useMutation({ mutationFn: api.createTimetableSlot, onSuccess: invalidate }),
     removeSlot: useMutation({ mutationFn: api.deleteTimetableSlot, onSuccess: invalidate }),
     publishTimetable: useMutation({ mutationFn: api.publishTimetable, onSuccess: invalidate }),
@@ -220,3 +232,5 @@ export const useLookupFaculties = () => useQuery({ queryKey: adminKeys.lookupFac
 export const useLookupDepartments = () => useQuery({ queryKey: adminKeys.lookupDepartments, queryFn: ({ signal }) => api.lookupDepartments(signal), staleTime: 5 * 60_000 });
 export const useLookupDegreeLevels = () => useQuery({ queryKey: adminKeys.lookupDegreeLevels, queryFn: ({ signal }) => api.lookupDegreeLevels(signal), staleTime: 60 * 60_000 });
 export const useLookupRooms = (search) => useQuery({ queryKey: adminKeys.lookupRooms(search), queryFn: ({ signal }) => api.lookupRooms(search, signal), enabled: search?.length >= 1, staleTime: 60_000 });
+export const useStructureTree = () => useQuery({ queryKey: ['admin', 'academic', 'structure'], queryFn: ({ signal }) => api.getStructureTree(signal) });
+export const useTeachingPeriods = () => useQuery({ queryKey: ['admin', 'academic', 'teaching-periods'], queryFn: ({ signal }) => api.listTeachingPeriods(signal), staleTime: 300_000 });

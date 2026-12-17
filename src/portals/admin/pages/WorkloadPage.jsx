@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useTermLookup, useWorkload } from '@/features/academic/queries';
-import { Button, PageHeader, StatusBadge } from '@/shared/ui';
+import { PageHeader } from '@/shared/ui';
 import { DataTable } from '@/shared/ui/DataTable';
 import { Field, Select } from '@/shared/ui/Field';
 
@@ -13,12 +13,20 @@ export default function WorkloadPage() {
   const { data, isLoading, error, refetch } = useWorkload(termId);
   const instructors = data?.instructors ?? [];
   const columns = [
-    { key: 'instructor', header: 'Instructor', className: 'font-medium', cell: (row) => `Employee #${row.instructorId}` },
+    { key: 'instructor', header: 'Instructor', className: 'font-medium', cell: (row) => (
+      <div><p>{row.instructorName ?? `Employee #${row.instructorId}`}</p>{row.designationTitle && <p className="text-xs font-normal text-ink-500">{row.designationTitle}</p>}</div>
+    ) },
     { key: 'department', header: 'Department', cell: (row) => `${row.departmentCode} · ${row.departmentName}` },
     { key: 'sections', header: 'Sections', align: 'right', cell: (row) => row.sectionCount },
     { key: 'credits', header: 'Assigned credit hours', align: 'right', cell: (row) => row.assignedCreditHours },
-    { key: 'allowed', header: 'Allowed load', align: 'right', cell: () => <span className="text-ink-400">Not configured</span> },
-    { key: 'load', header: 'Load status', cell: () => <StatusBadge status="planned" /> },
+    { key: 'allowed', header: 'Allowed load', align: 'right', cell: (row) => `${row.allowedLoad} cr` },
+    // S19: green up to 100 %, amber to 110 %, red above (docs/13 A-227).
+    { key: 'load', header: 'Load', cell: (row) => (
+      <div className="w-36">
+        <div className="h-2 rounded-full bg-ink-100"><div className={`h-2 rounded-full ${row.loadPercent > 110 ? 'bg-danger-700' : row.loadPercent > 100 ? 'bg-warning-700' : 'bg-success-700'}`} style={{ width: `${Math.min(100, row.loadPercent)}%` }} /></div>
+        <p className="mt-1 text-xs tabular-nums text-ink-500">{row.loadPercent} %</p>
+      </div>
+    ) },
     {
       key: 'drilldown',
       header: '',
@@ -80,8 +88,8 @@ export default function WorkloadPage() {
         )}
         {termId && (
           <p className="mt-3 text-xs text-ink-500">
-            The current HR schema does not yet expose faculty names or allowed teaching loads. Assigned workload is shown by
-            employee record ID until those fields are available.
+            Allowed load is the default {data?.allowedLoad ?? 12} credit hours a term until HR designations carry their own.
+            Instructors are HR faculty records; until HR employees are added, every section shows as unstaffed.
           </p>
         )}
       </section>

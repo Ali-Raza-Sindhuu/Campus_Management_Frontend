@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic structure</title>
+<meta name="claude:search" content="Design and test document for the academic structure of a university management system: faculties, departments, degree levels and programmes. It compares two ways universities organise this, explains the chosen model, the data relations, every form field, ten integrity rules and a step-by-step data entry rehearsal. Crimson and white technical report with tree and relation diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+a{color:var(--brand)}
+.lede{font-size:18px;color:var(--soft)}
+.hero{background:var(--deep);color:#fff}
+.hero .lede{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
+.facts b{display:block;font-size:34px;line-height:1}
+.facts span{font-size:13px;color:#f3d6dc}
+.tree{background:#fff;color:#111827;border-radius:20px;padding:18px}
+.tree svg{width:100%;height:auto;display:block}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.alt{background:var(--tint)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg)}
+.pick{border:2px solid var(--brand)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--brand-bg);color:var(--brand)}
+.muted{color:var(--soft)}
+figure{margin:18px 0 0}figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td b{white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bars .bar{height:10px;border-radius:5px;background:var(--line);position:relative}
+.bars .bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--soft)}
+.bars .bar.a i{background:var(--brand)}
+.bars .head{font-size:13px;color:var(--soft);font-weight:600}
+.steps{counter-reset:s;display:grid;gap:18px;margin-top:20px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg)}
+.step h3{margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+.step h3::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:15px;display:grid;place-items:center}
+.step ul{margin:8px 0 0;padding-left:20px}
+.step li{margin:3px 0}
+.where{font-size:14px;color:var(--soft)}
+.sk{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--tint);font-size:14px}
+.sk .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.sk .btn{background:var(--brand);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.sk .btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sk .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sk .f div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.sk .f small{display:block;font-size:13px;color:var(--soft)}
+.sk .f .w{grid-column:1/-1}
+.sk .chk{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--brand)}.warn{color:var(--warn)}
+.try{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--brand-bg);font-size:14px}
+.rules td:first-child{font-weight:700;color:var(--brand);white-space:nowrap}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.hero .grid,.two,.step{grid-template-columns:minmax(0,1fr)}.bars .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bars .row>span:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap grid">
+<div>
+<p class="tag" style="background:#fff2;color:#fff">Academics · Structure · 17 Dec 2026</p>
+<h1>Academic structure is a three-level tree, guarded by ten rules</h1>
+<p class="lede">Faculty → Department → Programme, with the degree level as a label on each programme. This is how Northbridge's academic units are organised in the admin portal. It is built, tested in the browser and covered by automated tests. Curriculum is the next part.</p>
+<div class="facts">
+<div><b>6</b><span>faculties</span></div>
+<div><b>12</b><span>departments</span></div>
+<div><b>15</b><span>programmes</span></div>
+<div><b>6</b><span>degree levels</span></div>
+<div><b>33/33</b><span>backend tests pass</span></div>
+</div>
+</div>
+<figure class="tree" style="margin:0">
+<svg viewBox="0 0 640 380" role="img" aria-label="The live tree: Faculty of Engineering and Computing owns four departments, which own seven programmes at BS, MS and PhD level.">
+<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#94142f"/></marker></defs>
+<rect x="10" y="20" width="180" height="56" rx="12" fill="#94142f"/>
+<text x="100" y="44" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Faculty · FEC</text>
+<text x="100" y="63" fill="#f3d6dc" font-size="12" text-anchor="middle">Engineering &amp; Computing</text>
+<text x="100" y="102" fill="#5b6274" font-size="12" text-anchor="middle">Dean · Prof. Dr. Saima Qureshi</text>
+<path d="M190 48 H222 V60 M222 48 V325" stroke="#94142f" stroke-width="1.6" fill="none"/>
+<g font-size="13">
+<path d="M222 60 H250" stroke="#94142f" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="252" y="38" width="150" height="44" rx="10" fill="#fdf2f4" stroke="#94142f"/>
+<text x="327" y="57" text-anchor="middle" font-weight="700" fill="#111827">CS</text><text x="327" y="73" text-anchor="middle" fill="#5b6274" font-size="11">Computer Science</text>
+<path d="M222 140 H250" stroke="#94142f" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="252" y="118" width="150" height="44" rx="10" fill="#fdf2f4" stroke="#94142f"/>
+<text x="327" y="137" text-anchor="middle" font-weight="700" fill="#111827">DS</text><text x="327" y="153" text-anchor="middle" fill="#5b6274" font-size="11">Data Science</text>
+<path d="M222 225 H250" stroke="#94142f" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="252" y="203" width="150" height="44" rx="10" fill="#fdf2f4" stroke="#94142f"/>
+<text x="327" y="222" text-anchor="middle" font-weight="700" fill="#111827">EE</text><text x="327" y="238" text-anchor="middle" fill="#5b6274" font-size="11">Electrical Engineering</text>
+<path d="M222 325 H250" stroke="#94142f" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="252" y="303" width="150" height="44" rx="10" fill="#fdf2f4" stroke="#94142f"/>
+<text x="327" y="322" text-anchor="middle" font-weight="700" fill="#111827">SE</text><text x="327" y="338" text-anchor="middle" fill="#5b6274" font-size="11">Software Engineering</text>
+</g>
+<g font-size="12" font-weight="600" fill="#111827">
+<path d="M402 60 H430" stroke="#c4c9d2" stroke-width="1.4"/>
+<path d="M430 22 V98" stroke="#c4c9d2" stroke-width="1.4"/>
+<rect x="440" y="12" width="88" height="24" rx="7" fill="#fff" stroke="#c4c9d2"/><text x="452" y="28">BSCS</text><text x="518" y="28" text-anchor="end" fill="#5b6274" font-weight="400" font-size="11">BS</text>
+<rect x="536" y="12" width="96" height="24" rx="7" fill="#fff" stroke="#c4c9d2"/><text x="548" y="28">BSAI</text><text x="622" y="28" text-anchor="end" fill="#5b6274" font-weight="400" font-size="11">BS</text>
+<rect x="440" y="44" width="88" height="24" rx="7" fill="#fff" stroke="#c4c9d2"/><text x="452" y="60">MSCS</text><text x="518" y="60" text-anchor="end" fill="#5b6274" font-weight="400" font-size="11">MS</text>
+<rect x="536" y="44" width="96" height="24" rx="7" fill="#fff" stroke="#c4c9d2"/><text x="548" y="60">PHDCS</text><text x="622" y="60" text-anchor="end" fill="#5b6274" font-weight="400" font-size="11">PhD</text>
+<path d="M402 140 H440" stroke="#c4c9d2" stroke-width="1.4"/>
+<rect x="440" y="128" width="88" height="24" rx="7" fill="#fff" stroke="#94142f" stroke-width="1.6"/><text x="452" y="144">BSDS</text><text x="518" y="144" text-anchor="end" fill="#5b6274" font-weight="400" font-size="11">BS</text>
+<text x="536" y="144" fill="#94142f" font-weight="500" font-size="11">added in the demo</text>
+<path d="M402 225 H440" stroke="#c4c9d2" stroke-width="1.4"/>
+<rect x="440" y="213" width="88" height="24" rx="7" fill="#fff" stroke="#c4c9d2"/><text x="452" y="229">BSEE</text><text x="518" y="229" text-anchor="end" fill="#5b6274" font-weight="400" font-size="11">BS</text>
+<path d="M402 325 H440" stroke="#c4c9d2" stroke-width="1.4"/>
+<rect x="440" y="313" width="88" height="24" rx="7" fill="#fff" stroke="#c4c9d2"/><text x="452" y="329">BSSE</text><text x="518" y="329" text-anchor="end" fill="#5b6274" font-weight="400" font-size="11">BS</text>
+</g>
+<text x="327" y="372" text-anchor="middle" fill="#5b6274" font-size="11">Department → courses, rooms, staff</text>
+<text x="536" y="372" text-anchor="middle" fill="#5b6274" font-size="11">Programme → curricula, batches, students</text>
+</svg>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#research">Research</a><a href="#options">Two options</a><a href="#model">Relations</a><a href="#forms">Forms</a><a href="#rules">Rules</a><a href="#lifecycle">Lifecycle</a><a href="#rehearsal">Data entry</a><a href="#tests">Edge cases</a><a href="#changes">What changed</a>
+</nav>
+
+<section class="band" id="research">
+<div class="wrap">
+<h2>The leading systems all separate who owns a programme from what it awards</h2>
+<p class="lede">We read how the three big student systems and Pakistani university statutes model academic units. They use different words for the same three ideas: an academic unit that owns things, a programme a student enrols in, and a level that classifies the award.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>System</th><th>How the structure is arranged</th><th>What we took from it</th></tr></thead>
+<tbody>
+<tr><td><b>Workday Student</b></td><td>Academic units (school, college, department, institute) grouped into hierarchies; academic levels attached to units; each programme of study belongs to one unit and one level.</td><td>Degree level as a classifier, not a tree level. One main hierarchy for routing.</td></tr>
+<tr><td><b>Oracle PeopleSoft Campus Solutions</b></td><td>Institution → academic group (college/school) → academic organisation (department) → academic program → academic plan (major, minor, concentration).</td><td>A fixed, named set of levels. A programme is tied to exactly one owning group.</td></tr>
+<tr><td><b>Ellucian Banner</b></td><td>College → department → program (degree + level + college) → field of study (major, concentration, minor).</td><td>Programme code carries the degree level; concentrations sit inside a programme (a later addition for us).</td></tr>
+<tr><td><b>Pakistani university Acts (HEC)</b></td><td>Department board of studies → faculty board → academic council approves schemes of study; the Senate/Syndicate approves new faculties and departments.</td><td>Faculty → department is the statutory shape. Approval of curricula belongs to the Curriculum step, not to Structure.</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:12px;font-size:14px">Sources: <a href="https://doc.workday.com/admin-guide/en-us/student/academic-foundation/programs-of-study-and-credentials/setup-considerations--programs-of-study.html">Workday programs of study</a> · <a href="https://lsuonline.lsu.edu/workdaystudent/blog/2023-24/spring/01-academic-units.php">LSU on Workday academic units</a> · <a href="https://docs.oracle.com/cd/G11181_01/cs92pbr35/eng/cs/lsfn/UnderstandingAcademicStructure-ab5851.html">PeopleSoft academic structure</a> · <a href="https://siue.edu/registrar/services/system-support/banner-maintenance.shtml">SIUE Banner curriculum</a> · <a href="https://cust.edu.pk/wp-content/uploads/2025/08/CUST-Act-2015.pdf">CUST Act 2015</a></p>
+</div>
+</section>
+
+<section class="band alt" id="options">
+<div class="wrap">
+<h2>We chose the fixed tree because every other module already joins on it</h2>
+<p class="lede">Two shapes were worth building. Both would work for a university. The question was which one fails less often and touches fewer unrelated areas.</p>
+<div class="two" style="margin-top:20px">
+<div class="card pick">
+<span class="tag">Chosen · Option A</span>
+<h3>Fixed tree: Faculty → Department → Programme</h3>
+<figure style="margin:8px 0 0"><svg viewBox="0 0 360 150" role="img" aria-label="Option A: three fixed tables linked by two foreign keys, with degree level as a side label on the programme.">
+<g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="50" width="96" height="40" rx="9"/><rect x="132" y="50" width="96" height="40" rx="9"/><rect x="256" y="50" width="96" height="40" rx="9" stroke="var(--brand)" stroke-width="2"/><rect x="256" y="112" width="96" height="30" rx="8" stroke-dasharray="4 3"/></g>
+<g fill="currentColor" font-size="12" text-anchor="middle"><text x="56" y="75">Faculty</text><text x="180" y="75">Department</text><text x="304" y="75" font-weight="700">Programme</text><text x="304" y="132">Degree level</text></g>
+<g stroke="currentColor" stroke-width="1.4"><path d="M104 70 H130"/><path d="M228 70 H254"/><path d="M304 90 V110"/></g>
+<g fill="var(--soft)" font-size="11" text-anchor="middle"><text x="117" y="40">owns</text><text x="241" y="40">owns</text><text x="216" y="128">classified by</text></g>
+</svg></figure>
+<p style="margin-top:10px">Two foreign keys, both already used by Admissions, Students, Finance, HR and Campus. No migration of live data.</p>
+</div>
+<div class="card">
+<span class="tag" style="background:var(--tint);color:var(--soft)">Option B</span>
+<h3>Generic academic units, any depth</h3>
+<figure style="margin:8px 0 0"><svg viewBox="0 0 360 150" role="img" aria-label="Option B: one academic unit table pointing at itself, so programmes can hang from any depth.">
+<g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="40" y="50" width="130" height="40" rx="9"/><rect x="230" y="50" width="96" height="40" rx="9"/><path d="M80 50 C80 14 130 14 130 50" /></g>
+<g fill="currentColor" font-size="12" text-anchor="middle"><text x="105" y="75">Academic unit</text><text x="278" y="75">Programme</text></g>
+<path d="M170 70 H228" stroke="currentColor" stroke-width="1.4"/>
+<g fill="var(--soft)" font-size="11" text-anchor="middle"><text x="105" y="12">parent unit (self link)</text><text x="200" y="62">owns</text><text x="105" y="112">type: school · faculty · department</text><text x="105" y="128">· institute · centre</text></g>
+</svg></figure>
+<p style="margin-top:10px">Flexible for institutes and centres, but every report, form and permission must walk a self-referencing tree. All existing department and programme links would need rewriting.</p>
+</div>
+</div>
+<h3>How they score (longer bar is better)</h3>
+<div class="bars">
+<div class="row head"><span>Criterion</span><span>Option A · fixed tree</span><span>Option B · generic units</span></div>
+</div>
+<div class="bars" id="score"></div>
+<p style="margin-top:16px"><b>Decision:</b> Option A. From Option B we kept two ideas: degree level is a classifier on the programme, and one read-only Hierarchy page shows the whole tree. Institutes and centres can be recorded as departments; programme concentrations (Banner's "field of study") are a later addition inside a programme, so neither forces a change to the tree.</p>
+</div>
+</section>
+
+<section class="band" id="model">
+<div class="wrap">
+<h2>Each record has exactly one owner, and the owner decides what hangs below it</h2>
+<p class="lede">Solid arrows are foreign keys in the database. Everything on the right side of the drawing belongs to other modules and only points into the structure.</p>
+<figure>
+<div class="scroll"><svg viewBox="0 0 1000 420" style="min-width:760px" role="img" aria-label="Relations: faculty has many departments; department has many programmes, courses, owned rooms, employees and vacancies; programme has many learning outcomes, curricula, batches, students, admission seats and fee structures; degree level classifies programmes.">
+<defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="currentColor"/></marker></defs>
+<g font-size="13" fill="currentColor">
+<g fill="none" stroke="var(--brand)" stroke-width="2"><rect x="20" y="170" width="170" height="80" rx="12"/><rect x="290" y="170" width="170" height="80" rx="12"/><rect x="560" y="170" width="170" height="80" rx="12"/></g>
+<text x="105" y="200" text-anchor="middle" font-weight="700">faculties</text><text x="105" y="220" text-anchor="middle" fill="var(--soft)" font-size="12">code · name · dean</text><text x="105" y="236" text-anchor="middle" fill="var(--soft)" font-size="12">status · public</text>
+<text x="375" y="200" text-anchor="middle" font-weight="700">departments</text><text x="375" y="220" text-anchor="middle" fill="var(--soft)" font-size="12">faculty_id · code · HOD</text><text x="375" y="236" text-anchor="middle" fill="var(--soft)" font-size="12">office room · status</text>
+<text x="645" y="200" text-anchor="middle" font-weight="700">programs</text><text x="645" y="220" text-anchor="middle" fill="var(--soft)" font-size="12">department_id · level_id</text><text x="645" y="236" text-anchor="middle" fill="var(--soft)" font-size="12">years · credits · status</text>
+<g stroke="currentColor" stroke-width="1.4" fill="none"><path d="M190 210 H286" marker-end="url(#m)"/><path d="M460 210 H556" marker-end="url(#m)"/></g>
+<text x="238" y="200" text-anchor="middle" font-size="12">1 → many</text><text x="508" y="200" text-anchor="middle" font-size="12">1 → many</text>
+<rect x="560" y="330" width="170" height="56" rx="12" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+<text x="645" y="354" text-anchor="middle" font-weight="700">degree_levels</text><text x="645" y="372" text-anchor="middle" fill="var(--soft)" font-size="12">years window · min credits</text>
+<path d="M645 330 V254" stroke="currentColor" stroke-width="1.4" fill="none" marker-end="url(#m)"/><text x="655" y="296" font-size="12">classifies</text>
+<rect x="290" y="30" width="170" height="104" rx="12" fill="none" stroke="currentColor"/>
+<text x="375" y="54" text-anchor="middle" font-weight="600">Department owns</text>
+<text x="375" y="76" text-anchor="middle" fill="var(--soft)" font-size="12">courses (Curriculum)</text><text x="375" y="94" text-anchor="middle" fill="var(--soft)" font-size="12">rooms (Campus)</text><text x="375" y="112" text-anchor="middle" fill="var(--soft)" font-size="12">employees, vacancies (HR)</text>
+<path d="M375 166 V138" stroke="currentColor" stroke-width="1.4" fill="none" marker-end="url(#m)"/>
+<rect x="800" y="110" width="180" height="200" rx="12" fill="none" stroke="currentColor"/>
+<text x="890" y="136" text-anchor="middle" font-weight="600">Programme owns</text>
+<text x="890" y="162" text-anchor="middle" fill="var(--brand)" font-size="12" font-weight="600">learning outcomes (PLOs)</text>
+<text x="890" y="184" text-anchor="middle" fill="var(--soft)" font-size="12">curricula (Curriculum)</text><text x="890" y="206" text-anchor="middle" fill="var(--soft)" font-size="12">batches (Term planning)</text><text x="890" y="228" text-anchor="middle" fill="var(--soft)" font-size="12">students (Students)</text><text x="890" y="250" text-anchor="middle" fill="var(--soft)" font-size="12">admission seats (Admissions)</text><text x="890" y="272" text-anchor="middle" fill="var(--soft)" font-size="12">fee structures (Finance)</text>
+<path d="M730 210 H796" stroke="currentColor" stroke-width="1.4" fill="none" marker-end="url(#m)"/>
+<path d="M800 162 C760 120 700 120 700 140" stroke="var(--brand)" stroke-width="1.4" fill="none" stroke-dasharray="4 3"/>
+<text x="740" y="112" font-size="12" fill="var(--brand)">CLOs of courses map here</text>
+</g>
+</svg></div>
+<figcaption>The structure is the root of the academic module: nothing below can exist without its owner, which is why deletes are refused while anything still points at a record (rule R10).</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="forms">
+<div class="wrap">
+<h2>Four forms, entered top-down</h2>
+<p class="lede">Every form opens as a full page over the list, with Cancel and Save in the header, Ctrl+S to save and Esc to go back. Fields marked * are required.</p>
+<div class="two" id="formcards" style="margin-top:20px"></div>
+</div>
+</section>
+
+<section class="band" id="rules">
+<div class="wrap">
+<h2>Ten rules keep the tree consistent, and the server enforces every one</h2>
+<p class="lede">The browser shows most of them before you save, but the API is the guard: a rule cannot be skipped by calling it directly.</p>
+<div class="scroll"><table class="stack rules">
+<thead><tr><th>Rule</th><th>What it says</th><th>What the user sees</th></tr></thead>
+<tbody id="rulerows"></tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="lifecycle">
+<div class="wrap">
+<h2>A programme is born a draft and can only move forward along four states</h2>
+<p class="lede">Status never changes through the edit form, only through the Activate, Suspend and Discontinue buttons, which ask for confirmation when admissions would stop.</p>
+<figure>
+<div class="scroll"><svg viewBox="0 0 960 200" style="min-width:680px" role="img" aria-label="Programme lifecycle: draft to active; active and suspended move both ways; active or suspended to discontinued, which is final.">
+<defs><marker id="l" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="currentColor"/></marker></defs>
+<g font-size="14" fill="currentColor" text-anchor="middle">
+<rect x="20" y="70" width="160" height="60" rx="14" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><text x="100" y="98" font-weight="700">Draft</text><text x="100" y="117" font-size="12" fill="var(--soft)">being prepared</text>
+<rect x="280" y="70" width="160" height="60" rx="14" fill="var(--brand)" /><text x="360" y="98" font-weight="700" fill="#fff">Active</text><text x="360" y="117" font-size="12" fill="#f3d6dc">admits and teaches</text>
+<rect x="540" y="10" width="160" height="60" rx="14" fill="none" stroke="currentColor"/><text x="620" y="38" font-weight="700">Suspended</text><text x="620" y="57" font-size="12" fill="var(--soft)">no new intake</text>
+<rect x="780" y="120" width="160" height="60" rx="14" fill="none" stroke="currentColor" stroke-width="2"/><text x="860" y="148" font-weight="700">Discontinued</text><text x="860" y="167" font-size="12" fill="var(--soft)">teach-out, final</text>
+<g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M180 100 H276" marker-end="url(#l)"/><path d="M440 88 L536 48" marker-end="url(#l)"/><path d="M540 58 L444 98" marker-end="url(#l)"/><path d="M440 115 L776 150" marker-end="url(#l)"/><path d="M700 45 L820 116" marker-end="url(#l)"/></g>
+<g font-size="12"><text x="228" y="90">Activate</text><text x="228" y="150" fill="var(--soft)">needs PLO + active parents</text><text x="470" y="52">Suspend</text><text x="500" y="98" fill="var(--soft)">Activate</text><text x="600" y="152">Discontinue</text><text x="790" y="74">Discontinue</text></g>
+</g>
+</svg></div>
+<figcaption>Delete exists only for drafts that nothing uses. Once a programme has been live it stays on record, so transcripts, fee history and admissions history keep pointing at it.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="rehearsal">
+<div class="wrap">
+<h2>Data entry rehearsal: build one faculty end to end in about ten minutes</h2>
+<p class="lede">Do these steps in order during the presentation. The values are a ready-made example (a new Faculty of Art &amp; Design). Each step also has one deliberate mistake to show a rule stopping bad data.</p>
+<div class="steps" id="steps"></div>
+</div>
+</section>
+
+<section class="band alt" id="tests">
+<div class="wrap">
+<h2>Every edge case we found is covered by a test</h2>
+<p class="lede">"API test" means an automated test in <span class="code">tests/structure-rules.test.js</span> or <span class="code">tests/structure.test.js</span>. "Browser" means it was checked by hand in Chrome on 17 Dec 2026.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Case</th><th>Expected result</th><th>Checked by</th></tr></thead>
+<tbody id="cases"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="changes">
+<div class="wrap">
+<h2>What changed in this round</h2>
+<div class="two" style="margin-top:16px">
+<div class="card"><h3 style="margin-top:0">Fixed</h3><ul style="margin:0;padding-left:20px">
+<li><b>Lost course mappings.</b> Saving a programme deleted and re-created its PLOs, which silently erased every course outcome mapped to them. PLOs are now saved in place.</li>
+<li>Programmes could be saved with a duration or credit load outside their degree level.</li>
+<li>Status could be changed through the edit form, skipping every check; a discontinued programme could be re-activated.</li>
+<li>A faculty or department could be switched off while active children stayed under it.</li>
+<li>A department could be deleted while staff, vacancies or buildings still pointed at it; a programme while students, admission seats or fee structures did.</li>
+</ul></div>
+<div class="card"><h3 style="margin-top:0">Added</h3><ul style="margin:0;padding-left:20px">
+<li><b>Hierarchy page</b>: the whole tree on one screen, with search, data checks and a legend.</li>
+<li><b>Programme form</b> rebuilt in sections, with a live "fits the degree level" check and auto-filled study plan.</li>
+<li><b>Lifecycle panel</b> on the programme page with a "ready to go live" checklist.</li>
+<li>Confirmation before Suspend and Discontinue (typing the code for Discontinue).</li>
+<li>8 new API tests; docs 03 and 13 updated (rules R1–R10, page A-211).</li>
+</ul></div>
+</div>
+<h3>Next</h3>
+<p>Academics → <b>Curriculum</b>: course catalogue, schemes of study and grading, built and tested the same way. Dean and head of department stay as typed names until HR employee records exist; then they become links to employees.</p>
+<footer style="margin-top:28px">Northbridge University campus management system · Academic module, Structure part · 17 Dec 2026</footer>
+</div>
+</section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+
+const score = [
+  ['Risk of failure', 90, 45, 'no data migration · rewrite every join'],
+  ['Fit with HEC statutes', 90, 70, 'faculty → department is statutory'],
+  ['Impact on other modules', 95, 30, 'none · Admissions, SIS, Finance, HR change'],
+  ['Simplicity for staff', 85, 55, 'three fixed screens · unit types to learn'],
+  ['Flexibility (institutes, centres)', 60, 95, 'as departments · native'],
+];
+$('score').innerHTML = score.map(([k, a, b, note]) => {
+  const [na, nb] = note.split(' · ');
+  return `<div class="row"><span>${k}</span><span><span class="bar a"><i style="width:${a}%"></i></span><small class="muted">${na}</small></span><span><span class="bar"><i style="width:${b}%"></i></span><small class="muted">${nb}</small></span></div>`;
+}).join('');
+
+const forms = [
+  ['Degree level', 'Structure → Degree levels', [['Code*', 'BS, MS, PHD… permanent'], ['Name*', 'Bachelor of Science (BS)'], ['HEC level', '14 / 16 / 18 / 20'], ['Min years*', 'shortest completion'], ['Max years*', '≥ min years'], ['Min credit hours*', 'every programme must reach it']]],
+  ['Faculty', 'Structure → Faculties → Add faculty', [['Code*', '2–20 letters, digits, dashes; locked after save'], ['Name*', 'Faculty of …'], ['Dean name / title', 'text until HR is live'], ['Office room', 'search any campus room'], ['Summary', '≤ 300 chars, shown on website cards'], ['Description, hero image', 'website page'], ['Public on website', 'checkbox']]],
+  ['Department', 'Structure → Departments → Add department', [['Code*', 'permanent'], ['Name*', 'Department of …'], ['Faculty*', 'only active faculties selectable'], ['HOD name', 'text until HR is live'], ['Office room', 'campus room'], ['Email, phone', 'validated format'], ['Summary, description, image, public', 'website']]],
+  ['Programme', 'Structure → Programmes → Add programme', [['Code*, short name*, full name*', 'code locked after save'], ['Owning department*', 'only active departments'], ['Degree level*, mode*', 'morning, evening, weekend'], ['Duration*, semesters*, credits*', 'checked live against the level'], ['Min CGPA to graduate*', 'default 2.00'], ['Learning outcomes (PLOs)', 'code + full sentence, up to 20'], ['Summary, description, public, featured', 'website']]],
+];
+$('formcards').innerHTML = forms.map(([title, where, fields]) => `<div class="card"><h3 style="margin-top:0">${title}</h3><p class="where">${where}</p><table><tbody>${fields.map(([f, h]) => `<tr><td style="width:45%"><b style="white-space:normal">${f}</b></td><td class="muted">${h}</td></tr>`).join('')}</tbody></table></div>`).join('');
+
+const rules = [
+  ['R1', 'Codes are unique, uppercase and permanent. A deleted record\u2019s code is never reused.', '"Code … is already used" under the Code field'],
+  ['R2', 'A new or moved department goes under an active faculty.', 'Inactive faculties are greyed out in the list'],
+  ['R3', 'A new or moved programme goes under an active department of an active faculty.', 'Inactive departments are greyed out'],
+  ['R4', 'Programme duration sits inside its degree level\u2019s year window.', 'Red line in the "Fits BS" panel; error on Duration'],
+  ['R5', 'Programme credit hours are at least the level\u2019s minimum.', 'Red line; error on Credit hours'],
+  ['R6', 'Semesters cover the duration, and the average load is at most 21 credit hours per semester.', 'e.g. "124 credit hours over 5 semesters is 24.8 per semester; the limit is 21."'],
+  ['R7', 'Programme lifecycle: draft → active ↔ suspended → discontinued (final). Activate needs a PLO and active parents. Discontinue is refused while an admission cycle offers it.', 'Only the allowed buttons appear; a checklist explains what is missing'],
+  ['R8', 'Status flows down: no inactive parent over active children, no active child under an inactive parent.', '"FEC still has active departments: CS, DS, EE, SE. Deactivate them first."'],
+  ['R9', 'PLOs are edited in place. A PLO that a course outcome maps to cannot be removed.', '"PLO1 is mapped to course outcomes (CLOs). Unmap it in the course catalogue first."'],
+  ['R10', 'Delete only what was never used; everything else is deactivated, suspended or discontinued.', 'Delete is offered only where it can succeed'],
+];
+$('rulerows').innerHTML = rules.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('');
+
+const sk = (title, btn, fields, extra = '') => `<div class="sk"><div class="bar"><span>${title}</span><span><span class="btn g">Cancel</span> <span class="btn">${btn}</span></span></div><div class="f">${fields.map(([l, v, w]) => `<div class="${w ? 'w' : ''}"><small>${l}</small>${v}</div>`).join('')}</div>${extra}</div>`;
+const steps = [
+  ['Check the degree levels', 'Structure → Degree levels', ['BS must exist: 4–6 years, at least 124 credit hours, HEC level 16.', 'If you add one, the code is permanent.'], sk('Degree levels', 'Add level', [['Code', 'BS'], ['HEC level', '16'], ['Years', '4 – 6'], ['Min credits', '124']]), 'Try editing BS to "min 5 years": refused, because BSCS and others run 4 years.'],
+  ['Create the faculty', 'Structure → Faculties → Add faculty', ['Code FAD, name "Faculty of Art & Design".', 'Dean Prof. Dr. Sana Malik, title Dean. Leave Public on.'], sk('Add faculty', 'Create faculty', [['Code', 'FAD'], ['Name', 'Faculty of Art &amp; Design'], ['Dean name', 'Prof. Dr. Sana Malik'], ['Dean title', 'Dean'], ['Summary', 'Design, architecture and visual arts.', 1]]), 'Try code FEC again: "Code FEC is already used".'],
+  ['Create the department', 'Structure → Departments → Add department', ['Code DES, name "Department of Design", faculty FAD.', 'HOD Dr. Omar Farooq, email design@northbridge.edu.pk.'], sk('Add department', 'Create department', [['Code', 'DES'], ['Name', 'Department of Design'], ['Faculty', 'FAD — Faculty of Art &amp; Design'], ['HOD name', 'Dr. Omar Farooq'], ['Email', 'design@northbridge.edu.pk', 1]]), 'Try email "design@": the form flags it before saving.'],
+  ['Create the programme', 'Structure → Programmes → Add programme', ['Code BSID, short name ID, "BS Interior Design".', 'Department DES, level BS: duration, semesters and credits fill in (4, 8, 124). Change credits to 130.', 'Add PLO1–PLO3 as full sentences. Save: it is created as a Draft.'], sk('Add programme', 'Create programme', [['Code', 'BSID'], ['Department', 'Department of Design'], ['Level', 'BS'], ['Years · semesters · credits', '4 · 8 · 130']], '<div class="chk"><span class="ok">✓ Duration 4–6 years</span><span class="ok">✓ At least 124 credits</span><span class="ok">✓ Semesters cover duration</span><span class="ok">✓ Load 16.3 cr / semester</span></div>'), 'Set semesters to 5: the panel turns red (26 cr per semester), and Save shows the reason on Credit hours.'],
+  ['Activate the programme', 'Programmes → BSID → Activate', ['The "Ready to go live" checklist shows faculty, department and PLO all ticked.', 'Click Activate: the lifecycle moves to Active and the buttons become Suspend and Discontinue.'], sk('BS Interior Design · Draft', 'Activate', [['Faculty FAD is active', '<span class="ok">✓</span>'], ['Department DES is active', '<span class="ok">✓</span>'], ['At least one PLO', '<span class="ok">✓</span>', 1]]), 'Before adding PLOs, Activate is refused: "not ready to go live: At least one programme learning outcome (PLO)".'],
+  ['Verify in the Hierarchy', 'Structure → Hierarchy', ['Search "FAD": the faculty card shows DES with a BSID chip (green dot, BS).', 'Data checks no longer list FAD or DES.'], sk('Hierarchy', 'Collapse all', [['FAD', 'Faculty of Art &amp; Design · Dean Prof. Dr. Sana Malik', 1], ['└ DES', 'Department of Design'], ['Programmes', '● BSID  BS']]), 'Go to Faculties and Deactivate FAD: refused, "FAD still has active departments: DES". This is rule R8.'],
+];
+$('steps').innerHTML = steps.map(([t, where, list, sketch, tryit]) => `<article class="step"><div><h3>${t}</h3><p class="where">${where}</p><ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul><div class="try"><b>Show a rule:</b> ${tryit}</div></div>${sketch}</article>`).join('');
+
+const cases = [
+  ['Duplicate or reused code', '409, error under Code', 'API test'],
+  ['Department under an inactive faculty (create or move)', '422 on Faculty', 'API test'],
+  ['Programme under an inactive department', '422 on Department', 'API test'],
+  ['Programme shorter than its level allows (BS in 2 years)', '422 on Duration', 'API test'],
+  ['Programme below the level\u2019s credit minimum', '422 on Credit hours', 'API test'],
+  ['124 credits in 5 semesters (24.8 per semester)', '422 with the computed load', 'API test · Browser'],
+  ['Same PLO code twice (PLO1, plo1)', '422 on the second row', 'API test'],
+  ['Create with status "active" sent', 'Ignored, created as Draft', 'API test'],
+  ['Activate with no PLO', '409, lists what is missing', 'API test · Browser'],
+  ['Reword and reorder PLOs that courses map to', 'Mappings kept', 'API test'],
+  ['Remove a mapped PLO', '409 IN_USE', 'API test'],
+  ['Re-activate a discontinued programme', '409, discontinued is final', 'API test'],
+  ['Delete a programme that has been live', '409, suspend or discontinue instead', 'API test'],
+  ['Deactivate a faculty with active departments', '409, names the departments', 'API test · Browser'],
+  ['Deactivate a department with active programmes', '409, names the programmes', 'API test'],
+  ['Activate a department under an inactive faculty', '409', 'API test'],
+  ['Delete a faculty with departments / department with programmes', '409 IN_USE', 'API test'],
+  ['Two people edit the same record', 'Second save: 409 "Someone else changed this record"', 'API test'],
+  ['Registrar (read-only role) tries to create', '403', 'API test'],
+  ['Full create → activate → hierarchy flow (BS Data Science)', 'Draft → Active, appears in the tree', 'Browser'],
+];
+$('cases').innerHTML = cases.map(([c, e, by]) => `<tr><td>${c}</td><td>${e}</td><td><span class="tag">${by}</span></td></tr>`).join('');
+}
+</script>
+</body>
+</html>

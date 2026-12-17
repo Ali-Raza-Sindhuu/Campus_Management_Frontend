@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Ban, CheckCircle2, Plus, UserRoundCog } from 'lucide-react';
+import { Ban, Plus, UserRoundCog } from 'lucide-react';
 import { get } from '@/shared/api/httpClient';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
@@ -15,6 +15,7 @@ import {
 import { Button, PageHeader, StatusBadge } from '@/shared/ui';
 import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Select } from '@/shared/ui/Field';
 import { filterChipLabel } from '@/shared/lib/format';
 
@@ -106,13 +107,14 @@ export default function ClassSectionsPage() {
     toast.success('Class section created');
     setOpen(false);
   };
-  const setStatus = async (row, status) => {
-    try {
-      await mutations.updateSection.mutateAsync({ id: row.id, body: { version: row.version, status } });
-      toast.success(status === 'active' ? `Section ${row.sectionCode ?? row.code} activated` : `Section ${row.sectionCode ?? row.code} cancelled`);
-    } catch (error) {
-      toast.error(error.message);
-    }
+  // S10/S13: a section goes live when its offering opens; cancelling frees its slots (refused with registered students).
+  const [cancelling, setCancelling] = useState(null);
+  const cancelSection = async () => {
+    try { await mutations.cancelSection.mutateAsync(cancelling.id); toast.success(`${cancelling.courseCode} ${cancelling.code} cancelled`); } catch (error) { toast.error(error.message); }
+    setCancelling(null);
+  };
+  const removeSection = async (row) => {
+    try { await mutations.deleteSection.mutateAsync(row.id); toast.success(`${row.courseCode} ${row.code} deleted`); } catch (error) { toast.error(error.message); }
   };
 
   const columns = [
@@ -127,7 +129,7 @@ export default function ClassSectionsPage() {
     {
       key: 'batch',
       header: 'Batch section',
-      cell: (row) => (row.batchCode ? `${row.batchCode} · ${row.batchSectionCode ?? '—'}` : 'Open'),
+      cell: (row) => (row.batchCode ? `${row.batchCode} · ${row.batchSectionCode}` : row.offeredForBatchCode ? `${row.offeredForBatchCode} · whole batch` : 'Open to all'),
     },
     {
       key: 'instructor',
@@ -135,7 +137,7 @@ export default function ClassSectionsPage() {
       cell: (row) => (
         <div className="flex items-center gap-2">
           {row.instructorEmployeeId ? (
-            `Employee #${row.instructorEmployeeId}`
+            row.instructorName ?? `Employee #${row.instructorEmployeeId}`
           ) : (
             <span className="text-warning-700">Unassigned</span>
           )}
@@ -155,7 +157,12 @@ export default function ClassSectionsPage() {
       ),
     },
     { key: 'seats', header: 'Seats', sortKey: 'seats', align: 'right', cell: (row) => `${row.enrolledCount} / ${row.maxSeats}` },
-    { key: 'schedule', header: 'Schedule', cell: (row) => row.schedule || 'Unscheduled' },
+    { key: 'schedule', header: 'Schedule', cell: (row) => (
+      <div className="min-w-0 text-[13px]">
+        <p className={row.schedule ? 'text-ink-800' : 'text-warning-700'}>{row.schedule || 'Not scheduled'}</p>
+        <p className={`text-xs ${row.underScheduled ? 'text-warning-700' : 'text-ink-500'}`}>{row.scheduledHours} of {row.requiredContactHours} h a week</p>
+      </div>
+    ) },
     { key: 'status', header: 'Status', sortKey: 'status', cell: (row) => <StatusBadge status={row.status} /> },
     {
       key: 'lifecycle',
@@ -164,14 +171,12 @@ export default function ClassSectionsPage() {
       // A planned section takes no registrations until it is activated (docs/01 §6.2).
       cell: (row) =>
         row.status === 'cancelled' ? null : (
-          <div className="flex justify-end gap-1">
-            {row.status === 'planned' && (
-              <Button size="sm" variant="secondary" title="Activate this section for registration" onClick={() => setStatus(row, 'active')}>
-                <CheckCircle2 className="size-4" />
-                Activate
-              </Button>
+          <div className="flex items-center justify-end gap-1">
+            {row.status === 'planned' && <span className="text-xs text-ink-500" title="Sections become registerable when their offering opens">Opens with offering</span>}
+            {row.status === 'planned' && !row.slotCount && !row.enrolledCount && (
+              <Button size="sm" variant="ghost" title="Delete this planned section" onClick={() => removeSection(row)}>Delete</Button>
             )}
-            <Button size="sm" variant="ghost" title="Cancel this section" onClick={() => setStatus(row, 'cancelled')}>
+            <Button size="sm" variant="ghost" title="Cancel this section" aria-label={`Cancel ${row.courseCode} ${row.code}`} disabled={row.enrolledCount > 0} onClick={() => setCancelling(row)}>
               <Ban className="size-4" />
             </Button>
           </div>
@@ -318,6 +323,8 @@ export default function ClassSectionsPage() {
           </div>
         )}
       </Drawer>
+      <ConfirmDialog open={Boolean(cancelling)} onOpenChange={(value) => !value && setCancelling(null)} title={`Cancel ${cancelling?.courseCode} ${cancelling?.code}?`}
+        description="Its timetable slots are freed. This cannot be undone." confirmLabel="Cancel section" onConfirm={cancelSection} />
     </div>
   );
 }

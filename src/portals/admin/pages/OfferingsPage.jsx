@@ -13,6 +13,7 @@ import {
 import { AsyncSelect, Button, PageHeader, StatusBadge } from '@/shared/ui';
 import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Select } from '@/shared/ui/Field';
 import { filterChipLabel } from '@/shared/lib/format';
 
@@ -71,85 +72,63 @@ function OfferingForm({ termId, onSave }) {
     </form>
   );
 }
+/*
+ * A-224 generate wizard (docs/13 §5.1 S2/S3): pick batches; each batch's semester in this term is worked out from its
+ * intake; the preview lists the scheme courses (elective options tagged); optionally one class section per batch
+ * section is created with the batch section's seats and the default grading scheme.
+ */
 function GeneratePanel({ termId, batches, onGenerate, loading }) {
   const [selected, setSelected] = useState([]);
-  const [semesterNumber, setSemesterNumber] = useState(1);
+  const [override, setOverride] = useState('');
+  const [createSections, setCreateSections] = useState(true);
   const [preview, setPreview] = useState(null);
   const [pending, setPending] = useState(false);
-  const params = { termId: Number(termId), batchIds: selected.map(Number), semesterNumber };
+  const params = { termId: Number(termId), batchIds: selected.map(Number), createSections, ...(override ? { semesterNumber: Number(override) } : {}) };
+  const toggle = (id, on) => { setSelected((items) => (on ? [...items, id] : items.filter((item) => item !== id))); setPreview(null); };
   return (
-    <div className="space-y-4">
-      <Field label="Semester in curriculum" required>
-        {(props) => (
-          <Input
-            {...props}
-            type="number"
-            min="1"
-            max="20"
-            value={semesterNumber}
-            onChange={(event) => setSemesterNumber(Number(event.target.value))}
-          />
-        )}
-      </Field>
+    <div className="space-y-5">
       <div>
-        <p className="mb-2 text-sm font-medium">Select batches</p>
-        <div className="max-h-64 space-y-1 overflow-y-auto rounded-md border border-ink-200 p-2">
+        <p className="mb-2 text-[13px] font-medium text-ink-700">Batches</p>
+        <div className="max-h-64 space-y-1 overflow-y-auto rounded-xl border border-ink-200 p-2">
           {batches.map((batch) => (
-            <label key={batch.id} className="flex items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-ink-50">
-              <input
-                type="checkbox"
-                checked={selected.includes(String(batch.id))}
-                onChange={(event) =>
-                  setSelected((items) =>
-                    event.target.checked ? [...items, String(batch.id)] : items.filter((id) => id !== String(batch.id)),
-                  )
-                }
-              />
-              {batch.code} · {batch.programCode}
+            <label key={batch.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-ink-50">
+              <input type="checkbox" className="size-4 accent-brand-600" checked={selected.includes(String(batch.id))} onChange={(event) => toggle(String(batch.id), event.target.checked)} />
+              <b>{batch.code}</b><span className="text-ink-500">{batch.programCode} · intake {batch.intakeTermCode}</span>
             </label>
           ))}
+          {!batches.length && <p className="px-2 py-3 text-sm text-ink-500">No batches yet.</p>}
         </div>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Semester" helper="Leave empty: each batch's semester in this term is worked out from its intake">
+          {(props) => <Input {...props} type="number" min="1" max="20" placeholder="Automatic" value={override} onChange={(event) => { setOverride(event.target.value); setPreview(null); }} />}
+        </Field>
+        <label className="flex items-start gap-2 pt-7 text-[13.5px] text-ink-800">
+          <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={createSections} onChange={(event) => setCreateSections(event.target.checked)} />
+          <span>Also create class sections<span className="block text-xs text-ink-500">One per batch section (A, B …) with its seats and the default grading scheme</span></span>
+        </label>
+      </div>
       {!preview ? (
-        <Button
-          variant="secondary"
-          onClick={async () => {
-            if (!selected.length) return toast.error('Choose at least one batch');
-            try {
-              setPending(true);
-              const { data } = await onGenerate.preview.mutateAsync(params);
-              setPreview(data);
-            } catch (error) {
-              toast.error(error.message);
-            } finally {
-              setPending(false);
-            }
-          }}
-          loading={pending}
-        >
-          Preview offerings
-        </Button>
+        <Button variant="secondary" loading={pending} onClick={async () => {
+          if (!selected.length) { toast.error('Choose at least one batch'); return; }
+          try { setPending(true); const { data } = await onGenerate.preview.mutateAsync(params); setPreview(data); } catch (error) { toast.error(error.message); } finally { setPending(false); }
+        }}>Preview offerings</Button>
       ) : (
-        <div className="space-y-3 rounded-lg bg-ink-50 p-3">
-          <p className="text-sm font-semibold">
-            {preview.candidates.length} new offerings · {preview.skipped.length} already exist
+        <div className="space-y-3 rounded-xl bg-ink-50 p-4">
+          <p className="text-[13.5px] text-ink-800">
+            {preview.batches.map((item) => `${item.batchCode}: ${item.semesterNumber ? `semester ${item.semesterNumber}` : 'no semester in this term'}`).join(' · ')}
           </p>
-          <ul className="max-h-52 space-y-1 overflow-y-auto text-xs text-ink-600">
+          <p className="text-sm font-semibold text-ink-900">{preview.candidates.length} new offering{preview.candidates.length === 1 ? '' : 's'} · {preview.skipped.length} already exist{preview.inactive.length ? ` · ${preview.inactive.length} inactive course(s) left out` : ''}</p>
+          <ul className="max-h-52 space-y-1 overflow-y-auto text-[13px] text-ink-700">
             {preview.candidates.map((item) => (
-              <li key={`${item.batchId}-${item.courseId}`}>
-                {item.batchCode} · {item.courseCode} — {item.courseTitle} · {item.creditHours} credits
+              <li key={`${item.batchId}-${item.courseId}`} className="flex items-center gap-2">
+                <b>{item.courseCode}</b> {item.courseTitle} · {item.creditHours} cr · {item.batchCode}
+                {item.elective && <span className="rounded bg-brand-50 px-1.5 text-[11px] text-brand-700">elective option</span>}
               </li>
             ))}
           </ul>
-          <Button
-            disabled={!preview.candidates.length}
-            loading={loading}
-            onClick={async () => {
-              await onGenerate.generateNow(params);
-              setPreview(null);
-            }}
-          >
-            Create offerings
+          <Button disabled={!preview.candidates.length} loading={loading} onClick={async () => { await onGenerate.generateNow(params); setPreview(null); }}>
+            Create {preview.candidates.length} offering{preview.candidates.length === 1 ? '' : 's'}{createSections ? ' and their sections' : ''}
           </Button>
         </div>
       )}
@@ -173,6 +152,7 @@ export default function OfferingsPage() {
   const { data: batchesData } = useAdminBatches({ page: 1, pageSize: 100, sort: 'code' });
   const mutations = useOfferingMutations();
   const [drawer, setDrawer] = useState(null);
+  const [confirmCancel, setConfirmCancel] = useState(null);
   const termId = params['filter[termId]'];
   const save = async (body) => {
     await mutations.create.mutateAsync(body);
@@ -180,8 +160,9 @@ export default function OfferingsPage() {
     setDrawer(null);
   };
   const generate = async (body) => {
-    await mutations.generate.mutateAsync(body);
-    toast.success('Curriculum offerings generated');
+    const { data } = await mutations.generate.mutateAsync(body);
+    toast.success(`${data.created} offering${data.created === 1 ? '' : 's'} created${data.sections ? ` with ${data.sections} class sections` : ''}${data.skipped ? ` · ${data.skipped} already existed` : ''}`);
+    setDrawer(null);
   };
   const transition = async (row, action) => {
     try {
@@ -196,7 +177,10 @@ export default function OfferingsPage() {
     { key: 'courseTitle', header: 'Title', sortKey: 'title', className: 'font-medium' },
     { key: 'department', header: 'Department', sortKey: 'department', cell: (row) => row.departmentName },
     { key: 'batch', header: 'For batch', sortKey: 'batch', cell: (row) => row.batchCode ?? 'All batches' },
-    { key: 'sections', header: 'Sections', align: 'right', cell: (row) => row.sectionCount },
+    { key: 'sections', header: 'Sections', cell: (row) => (
+      <span className="whitespace-nowrap text-[13px]">{row.sectionCount}{row.sectionCount > 0 && (row.unstaffedCount || row.unscheduledCount)
+        ? <span className="ml-1.5 text-warning-700">{[row.unstaffedCount && `${row.unstaffedCount} no instructor`, row.unscheduledCount && `${row.unscheduledCount} not scheduled`].filter(Boolean).join(' · ')}</span> : null}</span>
+    ) },
     { key: 'seats', header: 'Seats (enrolled / max)', align: 'right', cell: (row) => `${row.enrolledCount} / ${row.maxSeats}` },
     { key: 'status', header: 'Status', sortKey: 'status', cell: (row) => <StatusBadge status={row.status} /> },
     {
@@ -204,21 +188,12 @@ export default function OfferingsPage() {
       header: '',
       cell: (row) => (
         <div className="flex gap-1">
-          {row.status === 'planned' && (
-            <Button size="sm" variant="secondary" onClick={() => transition(row, 'open')}>
-              Open
-            </Button>
+          {['planned', 'closed'].includes(row.status) && (
+            <Button size="sm" variant="secondary" disabled={!row.sectionCount} title={!row.sectionCount ? 'Add a class section first' : undefined} onClick={() => transition(row, 'open')}>Open</Button>
           )}
-          {row.status === 'open' && (
-            <Button size="sm" variant="secondary" onClick={() => transition(row, 'close')}>
-              Close
-            </Button>
-          )}
-          {row.status !== 'cancelled' && (
-            <Button size="sm" variant="ghost" onClick={() => transition(row, 'cancel')}>
-              Cancel
-            </Button>
-          )}
+          {row.status === 'open' && <Button size="sm" variant="secondary" onClick={() => transition(row, 'close')}>Close</Button>}
+          {row.status !== 'cancelled' && <Button size="sm" variant="ghost" onClick={() => setConfirmCancel(row)}>Cancel</Button>}
+          {row.status === 'planned' && !row.sectionCount && <Button size="sm" variant="ghost" aria-label={`Delete ${row.courseCode}`} onClick={async () => { try { await mutations.remove.mutateAsync(row.id); toast.success(`${row.courseCode} removed`); } catch (err) { toast.error(err.message); } }}>Delete</Button>}
         </div>
       ),
     },
@@ -320,6 +295,9 @@ export default function OfferingsPage() {
           )
         )}
       </Drawer>
+      <ConfirmDialog open={Boolean(confirmCancel)} onOpenChange={(open) => !open && setConfirmCancel(null)} title={`Cancel ${confirmCancel?.courseCode}?`}
+        description="Its class sections are cancelled and their timetable slots freed. Refused while students are registered. This cannot be undone."
+        confirmLabel="Cancel offering" onConfirm={async () => { await transition(confirmCancel, 'cancel'); setConfirmCancel(null); }} />
     </div>
   );
 }

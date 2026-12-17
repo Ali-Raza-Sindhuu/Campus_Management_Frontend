@@ -75,7 +75,9 @@ export const createCurriculum = (body) => post('admin/academic/curricula', body)
 export const updateCurriculum = (id, body) => patch(`admin/academic/curricula/${id}`, body);
 export const saveCurriculumPlan = (id, body) => request(`admin/academic/curricula/${id}/courses`, { method: 'PUT', body });
 export const cloneCurriculum = (id, body) => post(`admin/academic/curricula/${id}/clone`, body);
-export const transitionCurriculum = (id, action) => post(`admin/academic/curricula/${id}/${action}`);
+export const transitionCurriculum = (id, action, body) => post(`admin/academic/curricula/${id}/${action}`, body);
+export const getCurriculumVersions = (id, signal) => get(`admin/academic/curricula/${id}/versions`, undefined, signal);
+export const compareCurricula = (id, otherId, signal) => get(`admin/academic/curricula/${id}/compare/${otherId}`, undefined, signal);
 export const deleteCurriculum = (id) => del(`admin/academic/curricula/${id}`);
 export const lookupProgramsForCurricula = (signal) => get('admin/lookups/programs', undefined, signal);
 
@@ -89,6 +91,11 @@ export const saveAcademicPolicies = (body) => request('admin/academic/policies',
 /* ── Admin — A-221/A-222 terms and calendar ─────────────────────────── */
 export const listAcademicYears = (signal) => get('admin/academic/years', undefined, signal);
 export const createAcademicYear = (body) => post('admin/academic/years', body);
+export const updateAcademicYear = (id, body) => patch(`admin/academic/years/${id}`, body);
+export const transitionAcademicYear = (id, action) => post(`admin/academic/years/${id}/${action}`);
+export const deleteAcademicYear = (id) => del(`admin/academic/years/${id}`);
+export const getAdminTerm = (id, signal) => get(`admin/academic/terms/${id}`, undefined, signal);
+export const deleteTerm = (id) => del(`admin/academic/terms/${id}`);
 export const listAdminTerms = (params, signal) => getPage('admin/academic/terms', params, signal);
 export const createTerm = (body) => post('admin/academic/terms', body);
 export const updateTerm = (id, body) => patch(`admin/academic/terms/${id}`, body);
@@ -105,8 +112,10 @@ export const getAdminBatch = (id, signal) => get(`admin/academic/batches/${id}`,
 export const createBatch = (body) => post('admin/academic/batches', body);
 export const updateBatch = (id, body) => patch(`admin/academic/batches/${id}`, body);
 export const createBatchSection = (id, body) => post(`admin/academic/batches/${id}/sections`, body);
+export const updateBatchSection = (id, sectionId, body) => patch(`admin/academic/batches/${id}/sections/${sectionId}`, body);
+export const deleteBatchSection = (id, sectionId) => del(`admin/academic/batches/${id}/sections/${sectionId}`);
 export const deleteBatch = (id) => del(`admin/academic/batches/${id}`);
-export const lookupCurricula = (programId, signal) => get('admin/lookups/curricula', { programId }, signal);
+export const lookupCurricula = (programId, signal, intakeYear) => get('admin/lookups/curricula', { programId, intakeYear }, signal);
 export const lookupTerms = (signal) => get('admin/lookups/terms', undefined, signal);
 
 /* ── Admin — A-224 course offerings ────────────────────────────────── */
@@ -115,6 +124,10 @@ export const previewOfferings = (body) => post('admin/academic/course-offerings/
 export const generateOfferings = (body) => post('admin/academic/course-offerings/generate', body);
 export const createOffering = (body) => post('admin/academic/course-offerings', body);
 export const transitionOffering = (id, action) => post(`admin/academic/course-offerings/${id}/${action}`);
+export const deleteOffering = (id) => del(`admin/academic/course-offerings/${id}`);
+export const cancelClassSection = (id) => post(`admin/academic/class-sections/${id}/cancel`);
+export const deleteClassSection = (id) => del(`admin/academic/class-sections/${id}`);
+export const listTeachingPeriods = (signal) => get('admin/academic/teaching-periods', undefined, signal);
 
 /* ── Admin — A-225/A-226/A-227 scheduling ──────────────────────────── */
 export const listClassSections = (params, signal) => getPage('admin/academic/class-sections', params, signal);
@@ -133,3 +146,4 @@ export const lookupFaculties = (signal) => get('admin/lookups/faculties', undefi
 export const lookupDepartments = (signal) => get('admin/lookups/departments', undefined, signal);
 export const lookupDegreeLevels = (signal) => get('admin/lookups/degree-levels', undefined, signal);
 export const lookupRooms = (search, signal) => get('admin/lookups/rooms', { search }, signal);
+export const getStructureTree = (signal) => get('admin/academic/structure', undefined, signal);

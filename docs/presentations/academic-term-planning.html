@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic term planning</title>
+<meta name="claude:search" content="Design and test document for term planning in a university management system: academic years, terms with teaching, midterm, final and result dates, the academic calendar and intake batches. It compares who should own the dates, shows the relations, forms, twenty-one rules, the term lifecycle and a step-by-step data entry rehearsal. Crimson and white technical report with a year timeline drawing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+a{color:var(--brand)}
+.lede{font-size:18px;color:var(--soft)}
+.hero{background:var(--deep);color:#fff}
+.hero .lede{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
+.facts b{display:block;font-size:34px;line-height:1}
+.facts span{font-size:13px;color:#f3d6dc}
+.tree{background:#fff;color:#111827;border-radius:20px;padding:18px}
+.tree svg{width:100%;height:auto;display:block}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.alt{background:var(--tint)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg)}
+.pick{border:2px solid var(--brand)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--brand-bg);color:var(--brand)}
+.muted{color:var(--soft)}
+figure{margin:18px 0 0}figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td b{white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bars .bar{height:10px;border-radius:5px;background:var(--line);position:relative}
+.bars .bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--soft)}
+.bars .bar.a i{background:var(--brand)}
+.bars .head{font-size:13px;color:var(--soft);font-weight:600}
+.steps{counter-reset:s;display:grid;gap:18px;margin-top:20px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg)}
+.step h3{margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+.step h3::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:15px;display:grid;place-items:center}
+.step ul{margin:8px 0 0;padding-left:20px}
+.step li{margin:3px 0}
+.where{font-size:14px;color:var(--soft)}
+.sk{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--tint);font-size:14px}
+.sk .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.sk .btn{background:var(--brand);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.sk .btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sk .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sk .f div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.sk .f small{display:block;font-size:13px;color:var(--soft)}
+.sk .f .w{grid-column:1/-1}
+.sk .chk{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--brand)}.warn{color:var(--warn)}
+.try{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--brand-bg);font-size:14px}
+.rules td:first-child{font-weight:700;color:var(--brand);white-space:nowrap}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.hero .grid,.two,.step{grid-template-columns:minmax(0,1fr)}.bars .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bars .row>span:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap grid">
+<div>
+<p class="tag" style="background:#fff2;color:#fff">Academics · Term planning · 17 Dec 2026</p>
+<h1>The term owns its dates, and the calendar can no longer disagree</h1>
+<p class="lede">Academic years, terms with their teaching, midterm, final and result dates, the academic calendar, and intake batches. A term's key dates appear on the calendar automatically, a term moves through six stages with a readiness check before each, and every batch studies under a scheme that already applies to it.</p>
+<div class="facts">
+<div><b>1</b><span>current year (2026-27)</span></div>
+<div><b>2</b><span>terms, 16+ teaching weeks each</span></div>
+<div><b>10</b><span>calendar dates set by terms</span></div>
+<div><b>2</b><span>intake batches</span></div>
+<div><b>52/52</b><span>backend tests pass</span></div>
+</div>
+</div>
+<figure class="tree" style="margin:0">
+<svg viewBox="0 0 640 360" role="img" aria-label="Academic year 2026-27 from August to July: Fall 2026 from September to mid January with midterms in late October and finals in early January; Spring 2027 from February to June with midterms in April and finals in June; holidays marked; today is 17 December.">
+<g id="year"></g>
+</svg>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#research">Research</a><a href="#options">Two options</a><a href="#model">Relations</a><a href="#forms">Forms</a><a href="#rules">Rules</a><a href="#lifecycle">Term lifecycle</a><a href="#rehearsal">Data entry</a><a href="#tests">Edge cases</a><a href="#changes">What changed</a>
+</nav>
+
+<section class="band" id="research">
+<div class="wrap">
+<h2>A semester is 16 teaching weeks plus exams, and one office owns the dates</h2>
+<p class="lede">HEC fixes the length. The big systems fix who owns a date: the term (Banner, Workday) or a separate set of date controls. Either way, the dates exist in one place.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Source</th><th>What it says</th><th>What we took from it</th></tr></thead>
+<tbody>
+<tr><td><b>HEC semester guidelines</b></td><td>A semester is 16–18 weeks, including 1–2 weeks of final examinations. The 2019 guidelines ask for a minimum of 16 weeks of teaching excluding examinations.</td><td>A term cannot open registration with fewer than 16 teaching weeks (summer: 6).</td></tr>
+<tr><td><b>Punjab University semester rules</b></td><td>18 weeks: 16 weeks of lecturing and 2 weeks of examination, with the midterm inside the lecturing weeks.</td><td>Teaching weeks = the classes window, with the midterm week counted and finals not.</td></tr>
+<tr><td><b>Workday Student academic calendar</b></td><td>Standard academic periods are contiguous and may not overlap. Date controls (registration, census) belong to the period and apply only to future periods once edited.</td><td>Terms of a year never overlap; dates a stage has passed are frozen.</td></tr>
+<tr><td><b>Banner term setup (Tulane)</b></td><td>Term dates and registration controls are configured on the term before course roll. Parts of term carry their own dates.</td><td>The term record carries every milestone; the calendar shows them, it does not own them.</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:12px;font-size:14px">Sources: <a href="https://bnu.edu.pk/portals/Final%20Policy%20Guidelines%202019_compressed%20(1).pdf">HEC policy guidelines 2019</a> · <a href="https://bnu.edu.pk/portals/HEC-Draft-Policy-Guidelines-for-Semester-Examination-System-(Final).pdf">HEC semester examination guidelines</a> · <a href="https://pu.edu.pk/puac/download/Semester_Rules.pdf">Punjab University semester rules</a> · <a href="https://doc.workday.com/admin-guide/en-us/student/academic-foundation/academic-calendar-for-student-records-and-financia/concept--standard-and-nonstandard-academic-periods.html">Workday standard periods</a> · <a href="https://doc.workday.com/admin-guide/en-us/student/academic-foundation/date-controls/fpb1580786053033.html">Workday date controls</a> · <a href="https://tulaneu.atlassian.net/wiki/spaces/REGISTRAR/pages/72417309/Build+and+configure+SOATERM">Tulane SOATERM guide</a></p>
+</div>
+</section>
+
+<section class="band alt" id="options">
+<div class="wrap">
+<h2>We put the dates on the term because two copies had already drifted apart</h2>
+<p class="lede">Before this round, Fall 2026 had no dates on the term while the calendar held hand-typed exam events. That is exactly the failure Option B invites.</p>
+<div class="two" style="margin-top:20px">
+<div class="card pick">
+<span class="tag">Chosen · Option A</span>
+<h3>The term owns its dates</h3>
+<figure style="margin:8px 0 0"><svg viewBox="0 0 360 150" role="img" aria-label="Option A: the term holds classes, midterm, finals and results dates; the calendar receives generated read-only entries.">
+<g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="30" width="140" height="96" rx="10" stroke="var(--brand)" stroke-width="2"/><rect x="220" y="30" width="132" height="96" rx="10"/></g>
+<g fill="currentColor" font-size="12"><text x="78" y="50" text-anchor="middle" font-weight="700">Term</text><text x="20" y="72" font-size="11">classes · midterms</text><text x="20" y="90" font-size="11">finals · results</text><text x="20" y="108" font-size="11" fill="var(--soft)">validated in order</text>
+<text x="286" y="50" text-anchor="middle" font-weight="700">Calendar</text><text x="232" y="72" font-size="11">5 entries "from term"</text><text x="232" y="90" font-size="11">holidays, events</text><text x="232" y="108" font-size="11" fill="var(--soft)">typed by staff</text></g>
+<path d="M148 78 H216" stroke="currentColor" stroke-width="1.4"/><polygon points="216,74 224,78 216,82" fill="currentColor"/><text x="184" y="70" font-size="10" text-anchor="middle" fill="var(--soft)">generates</text>
+</svg></figure>
+<p style="margin-top:10px">One source of truth. Dates are checked for order and length when saved, and the readiness check reads them directly.</p>
+</div>
+<div class="card">
+<span class="tag" style="background:var(--tint);color:var(--soft)">Option B</span>
+<h3>The calendar owns the dates</h3>
+<figure style="margin:8px 0 0"><svg viewBox="0 0 360 150" role="img" aria-label="Option B: staff type every date as a calendar event; the term looks up its dates by category, which can be missing or duplicated.">
+<g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="30" width="140" height="96" rx="10"/><rect x="220" y="30" width="132" height="96" rx="10" stroke-dasharray="4 3"/></g>
+<g fill="currentColor" font-size="12"><text x="78" y="50" text-anchor="middle" font-weight="700">Calendar</text><text x="20" y="72" font-size="11">every date typed</text><text x="20" y="90" font-size="11">as a free event</text>
+<text x="286" y="50" text-anchor="middle" font-weight="700">Term</text><text x="232" y="72" font-size="11">finds "exam" events</text><text x="232" y="90" font-size="11" fill="var(--brand)">0, 1 or 2 of them?</text></g>
+<path d="M216 78 H152" stroke="currentColor" stroke-width="1.4"/><polygon points="152,74 144,78 152,82" fill="currentColor"/><text x="184" y="70" font-size="10" text-anchor="middle" fill="var(--soft)">looks up</text>
+</svg></figure>
+<p style="margin-top:10px">Flexible for many parts of term, but nothing stops a missing finals entry, two of them, or one in the wrong term.</p>
+</div>
+</div>
+<h3>How they score (longer bar is better)</h3>
+<div class="bars"><div class="row head"><span>Criterion</span><span>Option A · term owns dates</span><span>Option B · calendar owns dates</span></div></div>
+<div class="bars" id="score"></div>
+<p style="margin-top:16px"><b>Decision:</b> Option A. From Option B we kept free calendar entries for everything that is not a term milestone: holidays, events, registration windows and deadlines.</p>
+</div>
+</section>
+
+<section class="band" id="model">
+<div class="wrap">
+<h2>A year holds terms, a term holds dates and intakes, an intake pins a scheme</h2>
+<p class="lede">Batches join Term planning to Structure (programme) and Curriculum (scheme). Students and course offerings, which come next, hang from these.</p>
+<figure>
+<div class="scroll"><svg viewBox="0 -36 1000 416" style="min-width:760px" role="img" aria-label="Relations: academic year has terms; a term generates its calendar milestone entries and has other calendar events; a batch belongs to a programme, starts in an intake term and pins an approved scheme; a batch has sections; students belong to a batch and a section; course offerings belong to a term.">
+<defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="currentColor"/></marker></defs>
+<g font-size="13" fill="currentColor">
+<g fill="none" stroke="var(--brand)" stroke-width="2"><rect x="20" y="40" width="170" height="64" rx="12"/><rect x="290" y="40" width="190" height="64" rx="12"/><rect x="290" y="240" width="190" height="70" rx="12"/></g>
+<g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="580" y="20" width="190" height="56" rx="10"/><rect x="580" y="100" width="190" height="56" rx="10" stroke-dasharray="4 3"/><rect x="20" y="240" width="170" height="70" rx="10"/><rect x="580" y="250" width="190" height="56" rx="10"/><rect x="820" y="250" width="160" height="56" rx="10" stroke-dasharray="4 3"/><rect x="820" y="20" width="160" height="56" rx="10" stroke-dasharray="4 3"/><rect x="290" y="150" width="190" height="50" rx="10"/></g>
+<text x="105" y="68" text-anchor="middle" font-weight="700">academic_years</text><text x="105" y="88" text-anchor="middle" font-size="12" fill="var(--soft)">2026-27 · current</text>
+<text x="385" y="68" text-anchor="middle" font-weight="700">terms</text><text x="385" y="88" text-anchor="middle" font-size="12" fill="var(--soft)">dates · status · type</text>
+<text x="385" y="268" text-anchor="middle" font-weight="700">batches</text><text x="385" y="288" text-anchor="middle" font-size="12" fill="var(--soft)">one intake of one programme</text>
+<text x="675" y="44" text-anchor="middle" font-weight="600">milestone entries</text><text x="675" y="62" text-anchor="middle" font-size="12" fill="var(--soft)">read-only, from term</text>
+<text x="675" y="124" text-anchor="middle" font-weight="600">other calendar events</text><text x="675" y="142" text-anchor="middle" font-size="12" fill="var(--soft)">holidays · events</text>
+<text x="105" y="268" text-anchor="middle" font-weight="600">programs</text><text x="105" y="288" text-anchor="middle" font-size="12" fill="var(--soft)">Structure</text>
+<text x="385" y="180" text-anchor="middle" font-weight="600">curricula (scheme)</text>
+<text x="675" y="274" text-anchor="middle" font-weight="600">batch_sections</text><text x="675" y="292" text-anchor="middle" font-size="12" fill="var(--soft)">A · B · morning · evening</text>
+<text x="900" y="274" text-anchor="middle" font-weight="600">students</text><text x="900" y="292" text-anchor="middle" font-size="12" fill="var(--soft)">Students module</text>
+<text x="900" y="44" text-anchor="middle" font-weight="600">course offerings</text><text x="900" y="62" text-anchor="middle" font-size="12" fill="var(--soft)">Scheduling, next</text>
+<g stroke="currentColor" stroke-width="1.3" fill="none">
+<path d="M190 72 H286" marker-end="url(#m)"/><path d="M480 60 H576" marker-end="url(#m)"/><path d="M480 88 C530 88 530 128 576 128" marker-end="url(#m)"/>
+<path d="M190 275 H286" marker-end="url(#m)"/><path d="M385 236 V204" marker-end="url(#m)"/><path d="M480 278 H576" marker-end="url(#m)"/><path d="M770 278 H816" marker-end="url(#m)"/>
+<path d="M430 40 C470 -6 800 -6 860 16" marker-end="url(#m)"/><path d="M450 236 C520 160 520 104 470 104" marker-end="url(#m)"/>
+</g>
+<g font-size="11" fill="var(--soft)"><text x="238" y="64" text-anchor="middle">has terms</text><text x="528" y="52" text-anchor="middle">generates</text><text x="545" y="112">may link</text><text x="238" y="267" text-anchor="middle">owns</text><text x="395" y="226">pins</text><text x="528" y="270" text-anchor="middle">split into</text><text x="793" y="270" text-anchor="middle">hold</text><text x="512" y="196">starts in</text><text x="650" y="12" text-anchor="middle">has offerings</text></g>
+</g>
+</svg></div>
+<figcaption>The term → milestone arrow is the new part: those five entries are written by the term and refuse edits on the calendar.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="forms">
+<div class="wrap">
+<h2>Four forms, each filling in what it can</h2>
+<p class="lede">The year code follows from its dates, a term can suggest all its dates from its first day, and a batch picks its scheme, code and name for you.</p>
+<div class="two" id="formcards" style="margin-top:20px"></div>
+</div>
+</section>
+
+<section class="band" id="rules">
+<div class="wrap">
+<h2>Twenty-one rules for years, terms, the calendar and batches</h2>
+<p class="lede">All enforced by the server. Most also show while typing.</p>
+<div class="scroll"><table class="stack rules">
+<thead><tr><th>Rule</th><th>What it says</th><th>What the user sees</th></tr></thead>
+<tbody id="rulerows"></tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="lifecycle">
+<div class="wrap">
+<h2>A term moves through six stages, and freezes its past as it goes</h2>
+<p class="lede">Each stage has one next step. The two steps that commit students (opening registration and starting classes) are checked first.</p>
+<figure>
+<div class="scroll"><svg viewBox="0 0 980 210" style="min-width:720px" role="img" aria-label="Term lifecycle: planned, registration, teaching, exams, results, closed. Opening registration requires all dates and 16 teaching weeks. Starting classes also requires that no other term is teaching. Each stage locks the dates already lived through.">
+<defs><marker id="l" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="currentColor"/></marker></defs>
+<g id="steps"></g>
+</svg></div>
+<figcaption>Locked dates show a lock icon on the term page and are disabled in its form. A closed term cannot change at all.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="rehearsal">
+<div class="wrap">
+<h2>Data entry rehearsal: plan the 2027-28 year in about fifteen minutes</h2>
+<p class="lede">Do these in order. They create a new year, a fall term with all its dates, and its first intake batch. Each step has one deliberate mistake that a rule stops.</p>
+<div class="steps" id="steps2"></div>
+</div>
+</section>
+
+<section class="band alt" id="tests">
+<div class="wrap">
+<h2>Every edge case is covered by a test</h2>
+<p class="lede">"API test" means <span class="code">tests/term-planning-rules.test.js</span>, which uses the far-future year 2090-91 so it never touches real data. "Browser" means it was checked in Chrome on 17 Dec 2026.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Case</th><th>Expected result</th><th>Checked by</th></tr></thead>
+<tbody id="cases"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="changes">
+<div class="wrap">
+<h2>What changed in this round</h2>
+<div class="two" style="margin-top:16px">
+<div class="card"><h3 style="margin-top:0">Fixed</h3><ul style="margin:0;padding-left:20px">
+<li><b>Editing a term never worked.</b> The edit route handed the validation schema to the service instead of the request, so no change was ever saved. Fixed and tested.</li>
+<li><b>Two sources of truth.</b> FA26 and SP27 had no key dates while the calendar held typed exam events. Both terms now carry their dates, ten calendar entries are generated from them, and five duplicates were removed.</li>
+<li><b>Calendar a day off.</b> The month view built day keys in UTC, so in Pakistan every event appeared one day early. Multi-day exams only showed on their first day.</li>
+<li>Years had no date checks or lifecycle. Terms could overlap, run backwards or skip teaching weeks. Batch edits had to resend every field, and sections could not be edited or removed.</li>
+<li>A batch could pick a scheme that only starts in a later year, or duplicate an intake.</li>
+</ul></div>
+<div class="card"><h3 style="margin-top:0">Added</h3><ul style="margin:0;padding-left:20px">
+<li><b>Year timeline</b>: every term's teaching, midterm and final windows on one bar, with a today line.</li>
+<li><b>Term page</b>: lifecycle stepper, readiness checklist with reasons, key dates with locks, its calendar entries and intake batches.</li>
+<li><b>Term form</b>: live date checks, teaching-week count, "Suggest the other dates from the start".</li>
+<li><b>Batch form</b> that picks the scheme, code and name and shows the expected finish; list and detail show the current semester and seats.</li>
+<li>Year make-current/close, section edit/delete, migration 0040, 9 new API tests, docs 02, 03 and 13 (rules T and B).</li>
+</ul></div>
+</div>
+<h3>Next</h3>
+<p>Academics → <b>Scheduling</b>: course offerings generated from each batch's scheme semester, class sections, timetable and faculty workload. That completes the Academic module.</p>
+<footer style="margin-top:28px">Northbridge University campus management system · Academic module, Term planning part · 17 Dec 2026</footer>
+</div>
+</section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const DAY = 86400000;
+const t = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+const y0 = t('2026-08-01'), y1 = t('2027-07-31') + DAY;
+const X = (iso) => 20 + ((t(iso) - y0) / (y1 - y0)) * 600;
+const months = ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'];
+const monthStarts = ['2026-08-01', '2026-09-01', '2026-10-01', '2026-11-01', '2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01', '2027-04-01', '2027-05-01', '2027-06-01', '2027-07-01'];
+const terms = [
+  { code: 'FA26 · Fall 2026', y: 92, s: '2026-09-01', e: '2027-01-15', c: ['2026-09-01', '2026-12-31'], m: ['2026-10-26', '2026-10-31'], f: ['2027-01-04', '2027-01-14'], r: '2027-01-29' },
+  { code: 'SP27 · Spring 2027', y: 196, s: '2027-02-08', e: '2027-06-25', c: ['2027-02-08', '2027-06-04'], m: ['2027-04-05', '2027-04-10'], f: ['2027-06-07', '2027-06-18'], r: '2027-07-02' },
+];
+const holidays = [['2026-12-25', 'Quaid-e-Azam Day'], ['2027-02-05', 'Kashmir Day'], ['2027-03-23', 'Pakistan Day'], ['2027-05-01', 'Labour Day']];
+let svg = '<text x="20" y="24" font-size="14" font-weight="700" fill="#111827">2026-27 · current year</text>';
+svg += monthStarts.map((m, i) => `<line x1="${X(m)}" y1="44" x2="${X(m)}" y2="300" stroke="#e3e6eb"/><text x="${X(m) + 4}" y="58" font-size="11" fill="#5b6274">${months[i]}</text>`).join('');
+svg += terms.map((tm) => `<rect x="${X(tm.s)}" y="${tm.y}" width="${X(tm.e) - X(tm.s)}" height="64" rx="8" fill="#fff" stroke="#c4c9d2"/>
+<rect x="${X(tm.c[0])}" y="${tm.y + 28}" width="${X(tm.c[1]) - X(tm.c[0])}" height="12" rx="3" fill="#e3e6eb"/>
+<rect x="${X(tm.m[0])}" y="${tm.y + 24}" width="${Math.max(6, X(tm.m[1]) - X(tm.m[0]))}" height="20" rx="3" fill="#b54708"/>
+<rect x="${X(tm.f[0])}" y="${tm.y + 24}" width="${Math.max(6, X(tm.f[1]) - X(tm.f[0]))}" height="20" rx="3" fill="#94142f"/>
+<circle cx="${X(tm.r)}" cy="${tm.y + 34}" r="4" fill="#111827"/>
+<text x="${X(tm.s) + 8}" y="${tm.y + 17}" font-size="12" font-weight="700" fill="#111827">${tm.code}</text>
+<text x="${X(tm.s) + 8}" y="${tm.y + 58}" font-size="10.5" fill="#5b6274">16+ teaching weeks · midterm · finals · results</text>`).join('');
+svg += holidays.map(([d, n]) => `<path d="M${X(d)} 290 l5 -9 l5 9 z" transform="translate(-5 0)" fill="#067647"/><title>${n}</title>`).join('');
+svg += `<line x1="${X('2026-12-17')}" y1="64" x2="${X('2026-12-17')}" y2="296" stroke="#94142f" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${X('2026-12-17') + 4}" y="76" font-size="10.5" fill="#94142f">today</text>`;
+svg += `<g font-size="11" fill="#5b6274"><rect x="20" y="322" width="14" height="9" rx="2" fill="#e3e6eb"/><text x="40" y="331">teaching</text><rect x="110" y="322" width="14" height="9" rx="2" fill="#b54708"/><text x="130" y="331">midterms</text><rect x="200" y="322" width="14" height="9" rx="2" fill="#94142f"/><text x="220" y="331">finals</text><circle cx="285" cy="327" r="4" fill="#111827"/><text x="295" y="331">results</text><path d="M360 331 l5 -9 l5 9 z" fill="#067647"/><text x="376" y="331">public holiday</text></g>`;
+$('year').innerHTML = svg;
+
+const score = [
+  ['One source of truth', 95, 35, 'dates live once · copies drift'],
+  ['Checks dates in order', 90, 40, 'on save · per event only'],
+  ['Readiness can trust dates', 92, 45, 'reads the term · searches events'],
+  ['Effort to enter a term', 80, 55, 'one form · eight events'],
+  ['Flexibility for many parts of term', 55, 90, 'one window each · any number'],
+];
+$('score').innerHTML = score.map(([k, a, b, note]) => {
+  const [na, nb] = note.split(' · ');
+  return `<div class="row"><span>${k}</span><span><span class="bar a"><i style="width:${a}%"></i></span><small class="muted">${na}</small></span><span><span class="bar"><i style="width:${b}%"></i></span><small class="muted">${nb}</small></span></div>`;
+}).join('');
+
+const forms = [
+  ['Academic year', 'Term planning → Years & terms → Add year', [['Year starts*, ends*', 'about twelve months, no overlap'], ['Code*', 'filled from the dates, e.g. 2027-28'], ['Actions', 'Make current · Close year · Edit · Delete (empty, planned)']]],
+  ['Term', 'Years & terms → Add term', [['Academic year*, type*', 'one fall, one spring, one summer per year'], ['Code*, name*', 'e.g. FA27 · Fall 2027'], ['Term starts*, ends*', '"Suggest the other dates from the start"'], ['Classes begin / last day', 'live count of teaching weeks'], ['Midterms start / end', 'inside the teaching weeks'], ['Finals start / end, results', 'after classes; results within 45 days']]],
+  ['Calendar event', 'Term planning → Academic calendar → Add event', [['Title*, category*', 'holiday, exam, registration, event, deadline'], ['Starts*, ends', 'ends after it starts, at most 120 days'], ['Term', 'optional; must be near that term'], ['Public', 'shown on the public website calendar']]],
+  ['Batch', 'Term planning → Batches → Add batch', [['Programme*', 'active only'], ['Intake term*', 'fall or spring, not closed'], ['Scheme*', 'only those that apply; newest chosen'], ['Code*, name*', 'filled: BSSE-S27, "BSSE Spring 2027 intake"'], ['Expected finish', 'shown: Fall 2030 for 8 semesters'], ['Sections', 'code, capacity, shift — on the batch page']]],
+];
+$('formcards').innerHTML = forms.map(([title, where, fields]) => `<div class="card"><h3 style="margin-top:0">${title}</h3><p class="where">${where}</p><table><tbody>${fields.map(([f, h]) => `<tr><td style="width:45%"><b style="white-space:normal">${f}</b></td><td class="muted">${h}</td></tr>`).join('')}</tbody></table></div>`).join('');
+
+const rules = [
+  ['T1', 'Year code matches its dates; 300–400 days; years never overlap.', '"The code should be 2027-28 for these dates"'],
+  ['T2', 'Year: planned → current → closed. One current year; close only when every term is closed.', '"2026-27 is still the current year. Close it first."'],
+  ['T3–T4', 'A term sits in its year; classes, midterms, finals and results follow in order.', 'Red line under the field while typing'],
+  ['T5', 'Results within 45 days of the term end.', '"Announce results within 45 days of the term end"'],
+  ['T6', 'One term of each type per year; terms never overlap.', '"These dates overlap FA27"'],
+  ['T7', 'Dates a stage has passed are frozen; a closed term cannot change.', 'Lock icon; field disabled'],
+  ['T8', 'The term\u2019s key dates are its calendar entries, read-only on the calendar.', '"From term FA26" instead of Edit'],
+  ['T9', 'Opening registration needs every date and 16 teaching weeks (summer 6).', 'Button disabled with "13 teaching weeks (minimum 16)"'],
+  ['T10', 'Classes cannot start while another term is still teaching or examining.', 'Amber note, red at registration stage'],
+  ['T11', 'An event linked to a term is near it; it ends after it starts.', '"This is after FA27 ends. Leave the term empty."'],
+  ['T12', 'A holiday inside the final examinations is flagged.', 'Amber readiness item naming the holiday'],
+  ['B1', 'One batch per programme per intake term.', '"BSSE already has the SP27 batch BSSE-S27"'],
+  ['B2–B3', 'Active programmes only; intakes start in a fall or spring term that is not closed.', 'Lists show only valid choices'],
+  ['B4', 'The scheme is approved or active and already applies to the intake year.', 'Newest valid scheme pre-selected'],
+  ['B5–B7', 'Graduation after intake; expected finish and current semester are computed.', '"Semester 1 of 8 · Finishes Fall 2030"'],
+  ['B8', 'Scheme and intake freeze once students join or teaching starts.', '"its scheme is fixed. Move students through a transfer"'],
+  ['B9', 'Section codes unique; capacity ≥ its students; delete only when empty.', 'Delete disabled on a section with students'],
+];
+$('rulerows').innerHTML = rules.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('');
+
+const stages = [['Planned', 'all dates editable'], ['Registration', 'classes start frozen'], ['Teaching', 'midterms on editable'], ['Exams', 'finals end, results'], ['Results', 'result date only'], ['Closed', 'nothing changes']];
+let s = '';
+stages.forEach(([name, note], i) => {
+  const x = 10 + i * 162;
+  const active = i === 0 ? 'fill="none" stroke="currentColor" stroke-dasharray="5 4"' : i === 5 ? 'fill="none" stroke="currentColor" stroke-width="2"' : 'fill="none" stroke="currentColor"';
+  s += `<rect x="${x}" y="70" width="140" height="56" rx="14" ${i === 2 ? 'fill="var(--brand)"' : active}/><text x="${x + 70}" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="${i === 2 ? '#fff' : 'currentColor'}">${name}</text><text x="${x + 70}" y="113" text-anchor="middle" font-size="11" fill="${i === 2 ? '#f3d6dc' : 'var(--soft)'}">${note}</text>`;
+  if (i < 5) s += `<path d="M${x + 140} 98 H${x + 158}" stroke="currentColor" stroke-width="1.5" marker-end="url(#l)"/>`;
+});
+s += `<text x="160" y="52" text-anchor="middle" font-size="12" fill="var(--brand)">needs all dates + 16 weeks</text><text x="322" y="160" text-anchor="middle" font-size="12" fill="var(--brand)">+ no other term teaching</text>`;
+$('steps').innerHTML = s;
+
+const sk = (title, btn, fields, extra = '') => `<div class="sk"><div class="bar"><span>${title}</span><span><span class="btn g">Cancel</span> <span class="btn">${btn}</span></span></div><div class="f">${fields.map(([l, v, w]) => `<div class="${w ? 'w' : ''}"><small>${l}</small>${v}</div>`).join('')}</div>${extra}</div>`;
+const steps = [
+  ['Add the 2027-28 year', 'Term planning → Years & terms → Add year', ['Year starts 01 Aug 2027, ends 31 Jul 2028. The code fills in as 2027-28.', 'Save. It appears as a planned year with an empty timeline.'], sk('Add academic year', 'Save year', [['Starts', '01 Aug 2027'], ['Ends', '31 Jul 2028'], ['Code', '2027-28', 1]]), 'Change the code to 2027-29: "The code should be 2027-28 for these dates".'],
+  ['Add the fall term with all its dates', 'Years & terms → Add term', ['Year 2027-28, type Fall, code FA27, name Fall 2027.', 'Term starts 06 Sep 2027, then click "Suggest the other dates from the start".', 'Check the line: 16 teaching weeks. Create.'], sk('Add term', 'Create term', [['Code · type', 'FA27 · Fall'], ['Classes', '06 Sep – 26 Dec 2027'], ['Midterms', 'week 9'], ['Finals · results', 'Dec 29 – Jan 7 · Jan 21']], '<div class="chk"><span class="ok">✓ 16 teaching weeks · minimum 16</span></div>'), 'Move the last day of classes to 30 Nov: the line turns amber, "12 teaching weeks".'],
+  ['See it on the calendar and the timeline', 'Years & terms, then Academic calendar', ['The 2027-28 card now shows FA27 with its teaching, midterm and final bars.', 'On the calendar, September 2027 shows "Fall 2027 classes begin" with a "from term" tag.', 'Add a holiday on a finals day, linked to FA27: the term page flags it in Readiness.'], sk('Academic calendar · Sep 2027', 'Add event', [['06 Sep', 'Fall 2027 classes begin · from term'], ['Holiday', 'typed by you, editable']]), 'Click Edit on a "from term" entry: it opens the term instead; deleting it via the API is refused.'],
+  ['Open the term page', 'Years & terms → FA27', ['Lifecycle shows Planned; Readiness lists dates ✓, 16 weeks ✓, offerings (amber), holiday (amber if you added one).', 'Do not open registration yet: Scheduling will add offerings first.'], sk('FA27 · Planned', 'Open registration', [['Dates', '✓ all set'], ['Teaching weeks', '✓ 16'], ['Offerings', '⚠ none yet', 1]]), 'Make 2027-28 current: refused while 2026-27 is current.'],
+  ['Create the first intake', 'Term planning → Batches → Add batch', ['Programme BSCS, intake FA27. The scheme picks the newest that applies (BSCS-2027 if you activated it in the Curriculum rehearsal, else BSCS-2025).', 'Code BSCS-F27 and name fill in; it shows "expected to finish in Spring 2031". Create.'], sk('Add batch', 'Create batch', [['Programme · intake', 'BSCS · FA27'], ['Scheme', 'newest approved'], ['Code', 'BSCS-F27'], ['Finishes', 'Spring 2031']]), 'Add the same programme and term again: "BSCS already has the FA27 batch BSCS-F27".'],
+  ['Split it into sections', 'Batches → BSCS-F27 → Add section', ['Section A, 50 seats, morning. Section B, 40 seats, evening.', 'The batch page shows semester "Not started · 8 semesters", 90 seats in 2 sections.'], sk('BSCS-F27', 'Add section', [['A', '50 · morning'], ['B', '40 · evening']]), 'Add another section A: "Section A already exists in this batch".'],
+];
+$('steps2').innerHTML = steps.map(([t, where, list, sketch, tryit]) => `<article class="step"><div><h3>${t}</h3><p class="where">${where}</p><ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul><div class="try"><b>Show a rule:</b> ${tryit}</div></div>${sketch}</article>`).join('');
+
+const cases = [
+  ['Year code 2090-92 for Aug 2090 – Jul 2091', '422 on code', 'API test'],
+  ['Year of six months; year overlapping 2026-27', '422 each', 'API test'],
+  ['Make a second year current', '409', 'API test'],
+  ['Term ending outside its year; classes before the term', '422 on the field', 'API test'],
+  ['Finals on the last day of classes; results 3 months late', '422 on the field', 'API test'],
+  ['Second fall term in a year; spring overlapping fall', '422', 'API test'],
+  ['New term writes 5 calendar entries', '5 "from term" entries', 'API test · Browser'],
+  ['Open registration with 12 teaching weeks', '409 with the reason', 'API test · Browser'],
+  ['Edit a term (rename + move last day of classes)', 'Saved; calendar entry moved and renamed', 'API test'],
+  ['Change classes start after registration opened', '422, locked', 'API test'],
+  ['Start classes while FA26 is examining', '409 "still teaching or examining"', 'API test · Browser'],
+  ['Edit or delete a "from term" calendar entry', '409', 'API test · Browser'],
+  ['Event linked to a term months later; event ending before it starts', '422 each', 'API test'],
+  ['Holiday inside finals', 'Readiness warning names it', 'API test'],
+  ['Summer intake; duplicate intake for a programme', '422 on intake term', 'API test · Browser'],
+  ['Expected finish of a Fall 2090 BS intake', 'Spring 2094', 'API test'],
+  ['Partial batch update (name only)', 'Saved, other fields kept', 'API test'],
+  ['Duplicate section code; resize; delete empty section', '422 / saved / deleted', 'API test'],
+  ['Delete a year that still has terms', '409', 'API test'],
+  ['Calendar month view in Pakistan time', 'Events on their own day, multi-day on every day', 'Browser'],
+];
+$('cases').innerHTML = cases.map(([c, e, by]) => `<tr><td>${c}</td><td>${e}</td><td><span class="tag">${by}</span></td></tr>`).join('');
+}
+</script>
+</body>
+</html>

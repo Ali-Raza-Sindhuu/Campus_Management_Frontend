@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { get } from '@/shared/api/httpClient';
 import { toast } from 'sonner';
 import { CheckCircle2, Plus, Trash2, XCircle } from 'lucide-react';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -9,9 +11,9 @@ import {
   useTermLookup,
   useTimetable,
   useTimetableValidation,
+  useTeachingPeriods,
 } from '@/features/academic/queries';
-import { lookupRooms } from '@/features/academic/api';
-import { AsyncSelect, Button, PageHeader } from '@/shared/ui';
+import { Button, PageHeader } from '@/shared/ui';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input, Select } from '@/shared/ui/Field';
 
@@ -22,89 +24,67 @@ const DAYS = [
   { value: 4, label: 'Thursday' },
   { value: 5, label: 'Friday' },
   { value: 6, label: 'Saturday' },
-  { value: 7, label: 'Sunday' },
 ];
-function SlotForm({ sections, onSave, initialSectionId }) {
-  const [room, setRoom] = useState(null);
+const hhmm = (time) => String(time).slice(0, 5);
+/**
+ * A-226 slot form (docs/13 §5.1 S14–S16): pick the section, day, first and last period and slot type; the room list then
+ * shows only teaching rooms that seat the section and are free at that time, grouped by building.
+ */
+function SlotForm({ sections, periods, onSave, initialSectionId }) {
+  const [sectionId, setSectionId] = useState(initialSectionId ? String(initialSectionId) : '');
+  const [dayOfWeek, setDayOfWeek] = useState('1');
+  const [slotType, setSlotType] = useState('lecture');
+  const [from, setFrom] = useState(periods[0] ? hhmm(periods[0].startTime) : '');
+  const [to, setTo] = useState(periods[0] ? hhmm(periods[0].endTime) : '');
+  const [roomId, setRoomId] = useState('');
+  const ends = periods.filter((period) => hhmm(period.endTime) > from);
+  const ready = Boolean(sectionId && from && to);
+  const rooms = useQuery({
+    queryKey: ['admin', 'academic', 'free-rooms', sectionId, dayOfWeek, from, to, slotType],
+    queryFn: ({ signal }) => get('admin/academic/timetable/free-rooms', { classSectionId: sectionId, dayOfWeek, startTime: from, endTime: to, slotType }, signal).then((response) => response.data),
+    enabled: ready,
+  });
+  const section = sections.find((item) => String(item.id) === sectionId);
+  const byBuilding = (rooms.data ?? []).reduce((groups, room) => ({ ...groups, [room.buildingName]: [...(groups[room.buildingName] ?? []), room] }), {});
   return (
-    <form
-      id="slot-form"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        const raw = Object.fromEntries(new FormData(event.currentTarget));
-        const body = {
-          classSectionId: Number(raw.classSectionId),
-          dayOfWeek: Number(raw.dayOfWeek),
-          startTime: raw.startTime,
-          endTime: raw.endTime,
-          roomId: Number(room?.id),
-          slotType: raw.slotType,
-        };
-        if (!room) return toast.error('Choose a room');
-        try {
-          await onSave(body);
-        } catch (error) {
-          toast.error(error.message);
-        }
-      }}
-      className="space-y-4"
-    >
-      <Field label="Class section" required>
+    <form id="slot-form" className="space-y-4" onSubmit={async (event) => {
+      event.preventDefault();
+      if (!roomId) { toast.error('Choose a room'); return; }
+      try { await onSave({ classSectionId: Number(sectionId), dayOfWeek: Number(dayOfWeek), startTime: from, endTime: to, roomId: Number(roomId), slotType }); } catch (error) { toast.error(error.errors?.[0]?.message ?? error.message); }
+    }}>
+      <Field label="Class section" required helper={section ? `${section.maxSeats} seats · ${section.scheduledHours} of ${section.requiredContactHours} hours a week placed` : 'Sections still short of their weekly hours'}>
         {(props) => (
-          <Select {...props} name="classSectionId" required defaultValue={initialSectionId ?? ''}>
+          <Select {...props} value={sectionId} onChange={(event) => { setSectionId(event.target.value); setRoomId(''); }}>
             <option value="">Choose section…</option>
-            {sections.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.courseCode} · {item.code} · {item.batchSectionCode ?? 'Open'}
-              </option>
-            ))}
+            {sections.map((item) => <option key={item.id} value={item.id}>{item.courseCode} · {item.code} · {item.batchSectionCode ? `${item.batchCode} ${item.batchSectionCode}` : item.offeredForBatchCode ?? 'Open'}</option>)}
           </Select>
         )}
       </Field>
-      <Field label="Room" required helper={room?.capacity ? `Room capacity: ${room.capacity}` : undefined}>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Day" required>{(props) => <Select {...props} value={dayOfWeek} onChange={(event) => { setDayOfWeek(event.target.value); setRoomId(''); }}>{DAYS.map((day) => <option key={day.value} value={String(day.value)}>{day.label}</option>)}</Select>}</Field>
+        <Field label="Slot type" required>{(props) => <Select {...props} value={slotType} onChange={(event) => { setSlotType(event.target.value); setRoomId(''); }}><option value="lecture">Lecture</option><option value="lab">Lab (needs a lab room)</option><option value="tutorial">Tutorial</option></Select>}</Field>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="From period" required>
+          {(props) => (
+            <Select {...props} value={from} onChange={(event) => { const start = event.target.value; setFrom(start); const first = periods.find((period) => hhmm(period.startTime) === start); setTo(first ? hhmm(first.endTime) : ''); setRoomId(''); }}>
+              {periods.map((period) => <option key={period.id} value={hhmm(period.startTime)}>{period.code} · {hhmm(period.startTime)}</option>)}
+            </Select>
+          )}
+        </Field>
+        <Field label="To period" required helper="A 3-hour lab takes two periods">
+          {(props) => <Select {...props} value={to} onChange={(event) => { setTo(event.target.value); setRoomId(''); }}>{ends.map((period) => <option key={period.id} value={hhmm(period.endTime)}>{period.code} · ends {hhmm(period.endTime)}</option>)}</Select>}
+        </Field>
+      </div>
+      <Field label="Room" required helper={!ready ? 'Choose the section and time first' : rooms.isFetching ? 'Finding free rooms…' : `${rooms.data?.length ?? 0} free room(s) that seat this section`}>
         {(props) => (
-          <AsyncSelect
-            id="timetable-room"
-            value={room?.id ?? null}
-            valueLabel={room?.label}
-            onChange={(id, item) => setRoom(item ? { ...item, id } : null)}
-            load={lookupRooms}
-            queryKey={['admin', 'lookups', 'rooms']}
-            placeholder="Choose room…"
-            {...props}
-          />
+          <Select {...props} disabled={!ready} value={roomId} onChange={(event) => setRoomId(event.target.value)}>
+            <option value="">Choose a free room…</option>
+            {Object.entries(byBuilding).map(([building, list]) => list.map((room) => <option key={room.id} value={room.id}>{building} · {room.code}{room.name ? ` ${room.name}` : ''} · {room.roomType.replace(/_/g, ' ')} · {room.capacity} seats</option>))}
+          </Select>
         )}
       </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Day" required>
-          {(props) => (
-            <Select {...props} name="dayOfWeek" defaultValue="1">
-              {DAYS.map((day) => (
-                <option key={day.value} value={day.value}>
-                  {day.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Slot type" required>
-          {(props) => (
-            <Select {...props} name="slotType">
-              <option value="lecture">Lecture</option>
-              <option value="lab">Lab</option>
-              <option value="tutorial">Tutorial</option>
-            </Select>
-          )}
-        </Field>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Starts" required>
-          {(props) => <Input {...props} name="startTime" type="time" required />}
-        </Field>
-        <Field label="Ends" required>
-          {(props) => <Input {...props} name="endTime" type="time" required />}
-        </Field>
-      </div>
+      {!periods.length && <p className="text-[13px] text-danger-700">No bell schedule yet — add teaching periods first.</p>}
     </form>
   );
 }
@@ -120,10 +100,12 @@ export default function TimetablePage() {
   const validation = useTimetableValidation(termId);
   const sectionsQuery = useAdminClassSections({ page: 1, pageSize: 100, sort: 'course', 'filter[termId]': termId });
   const mutations = useSchedulingMutations();
+  const { data: periods = [] } = useTeachingPeriods();
   const slots = timetable.data ?? [];
   const sections = sectionsQuery.data?.items ?? [];
   const unscheduled = sections.filter((item) => !item.schedule);
-  const times = [...new Set(slots.map((slot) => slot.startTime))].sort();
+  // Grid rows are the bell schedule's periods (plus any odd start time already stored).
+  const times = [...new Set([...periods.map((period) => period.startTime), ...slots.map((slot) => slot.startTime)])].sort();
   const rowValues = useMemo(
     () => ({
       department: departments.map((item) => ({ value: item.code, label: item.label })),
@@ -277,6 +259,8 @@ export default function TimetablePage() {
                 {validation.data.valid
                   ? 'No unscheduled sections or detected clashes.'
                   : `${validation.data.unscheduled.length} sections still need a schedule.`}
+                {validation.data.underScheduled?.length ? ` ${validation.data.underScheduled.length} meet fewer hours than their credits need (HEC: 50 min per theory credit, 150 per lab credit).` : ''}
+                {validation.data.unstaffed ? ` ${validation.data.unstaffed} without an instructor.` : ''}
               </div>
             )}
             <div className="mt-4 overflow-x-auto">
@@ -294,7 +278,7 @@ export default function TimetablePage() {
                 <tbody>
                   {(times.length ? times : ['—']).map((time) => (
                     <tr key={time}>
-                      <th className="border-b border-r border-ink-200 bg-ink-25 p-2 text-left font-mono text-xs">{time}</th>
+                      <th className="border-b border-r border-ink-200 bg-ink-25 p-2 text-left text-xs">{(() => { const period = periods.find((item) => item.startTime === time); return period ? <><b className="text-ink-900">{period.code}</b><span className="block tabular-nums text-ink-500">{hhmm(period.startTime)}–{hhmm(period.endTime)}</span></> : hhmm(time); })()}</th>
                       {DAYS.slice(0, 6).map((day) => (
                         <td key={day.value} className="h-20 w-[15%] border-b border-r border-ink-200 p-1 align-top">
                           {gridSlots
@@ -313,10 +297,10 @@ export default function TimetablePage() {
                                   </button>
                                 </div>
                                 <p>
-                                  {slot.startTime}–{slot.endTime} · {slot.roomCode}
+                                  {hhmm(slot.startTime)}–{hhmm(slot.endTime)} · {slot.roomCode}
                                 </p>
                                 <p>
-                                  {slot.batchCode ?? 'Open'} · {slot.batchSectionCode ?? ''}
+                                  {slot.batchCode ? `${slot.batchCode} · ${slot.batchSectionCode}` : slot.offeredForBatchCode ? `${slot.offeredForBatchCode} · whole batch` : 'Open to all'}
                                 </p>
                               </article>
                             ))}
@@ -362,7 +346,7 @@ export default function TimetablePage() {
         )}
       >
         {drawer && (
-          <SlotForm key={drawer.sectionId ?? 'new'} sections={unscheduled} initialSectionId={drawer.sectionId} onSave={save} />
+          <SlotForm key={drawer.sectionId ?? 'new'} sections={sections.filter((item) => item.status !== 'cancelled' && (item.underScheduled || !item.slotCount))} periods={periods} initialSectionId={drawer.sectionId} onSave={save} />
         )}
       </Drawer>
     </div>

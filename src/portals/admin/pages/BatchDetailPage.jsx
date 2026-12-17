@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Plus, Users } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Users } from 'lucide-react';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useAdminBatch, useBatchMutations } from '@/features/academic/queries';
 import { useStudents } from '@/features/students/queries';
@@ -10,7 +11,7 @@ import { Drawer } from '@/shared/ui/Drawer';
 import { DataTable } from '@/shared/ui/DataTable';
 import { Field, Input, Select } from '@/shared/ui/Field';
 
-function SectionForm({ onSave }) {
+function SectionForm({ section, onSave }) {
   return (
     <form
       id="batch-section-form"
@@ -21,20 +22,20 @@ function SectionForm({ onSave }) {
         try {
           await onSave(body);
         } catch (error) {
-          toast.error(error.message);
+          toast.error(error.errors?.[0]?.message ?? error.message);
         }
       }}
       className="space-y-4"
     >
       <Field label="Section code" required>
-        {(props) => <Input {...props} name="code" required placeholder="A" />}
+        {(props) => <Input {...props} name="code" required placeholder="A" defaultValue={section?.code ?? ''} className="uppercase" />}
       </Field>
       <Field label="Capacity" required>
-        {(props) => <Input {...props} name="capacity" type="number" min="1" required defaultValue="40" />}
+        {(props) => <Input {...props} name="capacity" type="number" min={section?.studentCount || 1} required defaultValue={section?.capacity ?? 40} />}
       </Field>
       <Field label="Shift">
         {(props) => (
-          <Select {...props} name="shift" defaultValue="">
+          <Select {...props} name="shift" defaultValue={section?.shift ?? ''}>
             <option value="">Not set</option>
             <option value="morning">Morning</option>
             <option value="evening">Evening</option>
@@ -46,16 +47,24 @@ function SectionForm({ onSave }) {
   );
 }
 export default function BatchDetailPage() {
-  useDocumentTitle('Batch detail — Admin');
+  
   const { id } = useParams();
   const { data: batch, isLoading, error } = useAdminBatch(id);
+  useDocumentTitle(batch ? `${batch.code} — Batches` : 'Batch detail — Admin');
   const mutations = useBatchMutations();
   const studentQuery = useStudents({ page: 1, pageSize: 100, 'filter[batchId]': id });
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); // false | true (new) | section (edit)
+  const [deleting, setDeleting] = useState(null);
+  const editingSection = open && open !== true ? open : null;
   const save = async (body) => {
-    await mutations.addSection.mutateAsync({ id, body });
-    toast.success('Batch section created');
+    if (editingSection) await mutations.updateSection.mutateAsync({ id, sectionId: editingSection.id, body });
+    else await mutations.addSection.mutateAsync({ id, body });
+    toast.success(editingSection ? `Section ${body.code.toUpperCase()} saved` : 'Batch section created');
     setOpen(false);
+  };
+  const removeSection = async () => {
+    try { await mutations.removeSection.mutateAsync({ id, sectionId: deleting.id }); toast.success(`Section ${deleting.code} deleted`); } catch (err) { toast.error(err.message); }
+    setDeleting(null);
   };
   if (isLoading) return <p className="p-8 text-sm text-ink-500">Loading batch…</p>;
   if (error || !batch)
@@ -78,8 +87,14 @@ export default function BatchDetailPage() {
           { key: 'code', header: 'Section', className: 'font-mono font-semibold' },
           { key: 'capacity', header: 'Capacity', align: 'right' },
           { key: 'shift', header: 'Shift', cell: (row) => row.shift ?? '—' },
-          { key: 'students', header: 'Students', align: 'right', cell: () => '—' },
-          { key: 'advisor', header: 'Advisor', cell: (row) => row.advisorEmployeeId ?? 'Unassigned' },
+          { key: 'students', header: 'Students', align: 'right', cell: (row) => `${row.studentCount} / ${row.capacity}` },
+          { key: 'advisor', header: 'Advisor', cell: (row) => row.advisorEmployeeId ?? <span className="text-ink-400">Arrives with HR</span> },
+          { key: 'actions', header: '', cell: (row) => (
+            <div className="flex justify-end gap-1">
+              <Button size="sm" variant="secondary" onClick={() => setOpen(row)}>Edit</Button>
+              <Button size="sm" variant="ghost" aria-label={`Delete section ${row.code}`} disabled={row.studentCount > 0} title={row.studentCount ? 'Has students' : undefined} onClick={() => setDeleting(row)}><Trash2 className="size-4 text-danger-700" /></Button>
+            </div>
+          ) },
         ]}
         rows={batch.sections}
         empty={
@@ -102,8 +117,8 @@ export default function BatchDetailPage() {
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {batch.semesterPlan.length ? (
         batch.semesterPlan.map((item) => (
-          <article key={item.semesterNumber} className="rounded-lg border border-ink-200 bg-white p-4">
-            <p className="text-xs font-semibold uppercase text-ink-500">Semester {item.semesterNumber}</p>
+          <article key={item.semesterNumber} className={`rounded-xl border bg-white p-4 ${item.semesterNumber === batch.currentSemester ? 'border-brand-600 ring-1 ring-brand-600' : 'border-ink-200'}`}>
+            <p className="text-xs font-semibold text-ink-500">Semester {item.semesterNumber}{item.semesterNumber === batch.currentSemester ? ' · now' : item.semesterNumber < batch.currentSemester ? ' · done' : ''}</p>
             <p className="mt-2 text-xl font-semibold">{item.creditHours} credits</p>
             <p className="text-sm text-ink-500">{item.courseCount} courses</p>
           </article>
@@ -156,18 +171,21 @@ export default function BatchDetailPage() {
           </Link>
         }
       />
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
-          ['Programme', batch.programName],
-          ['Curriculum', batch.curriculumName],
-          ['Intake term', batch.intakeTermName],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-ink-200 bg-white p-4">
-            <p className="text-xs font-semibold uppercase text-ink-500">{label}</p>
-            <p className="mt-1 font-medium">{value}</p>
+          ['Programme', batch.programName, null],
+          ['Scheme of studies', `${batch.curriculumCode} · ${batch.totalCreditHours} cr`, `/admin/academic/curricula/${batch.curriculumId}`],
+          ['Intake term', batch.intakeTermName, `/admin/academic/terms/${batch.intakeTermId}`],
+          ['Semester', batch.currentSemester ? `${batch.currentSemester} of ${batch.totalSemesters}` : `Not started · ${batch.totalSemesters} semesters`, null],
+          ['Expected to finish', batch.expectedGraduationLabel ?? '—', null],
+        ].map(([label, value, to]) => (
+          <div key={label} className="rounded-xl border border-ink-200 bg-white p-4">
+            <dt className="text-xs font-medium text-ink-500">{label}</dt>
+            <dd className="mt-1 font-medium text-ink-900">{to ? <Link to={to} className="hover:text-brand-700 hover:underline">{value}</Link> : value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
+      <p className="mt-3 text-[13px] text-ink-500">{batch.studentCount} student{batch.studentCount === 1 ? '' : 's'} · {batch.sectionCapacity} seats in {batch.sections.length} section{batch.sections.length === 1 ? '' : 's'}{batch.studentCount ? ' · scheme and intake term are fixed now that students have joined' : ''}</p>
       <div className="mt-6">
         <Tabs
           label="Batch details"
@@ -181,20 +199,24 @@ export default function BatchDetailPage() {
       <Drawer
         open={open}
         onOpenChange={setOpen}
-        title="Add batch section"
+        title={editingSection ? `Edit section ${editingSection.code}` : 'Add batch section'}
+        description={editingSection ? `${editingSection.studentCount} student(s) assigned — capacity cannot go below that.` : 'Sections split the intake for teaching, e.g. A and B, or morning and evening.'}
+        formTitle="Section"
         footer={({ requestClose }) => (
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={requestClose}>
               Cancel
             </Button>
-            <Button type="submit" form="batch-section-form" loading={mutations.addSection.isPending}>
-              Add section
+            <Button type="submit" form="batch-section-form" loading={mutations.addSection.isPending || mutations.updateSection.isPending}>
+              {editingSection ? 'Save section' : 'Add section'}
             </Button>
           </div>
         )}
       >
-        {open && <SectionForm onSave={save} />}
+        {open && <SectionForm key={editingSection?.id ?? 'new'} section={editingSection} onSave={save} />}
       </Drawer>
+      <ConfirmDialog open={Boolean(deleting)} onOpenChange={(value) => !value && setDeleting(null)} title={`Delete section ${deleting?.code}?`}
+        description="Only an empty section that no class section uses can be deleted." confirmLabel="Delete section" onConfirm={removeSection} />
     </div>
   );
 }

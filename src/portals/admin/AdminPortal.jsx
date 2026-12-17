@@ -13,6 +13,8 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AcademicOverviewPage = lazy(() => import('./pages/AcademicOverviewPage'));
 const FacultiesPage = lazy(() => import('./pages/FacultiesPage'));
+const StructureMapPage = lazy(() => import('./pages/StructureMapPage'));
+const TermDetailPage = lazy(() => import('./pages/TermDetailPage'));
 const DepartmentsPage = lazy(() => import('./pages/DepartmentsPage'));
 const DepartmentDetailPage = lazy(() => import('./pages/DepartmentDetailPage'));
 const ProgrammesPage = lazy(() => import('./pages/ProgrammesPage'));
@@ -73,6 +75,7 @@ export default function AdminPortal() {
         { index: true, element: <DashboardPage /> },
         { path: 'profile', element: <ProfilePage /> },
         { path: 'academic', element: <AcademicOverviewPage /> },
+        { path: 'academic/structure', element: <StructureMapPage /> },
         { path: 'academic/faculties', element: <FacultiesPage /> },
         { path: 'academic/departments', element: <DepartmentsPage /> },
         { path: 'academic/departments/:code', element: <DepartmentDetailPage /> },
@@ -84,6 +87,7 @@ export default function AdminPortal() {
         { path: 'academic/curricula/:id', element: <CurriculumBuilderPage /> },
         { path: 'academic/grading', element: <GradingPoliciesPage /> },
         { path: 'academic/terms', element: <TermsPage /> },
+        { path: 'academic/terms/:id', element: <TermDetailPage /> },
         { path: 'academic/calendar', element: <AcademicCalendarAdminPage /> },
         { path: 'academic/batches', element: <BatchesPage /> },
         { path: 'academic/batches/:id', element: <BatchDetailPage /> },

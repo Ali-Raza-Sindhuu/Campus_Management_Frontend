@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CalendarDays, Plus, Trash2 } from 'lucide-react';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -73,7 +74,14 @@ function EventForm({ event, terms, onSave }) {
     </form>
   );
 }
+/** Local calendar day as YYYY-MM-DD. toISOString() would shift to UTC and show every event a day early in Pakistan (UTC+5). */
+const localKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const CHIP_TONE = { holiday: 'bg-success-50 text-success-700', exam: 'bg-brand-50 text-brand-700', deadline: 'bg-warning-50 text-warning-700', registration: 'bg-ink-100 text-ink-700', event: 'bg-ink-100 text-ink-700' };
+
 export default function AcademicCalendarAdminPage() {
+  const navigate = useNavigate();
+  // Term-owned dates (rule T8) open their term; everything else opens the event form.
+  const openEvent = (event) => (event.termMilestone ? navigate(`/admin/academic/terms/${event.termId}`) : setDrawer(event));
   useDocumentTitle('Academic calendar — Admin');
   const [params, update, activeFilters] = useListParams({
     page: 1,
@@ -132,6 +140,11 @@ export default function AcademicCalendarAdminPage() {
       key: 'actions',
       header: '',
       cell: (row) => (
+        row.termMilestone ? (
+          <Button size="sm" variant="secondary" onClick={() => openEvent(row)} title="Set on the term — change it under Years & terms">
+            From term {row.termCode}
+          </Button>
+        ) : (
         <div className="flex gap-1">
           <Button size="sm" variant="secondary" onClick={() => setDrawer(row)}>
             Edit
@@ -157,6 +170,7 @@ export default function AcademicCalendarAdminPage() {
             <Trash2 className="size-4 text-danger-700" />
           </Button>
         </div>
+        )
       ),
     },
   ];
@@ -209,8 +223,8 @@ export default function AcademicCalendarAdminPage() {
             </div>
           ))}
           {days.map((date) => {
-            const key = date.toISOString().slice(0, 10);
-            const matches = rows.filter((event) => event.startsOn === key);
+            const key = localKey(date);
+            const matches = rows.filter((event) => event.startsOn <= key && (event.endsOn ?? event.startsOn) >= key);
             const inMonth = date.getMonth() === month.getMonth();
             return (
               <div key={key} className={`min-h-24 border-b border-r border-ink-200 p-1.5 ${inMonth ? 'bg-white' : 'bg-ink-25'}`}>
@@ -220,8 +234,8 @@ export default function AcademicCalendarAdminPage() {
                     <button
                       key={event.id}
                       type="button"
-                      onClick={() => setDrawer(event)}
-                      className="block w-full truncate rounded bg-brand-50 px-1.5 py-1 text-left text-[10px] font-medium text-brand-700"
+                      onClick={() => openEvent(event)}
+                      className={`block w-full truncate rounded px-1.5 py-1 text-left text-[11px] font-medium ${CHIP_TONE[event.category] ?? 'bg-ink-100 text-ink-700'}`}
                       title={event.title}
                     >
                       {event.title}

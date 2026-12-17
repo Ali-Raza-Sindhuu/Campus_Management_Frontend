@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, BookOpen, GraduationCap, Layers, Users } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, Circle, Layers, Users } from 'lucide-react';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { cn } from '@/shared/lib/cn';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useAdminProgram, useProgramActivity, useProgramMutations } from '@/features/academic/queries';
 import { PageHeader, Button, StatusBadge, Skeleton, ErrorState } from '@/shared/ui';
@@ -118,23 +121,72 @@ function ActivityTab({ programId }) {
   );
 }
 
+const STEPS = [
+  { key: 'draft', label: 'Draft', hint: 'Being prepared' },
+  { key: 'active', label: 'Active', hint: 'Admits and teaches' },
+  { key: 'suspended', label: 'Suspended', hint: 'No new intake, may resume' },
+  { key: 'discontinued', label: 'Discontinued', hint: 'Teach-out only, final' },
+];
+const ACTION_LABEL = { active: 'Activate', suspended: 'Suspend', discontinued: 'Discontinue' };
+const VERB = { active: 'activate', suspended: 'suspend', discontinued: 'discontinue' };
+
+/** Lifecycle (rule R7) + what is missing before the programme can go live. */
+function LifecyclePanel({ program }) {
+  const current = STEPS.findIndex((step) => step.key === program.status);
+  return (
+    <section className="grid gap-6 rounded-2xl border border-ink-200 bg-white p-5 shadow-xs lg:grid-cols-[1fr_320px]" aria-label="Lifecycle">
+      <div>
+        <h2 className="text-[15px] font-semibold text-ink-900">Lifecycle</h2>
+        <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {STEPS.map((step, index) => {
+            const isCurrent = index === current;
+            return (
+              <li key={step.key} aria-current={isCurrent ? 'step' : undefined}
+                className={cn('rounded-xl border px-3 py-2.5', isCurrent ? 'border-brand-600 bg-brand-50' : 'border-ink-200')}>
+                <p className={cn('text-[13px] font-semibold', isCurrent ? 'text-brand-700' : 'text-ink-700')}>{step.label}</p>
+                <p className="mt-0.5 text-xs text-ink-500">{step.hint}</p>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <div>
+        <h2 className="text-[15px] font-semibold text-ink-900">Ready to go live</h2>
+        <ul className="mt-4 space-y-2">
+          {(program.readiness ?? []).map((item) => (
+            <li key={item.key} className="flex items-start gap-2 text-[13px]">
+              {item.done
+                ? <CheckCircle2 className="mt-px size-4 shrink-0 text-success-700" aria-hidden="true" />
+                : <Circle className="mt-px size-4 shrink-0 text-ink-300" aria-hidden="true" />}
+              <span className={item.done ? 'text-ink-700' : 'text-ink-500'}>{item.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export default function ProgrammeDetailPage() {
   const { id } = useParams();
   const { data: program, isLoading, isError, error, refetch } = useAdminProgram(id);
   const mutations = useProgramMutations();
+  const [pending, setPending] = useState(null);
   useDocumentTitle(program ? `${program.code} — Programmes` : 'Programme — Admin');
 
   if (isLoading) return <div className="space-y-4"><Skeleton className="h-16 rounded-xl" /><Skeleton className="h-64 rounded-xl" /></div>;
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
   if (!program) return <ErrorState error={{ message: 'Programme not found' }} />;
 
-  const handleStatus = async (action) => {
+  const runStatus = async (status) => {
+    const action = VERB[status];
     try {
       const fn = action === 'activate' ? mutations.activate : action === 'suspend' ? mutations.suspend : mutations.discontinue;
       await fn.mutateAsync(program.id);
       toast.success(`${program.code} ${action}d`);
     } catch (err) { toast.error(err.message); }
   };
+  const handleStatus = (status) => (status === 'active' ? runStatus(status) : setPending(status));
 
   const kpis = [
     { icon: Layers, label: 'Curricula', value: program.curriculaCount },
@@ -158,8 +210,9 @@ export default function ProgrammeDetailPage() {
         description={`${program.code} · ${program.levelName} · ${humanize(program.mode)}`}
         actions={
           <div className="flex gap-2">
-            {program.status !== 'active' && <Button variant="secondary" onClick={() => handleStatus('activate')}>Activate</Button>}
-            {program.status === 'active' && <Button variant="secondary" onClick={() => handleStatus('suspend')}>Suspend</Button>}
+            {(program.nextStatuses ?? []).map((status) => (
+              <Button key={status} variant={status === 'active' ? 'primary' : 'secondary'} onClick={() => handleStatus(status)}>{ACTION_LABEL[status]}</Button>
+            ))}
             <Link to="/admin/academic/programs"><Button variant="secondary"><ArrowLeft className="size-4" />Back</Button></Link>
           </div>
         }
@@ -169,6 +222,8 @@ export default function ProgrammeDetailPage() {
         <StatusBadge status={program.status} />
         {program.admissionOpen && <span className="rounded-full bg-success-50 px-2.5 py-0.5 text-xs font-semibold text-success-700">Admission open</span>}
       </div>
+
+      <LifecyclePanel program={program} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         {kpis.map(({ icon: Icon, label, value }) => (
@@ -182,6 +237,15 @@ export default function ProgrammeDetailPage() {
       <div className="rounded-xl border border-ink-200 bg-white shadow-sm">
         <Tabs tabs={tabs} defaultValue="overview" />
       </div>
+
+      <ConfirmDialog open={Boolean(pending)} onOpenChange={(open) => !open && setPending(null)}
+        title={`${ACTION_LABEL[pending] ?? ''} ${program.code}?`}
+        description={pending === 'discontinued'
+          ? 'No new intakes, ever. Current students finish (teach-out). This cannot be undone.'
+          : 'New admissions stop until you activate it again. Current students are not affected.'}
+        confirmLabel={`${ACTION_LABEL[pending] ?? ''} programme`}
+        confirmText={pending === 'discontinued' ? program.code : undefined}
+        onConfirm={async () => { await runStatus(pending); setPending(null); }} />
     </div>
   );
 }

@@ -177,6 +177,66 @@ Widgets appear only for permitted modules: KPIs (Active students, Faculty, Appli
 
 ## 4. Academics — Catalogue (`academic.*`)
 
+### 4.0 Structure model and rules (v2.5, 2026-12-17)
+
+**Model (chosen after comparing two options, see the Academic Structure presentation):** a fixed three-level tree
+`Faculty → Department → Programme`, with **Degree level** as a classifier on the programme (not a tree level). Each
+programme belongs to exactly one department; each department to exactly one faculty. Courses, rooms, employees and
+vacancies hang off the department; curricula, batches, students, admission seats and fee structures hang off the programme.
+The rejected option was a generic, any-depth "academic unit" hierarchy (Workday style): more flexible, but every
+other module (Admissions, SIS, Finance, HR) already joins on `department_id` / `program_id`, so it carried the higher
+risk of breakage for a single-campus HEC university.
+
+| # | Rule | Enforced by |
+|---|---|---|
+| R1 | Codes are unique, uppercase, permanent; a deleted record's code is never reused | API 409 `DUPLICATE` |
+| R2 | A new or moved department goes under an **active** faculty | API 422 `facultyId`; inactive faculties are disabled in the form |
+| R3 | A new or moved programme goes under an **active** department of an active faculty | API 422 `departmentId`; inactive departments disabled |
+| R4 | Programme duration sits inside its degree level's min–max years | API 422 `durationYears`; live check in A-204 |
+| R5 | Programme credit hours ≥ the level's minimum | API 422 `totalCreditHours`; live check |
+| R6 | Semesters cover the duration (≥ years, ≤ 3 per year) and average load ≤ 21 credit hours per semester | API 422; live check |
+| R7 | Programme lifecycle: `draft → active`, `active ↔ suspended`, `active/suspended → discontinued` (final). Created as draft; status never changes through the form. Activate needs active faculty + department and ≥ 1 PLO. Discontinue is refused while the programme sits in a draft/open admission cycle | API 409 `INVALID_STATE`; A-205 lifecycle panel |
+| R8 | Status flows down: a faculty cannot go inactive over active departments; a department not over active programmes; a department cannot be activated under an inactive faculty | API 409 `INVALID_STATE` |
+| R9 | PLOs are edited in place; removing a PLO that a course outcome (CLO) maps to is refused | API 409 `IN_USE` |
+| R10 | Delete only what was never used: faculty (no departments), department (no programmes, courses, owned rooms, employees, vacancies, managed buildings), programme (draft only; no curricula, batches, students, seats, fee structures), degree level (no programmes) | API 409 `IN_USE` / `INVALID_STATE` |
+
+**A-211 Hierarchy** `/admin/academic/structure` · MAP · `academic.faculties.view` · First tab of the Structure group. Four headline figures (faculties, departments, programmes, students; each links to its list) · search across all three levels (a match keeps its ancestors) · "Hide inactive" toggle · one collapsible card per faculty (code tile, name, dean, counts) → department rows on a tree rail (name, code, HOD, courses) → programme chips (status dot, code, level, enrolled students; dashed when not active; click opens A-205) · right rail **Data checks** (faculty with no departments or dean, active department with no programme or HOD, draft programmes; click filters the tree) and a legend. Read-only — editing stays on A-201…A-205. API `GET /admin/academic/structure`.
+
+### 4.1 Curriculum model and rules (v2.6, 2026-12-17)
+
+**Model (chosen after comparing two options, see the Curriculum presentation):** a **versioned scheme of studies per
+programme** — the courses a batch takes semester by semester, with elective groups — bound to an intake year and pinned
+by each batch (HEC "scheme of studies", PeopleSoft academic plan + catalog year). The rejected option was a
+requirement-rules engine (Workday academic requirements / DegreeWorks blocks with no fixed semesters): more flexible for
+open electives, but offerings generation (A-224), batch semester plans (A-223) and degree audit all read the semester
+placement. From it we kept elective groups as "choose N credits" blocks and an advisory HEC framework check.
+
+| # | Rule | Enforced by |
+|---|---|---|
+| K1 | A prerequisite's minimum grade is a passing letter of the default grading scheme; rows in the same rule group are alternatives (OR) | API 422; grade picker in A-206 |
+| K2 | Prerequisites never form a loop, and a course is listed once | API 422 |
+| K3 | Credit hours of a course in a submitted, approved, active or retired scheme are frozen — a changed course gets a new code | API 422 on `creditHoursTheory` |
+| K4 | A course cannot be deactivated while a submitted/approved/active scheme uses it; deleted only if never placed, offered or required | API 409 |
+| K5 | CLOs are saved in place; a CLO measured by an assessment cannot be removed | API 409 `IN_USE` |
+| C1 | Scheme codes unique; a scheme belongs to one programme | API 409 |
+| C2 | No new scheme for a discontinued programme | API 422 |
+| C3 | Scheme credits default to the programme's and are at least the degree level minimum | API 422 |
+| C4 | Planned credits = courses outside elective groups + each group's minimum credits (group courses are options) and must equal the scheme total | Builder bar; Submit blocked |
+| C5 | Every semester has a course; required load per semester ≤ `MAX_CREDITS_PER_TERM` (default 21) | Checks; Submit blocked |
+| C6 | An elective group offers at least its minimum credits and courses | Checks; Submit blocked |
+| C7 | For each prerequisite rule group, one alternative sits in an earlier semester of the same scheme | Checks; Submit blocked |
+| C8 | Only active courses can be added; an inactive one already in a draft is flagged | API 422; Checks |
+| C9 | Lifecycle draft → submitted → approved → active → retired; submitted → draft by **Return** (note required); approved → retired | API 409 |
+| C10 | Maker–checker: whoever submitted cannot approve | API 409 |
+| C11 | Only drafts are edited or deleted; anything else is changed by **New version** (clone, remembers its source) | API 409 |
+| C12 | One active scheme per programme and first-intake year | API 409 on activate |
+| C13 | Batches bind only approved or active schemes (A-223) | API 422 |
+| C14 | HEC UG Education Policy 2023 buckets (gen-ed 30, major 72, interdisciplinary 12, internship 3, capstone 3) for HEC level 16 | Advisory warnings |
+| G1–G4 | Grade bands tile 0–100 % without overlap or gaps over 1 mark, grade points fall with marks, passes above fails, bottom band a 0.00 fail; a mark takes the highest band whose minimum it reaches | API 422; live checks + "test a mark" in A-209 |
+| G5 | Bands lock once a section graded with the scheme has results | API 409 |
+| G6 | Exactly one default scheme | API 422 |
+| P1–P4 | Policies typed; dismissal CGPA < probation CGPA; min credits ≤ max credits; repeat rules = attempts 1–5, repeat-below grade, best or latest counts | API 422; live checks in A-209 |
+
 **A-200 Academics overview** `/admin/academic` · DASHBOARD · `academic.programs.view` · Hero with the yearly academic loop (§1.1) as a stepper; KPI tiles (faculties, departments, programmes, courses, active curricula); "Term readiness" checklist for the next term (offerings created, sections staffed, rooms assigned, timetable published); cards for the four groups (Structure, Curriculum, Term planning, Scheduling) linking to each page; programmes by faculty.
 
 **A-201 Faculties** `/admin/academic/faculties` · LIST · Cols: Code · Name (+ summary) · Dean · Departments · Programmes · Courses · Public · Status · Search (code, name, dean) · Filter: status · Sort: order, code, name, departments, programmes · Form (Drawer): Code*, Name*, Dean name, Dean title, Office room (room lookup), Summary (≤300, shown on cards), Description, Hero image URL, Display order, Public on website · Row actions: Edit · View departments (opens A-202 filtered) · Activate/Deactivate · Delete (blocked with `IN_USE` while departments exist).
@@ -189,31 +249,98 @@ Widgets appear only for permitted modules: KPIs (Active students, Faculty, Appli
 **A-210 Degree levels** `/admin/academic/degree-levels` · CARDS (Structure group: Faculties · Departments · Degree levels · Programmes) · `academic.programs.view` · One card per level: name, code, HEC level, duration window (min–max years), minimum credit hours, active students, the programmes at that level (chips linking to A-205) and "View <code> programmes" (opens A-203 on that degree tab) · Form (FORM-PAGE): Code*, Name*, HEC level, Min years*, Max years* (≥ min), Min credit hours* · Saving is blocked (422) when an existing programme would fall outside the new window · Delete blocked with `IN_USE` while programmes use the level.
 
 **A-203 Programmes** · LIST · Degree tabs above the table (All programmes · one tab per degree level with programmes, with counts) set `filter[level]`; · Cols: Code · Name · Department · Level · Duration · Credit hrs · Mode · Active curriculum · Admission open · Status · Filters: faculty, department, level, status.
-**A-204 Programme form** (FORM-PAGE): *Basics* Code*, Name*, Short name, Department*, Degree level*, Mode*, Shift · *Structure* Duration years*, Total semesters*, Total credit hours*, Min CGPA for graduation* (default 2.00) · *PLOs* repeatable (code, statement) · *Website* Public, Hero image, Description, Career prospects · Status.
-**A-205 Programme detail**: tabs Overview · Curricula · Batches · PLOs · Fee structures · Admission history · Activity.
+**A-204 Programme form** (FORM-PAGE, `FormSection` blocks, v2.5): *Identity* Programme code* (locked after create), Short name*, Full name* · *Placement* Owning department* (inactive ones disabled), Degree level*, Mode* · *Study plan* Duration years*, Semesters*, Credit hours*, Min CGPA to graduate* (default 2.00) + **"Fits <level>" panel** that runs R4–R6 while typing (choosing a level on a new programme pre-fills min years, years × 2 semesters, the level's credit minimum) · *Learning outcomes* repeatable PLO rows (code, statement ≥ 10 chars, move up, remove; max 20; duplicate codes flagged) · *Website* Summary, Description, Public, Featured. **No status field** — new programmes are drafts (R7).
+**A-205 Programme detail**: header actions come from `nextStatuses` (Activate primary; Suspend and Discontinue ask for confirmation, Discontinue needs the code typed) · **Lifecycle panel**: the four states as steps with the current one highlighted, beside the "Ready to go live" checklist from `readiness` · tabs Overview · Curricula · Batches · PLOs · Fee structures · Admission history · Activity.
+*A-203 row actions* follow R7 (only the allowed moves are listed; Delete only on drafts).
 
 **A-206 Courses** · LIST / PREREQUISITE MAP (`?view=map`) · *Map:* department picker, search, track tabs (core catalogue + one tab per programme track, e.g. BSAI); courses laid out left → right by prerequisite depth (Entry courses, Step 2…), curved links prerequisite → course, dashed links for either-or (same OR group), dashed cards for prerequisites owned by another department; hover traces a course's full chain, click opens a panel with Requires (AND/OR, min grade) · Unlocks · Edit prerequisites (opens the course form). *List:* Cols: Code · Title · Department · Cr. (theory+lab) · Type · Prerequisites (chips) · Used in curricula · Status · Form (FORM-PAGE): Code*, Title*, Department*, Theory credit hrs*, Lab credit hrs, Contact hrs, Course type*, Level, Description, CLOs (repeatable: code, statement, Bloom level, mapped PLOs), Prerequisites (AsyncSelect multi with min grade, OR-groups), Equivalent courses.
 
-**A-207 Curricula** · LIST · Cols: Code · Programme · Name · Effective from batch · Credit hrs (planned vs required, red if mismatch) · Status · Approved by.
-**A-208 Curriculum builder** `/admin/academic/curricula/:id` · special layout: semester columns (1…N) as cards; each card lists courses (drag from a searchable course panel on the right), per-semester credit total; elective groups as dashed cards; validation panel (total credits, prerequisites ordering, duplicates). Actions by state: Submit for approval → Approve (Dean) → Activate; Clone to new version; Retire.
+**A-207 Curricula** · LIST · Cols: Code · Curriculum (programme, approved by) · Effective batch · Credits (planned / total, red if different) · Batches · Status · Form (FORM-PAGE): Programme* (discontinued hidden; picking one fills credits, code `<PROG>-<year>` and name) · Code* · First intake year* · Name* · Credit hours to plan* (default = programme). Row actions: Open builder · Delete draft.
+**A-208 Curriculum builder** `/admin/academic/curricula/:id` (v2.6) · header: name, status, code · programme · first intake · "from <source>"; actions **Compare** (dialog: pick another scheme of the programme → Added / Removed / Moved), **New version** (dialog: code, name, first intake year → clone as draft), **Save plan** (draft) · returned-note banner · **approval card**: Draft → Submitted → Approved → Active → Retired steps, "Submitted by … · Approved by … · Used by N batches", buttons from `nextActions` (Submit disabled while Checks has errors; Return asks for a note; Retire confirms) · **credits card**: planned / total bar (C4) and HEC framework bars (C14) · **board**: one column per semester with its required load (red over the limit); course cards (code, credits, title, category, "option · <group>" dashed, inactive flag, prerequisite warning) are dragged between columns; clicking a card opens it in the side panel · **side panels** (below the board under 1536 px, right of it above): Checks (errors then warnings), Add a course (to the chosen semester), Selected course (semester, category, elective group, remove), Elective groups (name, min credits, min courses, options offered).
 
-**A-209 Grading & policies** `/admin/academic/grading` · Tabs: Grading schemes (bands GRID: letter, min %, max %, GP, passing) · Academic policies (key/value form: probation CGPA, dismissal CGPA, max/min credits per term, min attendance % for exam eligibility, repeat rules).
+**A-209 Grading & policies** `/admin/academic/grading` (v2.6) · Tabs: **Grading schemes** — one card per scheme with a 0–100 % scale bar (failing bands tinted) and band chips; form (FORM-PAGE): Code*, Name*, Default, bands table (letter, min %, max %, grade points, pass), "Start from the HEC 4.00 table" for a new scheme, Check section (scale bar, **Test a mark**, live G1–G4 problems) · **Academic policies** — Academic standing (probation below CGPA, dismissal below CGPA), Load and attendance (min/max credits per term, attendance to sit the final), Repeating a course (attempts allowed, may repeat below grade, grade that counts), Effective from; live P2/P3 checks disable Save.
 
 ## 5. Academics — Operations
 
-**A-221 Academic years & terms** · LIST of years with nested terms · Term form (FORM-PAGE): Year*, Code*, Name*, Type*, Term start/end*, Classes start/end*, Midterm window, Final window, Result publish date · Term detail shows a **term lifecycle stepper** (Planned → Registration → In progress → Exams → Result pending → Closed) with readiness checklist (offerings created, sections staffed, rooms assigned, invoices generated) and the state-change button.
+### 5.0 Term planning model and rules (v2.7, 2026-12-17)
 
-**A-222 Academic calendar** · CALENDAR (month) + LIST · Event form: Title*, Category*, Starts*, Ends, Term, Public, Description.
+**Model (chosen after comparing two options, see the Term planning presentation):** the **term owns its key dates**
+(classes, midterms, finals, results) and the calendar shows generated, read-only entries for them; holidays, events and
+deadlines are ordinary calendar entries. The rejected option made every date a free calendar event that the term reads
+(Workday date controls / Banner part-of-term style): flexible, but it let the demo data drift into two disagreeing
+sources (FA26 had no dates while the calendar held typed exam events). A batch is one intake of one programme in one
+fall/spring term, studying under one approved scheme.
 
-**A-223 Batches** · LIST · Cols: Code · Programme · Curriculum · Intake term · Sections · Students · Current semester · Status · Detail tabs: Sections (code, capacity, advisor, shift, students) · Students · Semester plan.
+| # | Rule | Enforced by |
+|---|---|---|
+| T1 | Year code `YYYY-YY` matches its dates; 300–400 days; years never overlap | API 422; code filled from the dates |
+| T2 | Year lifecycle planned → current → closed; one current year; close only when all terms closed; delete only an empty planned year | API 409 |
+| T3 | Term inside its year; ends after it starts | API 422; live check |
+| T4 | Order: term start ≤ classes begin < last day of classes < finals ≤ term end; midterms inside teaching weeks; results after finals | API 422; live check |
+| T5 | Results within 45 days of the term end | API 422 |
+| T6 | One fall, one spring, at most one summer term per year; terms of a year never overlap | API 422 |
+| T7 | Editable by stage: planned all; registration from last day of classes on; teaching from midterms on; exams finals end, results, term end; results stage the result date; closed nothing | API 422; locked fields disabled with a lock |
+| T8 | The term's key dates are its calendar entries (generated, `from term`, read-only on the calendar; clicking opens the term) | API 409 on edit/delete |
+| T9 | Lifecycle planned → registration → teaching → exams → results → closed; open registration needs all dates and ≥ 16 teaching weeks (summer 6; midterm week counts, finals do not) | API 409; detail readiness + disabled button with reasons |
+| T10 | Classes cannot start while another term is still teaching or examining | API 409 |
+| T11 | An event linked to a term is near it (≤ 30 days before, ≤ 45 after); ends after it starts; ≤ 120 days | API 422 |
+| T12 | A holiday inside the final examinations is flagged | Readiness warning |
+| B1 | One batch per programme per intake term (morning/evening are sections) | API 422 |
+| B2 | Only active programmes take a new intake | API 422 |
+| B3 | Intake terms are fall or spring and not closed | API 422 |
+| B4 | The scheme is approved/active, of the same programme, and its first intake year is not after the intake | API 422; form lists only those, newest pre-selected |
+| B5 | Expected graduation term (if set) comes after the intake | API 422 |
+| B6 | Expected finish computed: N regular semesters from the intake (Spring 2027 + 8 → Fall 2030) | Shown on form, list, detail |
+| B7 | Current semester = regular terms from the intake that have opened registration | Shown on list and detail |
+| B8 | Scheme and intake are fixed once students joined or the intake term started; programme never changes | API 422 |
+| B9 | Section codes unique per batch; capacity ≥ students in it; delete only when empty and not used by class sections | API 422/409 |
 
-**A-224 Course offerings** · LIST (term selector required) · Cols: Course · Title · Department · For batch · Sections · Seats (enrolled/max) · Status · Actions: **Generate from curricula** (Wizard: pick term → pick programmes/batches → preview offerings to create → confirm) · Add offering · Cancel.
+**A-221 Years & terms** `/admin/academic/terms` (v2.7) · one card per year: code, status, dates, actions (Make current · Close year · Edit · Delete when planned and empty) · **year timeline** (months, one lane per term with teaching weeks, midterms and finals, today line) · term rows (code · name, type, dates, classes window, offerings / intake batches, status) open the detail · Year form (FORM-PAGE): Year starts*, Year ends*, Code* (filled from dates) · Term form (FORM-PAGE, `TermForm`): Term (academic year*, type*, code*, name*) · Term (starts*, ends*, **Suggest the other dates from the start**) · Teaching (classes begin, last day, live teaching-weeks line) · Midterms · Finals and results; live T3–T6 problems under fields; fields frozen by T7 disabled.
+**A-221d Term detail** `/admin/academic/terms/:id` · header (name, status, code · year · type · dates; Edit dates, Delete when planned) · **Lifecycle** six steps with "Next: …" and its button (disabled with reasons while `blockers`) · **Readiness** (dates, teaching weeks, offerings, staffed sections, holiday in finals, other term teaching; red blocks the next step, amber advises) · **Key dates** (lock icon on frozen ones) · **On the calendar** (term entries, `from term` tag) · **Batches starting this term**.
+
+**A-222 Academic calendar** · CALENDAR (month) + LIST · Event form: Title*, Category*, Starts*, Ends, Term, Public, Description · v2.7: multi-day entries show on every day; days are local dates (a UTC key showed events a day early in Pakistan); chips coloured by category; term-owned entries open their term and show "From term <code>" instead of Edit/Delete.
+
+**A-223 Batches** · LIST · Cols: Code · Programme · Curriculum · Intake term · Sections (count · seats) · Students · Semester (n of N / Not started) · Finishes · Status · Form (FORM-PAGE, v2.7): Intake (programme* active only, intake term* fall/spring not closed) · Scheme of studies (scheme*, only those that apply, newest pre-selected) · Name (code*, name* filled as `<PROG>-S27`, "<PROG> Spring 2027 intake"; expected finish shown) · **A-223d Batch detail**: facts (programme, scheme → builder, intake term → term, semester n of N, expected finish), seats line · tabs Sections (code, capacity, shift, students n/capacity, advisor "arrives with HR", Edit, Delete when empty) · Students · Semester plan (current semester ringed).
+
+### 5.1 Scheduling model and rules (v2.8, 2026-12-17)
+
+**Model (chosen after comparing two options, see the Scheduling presentation):** **offerings generated from each
+batch's scheme for the semester that batch is in**, split into class sections (one per batch section), placed on a
+fixed **bell schedule** of periods in free teaching rooms. The rejected option was free-form scheduling (offerings typed
+course by course, any start/end time): flexible, but it gives no check that a batch gets its scheme's courses, and
+free times make clash and room checks fragile. The campus room-booking ledger (M03 `room_bookings`) is not written yet;
+rooms are checked against the timetable itself until the Campus module consumes it.
+
+| # | Rule | Enforced by |
+|---|---|---|
+| S1 | Offerings are added or generated only while the term is planned or in registration | API 409 |
+| S2 | A batch's semester in a term = regular terms from its intake up to that term (override optional) | Generate wizard shows it per batch |
+| S3 | Generation can create one class section per batch section (its seats, default grading scheme) | Wizard option, on by default |
+| S4 | A batch offering teaches a course of that batch's scheme; other courses are open offerings | API 422 |
+| S5 | One offering per course per batch (or open) per term | API 422 |
+| S6 | Offering: planned → open (needs a section; its sections become active for Registration) ⇄ closed; any → cancelled (final; refused with registered students; frees slots) | API 409; buttons per state, Cancel confirms |
+| S7 | Delete only a planned offering without sections | API 409 |
+| S8 | Section codes unique per offering; one class section per batch section per offering | API 422 |
+| S9 | Sections are added and edited only while the term is planned, in registration or teaching | API 409 |
+| S10 | Section status is not a form field; seats ≥ registered students and ≤ the smallest scheduled room | API 422 |
+| S11 | Instructors are active HR faculty; the co-instructor is someone else | API 422 |
+| S12 | A newly assigned instructor must be free at all the section's times | API 409 |
+| S13 | Cancel a section (no registered students; frees slots); delete only a planned, empty, unscheduled one | API 409 |
+| S14 | Slots go in active teaching rooms (classroom, lecture hall, seminar room, lab, computer lab); lab slots in labs; the room seats the section | API 422; room picker lists only free, fitting rooms by building |
+| S15 | Slots follow the bell schedule (P1 08:00–09:20 … P6 15:30–16:50), Monday to Saturday | API 422; From/To period pickers |
+| S16 | No overlap with the same section, the room, the instructor or the batch section | API 409 with the clashing course |
+| S17 | Weekly contact time (HEC): 50 minutes per theory credit, 150 per lab credit — 3(3-0) needs two 80-minute periods, 4(3-1) adds a double lab period; validation lists sections below that | Validation report; "x of y h" per section |
+| S18 | Publishing needs every live section scheduled; any slot change afterwards unpublishes; no changes from exams on | API 409 |
+| S19 | Workload: assigned credit hours against the allowed load (12 until HR designations carry one); green ≤ 100 %, amber ≤ 110 %, red above | Workload bar |
+| S20 | Unstaffed sections are counted on offerings, timetable validation, term readiness and workload | Shown everywhere |
+
+**A-224 Course offerings** · LIST (term selector required) · Cols: Course · Title · Department · For batch · Sections (count + "n no instructor · n not scheduled") · Seats (enrolled/max) · Status · Actions by state: Open (disabled without a section) · Close · Cancel (confirm) · Delete (planned, no sections) · **Generate from curricula** (v2.8, FORM-PAGE): batches (code · programme · intake), Semester (empty = automatic per batch), "Also create class sections" (on) → Preview (each batch's semester, new / existing / inactive counts, elective options tagged) → "Create n offerings and their sections" · Add offering.
 
 **A-225 Class sections** · LIST · Cols: Offering course · Section · Batch section · Instructor (avatar) · Seats bar (enrolled/max) · Schedule (e.g. "Mon/Wed 09:00 · ENG-1-104") · Status · Filters: term, department, instructor, unassigned only, no room · Form (Drawer): Offering*, Code*, Batch section, Max seats* (≤ room capacity warning), Instructor (AsyncSelect with current load "9/12 cr hrs"), Co-instructor, Grading scheme, Delivery.
 
 **A-227 Faculty workload** `/admin/academic/workload` · LIST (term selector) · `academic.class-sections.view` · Cols: Instructor (avatar) · Department · Designation · Sections · Assigned credit hrs · Allowed load · Load bar (green ≤ 100 %, amber 100–110 %, red > 110 %) · Filters: department, overloaded, underloaded · Row drill-down: the instructor's sections and timetable · Header KPI: unstaffed sections.
 
-**A-226 Timetable** `/admin/academic/timetable` · CALENDAR · View switch: **By batch section / By room / By instructor / By department** · Grid = days × teaching periods · Drag a section from "Unscheduled" side list into a cell → dialog to pick room (only free rooms with enough capacity listed, grouped by building) · clashes highlighted red with reason tooltip · Actions: Validate all, Publish timetable (students/teachers see it), Export PDF per batch/room/teacher.
+**A-226 Timetable** `/admin/academic/timetable` · CALENDAR · View switch: **By batch section / By room / By instructor / By department** · Grid = Monday–Saturday × bell-schedule periods (rows "P1 08:00–09:20") · Place section (FORM-PAGE, v2.8): section (still short of weekly hours; seats and hours shown), day, slot type, From/To period, **Room = only free teaching rooms that seat it, by building** · cards: course · section, times, room, batch · Validate all (unscheduled, under-scheduled hours, unstaffed) · Publish timetable (unpublished again by any later change). Drag-to-place and PDF export are later.
 
 ## 6. Registration (`registration.*`)
 

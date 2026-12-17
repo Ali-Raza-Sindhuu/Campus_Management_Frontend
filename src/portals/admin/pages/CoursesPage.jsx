@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { BookOpen, GitBranch, List, Plus, Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
-import { useAdminCourses, useAdminCourse, useCourseMutations, useLookupDepartments, useCourseLookup, useProgramPloLookup } from '@/features/academic/queries';
+import { useAdminCourses, useAdminCourse, useCourseMutations, useLookupDepartments, useCourseLookup, useProgramPloLookup, useGradingSchemes } from '@/features/academic/queries';
 import { PageHeader, Button, StatusBadge, EmptyState, AsyncSelect } from '@/shared/ui';
 import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
@@ -22,13 +22,16 @@ const schema = z.object({
   creditHoursTheory: z.coerce.number().int().min(0).max(20), creditHoursLab: z.coerce.number().int().min(0).max(20),
   contactHours: z.coerce.number().int().min(0).max(60), courseType: z.enum(TYPES), level: z.string().max(30).optional(),
   description: z.string().max(5000).optional(),
-  clos: z.array(z.object({ code: z.string().min(1).max(10), statement: z.string().min(1).max(500), bloomLevel: z.string().max(30).optional(), mappedPlos: z.array(z.object({ id: z.number(), label: z.string() })) })),
+  clos: z.array(z.object({ id: z.number().optional(), code: z.string().min(2, 'e.g. CLO1').max(10), statement: z.string().min(1).max(500), bloomLevel: z.string().max(30).optional(), mappedPlos: z.array(z.object({ id: z.number(), label: z.string() })) })),
   prerequisites: z.array(z.object({ courseId: z.coerce.number().positive(), code: z.string(), title: z.string().optional(), minGrade: z.string().max(5), ruleGroup: z.coerce.number().int().min(1).max(99) })),
   equivalents: z.array(z.object({ id: z.coerce.number().positive(), code: z.string() })),
 }).refine((value) => value.creditHoursTheory + value.creditHoursLab > 0, { path: ['creditHoursTheory'], message: 'Theory or lab credits must be greater than zero' });
 const empty = { code: '', title: '', departmentId: '', creditHoursTheory: 3, creditHoursLab: 0, contactHours: 3, courseType: 'core', level: '', description: '', clos: [], prerequisites: [], equivalents: [] };
 
 function CourseForm({ course, onSubmit }) {
+  // Minimum grades come from the default grading scheme (rule K1); the API rejects any other letter.
+  const { data: schemes = [] } = useGradingSchemes();
+  const letters = (schemes.find((scheme) => scheme.isDefault)?.bands ?? []).filter((band) => band.isPassing).map((band) => band.letter);
   const { data: departments = [] } = useLookupDepartments();
   const { register, control, handleSubmit, setError, setValue, getValues, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: course ? {
     code: course.code, title: course.title, departmentId: course.departmentId, creditHoursTheory: course.creditHoursTheory, creditHoursLab: course.creditHoursLab,
@@ -81,7 +84,7 @@ function CourseForm({ course, onSubmit }) {
           {prerequisites.fields.map((field, index) => (
             <div key={field.id} className="grid grid-cols-[1fr_120px_96px_36px] items-center gap-2 border-b border-ink-100 px-3 py-2 last:border-b-0">
               <span className="min-w-0 truncate text-sm"><span className="font-semibold text-ink-900">{field.code}</span>{field.title ? <span className="text-ink-500"> {String(field.title).replace(`${field.code} · `, '· ')}</span> : null}</span>
-              <Input {...register(`prerequisites.${index}.minGrade`)} placeholder="Any pass" aria-label={`Minimum grade for ${field.code}`} />
+              <Select {...register(`prerequisites.${index}.minGrade`)} aria-label={`Minimum grade for ${field.code}`}><option value="">Any pass</option>{letters.map((letter) => <option key={letter} value={letter}>{letter} or better</option>)}</Select>
               <Input type="number" min="1" {...register(`prerequisites.${index}.ruleGroup`)} aria-label={`Group for ${field.code}`} />
               <Button type="button" variant="ghost" size="icon-sm" onClick={() => prerequisites.remove(index)} aria-label={`Remove ${field.code}`}><Trash2 className="size-4" /></Button>
             </div>

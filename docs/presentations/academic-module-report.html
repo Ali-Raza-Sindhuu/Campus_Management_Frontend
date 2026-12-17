@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic module report</title>
+<meta name="claude:search" content="Sign-off report for the academic module of a university management system, with the scheduling part: course offerings, class sections, bell schedule, timetable and workload. It shows the end-to-end test chain from faculty to timetable, checks against other modules, scheduling research, rules, a data entry rehearsal, edge cases and known limits. Crimson and white technical report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+a{color:var(--brand)}
+.lede{font-size:18px;color:var(--soft)}
+.hero{background:var(--deep);color:#fff}
+.hero .lede{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
+.facts b{display:block;font-size:34px;line-height:1}
+.facts span{font-size:13px;color:#f3d6dc}
+.tree{background:#fff;color:#111827;border-radius:20px;padding:18px}
+.tree svg{width:100%;height:auto;display:block}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.alt{background:var(--tint)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg)}
+.pick{border:2px solid var(--brand)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--brand-bg);color:var(--brand)}
+.muted{color:var(--soft)}
+figure{margin:18px 0 0}figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td b{white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bars .bar{height:10px;border-radius:5px;background:var(--line);position:relative}
+.bars .bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--soft)}
+.bars .bar.a i{background:var(--brand)}
+.bars .head{font-size:13px;color:var(--soft);font-weight:600}
+.steps{counter-reset:s;display:grid;gap:18px;margin-top:20px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg)}
+.step h3{margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+.step h3::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:15px;display:grid;place-items:center}
+.step ul{margin:8px 0 0;padding-left:20px}
+.step li{margin:3px 0}
+.where{font-size:14px;color:var(--soft)}
+.sk{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--tint);font-size:14px}
+.sk .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.sk .btn{background:var(--brand);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.sk .btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sk .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sk .f div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.sk .f small{display:block;font-size:13px;color:var(--soft)}
+.sk .f .w{grid-column:1/-1}
+.sk .chk{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--brand)}.warn{color:var(--warn)}
+.try{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--brand-bg);font-size:14px}
+.rules td:first-child{font-weight:700;color:var(--brand);white-space:nowrap}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.hero .grid,.two,.step{grid-template-columns:minmax(0,1fr)}.bars .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bars .row>span:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap grid">
+<div>
+<p class="tag" style="background:#fff2;color:#fff">Academics · Scheduling + module sign-off · 17 Dec 2026</p>
+<h1>Academics is complete, connected end to end, and tested</h1>
+<p class="lede">The last part, Scheduling (course offerings, class sections, timetable, workload), is built. One automated test now creates a whole academic chain through the real API, from faculty to timetable slot, then tries to break every link between the parts. All 66 backend tests pass. Verdict: <b style="color:#fff">OK to move on</b>, with the limits listed at the end.</p>
+<div class="facts">
+<div><b>4/4</b><span>parts done</span></div>
+<div><b>80</b><span>business rules</span></div>
+<div><b>66/66</b><span>backend tests pass</span></div>
+<div><b>3</b><span>database migrations</span></div>
+<div><b>11</b><span>real bugs fixed</span></div>
+</div>
+</div>
+<figure class="tree" style="margin:0">
+<svg viewBox="0 0 640 380" role="img" aria-label="The academic chain tested end to end: faculty, department, programme, courses, scheme approved by a second person, year, term, batch, offerings, class sections, timetable slot. Every arrow is a rule that holds.">
+<g id="chainfig"></g>
+</svg>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#signoff">Sign-off</a><a href="#chain">End-to-end test</a><a href="#modules">Other modules</a><a href="#research">Scheduling research</a><a href="#options">Two options</a><a href="#rules">Rules</a><a href="#rehearsal">Data entry</a><a href="#tests">Edge cases</a><a href="#limits">Limits</a>
+</nav>
+
+<section class="band" id="signoff">
+<div class="wrap">
+<h2>Each part has its own rules, tests, browser check and presentation</h2>
+<p class="lede">Built in order: Structure, then Curriculum, Term planning and Scheduling, each researched, compared against a second option, hardened, documented and tested.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>What it covers</th><th>Rules</th><th>Tests</th><th>Browser</th><th>Presentation</th></tr></thead>
+<tbody id="parts"></tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="chain">
+<div class="wrap">
+<h2>One test builds the whole chain, then pulls on every link</h2>
+<p class="lede"><span class="code">tests/academic-e2e.test.js</span> works only through the API, as an office would, with two staff accounts (maker and checker), in the far-future year 2094-95 so it never touches real data.</p>
+<div class="two" style="margin-top:18px">
+<div class="card"><h3 style="margin-top:0">Built, in order</h3><ol id="built" style="margin:0;padding-left:20px"></ol></div>
+<div class="card"><h3 style="margin-top:0">Refused, as it should be</h3><ul id="refused" style="margin:0;padding-left:20px"></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="modules">
+<div class="wrap">
+<h2>The modules that read Academic data still line up</h2>
+<p class="lede">Checked by reading how each module queries the academic tables, and by running their existing tests.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Module</th><th>What it reads</th><th>Status</th></tr></thead>
+<tbody id="crossrows"></tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="research">
+<div class="wrap">
+<h2>Scheduling: a credit hour is 50 minutes, and classes run on a fixed grid</h2>
+<p class="lede">HEC fixes how much contact a credit needs. Registrars everywhere use standard time blocks so rooms and exams don't collide.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Source</th><th>What it says</th><th>What we took from it</th></tr></thead>
+<tbody>
+<tr><td><b>HEC credit-hour definition (PQR, 2019 guidelines)</b></td><td>One theory credit hour = 50 minutes of teaching a week for the semester. Lab credit: three contact hours a week in most HEC-linked rules (the PQR page says two). Notation 4(3-1) = 3 theory + 1 lab.</td><td>A 3(3-0) course needs 150 minutes (two 80-minute periods); a lab credit needs 150 more. Sections below that are flagged.</td></tr>
+<tr><td><b>UCF, UNR registrar policies</b></td><td>Standard meeting blocks (e.g. 75 minutes) keep the grid aligned; off-grid sections are moved to standard slots because they waste rooms and cause exam clashes.</td><td>A bell schedule P1–P6 (80 minutes, 10-minute breaks); every slot starts and ends on a period edge.</td></tr>
+<tr><td><b>SMU scheduling standards</b></td><td>Section caps track the room: 90–100 % of its capacity.</td><td>A section never has more seats than its smallest scheduled room; the room picker only offers rooms that fit.</td></tr>
+<tr><td><b>Timetabling research (Cairo University, arXiv)</b></td><td>The hard constraints are room, instructor and student-group clashes; room type must match the session.</td><td>Clash checks for the section itself, the room, the instructor and the batch section; labs only in labs.</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:12px;font-size:14px">Sources: <a href="https://hec.gov.pk/english/services/universities/pqr/Pages/PQR-information.aspx">HEC PQR information</a> · <a href="https://bnu.edu.pk/portals/Final%20Policy%20Guidelines%202019_compressed%20(1).pdf">HEC policy guidelines 2019</a> · <a href="https://bnu.edu.pk/portals/HEC-Draft-Policy-Guidelines-for-Semester-Examination-System-(Final).pdf">HEC semester examination guidelines</a> · <a href="https://registrar.ucf.edu/classroom-scheduling/">UCF classroom scheduling</a> · <a href="https://www.unr.edu/pba/scheduling-services/academic-scheduling/instructional-space-scheduling">UNR instructional space policy</a> · <a href="https://www.smu.edu/provost/assessment/policies-and-guidance/coursescheduling">SMU scheduling standards</a> · <a href="https://arxiv.org/pdf/1803.05027">Cairo University timetabling (arXiv)</a></p>
+</div>
+</section>
+
+<section class="band" id="options">
+<div class="wrap">
+<h2>We generate offerings from each batch's scheme, on a fixed grid</h2>
+<div class="two" style="margin-top:18px">
+<div class="card pick"><span class="tag">Chosen · Option A</span><h3>Scheme-driven, bell schedule</h3>
+<p>Pick batches; the system works out the semester each batch is in during the term, lists that semester's courses, and creates offerings plus one class section per batch section. Slots snap to periods, and the room list shows only free rooms that fit.</p></div>
+<div class="card"><span class="tag" style="background:var(--tint);color:var(--soft)">Option B</span><h3>Free-form scheduling</h3>
+<p>Type each offering and any start and end time. Flexible for odd cases, but nothing guarantees a batch gets its scheme's courses, and arbitrary times make room and clash checks fragile.</p></div>
+</div>
+<h3>How they score (longer bar is better)</h3>
+<div class="bars"><div class="row head"><span>Criterion</span><span>Option A · scheme + grid</span><span>Option B · free-form</span></div></div>
+<div class="bars" id="score"></div>
+<p style="margin-top:16px"><b>Decision:</b> Option A. From Option B we kept manual "Add offering" (with checks) and open offerings with no batch, for electives and repeaters.</p>
+</div>
+</section>
+
+<section class="band alt" id="rules">
+<div class="wrap">
+<h2>Twenty rules for offerings, sections, the timetable and workload</h2>
+<div class="scroll"><table class="stack rules">
+<thead><tr><th>Rule</th><th>What it says</th><th>What the user sees</th></tr></thead>
+<tbody id="rulerows"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="rehearsal">
+<div class="wrap">
+<h2>Data entry rehearsal: schedule a term in about fifteen minutes</h2>
+<p class="lede">Continues the Term planning rehearsal (FA27 and batch BSCS-F27 with sections A and B). Each step has one deliberate mistake that a rule stops.</p>
+<div class="steps" id="steps2"></div>
+</div>
+</section>
+
+<section class="band alt" id="tests">
+<div class="wrap">
+<h2>Scheduling edge cases</h2>
+<p class="lede">"API test" means <span class="code">tests/scheduling-rules.test.js</span> (year 2092-93). "Browser" means checked in Chrome on 17 Dec 2026.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Case</th><th>Expected result</th><th>Checked by</th></tr></thead>
+<tbody id="cases"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="limits">
+<div class="wrap">
+<h2>What is not done yet, and what was created while testing</h2>
+<div class="two" style="margin-top:16px">
+<div class="card"><h3 style="margin-top:0">Waiting on other modules</h3><ul id="limits1" style="margin:0;padding-left:20px"></ul></div>
+<div class="card"><h3 style="margin-top:0">Data to know about</h3><ul id="limits2" style="margin:0;padding-left:20px"></ul></div>
+</div>
+<h3>Next</h3>
+<p>Academics is ready to sign off. The next module can start; the HR and Campus items above should be revisited when those modules are built.</p>
+<footer style="margin-top:28px">Northbridge University campus management system · Academic module report · 17 Dec 2026</footer>
+</div>
+</section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const chain = ['Faculty', 'Department', 'Programme', 'Courses', 'Scheme', 'Year', 'Term', 'Batch', 'Offerings', 'Sections', 'Timetable'];
+const parts = ['Structure', 'Structure', 'Structure', 'Curriculum', 'Curriculum', 'Term planning', 'Term planning', 'Term planning', 'Scheduling', 'Scheduling', 'Scheduling'];
+let svg = '<text x="20" y="26" font-size="14" font-weight="700" fill="#111827">Tested chain · tests/academic-e2e.test.js</text>';
+chain.forEach((name, i) => {
+  const col = i % 2, row = Math.floor(i / 2);
+  const x = col ? 340 : 40, y = 48 + row * 52;
+  const first = i === 0 || parts[i] !== parts[i - 1];
+  svg += `<rect x="${x}" y="${y}" width="260" height="38" rx="9" fill="${i === 4 ? '#94142f' : '#fdf2f4'}" stroke="#94142f"/>
+  <text x="${x + 14}" y="${y + 24}" font-size="13" font-weight="700" fill="${i === 4 ? '#fff' : '#111827'}">${i + 1}. ${name}</text>
+  <text x="${x + 246}" y="${y + 24}" font-size="11" text-anchor="end" fill="${i === 4 ? '#f3d6dc' : '#5b6274'}">${parts[i]}</text>`;
+});
+svg += '<text x="20" y="372" font-size="11" fill="#5b6274">Scheme (5) is approved by a second person; every arrow is checked by a refusal test.</text>';
+$('chainfig').innerHTML = svg;
+
+const parts2 = [
+  ['Structure', 'Faculties, departments, degree levels, programmes, PLOs, Hierarchy map', 'R1–R10', 'structure, structure-rules', 'Yes', ['Academic structure', 'https://claude.ai/artifact/1kxAKdxRNjjXdMAdgDPpwg']],
+  ['Curriculum', 'Course catalogue, CLOs, prerequisites, versioned schemes, approval, grading, policies', 'K1–K5, C1–C14, G1–G6, P1–P4', 'curriculum-rules', 'Yes', ['Academic curriculum', 'https://claude.ai/artifact/5TagZQzvYzB2r4KHU14AXz']],
+  ['Term planning', 'Years, terms and their dates, calendar, batches and sections', 'T1–T12, B1–B9', 'term-planning-rules', 'Yes', ['Academic term planning', 'https://claude.ai/artifact/6z7vU1rsBbyY8ws8E4e8mN']],
+  ['Scheduling', 'Offerings, class sections, bell schedule, timetable, workload', 'S1–S20', 'scheduling-rules', 'Yes', ['This page', '#research']],
+  ['Whole module', 'The chain above, across all four parts', '—', 'academic-e2e', 'Overview page loads, no console errors', ['This page', '#chain']],
+];
+$('parts').innerHTML = parts2.map(([part, what, rules, tests, browser, [label, href]]) => `<tr><td><b>${part}</b></td><td>${what}</td><td>${rules}</td><td class="code">${tests}</td><td>${browser}</td><td><a href="${href}">${label}</a></td></tr>`).join('');
+
+$('built').innerHTML = [
+  'Faculty and department; an MS programme with a PLO, created as a draft, then activated; the Hierarchy map shows it.',
+  'Four courses, one CLO mapped to the PLO, one prerequisite; a scheme placing them in semesters 1–4.',
+  'Scheme submitted by the maker, refused when the maker approves, approved by the checker, activated.',
+  'Year 2094-95 and term FA94; five calendar entries appear from the term\u2019s dates.',
+  'Batch: the lookup offers exactly the new scheme; expected to finish in Spring 2096; section A of 35.',
+  'Offerings generated for semester 1 only, with a 35-seat class section; opened, so the section is active.',
+  'A free room is found and booked; it disappears from the free list; validation passes; term readiness sees the offering.',
+].map((item) => `<li style="margin:4px 0">${item}</li>`).join('');
+$('refused').innerHTML = [
+  'Deactivate the department (it runs an active programme)',
+  'Delete the live programme',
+  'Change the credits of a course in the active scheme',
+  'Delete the active scheme',
+  'Delete the term (it has a batch and offerings)',
+  'Delete the batch (it has sections and offerings)',
+  'Close the year (not current; its term is open)',
+  'Delete a calendar entry the term owns',
+  'Give the section more seats than its room',
+].map((item) => `<li style="margin:4px 0">${item}</li>`).join('');
+
+const cross = [
+  ['Admissions', 'Offers only active programmes; finds the intake batch by programme + intake term', 'OK — one batch per programme per intake (B1) makes the lookup exact'],
+  ['Students (SIS)', 'Student → programme, batch, batch section', 'OK — batches and sections cannot be deleted while students exist'],
+  ['Registration', 'Open offerings with active class sections in the student\u2019s batch', 'Fixed — sections created in Scheduling now become active when the offering opens; before, they stayed "planned" and were never registerable'],
+  ['Examinations', 'Section grading scheme (or the default), CLOs for assessments, timetable for exam clashes', 'OK — default scheme set on every new section; CLOs saved in place keep assessment links'],
+  ['Public website', 'Active public faculties, departments, programmes; public calendar', 'OK — term dates now reach the public calendar automatically'],
+  ['HR', 'Instructors and their departments', 'Waiting — no employee records yet; sections show as unstaffed'],
+];
+$('crossrows').innerHTML = cross.map((row) => `<tr><td><b>${row[0]}</b></td><td>${row[1]}</td><td>${row[2]}</td></tr>`).join('');
+
+const score = [
+  ['Batches get their scheme\u2019s courses', 95, 35, 'generated · typed by hand'],
+  ['Room and clash checks reliable', 90, 50, 'period edges · any minute'],
+  ['Speed for a whole term', 90, 30, 'one wizard · one by one'],
+  ['Risk of failure', 85, 45, 'guided · free text'],
+  ['Flexibility for odd sessions', 60, 95, 'periods only · anything'],
+];
+$('score').innerHTML = score.map(([k, a, b, note]) => { const [na, nb] = note.split(' · '); return `<div class="row"><span>${k}</span><span><span class="bar a"><i style="width:${a}%"></i></span><small class="muted">${na}</small></span><span><span class="bar"><i style="width:${b}%"></i></span><small class="muted">${nb}</small></span></div>`; }).join('');
+
+const rules = [
+  ['S1', 'Offerings are added or generated only while the term is planned or in registration.', '"FA26 is exams; offerings are added before classes start"'],
+  ['S2', 'Each batch\u2019s semester in the term is worked out from its intake.', '"BSCS-SP27: semester 1 · BSSE-S27: semester 1"'],
+  ['S3', 'Generation can create one class section per batch section, with its seats and the default grading scheme.', '"5 offerings created with 5 class sections"'],
+  ['S4–S5', 'Batch offerings follow the batch\u2019s scheme; one offering per course per batch (or open) per term.', '"CS-101 is already offered in SP27 for this batch"'],
+  ['S6', 'Open needs a section and makes its sections registerable; cancel is final and frees slots.', 'Open disabled without a section; Cancel asks first'],
+  ['S7', 'Delete only a planned offering without sections.', 'Delete shown only then'],
+  ['S8–S9', 'Section codes unique; one class section per batch section; edits only before results.', '"Section A already exists for this offering"'],
+  ['S10', 'Seats ≥ registered students and ≤ the smallest scheduled room; status is not a form field.', '"Its smallest scheduled room seats 55"'],
+  ['S11–S12', 'Instructors are active HR faculty and must be free at the section\u2019s times.', '"Busy with CS-213 A at that time"'],
+  ['S13', 'Cancel a section with no students; delete only a planned, empty, unscheduled one.', 'Cancel disabled when students are registered'],
+  ['S14', 'Teaching rooms only; labs need a lab; the room seats the section.', 'Room list shows only free rooms that fit, by building'],
+  ['S15', 'Slots follow the bell schedule, Monday to Saturday.', 'From / To period pickers; grid rows "P1 08:00–09:20"'],
+  ['S16', 'No clash with the section itself, the room, the instructor or the batch section.', '"Batch section A has CS-102 A then"'],
+  ['S17', 'Weekly contact time: 50 minutes per theory credit, 150 per lab credit.', '"2.7 of 5 h a week" in amber'],
+  ['S18', 'Publish needs every section scheduled; a later change unpublishes; fixed from exams on.', 'Publish disabled with the reasons'],
+  ['S19–S20', 'Workload against 12 credit hours; unstaffed sections counted everywhere.', 'Green / amber / red load bar'],
+];
+$('rulerows').innerHTML = rules.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('');
+
+const sk = (title, btn, fields, extra = '') => `<div class="sk"><div class="bar"><span>${title}</span><span><span class="btn g">Cancel</span> <span class="btn">${btn}</span></span></div><div class="f">${fields.map(([l, v, w]) => `<div class="${w ? 'w' : ''}"><small>${l}</small>${v}</div>`).join('')}</div>${extra}</div>`;
+const steps = [
+  ['Generate the term\u2019s offerings', 'Scheduling → Course offerings → term FA27 → Generate from curricula', ['Tick BSCS-F27. Leave Semester empty. Keep "Also create class sections" on.', 'Preview: "BSCS-F27: semester 1", the semester-1 courses listed. Create.'], sk('Generate offerings', 'Create', [['Batches', 'BSCS-F27'], ['Semester', 'automatic → 1'], ['Sections', 'A (50) and B (40) per course', 1]]), 'Generate again: "0 created · n already existed".'],
+  ['Check and open them', 'Course offerings list', ['Each row shows its sections and "2 no instructor · 2 not scheduled".', 'Open CS-101: its sections A and B become active, so students can register once the term opens registration.'], sk('Course offerings · FA27', 'Open', [['CS-101', '2 sections · planned → open'], ['Seats', '0 / 90']]), 'Try Open on an offering you added by hand with no section: the button is disabled.'],
+  ['Place a class on the timetable', 'Scheduling → Timetable → FA27 → Place section', ['Section CS-101 A, Monday, P1 to P1, Lecture.', 'The room list shows only free rooms seating 50+, by building. Pick one. Save.'], sk('Place class section', 'Save slot', [['Section', 'CS-101 · A · 50 seats · 0 of 5 h'], ['When', 'Mon · P1 08:00–09:20'], ['Room', 'free rooms ≥ 50 seats', 1]]), 'Choose Slot type Lab: the list now only offers labs.'],
+  ['Watch the clash checks', 'Place section again', ['Place CS-102 A on Monday P1: refused, "Batch section A has CS-101 A then".', 'Place CS-101 B on Monday P1 in the same room: that room is no longer in the list.'], sk('Place class section', 'Save slot', [['Section', 'CS-102 · A'], ['When', 'Mon · P1'], ['Result', '<span class="bad">Batch section A has CS-101 A then</span>', 1]]), 'Choose P1 to P2 for a lecture: the slot is valid (160 minutes) and counts toward weekly hours.'],
+  ['Validate', 'Timetable → Validate all', ['The note lists sections still unscheduled, those under their weekly minutes, and unstaffed ones.', 'Class sections shows "x of y h a week" per section in amber until each is complete.'], sk('Validation', 'Publish', [['Unscheduled', 'n sections'], ['Under-scheduled', 'CS-101 A: 1.3 of 5 h'], ['Unstaffed', 'all — HR pending', 1]]), 'Click Publish while sections are unscheduled: refused with the list.'],
+  ['Workload', 'Scheduling → Faculty workload → FA27', ['Shows the unstaffed count and, once HR faculty exist, each instructor\u2019s credit hours against 12 with a coloured bar.'], sk('Faculty workload · FA27', '—', [['Unstaffed', 'all sections'], ['Allowed load', '12 cr']]), 'Assign an instructor who already teaches at that time: "Busy with … at that time".'],
+];
+$('steps2').innerHTML = steps.map(([t, where, list, sketch, tryit]) => `<article class="step"><div><h3>${t}</h3><p class="where">${where}</p><ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul><div class="try"><b>Show a rule:</b> ${tryit}</div></div>${sketch}</article>`).join('');
+
+const cases = [
+  ['Semester of a Fall 2092 intake in Fall 2092', 'Semester 1', 'API test · Browser'],
+  ['Generate with sections for a batch with A and B', 'Two sections per offering', 'API test'],
+  ['Generate twice', '0 created, all skipped', 'API test · Browser'],
+  ['Duplicate batch offering; duplicate open offering', '422 each', 'API test'],
+  ['Batch offering of a course outside the scheme', '422; allowed as an open offering', 'API test'],
+  ['Add an offering to a term in exams', '409', 'API test'],
+  ['Open an offering with no section', '409', 'API test'],
+  ['Open → sections active, default grading scheme set', 'active, UG-HEC', 'API test'],
+  ['Duplicate section code; second section for batch section A', '422 each', 'API test'],
+  ['Status sent in a section edit', 'Ignored', 'API test'],
+  ['Slot off the bell schedule; on Sunday', '422 each', 'API test'],
+  ['Slot in an office; lab slot in a classroom; room too small', '422 each', 'API test · Browser'],
+  ['Same section twice at one time; batch-section clash; room clash', '409 each', 'API test'],
+  ['Seats above the scheduled room', '422', 'API test'],
+  ['Validation: unscheduled and under-scheduled (CS-101 4(3-1) needs 300 min)', 'Listed', 'API test'],
+  ['Publish with unscheduled sections', '409', 'API test'],
+  ['Cancel an offering', 'Sections cancelled, slots freed, cannot reopen', 'API test'],
+  ['Delete an offering with sections; without', '409 / deleted', 'API test'],
+  ['Free-room list after booking a room', 'Room no longer offered', 'API test (e2e) · Browser'],
+  ['Workload default load', '12 credit hours', 'API test'],
+];
+$('cases').innerHTML = cases.map(([c, e, by]) => `<tr><td>${c}</td><td>${e}</td><td><span class="tag">${by}</span></td></tr>`).join('');
+
+$('limits1').innerHTML = [
+  '<b>HR:</b> there are no employee records yet, so deans and heads of department are typed names, every class section is unstaffed, and workload uses a default 12 credit hours. These switch to real links when HR is filled.',
+  '<b>Campus room bookings:</b> rooms are checked against the timetable itself; the Campus booking ledger is not written to yet.',
+  '<b>Timetable extras:</b> drag-to-place on the grid and PDF export are planned, not built. Placing uses the form.',
+  '<b>Registration windows</b> belong to the Registration module; opening an offering makes sections registerable only when a window is open.',
+].map((item) => `<li style="margin:6px 0">${item}</li>`).join('');
+$('limits2').innerHTML = [
+  'Created through the screens while testing (real, consistent demo data): programme <b>BSDS</b> (active), draft scheme <b>BSCS-2026</b>, batch <b>BSSE-S27</b> with 5 SP27 offerings, 5 class sections and one Monday slot, and the saved academic policies.',
+  'Repaired in your database: 14 scheme credit totals, FA26/SP27 term dates (5 duplicate events removed), default grading scheme on 5 sections, bell schedule P1–P6.',
+  'FA26 is marked "Exams" while its finals start on 4 January; SP27 offerings were already "open" with 4 students while SP27 is "planned". Both came from earlier seed data; left as they are.',
+  'MariaDB logged InnoDB warnings ("log sequence number in the future") when it started this morning, before any of this work. Back up <span class="code">northbridge_cms</span>.',
+  'Nothing is committed to git yet.',
+].map((item) => `<li style="margin:6px 0">${item}</li>`).join('');
+}
+</script>
+</body>
+</html>

@@ -30,6 +30,7 @@ export const adminNav = [
         key: 'academics', label: 'Academics', icon: GraduationCap,
         children: [
           { ...page('A-200', 'Academics overview', '/admin/academic', 'academic.programs.view', 'P1', 'Dashboard', 'The academic year at a glance: structure, curriculum, term readiness and scheduling progress.'), status: 'live', end: true },
+          page('A-211', 'Hierarchy', '/admin/academic/structure', 'academic.faculties.view', 'P1', 'Map', 'The whole academic structure on one page: faculty → department → programme, with status, counts and data checks.', { section: 'Structure', status: 'live' }),
           page('A-201', 'Faculties', '/admin/academic/faculties', 'academic.faculties.view', 'P1', 'List', 'Faculties (schools) with their dean, office, departments and programmes, and whether they appear on the public website.', { section: 'Structure', status: 'live' }),
           page('A-202', 'Departments', '/admin/academic/departments', 'academic.departments.view', 'P1', 'List', 'Departments with head of department, faculty members, programmes, courses, owned rooms and students.', { section: 'Structure', status: 'live' }),
           page('A-210', 'Degree levels', '/admin/academic/degree-levels', 'academic.programs.view', 'P1', 'List', 'Award levels (BS, MS, PhD…) with HEC level, duration window and minimum credit hours, and the programmes offered at each.', { section: 'Structure', status: 'live' }),

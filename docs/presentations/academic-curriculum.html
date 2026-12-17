@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic curriculum</title>
+<meta name="claude:search" content="Design and test document for the curriculum part of a university management system: course catalogue, versioned schemes of studies with elective groups, approval by a second person, grading scale and academic policies. It compares two ways of modelling a curriculum, shows the relations, forms, twenty-five rules and a step-by-step data entry rehearsal. Crimson and white technical report with a semester board drawing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+a{color:var(--brand)}
+.lede{font-size:18px;color:var(--soft)}
+.hero{background:var(--deep);color:#fff}
+.hero .lede{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
+.facts b{display:block;font-size:34px;line-height:1}
+.facts span{font-size:13px;color:#f3d6dc}
+.tree{background:#fff;color:#111827;border-radius:20px;padding:18px}
+.tree svg{width:100%;height:auto;display:block}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.alt{background:var(--tint)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg)}
+.pick{border:2px solid var(--brand)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--brand-bg);color:var(--brand)}
+.muted{color:var(--soft)}
+figure{margin:18px 0 0}figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td b{white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bars .bar{height:10px;border-radius:5px;background:var(--line);position:relative}
+.bars .bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--soft)}
+.bars .bar.a i{background:var(--brand)}
+.bars .head{font-size:13px;color:var(--soft);font-weight:600}
+.steps{counter-reset:s;display:grid;gap:18px;margin-top:20px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg)}
+.step h3{margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+.step h3::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:15px;display:grid;place-items:center}
+.step ul{margin:8px 0 0;padding-left:20px}
+.step li{margin:3px 0}
+.where{font-size:14px;color:var(--soft)}
+.sk{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--tint);font-size:14px}
+.sk .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.sk .btn{background:var(--brand);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.sk .btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sk .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sk .f div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.sk .f small{display:block;font-size:13px;color:var(--soft)}
+.sk .f .w{grid-column:1/-1}
+.sk .chk{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--brand)}.warn{color:var(--warn)}
+.try{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--brand-bg);font-size:14px}
+.rules td:first-child{font-weight:700;color:var(--brand);white-space:nowrap}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.hero .grid,.two,.step{grid-template-columns:minmax(0,1fr)}.bars .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bars .row>span:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap grid">
+<div>
+<p class="tag" style="background:#fff2;color:#fff">Academics · Curriculum · 17 Dec 2026</p>
+<h1>Each programme gets a versioned scheme of studies, and someone else approves it</h1>
+<p class="lede">The course catalogue, semester-by-semester schemes with elective groups, the grading scale and the academic policies. Every scheme is checked before it can be submitted, approved by a second person, and frozen once approved: changes come as a new version.</p>
+<div class="facts">
+<div><b>481</b><span>catalogue courses</span></div>
+<div><b>15</b><span>schemes (14 active, 1 draft)</span></div>
+<div><b>11</b><span>grade bands</span></div>
+<div><b>6</b><span>academic policies</span></div>
+<div><b>43/43</b><span>backend tests pass</span></div>
+</div>
+</div>
+<figure class="tree" style="margin:0">
+<svg viewBox="0 0 640 380" role="img" aria-label="BSCS scheme of studies as eight semester columns. Required courses are solid, elective options in semesters 7 and 8 are dashed; the student takes two of four.">
+<g font-size="12" fill="#111827">
+<text x="10" y="22" font-size="14" font-weight="700">BSCS-2025 · 133 credit hours</text>
+<text x="630" y="22" text-anchor="end" fill="#5b6274">Limit 21 cr per semester</text>
+</g>
+<g id="cols"></g>
+<g font-size="11" fill="#5b6274">
+<rect x="10" y="352" width="14" height="10" rx="2" fill="#fdf2f4" stroke="#94142f"/><text x="30" y="361">required course</text>
+<rect x="140" y="352" width="14" height="10" rx="2" fill="#fff" stroke="#94142f" stroke-dasharray="3 2"/><text x="160" y="361">elective option · pick 2 of 4 (6 cr)</text>
+<rect x="370" y="352" width="14" height="10" rx="2" fill="#f7f7f9" stroke="#c4c9d2"/><text x="390" y="361">general education</text>
+</g>
+</svg>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#research">Research</a><a href="#options">Two options</a><a href="#model">Relations</a><a href="#forms">Forms</a><a href="#rules">Rules</a><a href="#lifecycle">Approval</a><a href="#rehearsal">Data entry</a><a href="#tests">Edge cases</a><a href="#changes">What changed</a>
+</nav>
+
+<section class="band" id="research">
+<div class="wrap">
+<h2>Good systems separate the catalogue, the plan and its approval</h2>
+<p class="lede">The course catalogue changes slowly. A programme's plan is versioned by the year students enter. Every version passes a committee chain before the registrar publishes it.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Source</th><th>What it says</th><th>What we took from it</th></tr></thead>
+<tbody>
+<tr><td><b>HEC Undergraduate Education Policy 2023</b></td><td>A 4-year degree of 120–144 credit hours: about 30 general education, at least 72 in the major, 12 interdisciplinary, plus a 3-credit internship and a 3-credit capstone. Later HEC notices added courses to general education and made internships mandatory.</td><td>An advisory framework check on BS schemes. It warns, it does not block, because older schemes and national curricula differ.</td></tr>
+<tr><td><b>CourseLeaf CIM (Penn State, UNH, Illinois)</b></td><td>Course and programme proposals move through a workflow: department, college committee, curriculum office, then the catalogue. A reviewer can approve or send the proposal back.</td><td>Submit → Approve → Activate, with "Return to draft" carrying a note. The approver must be a different person.</td></tr>
+<tr><td><b>Workday Student</b></td><td>Programme requirements are effective-dated. A student follows the requirements in force when they entered. Large edits to a live programme can harm students who already started it.</td><td>Schemes are bound to a first-intake year and pinned by each batch. Approved schemes are frozen; change means a new version.</td></tr>
+<tr><td><b>Pakistani grading practice</b></td><td>A 4.00 scale is common: A from 85 %, B+ from 75 %, B from 70–71 %, F below 50 %. Each university publishes its own table.</td><td>The default UG-HEC scheme, editable but validated: bands must cover 0–100 % in order.</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:12px;font-size:14px">Sources: <a href="https://www.hec.gov.pk/english/policies/Pages/UGEP.aspx">HEC UG Education Policy</a> · <a href="https://www.hec.gov.pk/english/news/news/Pages/HEC-Announces-Mandatory-Professional-Certifications-&-Internships-for-Undergraduate-Degrees.aspx">HEC internship notice</a> · <a href="https://www.unh.edu/provost/approval-dashboard-workflow-cim">UNH CourseLeaf workflow</a> · <a href="https://provost.illinois.edu/education-1/courses-programs/course-program-and-academic-catalog-management/">Illinois catalog management</a> · <a href="https://doc.workday.com/workday-education/en-us/course-manuals/student-records-and-advising-for-administrators/academic-advising.html">Workday academic requirements</a> · <a href="https://www.fortlewis.edu/skyhawk-station/forms-library/instructions/effective-date-in-workday-vs-catalog-year">Fort Lewis on effective dates</a> · <a href="https://bnu.edu.pk/portals/HEC-Draft-Policy-Guidelines-for-Semester-Examination-System-(Final).pdf">HEC semester examination guidelines</a></p>
+</div>
+</section>
+
+<section class="band alt" id="options">
+<div class="wrap">
+<h2>We kept the semester plan because three other screens already read it</h2>
+<p class="lede">Both options describe what a student must study. The difference is whether the plan says <em>when</em>.</p>
+<div class="two" style="margin-top:20px">
+<div class="card pick">
+<span class="tag">Chosen · Option A</span>
+<h3>Versioned scheme of studies</h3>
+<figure style="margin:8px 0 0"><svg viewBox="0 0 360 150" role="img" aria-label="Option A: a programme has scheme versions by intake year; each scheme places courses in semesters; a batch pins one scheme.">
+<g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="55" width="80" height="36" rx="8"/><rect x="120" y="20" width="110" height="36" rx="8" stroke="var(--brand)" stroke-width="2"/><rect x="120" y="94" width="110" height="36" rx="8"/><rect x="266" y="20" width="88" height="36" rx="8"/><rect x="266" y="94" width="88" height="36" rx="8"/></g>
+<g fill="currentColor" font-size="12" text-anchor="middle"><text x="46" y="77">Programme</text><text x="175" y="42" font-weight="700">Scheme 2025</text><text x="175" y="116">Scheme 2027</text><text x="310" y="36">S1…S8</text><text x="310" y="50" font-size="10" fill="var(--soft)">courses</text><text x="310" y="116">Batch F25</text></g>
+<g stroke="currentColor" stroke-width="1.3"><path d="M86 66 L118 40"/><path d="M86 80 L118 108"/><path d="M230 38 H264"/><path d="M266 104 L232 50"/></g>
+<text x="250" y="86" font-size="10" fill="var(--soft)">pins</text>
+</svg></figure>
+<p style="margin-top:10px">Batches, offering generation and the degree audit already read "course X in semester N of scheme Y". Elective groups give choice inside the plan.</p>
+</div>
+<div class="card">
+<span class="tag" style="background:var(--tint);color:var(--soft)">Option B</span>
+<h3>Requirement rules engine</h3>
+<figure style="margin:8px 0 0"><svg viewBox="0 0 360 150" role="img" aria-label="Option B: a programme has rule blocks such as thirty credits from a list; no semester placement; an evaluator checks each student.">
+<g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="55" width="80" height="36" rx="8"/><rect x="120" y="14" width="130" height="30" rx="8"/><rect x="120" y="58" width="130" height="30" rx="8"/><rect x="120" y="102" width="130" height="30" rx="8"/><rect x="280" y="55" width="74" height="36" rx="8" stroke-dasharray="4 3"/></g>
+<g fill="currentColor" font-size="11" text-anchor="middle"><text x="46" y="77" font-size="12">Programme</text><text x="185" y="33">30 cr from gen-ed list</text><text x="185" y="77">72 cr major, any order</text><text x="185" y="121">2 of electives list</text><text x="317" y="77">Evaluator</text></g>
+<g stroke="currentColor" stroke-width="1.3"><path d="M86 73 H118"/><path d="M250 73 H278"/></g>
+</svg></figure>
+<p style="margin-top:10px">Flexible for open electives and transfers, but there's no semester order. Offerings, the batch plan and prerequisite timing would all need a new engine.</p>
+</div>
+</div>
+<h3>How they score (longer bar is better)</h3>
+<div class="bars"><div class="row head"><span>Criterion</span><span>Option A · scheme of studies</span><span>Option B · rules engine</span></div></div>
+<div class="bars" id="score"></div>
+<p style="margin-top:16px"><b>Decision:</b> Option A. From Option B we took elective groups as "choose N credits" blocks and an advisory HEC framework check, so the plan stays ordered while still describing choice.</p>
+</div>
+</section>
+
+<section class="band" id="model">
+<div class="wrap">
+<h2>The catalogue feeds every scheme, and every scheme feeds a batch</h2>
+<p class="lede">A course is defined once. Schemes place it. Batches pin a scheme. The grading scheme and the policies are read by later modules.</p>
+<figure>
+<div class="scroll"><svg viewBox="0 0 1000 430" style="min-width:760px" role="img" aria-label="Relations: department owns courses; courses have prerequisites and CLOs mapped to programme PLOs; a programme has curricula; a curriculum holds curriculum courses and elective groups; a batch pins a curriculum; offerings are generated from it; class sections use a grading scheme; policies set the semester load limit and standing rules.">
+<defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="currentColor"/></marker></defs>
+<g font-size="13" fill="currentColor">
+<g fill="none" stroke="var(--brand)" stroke-width="2"><rect x="20" y="40" width="180" height="70" rx="12"/><rect x="20" y="300" width="180" height="70" rx="12"/><rect x="410" y="40" width="190" height="70" rx="12"/><rect x="410" y="170" width="190" height="80" rx="12"/></g>
+<text x="110" y="68" text-anchor="middle" font-weight="700">courses</text><text x="110" y="88" text-anchor="middle" fill="var(--soft)" font-size="12">code · credits · type</text>
+<text x="110" y="328" text-anchor="middle" font-weight="700">programs</text><text x="110" y="348" text-anchor="middle" fill="var(--soft)" font-size="12">PLOs · credit total</text>
+<text x="505" y="68" text-anchor="middle" font-weight="700">curriculum_courses</text><text x="505" y="88" text-anchor="middle" fill="var(--soft)" font-size="12">semester · category · group</text>
+<text x="505" y="198" text-anchor="middle" font-weight="700">curricula</text><text x="505" y="218" text-anchor="middle" fill="var(--soft)" font-size="12">version · intake year · status</text><text x="505" y="236" text-anchor="middle" fill="var(--soft)" font-size="12">submitted / approved by</text>
+<g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="230" y="150" width="150" height="56" rx="10"/><rect x="230" y="20" width="150" height="40" rx="10" stroke-dasharray="4 3"/><rect x="680" y="40" width="160" height="56" rx="10"/><rect x="680" y="170" width="160" height="56" rx="10"/><rect x="680" y="300" width="160" height="56" rx="10"/><rect x="410" y="320" width="190" height="56" rx="10" stroke-dasharray="4 3"/><rect x="870" y="300" width="120" height="56" rx="10"/></g>
+<text x="305" y="174" text-anchor="middle" font-weight="600">CLOs</text><text x="305" y="192" text-anchor="middle" fill="var(--soft)" font-size="12">map to PLOs</text>
+<text x="305" y="45" text-anchor="middle" font-size="12">prerequisites (OR groups)</text>
+<text x="760" y="64" text-anchor="middle" font-weight="600">elective groups</text><text x="760" y="82" text-anchor="middle" fill="var(--soft)" font-size="12">min credits · min courses</text>
+<text x="760" y="194" text-anchor="middle" font-weight="600">batches</text><text x="760" y="212" text-anchor="middle" fill="var(--soft)" font-size="12">pin one scheme</text>
+<text x="760" y="324" text-anchor="middle" font-weight="600">course offerings</text><text x="760" y="342" text-anchor="middle" fill="var(--soft)" font-size="12">generated per term</text>
+<text x="505" y="344" text-anchor="middle" font-weight="600">academic policies</text><text x="505" y="362" text-anchor="middle" fill="var(--soft)" font-size="12">load limit · standing · repeats</text>
+<text x="930" y="324" text-anchor="middle" font-weight="600">grading</text><text x="930" y="342" text-anchor="middle" fill="var(--soft)" font-size="12">scheme bands</text>
+<g stroke="currentColor" stroke-width="1.3" fill="none">
+<path d="M200 75 H406" marker-end="url(#m)"/><path d="M505 166 V114" marker-end="url(#m)"/><path d="M200 335 C320 335 340 220 406 215" marker-end="url(#m)"/>
+<path d="M110 110 V150 H226" marker-end="url(#m)"/><path d="M150 40 C170 10 210 20 228 36" marker-end="url(#m)"/>
+<path d="M600 68 H676" marker-end="url(#m)"/><path d="M600 205 H676" marker-end="url(#m)"/><path d="M760 226 V296" marker-end="url(#m)"/>
+<path d="M505 316 V254" marker-end="url(#m)"/><path d="M840 328 H866" marker-end="url(#m)"/>
+<path d="M305 206 C305 290 200 300 200 318" stroke-dasharray="4 3" marker-end="url(#m)"/>
+</g>
+<g font-size="11" fill="var(--soft)"><text x="300" y="68">placed in</text><text x="512" y="140">holds</text><text x="330" y="318">has versions</text><text x="612" y="62">option of</text><text x="612" y="198">pinned by</text><text x="768" y="266">generates</text><text x="853" y="296" text-anchor="middle">sections</text><text x="512" y="290">limit per semester</text><text x="236" y="252" text-anchor="end">CLO → PLO</text></g>
+</g>
+</svg></div>
+<figcaption>Solid arrows are foreign keys. Approved schemes freeze the credit hours of their courses (rule K3), so a batch's plan can never change underneath it.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="forms">
+<div class="wrap">
+<h2>Five screens, each with its own checks</h2>
+<p class="lede">Forms open as full pages with Cancel and Save in the header. Fields marked * are required.</p>
+<div class="two" id="formcards" style="margin-top:20px"></div>
+</div>
+</section>
+
+<section class="band" id="rules">
+<div class="wrap">
+<h2>Twenty-five rules, all enforced by the server</h2>
+<p class="lede">Most also show in the browser before saving. K = catalogue, C = curriculum, G = grading, P = policies.</p>
+<div class="scroll"><table class="stack rules">
+<thead><tr><th>Rule</th><th>What it says</th><th>What the user sees</th></tr></thead>
+<tbody id="rulerows"></tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="lifecycle">
+<div class="wrap">
+<h2>A scheme passes two people before students study under it</h2>
+<p class="lede">The author submits. Someone else approves or returns it with a note. Once active it is frozen; a change starts as a new version.</p>
+<figure>
+<div class="scroll"><svg viewBox="0 0 980 220" style="min-width:700px" role="img" aria-label="Curriculum lifecycle: draft to submitted by the author; submitted to approved by a different person, or back to draft with a note; approved to active; approved or active to retired. New version copies any scheme into a new draft.">
+<defs><marker id="l" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="currentColor"/></marker></defs>
+<g font-size="14" fill="currentColor" text-anchor="middle">
+<rect x="10" y="80" width="150" height="56" rx="14" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><text x="85" y="105" font-weight="700">Draft</text><text x="85" y="123" font-size="12" fill="var(--soft)">editable</text>
+<rect x="210" y="80" width="150" height="56" rx="14" fill="none" stroke="currentColor"/><text x="285" y="105" font-weight="700">Submitted</text><text x="285" y="123" font-size="12" fill="var(--soft)">waiting for review</text>
+<rect x="410" y="80" width="150" height="56" rx="14" fill="none" stroke="currentColor"/><text x="485" y="105" font-weight="700">Approved</text><text x="485" y="123" font-size="12" fill="var(--soft)">batches may bind</text>
+<rect x="610" y="80" width="150" height="56" rx="14" fill="var(--brand)"/><text x="685" y="105" font-weight="700" fill="#fff">Active</text><text x="685" y="123" font-size="12" fill="#f3d6dc">current scheme</text>
+<rect x="810" y="80" width="150" height="56" rx="14" fill="none" stroke="currentColor" stroke-width="2"/><text x="885" y="105" font-weight="700">Retired</text><text x="885" y="123" font-size="12" fill="var(--soft)">kept for its batches</text>
+<g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M160 100 H206" marker-end="url(#l)"/><path d="M360 100 H406" marker-end="url(#l)"/><path d="M560 108 H606" marker-end="url(#l)"/><path d="M760 108 H806" marker-end="url(#l)"/><path d="M285 136 C285 190 85 190 85 140" marker-end="url(#l)"/><path d="M485 80 C485 30 885 30 885 76" marker-end="url(#l)"/></g>
+<g font-size="12"><text x="183" y="90">Submit</text><text x="383" y="90">Approve</text><text x="583" y="98">Activate</text><text x="783" y="98">Retire</text><text x="185" y="200">Return · note required</text><text x="685" y="44">Retire (never used)</text></g>
+<text x="383" y="160" font-size="11" fill="var(--brand)">not the submitter</text>
+</g>
+</svg></div>
+<figcaption>Submit is disabled while the Checks panel has errors. Activate is refused if another active scheme of the programme already covers the same intake year.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="rehearsal">
+<div class="wrap">
+<h2>Data entry rehearsal: release a new BSCS scheme in about fifteen minutes</h2>
+<p class="lede">Do these in order. You need two staff accounts with curriculum rights, for example your own and a Dean, because the person who submits cannot approve. Each step has one deliberate mistake that a rule stops.</p>
+<div class="steps" id="steps"></div>
+</div>
+</section>
+
+<section class="band alt" id="tests">
+<div class="wrap">
+<h2>Every edge case is covered by a test</h2>
+<p class="lede">"API test" means <span class="code">tests/curriculum-rules.test.js</span>. "Browser" means it was checked by hand in Chrome on 17 Dec 2026.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Case</th><th>Expected result</th><th>Checked by</th></tr></thead>
+<tbody id="cases"></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="changes">
+<div class="wrap">
+<h2>What changed in this round</h2>
+<div class="two" style="margin-top:16px">
+<div class="card"><h3 style="margin-top:0">Fixed</h3><ul style="margin:0;padding-left:20px">
+<li><b>Live schemes didn't add up.</b> All 11 BS schemes were active while planning only 111–112 of their 130–136 credit hours, and MSCS planned 36 of 30. They were repaired with internship, interdisciplinary courses and a real BSCS elective group, and the seed now builds exact schemes.</li>
+<li><b>Electives over-counted.</b> Every option in an elective group was added to the credit total. Now only the group's minimum counts.</li>
+<li><b>Course outcomes re-created on every save.</b> This broke links to assessments. CLOs are now saved in place.</li>
+<li>Anyone could approve their own scheme; there was no way to send one back; "New version" only appeared on drafts.</li>
+<li>Prerequisite loops, any text as a minimum grade, and credit changes to courses in approved schemes were all accepted.</li>
+<li>Overlapping or gapped grade bands were accepted. Policies were a free JSON box, and none were set.</li>
+</ul></div>
+<div class="card"><h3 style="margin-top:0">Added</h3><ul style="margin:0;padding-left:20px">
+<li><b>Curriculum builder</b> rebuilt as a semester board with drag-and-drop, a selected-course panel, live credit maths and a Checks list.</li>
+<li><b>Approval card</b> showing who submitted and who approved, Return with a note, and a confirmation before Retire.</li>
+<li><b>Compare</b> any two schemes of a programme: added, removed and moved courses.</li>
+<li><b>HEC framework</b> bars (general education, major, interdisciplinary, internship, capstone).</li>
+<li><b>Grading</b>: 0–100 % scale bar, live band checks, "Test a mark", an HEC preset. <b>Policies</b>: proper fields for repeat rules.</li>
+<li>Migration 0039, 10 new API tests, docs 02, 03 and 13 updated (rules K, C, G, P).</li>
+</ul></div>
+</div>
+<h3>Next</h3>
+<p>Academics → <b>Term planning</b>: academic years and terms, the academic calendar, and batches bound to these schemes. Same method.</p>
+<footer style="margin-top:28px">Northbridge University campus management system · Academic module, Curriculum part · 17 Dec 2026</footer>
+</div>
+</section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+
+const sem = [
+  [['CS-101', 4], ['CS-102', 3], ['MATH-101', 3], ['GE-101', 3, 'g'], ['GE-102', 2, 'g']],
+  [['CS-111', 4], ['CS-112', 4], ['MATH-111', 3], ['GE-103', 2, 'g'], ['GE-104', 3, 'g']],
+  [['CS-201', 4], ['CS-202', 3], ['MATH-201', 3], ['MATH-202', 3], ['GE-105', 3, 'g']],
+  [['CS-211', 4], ['CS-212', 4], ['CS-213', 3], ['SE-211', 3], ['GE-106', 2, 'g']],
+  [['CS-301', 4], ['CS-302', 3], ['CS-303', 4], ['CS-304', 3], ['ID-1', 3]],
+  [['CS-311', 3], ['CS-312', 3], ['CS-313', 3], ['CS-314', 3], ['ID-2', 3], ['ID-3', 3]],
+  [['CS-401', 3], ['CS-402', 3], ['CS-403', 3], ['INT', 3], ['CS-421', 3, 'e'], ['CS-422', 3, 'e']],
+  [['CS-411', 3], ['CS-412', 3], ['CS-413', 3], ['CS-423', 3, 'e'], ['CS-424', 3, 'e']],
+];
+const w = 74, gap = 4;
+$('cols').innerHTML = sem.map((courses, i) => {
+  const x = 10 + i * (w + gap);
+  const load = courses.filter((c) => c[2] !== 'e').reduce((s, c) => s + c[1], 0);
+  const cards = courses.map((c, j) => {
+    const y = 62 + j * 46;
+    const fill = c[2] === 'g' ? '#f7f7f9' : c[2] === 'e' ? '#fff' : '#fdf2f4';
+    const stroke = c[2] === 'g' ? '#c4c9d2' : '#94142f';
+    return `<rect x="${x}" y="${y}" width="${w}" height="40" rx="7" fill="${fill}" stroke="${stroke}" ${c[2] === 'e' ? 'stroke-dasharray="3 2"' : ''}/><text x="${x + 6}" y="${y + 17}" font-size="10.5" font-weight="700" fill="#111827">${c[0]}</text><text x="${x + 6}" y="${y + 32}" font-size="10" fill="#5b6274">${c[1]} cr</text>`;
+  }).join('');
+  return `<text x="${x + w / 2}" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111827">S${i + 1}</text><text x="${x + w / 2}" y="56" text-anchor="middle" font-size="10" fill="#5b6274">${load} cr</text>${cards}`;
+}).join('');
+
+const score = [
+  ['Risk of failure', 88, 40, 'reuses existing tables · new evaluator'],
+  ['Fits HEC "scheme of studies"', 92, 55, 'same document · translated'],
+  ['Impact on other modules', 90, 30, 'batches, offerings unchanged · all rewritten'],
+  ['Shows prerequisite timing', 90, 35, 'per semester · no order'],
+  ['Flexibility for open choice', 60, 95, 'elective groups · native'],
+];
+$('score').innerHTML = score.map(([k, a, b, note]) => {
+  const [na, nb] = note.split(' · ');
+  return `<div class="row"><span>${k}</span><span><span class="bar a"><i style="width:${a}%"></i></span><small class="muted">${na}</small></span><span><span class="bar"><i style="width:${b}%"></i></span><small class="muted">${nb}</small></span></div>`;
+}).join('');
+
+const forms = [
+  ['Course', 'Curriculum → Course catalogue → Add course', [['Code*, title*', 'code permanent, e.g. CS-425'], ['Department*', 'only active departments'], ['Theory* / lab credits, contact hours', 'frozen once in an approved scheme'], ['Course type*', 'core, elective, general, thesis, project, internship'], ['Learning outcomes (CLOs)', 'code, statement, Bloom level, mapped PLOs'], ['Prerequisites', 'course, minimum grade from the scale, OR group'], ['Equivalent courses', 'for transfers']]],
+  ['New scheme', 'Curriculum → Curricula → New curriculum', [['Programme*', 'fills credits, code and name'], ['Code*', 'e.g. BSCS-2027, permanent'], ['First intake year*', 'batches from this year'], ['Name*', 'BSCS Scheme of Studies 2027'], ['Credit hours to plan*', '≥ degree level minimum']]],
+  ['Builder', 'Curricula → open a scheme', [['Board', 'drag cards between semesters'], ['Add a course', 'search active courses, goes to the chosen semester'], ['Selected course', 'semester, category, elective group, remove'], ['Elective groups', 'name, min credits, min courses'], ['Checks', 'errors block Submit; warnings advise']]],
+  ['Grading scheme', 'Curriculum → Grading & policies → Add scheme', [['Code*, name*', 'e.g. UG-HEC'], ['Default', 'exactly one scheme'], ['Bands', 'letter, min %, max %, grade points, pass'], ['Test a mark', 'e.g. 84.5 → A-']]],
+  ['Academic policies', 'Grading & policies → Academic policies', [['Probation / dismissal CGPA', '2.00 / 1.50, dismissal must be lower'], ['Min / max credits per term', '12 / 21; max is the builder limit'], ['Attendance to sit the final', '75 %'], ['Repeat rules', '3 attempts, below C, best grade counts'], ['Effective from*', 'date the values apply']]],
+];
+$('formcards').innerHTML = forms.map(([title, where, fields]) => `<div class="card"><h3 style="margin-top:0">${title}</h3><p class="where">${where}</p><table><tbody>${fields.map(([f, h]) => `<tr><td style="width:45%"><b style="white-space:normal">${f}</b></td><td class="muted">${h}</td></tr>`).join('')}</tbody></table></div>`).join('');
+
+const rules = [
+  ['K1', 'A prerequisite\u2019s minimum grade is a passing letter of the default scale; rows in the same group are alternatives (OR).', 'Grade dropdown "C or better"'],
+  ['K2', 'Prerequisites never form a loop, and none is listed twice.', '"This makes a loop: CS-425 already depends on this course."'],
+  ['K3', 'Credit hours of a course in a submitted, approved, active or retired scheme are frozen.', '"Credit hours are fixed: CS-101 is in approved scheme(s) BSCS-2025."'],
+  ['K4', 'A course in a live scheme cannot be deactivated; delete only if never used.', 'Row action refused with the scheme codes'],
+  ['K5', 'CLOs are edited in place; a CLO measured by an assessment cannot be removed.', 'Mappings to PLOs survive edits'],
+  ['C1–C3', 'Unique code; not for a discontinued programme; credits default to the programme and reach the level minimum.', 'Form fills itself from the programme'],
+  ['C4', 'Planned = required courses + each elective group\u2019s minimum, and must equal the scheme total.', 'Credit bar turns green at 133 / 133'],
+  ['C5', 'No empty semester; required load per semester ≤ the policy limit (21).', 'Column total turns red'],
+  ['C6', 'An elective group offers at least its minimum credits and courses.', '"offers 3 credit hours of options but requires 9"'],
+  ['C7', 'For each prerequisite group, one alternative is in an earlier semester of the scheme.', '"CS-201 (semester 1) needs CS-111 in an earlier semester."'],
+  ['C8', 'Only active courses can be added; inactive ones already in a draft are flagged.', 'Red "inactive" tag on the card'],
+  ['C9', 'Draft → Submitted → Approved → Active → Retired; Return sends a submission back with a note.', 'Only allowed buttons appear'],
+  ['C10', 'The person who submitted cannot approve.', '"You submitted this scheme, so someone else must approve it."'],
+  ['C11', 'Only drafts are edited or deleted; others change through New version.', 'Board is read-only outside Draft'],
+  ['C12', 'One active scheme per programme and intake year.', '"BSCS-2025 is already the active scheme … Retire it first."'],
+  ['C13', 'Batches bind only approved or active schemes.', 'Batch form lists only those'],
+  ['C14', 'HEC UG framework buckets for BS schemes (advisory).', 'Amber bar and warning, Submit still allowed'],
+  ['G1–G4', 'Bands cover 0–100 % in order, no overlaps, no gaps over one mark, grade points fall, passes above fails, bottom band a 0.00 fail.', 'Live list under the bands; Save refused'],
+  ['G5', 'Bands lock once results were graded with the scheme.', '"Create a new scheme for different bands."'],
+  ['G6', 'Exactly one default scheme.', 'Default box disabled on the current default'],
+  ['P1–P4', 'Policies are typed; dismissal < probation; min ≤ max credits; repeat rules are three fields.', 'Field turns red, Save disabled'],
+];
+$('rulerows').innerHTML = rules.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('');
+
+const sk = (title, btn, fields, extra = '') => `<div class="sk"><div class="bar"><span>${title}</span><span><span class="btn g">Cancel</span> <span class="btn">${btn}</span></span></div><div class="f">${fields.map(([l, v, w]) => `<div class="${w ? 'w' : ''}"><small>${l}</small>${v}</div>`).join('')}</div>${extra}</div>`;
+const steps = [
+  ['Check the grading scale and policies', 'Curriculum → Grading & policies', ['UG-HEC is the default: 11 bands from A (85–100) to F (0–49).', 'Open Edit, type 84.5 in "Test a mark": it shows A-, 3.66 points.', 'Academic policies: probation 2.00, dismissal 1.50, 12–21 credits, 75 % attendance, 3 attempts below C, best counts.'], sk('Edit UG-HEC', 'Save scheme', [['Test a mark', '84.5 %'], ['Result', '<b>A-</b> · 3.66 · pass'], ['Bands', 'A 85–100 · A- 80–84 · … · F 0–49', 1]]), 'Set dismissal CGPA to 2.5: "Dismissal CGPA must be below probation CGPA" and Save is disabled.'],
+  ['Add a course to the catalogue', 'Curriculum → Course catalogue → Add course', ['Code CS-425, "Generative AI", Department CS, 3 theory credits, type elective.', 'CLO1 "Build and evaluate generative models", mapped to BSCS · PLO1.', 'Prerequisite CS-313 Machine Learning, minimum grade C.'], sk('Add course', 'Create course', [['Code', 'CS-425'], ['Title', 'Generative AI'], ['Credits', '3 + 0'], ['Prerequisite', 'CS-313 · C or better']]), 'Edit CS-313 and add CS-425 as its prerequisite: refused, "This makes a loop".'],
+  ['Start a new version of BSCS', 'Curricula → BSCS-2025 → New version', ['Code BSCS-2027, name "BSCS Scheme of Studies 2027", first intake 2027.', 'Everything is copied into a draft: 8 semesters, 133 credit hours, the Computing electives group.'], sk('New version of BSCS-2025', 'Create version', [['Code', 'BSCS-2027'], ['First intake year', '2027'], ['Name', 'BSCS Scheme of Studies 2027', 1]]), 'Open BSCS-2025 itself: no Save button. Active schemes are read-only.'],
+  ['Change the plan', 'Builder of BSCS-2027', ['Click "Add courses here" on Semester 8, search CS-425, add it.', 'Select it, set Category to Major elective and Group to Computing electives. It becomes a dashed option and the total stays 133.', 'Save plan: Checks shows only the HEC general-education warning.'], sk('BSCS-2027 · Draft', 'Save plan', [['Semester 8', 'CS-411 · CS-412 · CS-413 · options CS-423, CS-424, <b>CS-425</b>', 1], ['Planned', '133 / 133']], '<div class="chk"><span class="ok">✓ Credits match</span><span class="ok">✓ No overload</span><span class="warn">⚠ Gen-ed 15 / 30 (advisory)</span><span class="ok">✓ Prerequisites ordered</span></div>'), 'Drag CS-201 into Semester 1 and save: "CS-201 (semester 1) needs CS-111 in an earlier semester." Submit greys out. Drag it back.'],
+  ['Submit, then review as a second person', 'Builder → Submit for approval', ['Submit. The card shows "Submitted by" you.', 'Click Approve yourself: refused, someone else must approve.', 'Sign in as the Dean. Return to draft with the note "Add the Generative AI lab next year." Banner shows it. Sign back in, resubmit; the Dean approves.'], sk('BSCS-2027 · Submitted', 'Approve', [['Submitted by', 'you · 17 Dec 2026'], ['Return note', 'required']]), 'Return with an empty note: refused, "Say what must change".'],
+  ['Activate and compare', 'Builder → Activate, then Compare', ['Activate BSCS-2027. It sits next to BSCS-2025 because they cover different intake years.', 'Compare with BSCS-2025: Added CS-425 (S8). Removed none. Moved none.', 'Course catalogue → CS-101 → change credits to 4: refused, it is in approved schemes.'], sk('Compare BSCS-2027', 'Close', [['Added', '<b>CS-425</b> Generative AI · S8'], ['Removed', 'none'], ['Moved', 'none']]), 'Clone BSCS-2027 again with intake 2027 and try to activate it after approval: refused while BSCS-2027 is active for 2027.'],
+];
+$('steps').innerHTML = steps.map(([t, where, list, sketch, tryit]) => `<article class="step"><div><h3>${t}</h3><p class="where">${where}</p><ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul><div class="try"><b>Show a rule:</b> ${tryit}</div></div>${sketch}</article>`).join('');
+
+const cases = [
+  ['OR prerequisite (A or B) with minimum grade c', 'Saved, grade stored as C', 'API test'],
+  ['Minimum grade Z', '422, not on the scale', 'API test'],
+  ['Prerequisite loop A → C → A', '422 "makes a loop"', 'API test'],
+  ['Reword CLOs that map to PLOs', 'Same CLO ids, mappings kept', 'API test'],
+  ['Two CLOs coded CLO1 and clo1', '422', 'API test'],
+  ['Scheme below the degree level minimum (20 cr for MS)', '422 on credit hours', 'API test'],
+  ['Elective group of 2 × 3 cr, minimum 3', 'Planned counts 3, not 6', 'API test'],
+  ['Course placed before its prerequisite', 'Error in Checks, Submit refused', 'API test · Browser'],
+  ['Group minimum larger than its options', 'Two errors (credits, courses)', 'API test'],
+  ['Submitter approves own scheme', '409 "someone else must approve"', 'API test · Browser'],
+  ['Return without a note / with a note', '422 / back to draft with banner', 'API test · Browser'],
+  ['Change credits of a course in an approved scheme', '422 naming the scheme', 'API test · Browser'],
+  ['Deactivate or delete a course in an approved scheme', '409', 'API test'],
+  ['Clone keeps plan and origin; compare shows a moved course', 'Moved D: S4 → S3', 'API test · Browser'],
+  ['Second active scheme for the same intake year', '409 "Retire it first"', 'API test'],
+  ['Edit an active scheme', '409, read-only', 'API test · Browser'],
+  ['Overlapping, gapped, flat or passing-F grade bands', '422 each', 'API test'],
+  ['Un-default the only default scheme', '422', 'API test'],
+  ['Dismissal ≥ probation; min credits > max; repeat rules as text', '422 each', 'API test · Browser'],
+  ['Drag a course to another semester', 'Moves, load recalculated', 'Browser'],
+];
+$('cases').innerHTML = cases.map(([c, e, by]) => `<tr><td>${c}</td><td>${e}</td><td><span class="tag">${by}</span></td></tr>`).join('');
+}
+</script>
+</body>
+</html>

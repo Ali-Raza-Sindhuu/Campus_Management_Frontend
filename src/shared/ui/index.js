@@ -25,3 +25,4 @@ export { MorphIsland, MorphToaster } from './MorphIsland';
 export { usePrompt } from './PromptDialog';
 export { PageGroupHeader } from './PageGroup';
 export { SegmentedControl } from './SegmentedControl';
+export { FormSection } from './FormSection';

@@ -65,7 +65,7 @@ function DepartmentForm({ department, onSubmit, loading }) {
         {(props) => (
           <Select {...register('facultyId')} {...props}>
             <option value="">Select a faculty</option>
-            {faculties.map((f) => <option key={f.id} value={f.id}>{f.code} — {f.label}</option>)}
+            {faculties.map((f) => <option key={f.id} value={f.id} disabled={f.status !== 'active' && f.id !== department?.facultyId}>{f.code} — {f.label}{f.status !== 'active' ? ' (inactive)' : ''}</option>)}
           </Select>
         )}
       </Field>
