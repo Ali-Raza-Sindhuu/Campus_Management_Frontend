@@ -1,7 +1,8 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { Printer } from 'lucide-react';
 import { useFeeStructures } from '@/features/finance/queries';
-import { Button, PageHero, QueryState, Section, Select, Skeleton } from '@/shared/ui';
+import { Button, QueryState, Select, Skeleton } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { formatMoney } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
@@ -65,7 +66,7 @@ export default function FeeStructurePage() {
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {[['Charged every semester', visible[0].perSemester], ['Charged once at admission', visible[0].oneTime]].map(([title, lines]) => (
               <div key={title} className="rounded-xl border border-ink-200 p-6">
-                <h2 className="text-lg font-bold">{title}</h2>
+                <h2 className="text-lg font-semibold">{title}</h2>
                 <ul className="mt-3 divide-y divide-ink-100">{lines.map((line) => <li key={line.code} className="flex justify-between py-2.5"><span>{line.name}</span><span className="tabular-nums">{formatMoney(line.amount)}</span></li>)}</ul>
               </div>
             ))}

@@ -1,5 +1,6 @@
 import { useCmsPage } from '@/features/content/queries';
-import { ErrorState, PageHero, Section, Skeleton } from '@/shared/ui';
+import { ErrorState, Skeleton } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { CmsSections } from '../components/CmsSections';
 import NotFoundPage from './NotFoundPage';

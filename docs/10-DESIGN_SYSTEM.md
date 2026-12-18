@@ -1,6 +1,6 @@
 # 10 — Design System (every visual decision lives here)
 
-> Status: **v2.4** — 2026-12-15 (v2.0 “one red” palette, v2.1 compact controls, page groups, full-page forms, v2.2 header-only form actions, loaders, motion, v2.3 shared component rules, v2.4 one-surface portal shell + dark theme). Changes from v1.0 are listed in §0; v2.4 is at the end of this file. System context: `Campus_Management_Backend/docs/01-SYSTEM_ARCHITECTURE.md`.
+> Status: **v3.0** — 2026-12-18 (v3.0 public website “Swiss editorial” refresh, portals unchanged — see the end of this file) · **v2.4** — 2026-12-15 (v2.0 “one red” palette, v2.1 compact controls, page groups, full-page forms, v2.2 header-only form actions, loaders, motion, v2.3 shared component rules, v2.4 one-surface portal shell + dark theme). Changes from v1.0 are listed in §0; v2.4 is at the end of this file. System context: `Campus_Management_Backend/docs/01-SYSTEM_ARCHITECTURE.md`.
 > Implementation: tokens in `src/styles/tokens.css`, components in `src/shared/ui/*`. **No page may define its own colours, font sizes, shadows or button styles.** If something is missing, add it here first, then to `shared/ui`.
 
 ## 0. What changed in v2.x (2026-12-14)
@@ -8,7 +8,7 @@
 | Area | v2.x rule |
 |---|---|
 | Palette | **One red.** Crimson brand scale is the only accent. Every former teal / indigo / violet / sky / orange token maps to a crimson or slate shade; `info` is neutral slate. Charts lead with brand-600, then brand tints (`#e4637f`, `#f29bb0`), then slate. |
-| Fonts | Portals: **Geist Variable** (UI + headings). Public site (`.site-public`): **Fraunces** display serif + **Manrope** body. |
+| Fonts | Portals: **Geist Variable** (UI + headings). Public site (`.site-public`): **Instrument Sans** display + **Inter** body (v3.0; was Fraunces + Manrope). |
 | Weights | Portals never use 700/800 — headings are 600. Page title 22 px. |
 | Controls | Inputs, selects, toolbar search/filters and `md` buttons are **36 px** (was 40). Labels 13 px. |
 | Forms (v2.2) | No side drawers and **no bottom footer**. A form page has ONE sticky header: back arrow · title + description · “Unsaved changes” dot · Cancel + primary action (right). `Drawer`/`FormPage` (overlay over the content area, sidebar stays) and `FormBar` (route pages such as A-313) both render it. Ctrl/⌘+S submits; Esc goes back; leaving a dirty form asks “Discard unsaved changes?” **inline in the header** (Keep editing · Discard). Esc that closes an open menu/calendar never closes the form. Invalid submit scrolls to the first invalid field. Long forms use `FormSection` (title + hint left, fields right). |
@@ -117,7 +117,7 @@ Switching: the light/dark button in the portal top bar (§7.1). The choice is st
 
 ## 3. Typography
 
-Portals: **Geist Variable** for everything (`--font-display` = `--font-sans` = Geist). Public site: **Fraunces Variable** (display) + **Manrope Variable** (body), switched by the `.site-public` class on the public shell. The table below is the portal scale; public display sizes use Fraunces at weight 500–600.
+Portals: **Geist Variable** for everything (`--font-display` = `--font-sans` = Geist). Public site (v3.0): **Instrument Sans Variable** (display) + **Inter Variable** (body), switched by the `.site-public` class on the public shell and defined in `src/styles/public.css`. The table below is the portal scale; the public scale is in the v3.0 section at the end of this file.
 
 | Token | Family | Size / line-height | Weight | Use |
 |---|---|---|---|---|
@@ -159,8 +159,9 @@ Numbers in tables use `font-variant-numeric: tabular-nums`.
 | `danger` | bg danger `#B42318`, text white | `#912018` | `#7A271A` | Delete, Revoke, Reject (always behind ConfirmDialog) |
 | `danger-ghost` | text `#B42318` | bg danger-soft | — | Row-level delete in menus |
 | `link` | text brand-600, underline on hover | brand-700 | — | Inline links |
-| `public-cta` | bg brand-600, radius-full, px 28, h 52, Manrope 600 16 px, arrow icon slides 4 px right on hover | brand-700 + shadow-md | — | Public site "Apply Now", "Explore Programmes" |
-| `public-outline` | border 1.5 px white (on image) or brand-600, radius-full | fills white/brand | — | Public secondary CTA |
+| `public-cta` | bg brand-600, radius-full, display font 500, no shadow; arrow nudges 2 px on hover | brand-700 | translateY(1px) | Public site "Apply now" (one per area) |
+| `public-outline` | 1 px ink-300 border, white bg, ink-900 text, radius-full (v3.0) | fills ink-900, white text | — | Public secondary CTA on light surfaces |
+| `public-outline-light` | 1 px white/35 border, white text, radius-full | fills white, ink-950 text | — | Public secondary CTA on photos / night surfaces |
 
 | Size | Height | Padding-x | Font | Icon |
 |---|---|---|---|---|
@@ -306,6 +307,7 @@ Labels are humanised (`pending_verification` → "Pending verification").
 
 ### 7.2 Public shell
 
+- **v3.0 (2026-12-18):** colours, heights and footer layout below are superseded by the v3.0 section at the end of this file (night-950 utility bar and footer, 72 px header, footer CTA row). Content and the no-portal-links rule are unchanged.
 - **Utility bar** (h 36, brand-800, white caption): phone · email · Admissions · Careers · Library · FAQs. **The public website never links to any portal** (admin, student, teacher, staff): portals live on their own base routes (`/admin`, `/student`, `/teacher`) that staff and students reach directly.
 - **Main nav** (h 80, white, sticky, shrinks to 64 with shadow-sm on scroll): logo · About · Academics ▾ (mega-menu: faculties with departments, featured programmes, image card) · Admissions ▾ · Campus Life ▾ · Research · News & Events · Careers · [Apply Now `public-cta`].
 - **Footer** (brand-900 bg, white/70 % text): 4 columns (About, Academics, Admissions, Quick links), contact + map, social icons, newsletter (optional), bottom bar © + legal links.
@@ -354,3 +356,57 @@ Contrast ≥ 4.5:1 text / 3:1 UI · all interactive elements reachable by Tab in
 | Section names | Panel titles are one or two plain words (*Faculties*, *Funnel*, *Trend*, *Key dates*); the explanation goes in the description line under the title. |
 | Panel filters | A control that changes what a panel shows (period, measure) sits in **that panel's header**, not in the page heading. `PeriodFilter`, or `RankedPanel`'s measure buttons. |
 | Chart theme | Charts use the shared theme from that kit (`chartAxis`, `chartGrid`, `OverviewTooltip`, `SERIES`). **Chart colours are tokens, never hex literals**, so charts follow the dark theme. |
+
+## v3.0 (2026-12-18) — public website “Swiss editorial” (portals unchanged)
+
+**Scope.** Only the public website (`PublicShell` → `.site-public`) changed. Admin, teacher and student portals keep v2.4 exactly: Geist, same tokens, same components. Verified in Chrome: `/admin/login` computes `Geist Variable` and has no `.site-public` ancestor.
+
+**Reference (Dribbble, 2026-12-18).** Two most-liked university landing pages, compared side by side:
+1. **“Caerwyn University” by Odama** (most popular, 135 ♥ / 29k views): primary reference. Swiss-minimal grotesk type, numbered index labels (`A.01`, `(01)`), grey tile cards, hairline rules, a dark stats band of quiet tiles.
+2. **“Paxton University” by Vektora** (100 ♥ / 16k views): borrowed for the big bottom-left photo-hero title and the numbered faculty list (`01  Name  · tags · →`).
+
+Rejected: colourful/illustrated education templates (they clash with the one-red rule, §0).
+
+### Separation rules (hard)
+| Rule | Where |
+|---|---|
+| Public-only CSS lives in `src/styles/public.css`, and every selector there starts with `.site-public` | imported by `globals.css` |
+| Public-only components live in `src/shared/ui/public/` (`PageHero`, `Section`, `SectionHeading`, `CoverArt`). They are **not** exported from `@/shared/ui`, so a portal cannot import them by accident. Public pages import them from `@/shared/ui/public` | doc 11 §2 |
+| Shared components (`Button`, `Card`, `Badge`, `Field`…) were **not** restyled. The public look comes from the `public-*` Button variants (only the public site and the app-level `RouteError` page use them) plus classes in public components | §5.1 |
+| New tokens are additive only: `night-950/900/800/700` (public dark surface) and `ink-950` (public display text). No existing token value changed | `tokens.css` |
+
+### Typography (public)
+| Role | Family | Size / weight |
+|---|---|---|
+| Display (h1–h4) | **Instrument Sans Variable** (`@fontsource-variable/instrument-sans`) | hero 52→84 px / 500; page hero 40→60 px / 500; section title 30→40 px / 500; card title 17–19 px / 500; tracking −0.022em (h1 −0.032em) |
+| Body | **Inter Variable** (`cv11`, `ss01`) | 15–17 px / 400, line-height 1.6–1.75 |
+| Index label `.pub-index` | Instrument Sans | 13 px / 500 ink-500 with `(01)` in brand-600 |
+
+Fraunces and Manrope are removed (no imports left). Do not italicise Instrument Sans: only the upright axis is loaded.
+
+### Building blocks (public)
+- **PageHero.** *Light* (no `image`): white, breadcrumbs `Home / …`, large title left, description right, hairline below; children sit under a hairline (facts, search). *Photo* (`image`): full-bleed photo under a neutral night gradient (not red), same grid, white text.
+- **SectionHeading.** Hairline on top; `(index) Eyebrow` label in a 200 px side column, then title + description, action right. `stacked` puts the label above the title (use inside half-width columns). With no eyebrow, the side column is dropped.
+- **Section tones.** `white`, `subtle` (ink-50), `dark` (night-950), `brand` (brand-700, rarely used).
+- **Cards.** Framed media (`p-2` inset, radius 12/8), hairline meta row, neutral labels, one red accent per card. `ProgramCard`: dept · code / title / summary / Duration · Credits · Timing. `PostCard`: News|Notice · date / title / “Read story →”. `EventRow`: month (brand) / day / weekday block, hairline divider, ↗ on hover. `IconTile`: grey tile, index `A.01`, white icon chip (turns red on hover), title + text, ↗.
+- **CoverArt (no image).** Brand or night gradient with a fine 32 px grid and the label/icon; no teal/indigo/violet covers.
+- **Filter pills.** Inactive white with ink-200 ring; hover ink-400 ring; **active = ink-900 fill** (red is kept for CTAs).
+- **Icon chips.** Neutral `bg-ink-50 ring-ink-200 text-ink-800`; red tint chips are retired on the public site.
+- **Buttons.** `public-cta` red pill / 500; `public-outline` ink-300 hairline pill that fills ink-900; `public-outline-light` white/35 hairline on dark.
+
+### Shell (public)
+- **Utility bar** h 36, night-950, white/65, 12.5 px.
+- **Header** h 72 (64 on scroll + shadow-xs), white/90 blur, always a hairline bottom border. Nav items are 14 px pills (`hover:bg-ink-50`) that never wrap; “Enquire” text link from 2xl; **Apply now** `public-cta`.
+- **Mega menu** (Academics) 880 px: numbered faculties `01–06` with department/programme counts (singular/plural), quick links, night image card. Dropdowns: title + description + ↗.
+- **Footer** night-950: CTA row (“Start your journey at NBU.” + Apply now / Ask admissions) → logo, tagline, contact + 3 link columns (↗ on hover) → bottom bar © · HEC code · Privacy · Terms · social circles. This CTA row replaces the old red “Your future starts…” band at the end of Home.
+
+### Home (P-01) order in v3.0
+Photo hero (eyebrow pill, 84 px title left, subtitle + CTAs right, slide counter `01 / 03` + progress bars + arrows) → **dark stats band** (4 tiles) → 4 IconTiles `A.01–A.04` → (01) About (photo + “Since 1998” chip, 3 numbered highlights) → (02) Faculties numbered list on night (count word comes from data: “Six faculties…”) → (03) Featured programmes + light admissions panel with days-left tile → (04) Campus mosaic (index 0 = 2×2, 1–2 = 1×1, 3+ = 2-wide, so 6 buildings fill 3 rows with no gap) → (05) News + Notices hairline list + Upcoming events → (06) Testimonials on ink-50.
+
+### Detail fixes made during the browser check (2026-12-18)
+Nav labels wrapped at 1366 px (fixed: `whitespace-nowrap`, smaller padding) · mega-menu names wrapped (wider panel) · “1 depts / 1 rooms · 1 floors” (pluralised) · “Five faculties” hard-coded while there are 6 (now from data) · “Five steps” on Admissions now counted from the steps list · mosaic left an empty cell · About heading squeezed in a half column (`stacked`) · motto rendered in fake italic (now a red rule + upright text) · gold accents removed (Library search button, Scholarship icons, Leadership quote, planned buildings) · red-tint icon chips on Contact/Faculty → neutral.
+
+Known, not changed (data, not design): the hero banner text says applications close “20 January”, while the cycle `closesAt` is `2027-01-20T23:59:59Z`, which displays as **21 Jan** in Pakistan time.
+
+### Imagery (2026-12-18)
+Real photos now come from the database, not the frontend bundle: faculties, departments, programmes, buildings, home banners, news/events and CMS pages carry `/media/site/…` paths (backend seed `0270-public-images.js`, backend doc 04 rule 9a). Every `<img>` that shows a database path must go through `resolveMediaUrl` (fixed on the Home hero, which used the raw path). Where a photo appears: Home hero + programme/news/campus cards · Faculties list + Faculty detail hero · Departments list cards (new framed 16:9 cover, same pattern as `ProgramCard`) + Department detail hero · Facilities cards · News/Event cover · CMS page heroes · About hero (uses the `history` page photo, falls back to `/images/campus-hero.png`). Programme detail keeps the light hero (its facts strip is styled for it). People pages (Leadership, testimonials) keep initials on purpose. Attribution: `/image-credits` (CMS page, footer link next to Privacy/Terms). Choice rules: generic, non-iconic scenes; few identifiable faces; open licences only.

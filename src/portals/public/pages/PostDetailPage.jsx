@@ -2,7 +2,8 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Clock, MapPin, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePost } from '@/features/content/queries';
-import { Badge, Button, CoverArt, ErrorState, Section, Skeleton } from '@/shared/ui';
+import { Badge, Button, ErrorState, Skeleton } from '@/shared/ui';
+import { CoverArt, Section } from '@/shared/ui/public';
 import { formatDate, formatTime } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { PostCard } from '../components/Cards';
@@ -32,7 +33,7 @@ export default function PostDetailPage() {
           <div className="container-page max-w-4xl pb-10 pt-10">
             <Link to={back[0]} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><ArrowLeft className="size-4" aria-hidden="true" />{back[1]}</Link>
             <div className="mt-6 flex items-center gap-3"><Badge intent={isEvent ? 'info' : post.postType === 'notice' ? 'gold' : 'brand'} className="capitalize">{post.postType}</Badge><time className="text-sm text-ink-500" dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time></div>
-            <h1 className="mt-4 text-balance text-4xl font-extrabold leading-tight md:text-5xl">{post.title}</h1>
+            <h1 className="mt-4 text-balance text-4xl font-semibold leading-tight md:text-5xl">{post.title}</h1>
             {post.excerpt && <p className="mt-4 text-xl leading-8 text-ink-600">{post.excerpt}</p>}
             {isEvent && (
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 rounded-xl bg-white p-4 text-ink-700 ring-1 ring-ink-200">
@@ -51,7 +52,7 @@ export default function PostDetailPage() {
       </article>
       {post.related.length > 0 && (
         <Section tone="subtle">
-          <h2 className="mb-8 text-2xl font-extrabold">More from Northbridge</h2>
+          <h2 className="mb-8 text-2xl font-semibold">More from Northbridge</h2>
           <div className="grid gap-6 md:grid-cols-3">{post.related.map((item) => <PostCard key={item.slug} post={item} />)}</div>
         </Section>
       )}

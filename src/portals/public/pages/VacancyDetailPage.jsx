@@ -57,7 +57,7 @@ function ApplyForm({ slug }) {
     return (
       <div className="flex flex-col items-center py-10 text-center">
         <CheckCircle2 className="size-14 text-success-700" aria-hidden="true" />
-        <h2 className="mt-4 text-2xl font-extrabold">Application received</h2>
+        <h2 className="mt-4 text-2xl font-semibold">Application received</h2>
         <p className="mt-2 text-ink-600">Keep your reference number for any follow-up.</p>
         <button type="button" onClick={() => { navigator.clipboard.writeText(reference); toast.success('Reference copied'); }} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-ink-50 px-4 py-2 font-mono text-lg font-semibold ring-1 ring-ink-200 hover:bg-ink-100">{reference}<Copy className="size-4" aria-hidden="true" /></button>
         <p className="mt-4 max-w-sm text-sm text-ink-500">Shortlisted candidates are contacted by email within three weeks of the closing date.</p>
@@ -68,7 +68,7 @@ function ApplyForm({ slug }) {
   const cnicField = register('cnic');
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-      <h2 className="text-2xl font-extrabold">Apply for this position</h2>
+      <h2 className="text-2xl font-semibold">Apply for this position</h2>
       <Field label="Full name" required error={errors.fullName?.message}>{(field) => <Input id={field.id} invalid={field.invalid} aria-describedby={field.describedBy} autoComplete="name" {...register('fullName')} />}</Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Email" required error={errors.email?.message}>{(field) => <Input id={field.id} invalid={field.invalid} aria-describedby={field.describedBy} type="email" autoComplete="email" {...register('email')} />}</Field>
@@ -104,14 +104,14 @@ export default function VacancyDetailPage() {
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_440px]">
         <div>
           <div className="flex flex-wrap gap-2"><Badge intent={vacancy.category === 'teaching' ? 'brand' : 'info'}>{vacancy.category === 'teaching' ? 'Faculty' : 'Staff'}</Badge><Badge>{humanize(vacancy.employmentType)}</Badge><Badge>{vacancy.designation}</Badge></div>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight">{vacancy.title}</h1>
+          <h1 className="mt-4 text-4xl font-semibold leading-tight">{vacancy.title}</h1>
           <p className="mt-2 text-lg text-ink-600">{vacancy.departmentName ?? vacancy.facultyName} · {vacancy.positions} {vacancy.positions === 1 ? 'position' : 'positions'}</p>
           <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-warning-50 px-3 py-2 text-sm font-medium text-warning-700"><CalendarClock className="size-4" aria-hidden="true" />Applications close {formatDate(vacancy.closesOn)}</p>
-          <h2 className="mt-10 text-2xl font-extrabold">About the role</h2>
+          <h2 className="mt-10 text-2xl font-semibold">About the role</h2>
           <p className="mt-3 text-lg leading-8 text-ink-700">{vacancy.description}</p>
           {vacancy.requirements?.length > 0 && (
             <>
-              <h2 className="mt-10 text-2xl font-extrabold">Requirements</h2>
+              <h2 className="mt-10 text-2xl font-semibold">Requirements</h2>
               <ul className="mt-4 space-y-3">{vacancy.requirements.map((item) => <li key={item} className="flex gap-3 text-ink-700"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success-700" aria-hidden="true" />{item}</li>)}</ul>
             </>
           )}

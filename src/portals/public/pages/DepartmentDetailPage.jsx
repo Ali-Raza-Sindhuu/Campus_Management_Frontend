@@ -1,7 +1,8 @@
 import { useParams } from 'react-router-dom';
 import { FlaskConical, Mail, Phone, UserRound, Users } from 'lucide-react';
 import { useDepartment } from '@/features/academic/queries';
-import { Card, ErrorState, PageHero, Section, SectionHeading, Skeleton } from '@/shared/ui';
+import { Card, ErrorState, Skeleton } from '@/shared/ui';
+import { PageHero, Section, SectionHeading } from '@/shared/ui/public';
 import { humanize } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { ProgramCard } from '../components/Cards';
@@ -16,7 +17,7 @@ export default function DepartmentDetailPage() {
   if (isError) return error.status === 404 ? <NotFoundPage /> : <div className="container-page py-16"><ErrorState error={error} onRetry={refetch} /></div>;
   return (
     <>
-      <PageHero title={department.name} description={department.summary} breadcrumbs={[{ label: 'Departments', to: '/academics/departments' }, { label: department.code }]} />
+      <PageHero title={department.name} description={department.summary} image={department.heroImageUrl} breadcrumbs={[{ label: 'Departments', to: '/academics/departments' }, { label: department.code }]} />
       <Section>
         <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
           <div>
@@ -41,7 +42,7 @@ export default function DepartmentDetailPage() {
             {department.facilities.map((room) => (
               <Card key={room.code} className="p-5">
                 <FlaskConical className="size-6 text-brand-600" aria-hidden="true" />
-                <h3 className="mt-3 font-bold">{room.name}</h3>
+                <h3 className="mt-3 font-semibold">{room.name}</h3>
                 <p className="text-sm text-ink-500">{room.buildingName} · <span className="font-mono">{room.code}</span></p>
                 <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-600"><Users className="size-4" aria-hidden="true" />{room.capacity} seats · {humanize(room.roomType)}</p>
               </Card>

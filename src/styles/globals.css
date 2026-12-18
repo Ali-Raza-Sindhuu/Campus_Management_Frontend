@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import '@fontsource-variable/geist';
-@import '@fontsource-variable/manrope';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/inter';
+@import './public.css';
 
 @layer base {
   /* Tailwind v4 defaults a bare `border` to currentColor (near-black). v2.1: every border is the quiet ink-200 unless a class says otherwise. */
@@ -32,10 +33,6 @@
   h1, h2, h3, h4 {
     @apply font-display text-ink-900;
     letter-spacing: -0.015em;
-  }
-  .site-public h1, .site-public h2, .site-public h3 {
-    letter-spacing: -0.01em;
-    font-optical-sizing: auto;
   }
   /* Tabular figures everywhere numbers line up (tables, KPIs). */
   table, .tabular-nums { font-variant-numeric: tabular-nums; }

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, CheckCircle2, ClipboardList, CreditCard, FileCheck2, GraduationCap, Info, PenLine, UserPlus } from 'lucide-react';
 import { useOpenCycles } from '@/features/admissions/queries';
-import { Badge, Button, Card, EmptyState, PageHero, QueryState, Section, SectionHeading, Skeleton } from '@/shared/ui';
+import { Badge, Button, Card, EmptyState, QueryState, Skeleton } from '@/shared/ui';
+import { PageHero, Section, SectionHeading } from '@/shared/ui/public';
 import { daysUntil, formatDate, formatMoney } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { IconTile } from '../components/Cards';
@@ -34,15 +35,16 @@ export default function AdmissionsPage() {
       </PageHero>
 
       <Section>
-        <SectionHeading eyebrow="How to apply" title="Five steps to Northbridge" align="center" />
-        <ol className="grid gap-6 md:grid-cols-5">
+        <SectionHeading index="01" eyebrow="How to apply" title={`${['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][steps.length] ?? steps.length} steps to Northbridge`} />
+        <ol className="grid gap-3 sm:grid-cols-2 md:grid-cols-5">
           {steps.map(({ icon: Icon, title, text }, index) => (
-            <li key={title} className="relative text-center">
-              {index < steps.length - 1 && <span className="absolute left-1/2 top-8 hidden h-0.5 w-full bg-brand-100 md:block" aria-hidden="true" />}
-              <span className="relative mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-raised"><Icon className="size-7" aria-hidden="true" /></span>
-              <p className="mt-4 text-xs font-bold tracking-[0.14em] text-brand-600">STEP {index + 1}</p>
-              <h3 className="mt-1 text-lg font-bold">{title}</h3>
-              <p className="mt-1 text-sm text-ink-500">{text}</p>
+            <li key={title} className="flex flex-col rounded-xl bg-ink-50 p-5">
+              <span className="flex items-center justify-between">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-white text-ink-800 ring-1 ring-ink-200"><Icon className="size-[18px]" aria-hidden="true" /></span>
+                <span className="font-display text-[12.5px] tabular-nums text-brand-600">Step {String(index + 1).padStart(2, '0')}</span>
+              </span>
+              <h3 className="mt-8 text-[17px] font-medium">{title}</h3>
+              <p className="mt-1 text-[14px] leading-6 text-ink-500">{text}</p>
             </li>
           ))}
         </ol>
@@ -57,7 +59,7 @@ export default function AdmissionsPage() {
               <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
                 <Card className="p-7">
                   <Badge intent="success" dot>Open now</Badge>
-                  <h2 className="mt-3 text-2xl font-extrabold">Important dates</h2>
+                  <h2 className="mt-3 text-2xl font-semibold">Important dates</h2>
                   <dl className="mt-6 space-y-4">
                     {[['Applications open', item.opensAt], ['Last date to apply', item.closesAt], ['Admission test', item.testDate], ['Merit list', item.meritListDate], ['Classes begin', item.classesStartOn]].map(([label, value]) => (
                       <div key={label} className="flex justify-between gap-4 border-b border-ink-100 pb-3"><dt className="text-ink-500">{label}</dt><dd className="font-semibold">{formatDate(value)}</dd></div>
@@ -67,7 +69,7 @@ export default function AdmissionsPage() {
                   {daysUntil(item.closesAt) > 0 && <p className="mt-6 rounded-lg bg-warning-50 p-3 text-sm font-medium text-warning-700">{daysUntil(item.closesAt)} days left to apply</p>}
                 </Card>
                 <Card className="p-7">
-                  <h2 className="text-2xl font-extrabold">Programmes in this intake</h2>
+                  <h2 className="text-2xl font-semibold">Programmes in this intake</h2>
                   <p className="mt-1 text-ink-500">{item.programs.length} programmes are accepting applications.</p>
                   <ul className="mt-5 grid gap-2 sm:grid-cols-2">
                     {item.programs.map((program) => (

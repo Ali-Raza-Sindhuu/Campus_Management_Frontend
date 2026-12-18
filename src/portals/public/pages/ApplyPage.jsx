@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, FileCheck2, Search } 
 import { useApplyOptions, useSubmitOnlineApplication } from '@/features/admissions/queries';
 import { emptyApplication, onlineApplicationSchema, toApplicationBody } from '@/features/admissions/schemas';
 import { AcademicsSection, ApplicationSummary, FormSection, GuardianSection, PersonalSection, PreferencesSection, SectionLayoutProvider } from '@/features/admissions/components/ApplicationSections';
-import { Badge, Button, Checkbox, EmptyState, Field, Input, PageHero, QueryState, Section, Skeleton } from '@/shared/ui';
+import { Badge, Button, Checkbox, EmptyState, Field, Input, QueryState, Skeleton } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
 import { formatDate, formatNumber } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';

@@ -62,6 +62,7 @@ export const publicRoutes = {
     { path: 'research', element: <CmsPage key="research" slug="research" /> },
     { path: 'privacy', element: <CmsPage key="privacy" slug="privacy" /> },
     { path: 'terms', element: <CmsPage key="terms" slug="terms" /> },
+    { path: 'image-credits', element: <CmsPage key="image-credits" slug="image-credits" /> },
     { path: 'news', element: <NewsPage /> },
     { path: 'news/:slug', element: <PostDetailPage /> },
     { path: 'events', element: <EventsPage /> },

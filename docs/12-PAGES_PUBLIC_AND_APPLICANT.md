@@ -7,6 +7,8 @@
 
 ## Public section building blocks (reused across pages)
 
+> **v3.0 visual refresh (2026-12-18):** the blocks below keep their content and order, but their look follows `10-DESIGN_SYSTEM.md` → *v3.0 public website*: light `PageHero` (photo variant when an image is given), hairline `SectionHeading` with `(01)` index labels, framed-media cards, a night stats band under the home hero, a numbered faculty list, and a footer CTA row in place of the red `CTASection`. The components live in `src/shared/ui/public/`.
+
 | Block | Description |
 |---|---|
 | `HeroBanner` | Full-bleed image/video (min-h 560 desktop / 420 mobile), brand-900 gradient overlay left→right, eyebrow (overline gold-500), display-xl title, body-lg subtitle white/85 %, up to 2 CTAs (`public-cta` + `public-outline`) |
@@ -70,7 +72,7 @@ CMS page: research centres, publications highlights (from employee publications 
 OPAC search: query + filters (type, subject, year) → results list (cover, title, authors, year, availability "3 of 5 available"); item detail dialog with copies & location. Opening hours, rules.
 
 ## P-10 Other
-`/contact` (form → `contact_messages`, map, department contacts table) · `/faqs` (category tabs + accordion) · `/privacy`, `/terms` (CMS pages) · `/404` (illustration, search, links home).
+`/contact` (form → `contact_messages`, map, department contacts table) · `/faqs` (category tabs + accordion) · `/privacy`, `/terms`, `/image-credits` (CMS pages; image-credits lists photo attribution, seeded by backend `0270-public-images.js`) · `/404` (illustration, search, links home).
 
 ## P-11 Portal logins (public shell links)
 `/admin/login`, `/teacher/login`, `/student/login`, `/apply/login` — auth page template (doc 10 §7.3). Fields: identifier, password, remember me. Links: forgot password (`/…/forgot-password` → email → `/…/reset-password?token=`). First login → `/…/change-password` (current, new, confirm, strength meter: ≥ 10 chars, upper, lower, digit).

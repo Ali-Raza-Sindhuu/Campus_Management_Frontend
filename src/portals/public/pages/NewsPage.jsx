@@ -1,7 +1,8 @@
 import { useSearchParams } from 'react-router-dom';
 import { Newspaper } from 'lucide-react';
 import { usePosts } from '@/features/content/queries';
-import { CardGridSkeleton, EmptyState, ErrorState, PageHero, Pagination, Section } from '@/shared/ui';
+import { CardGridSkeleton, EmptyState, ErrorState, Pagination } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { cn } from '@/shared/lib/cn';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { PostCard } from '../components/Cards';

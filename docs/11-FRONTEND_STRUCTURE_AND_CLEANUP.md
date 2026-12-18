@@ -31,8 +31,10 @@ src/
   styles/
     tokens.css                   # ONLY place for colours/typography/radius/shadow (doc 10)
     globals.css                  # Tailwind import, @theme mapping, base resets
+    public.css                   # public website only — every rule scoped to .site-public (doc 10 v3.0)
   shared/
     ui/                          # design-system components (Button, DataTable, Dialog …) — doc 10 §5
+      public/                    # public-website kit only (PageHero, Section, SectionHeading, CoverArt) — import '@/shared/ui/public'; never from portals
     layout/                      # PortalShell, Sidebar, Topbar, PageHeader, PublicShell, AuthLayout
     api/                         # httpClient, endpoints, ApiError, query helpers (keep current files)
     auth/                        # AuthProvider, useSession, RequirePortal, Can (permission gate)
@@ -62,6 +64,7 @@ src/
 1. **Pages are thin.** A page composes `shared/ui` + `features/<x>` hooks. No `fetch`, no business rules, no hard-coded data.
 2. **One API function per endpoint** in `features/<x>/api.js`, using `shared/api/httpClient`. Query keys in `features/<x>/queries.js` (`campusKeys.rooms.list(filters)`).
 3. **Portal isolation:** `portals/student/**` may not import `portals/admin/**` (enforced by `scripts/check-api-boundary.mjs` extension + ESLint `no-restricted-imports`).
+3a. **Public / portal styling isolation (2026-12-18):** public pages import `@/shared/ui/public`; portals must not. Public-only CSS goes in `styles/public.css` under `.site-public`. Restyling the public site must not edit shared components (`Button` base, `Card`, `Badge`, `Field`) — use public components or `public-*` variants.
 4. **Permissions:** `<Can permission="campus.rooms.create">` wraps actions; nav items declare `permission`. No role-name checks in UI.
 5. **Routes:** every route path is declared once in `portals/<p>/routes.jsx` with a matching doc page ID comment (`// A-105`).
 6. **URL is state** for filters, pagination, tabs, selected term.

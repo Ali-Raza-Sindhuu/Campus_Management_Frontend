@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { BookMarked, Clock, Search } from 'lucide-react';
 import { useCatalogueSearch } from '@/features/library/queries';
 import { useInstitution } from '@/features/settings/queries';
-import { Badge, EmptyState, ErrorState, Input, PageHero, Pagination, Section, Select, Skeleton } from '@/shared/ui';
+import { Badge, EmptyState, ErrorState, Input, Pagination, Select, Skeleton } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { humanize } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
@@ -32,9 +33,9 @@ export default function LibraryPage() {
           <label className="relative flex-1">
             <span className="sr-only">Search the catalogue</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-400" aria-hidden="true" />
-            <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Title, author, subject or ISBN" className="h-12 border-0 pl-10" />
+            <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Title, author, subject or ISBN" className="h-12 rounded-full pl-10" />
           </label>
-          <button type="submit" className="h-12 rounded-md bg-gold-500 px-6 font-display font-semibold text-ink-900 transition hover:bg-gold-300">Search</button>
+          <button type="submit" className="h-12 rounded-full bg-ink-900 px-6 font-display font-medium text-white transition hover:bg-ink-950">Search</button>
         </form>
       </PageHero>
       <Section>
@@ -57,7 +58,7 @@ export default function LibraryPage() {
                       <span className="hidden h-24 w-16 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-raised sm:flex"><BookMarked className="size-6" aria-hidden="true" /></span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-start justify-between gap-3">
-                          <h2 className="font-display text-lg font-bold leading-snug">{item.title}</h2>
+                          <h2 className="font-display text-lg font-semibold leading-snug">{item.title}</h2>
                           <Badge intent={item.availableCopies > 0 ? 'success' : 'warning'} dot>{item.availableCopies > 0 ? `${item.availableCopies} of ${item.totalCopies} available` : 'All copies on loan'}</Badge>
                         </div>
                         <p className="text-ink-700">{item.authors}</p>
@@ -73,7 +74,7 @@ export default function LibraryPage() {
           </div>
           <aside className="space-y-4 self-start">
             <div className="rounded-xl bg-ink-50 p-6">
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold"><Clock className="size-5 text-brand-600" aria-hidden="true" />Opening hours</h2>
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><Clock className="size-5 text-brand-600" aria-hidden="true" />Opening hours</h2>
               <dl className="mt-4 space-y-2 text-[15px]">
                 {institution?.libraryHours && [['Monday – Friday', institution.libraryHours.weekdays], ['Saturday', institution.libraryHours.saturday], ['Sunday', institution.libraryHours.sunday]].map(([days, hours]) => (
                   <div key={days} className="flex justify-between gap-4"><dt className="text-ink-600">{days}</dt><dd className="font-medium">{hours}</dd></div>
@@ -81,7 +82,7 @@ export default function LibraryPage() {
               </dl>
             </div>
             <div className="rounded-xl border border-ink-200 p-6 text-[15px] text-ink-600">
-              <h2 className="font-display text-lg font-bold text-ink-900">Borrowing</h2>
+              <h2 className="font-display text-lg font-semibold text-ink-900">Borrowing</h2>
               <p className="mt-2">Students borrow up to 4 items for 14 days; faculty up to 10 items for 30 days. Sign in to the student or faculty portal to reserve and renew.</p>
             </div>
           </aside>

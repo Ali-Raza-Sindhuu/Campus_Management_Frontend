@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SearchX, X } from 'lucide-react';
 import { useDegreeLevels, useFaculties, usePrograms } from '@/features/academic/queries';
-import { Button, CardGridSkeleton, EmptyState, ErrorState, Input, PageHero, Section, Select } from '@/shared/ui';
+import { Button, CardGridSkeleton, EmptyState, ErrorState, Input, Select } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { ProgramCard } from '../components/Cards';
 

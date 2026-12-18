@@ -11,9 +11,10 @@ const variants = {
   ghost: 'bg-transparent text-ink-700 hover:bg-ink-100 active:bg-ink-200',
   danger: 'bg-danger-700 text-white shadow-xs hover:bg-danger-800',
   link: 'bg-transparent text-brand-600 underline-offset-4 hover:underline hover:text-brand-700 px-0 h-auto',
-  'public-cta': 'rounded-full bg-brand-600 text-white font-display shadow-raised hover:bg-brand-700 hover:shadow-overlay',
-  'public-outline': 'rounded-full border-[1.5px] border-brand-600 text-brand-700 font-display hover:bg-brand-600 hover:text-white',
-  'public-outline-light': 'rounded-full border-[1.5px] border-white/80 text-white font-display hover:bg-white hover:text-brand-800',
+  /* Public website only (docs/10 §5.1, v3.0): calm pills, medium weight, no heavy shadows. */
+  'public-cta': 'rounded-full bg-brand-600 text-white font-display font-medium hover:bg-brand-700 active:translate-y-px',
+  'public-outline': 'rounded-full border border-ink-300 bg-white text-ink-900 font-display font-medium hover:border-ink-900 hover:bg-ink-900 hover:text-white',
+  'public-outline-light': 'rounded-full border border-white/35 text-white font-display font-medium hover:border-white hover:bg-white hover:text-ink-950',
 };
 
 const sizes = {

@@ -5,7 +5,8 @@ import { toast } from 'sonner';
 import { CheckCircle2, Clock, MessageCircleQuestion, PhoneCall } from 'lucide-react';
 import { usePrograms } from '@/features/academic/queries';
 import { useSubmitInquiry } from '@/features/admissions/queries';
-import { Button, Card, Checkbox, Field, Input, PageHero, Section, Select, Textarea } from '@/shared/ui';
+import { Button, Card, Checkbox, Field, Input, Select, Textarea } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Honeypot } from '../components/Honeypot';
@@ -45,7 +46,7 @@ export default function InquiryPage() {
             {mutation.isSuccess ? (
               <div className="flex flex-col items-center py-12 text-center">
                 <CheckCircle2 className="size-14 text-success-700" aria-hidden="true" />
-                <h2 className="mt-4 text-2xl font-extrabold">We’ve got your details</h2>
+                <h2 className="mt-4 text-2xl font-semibold">We’ve got your details</h2>
                 <p className="mt-2 max-w-sm text-ink-600">An admissions officer will contact you within one working day.</p>
                 <Button variant="secondary" className="mt-6" onClick={() => mutation.reset()}>Send another inquiry</Button>
               </div>
@@ -79,7 +80,7 @@ export default function InquiryPage() {
             {[[PhoneCall, 'A real person calls you', 'Our officers answer questions about programmes, fees and eligibility.'], [Clock, 'Within one working day', 'Inquiries are answered Monday to Saturday.'], [MessageCircleQuestion, 'Prefer to read first?', 'Many answers are already on our FAQ page.']].map(([Icon, title, text]) => (
               <div key={title} className="flex gap-4 rounded-xl bg-ink-50 p-5">
                 <Icon className="mt-0.5 size-6 shrink-0 text-brand-600" aria-hidden="true" />
-                <div><p className="font-display font-bold">{title}</p><p className="text-ink-600">{text}</p></div>
+                <div><p className="font-display font-semibold">{title}</p><p className="text-ink-600">{text}</p></div>
               </div>
             ))}
           </div>

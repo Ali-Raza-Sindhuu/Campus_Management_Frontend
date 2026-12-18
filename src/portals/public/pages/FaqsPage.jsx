@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { useFaqs } from '@/features/content/queries';
-import { Accordion, Button, EmptyState, Input, PageHero, QueryState, Section } from '@/shared/ui';
+import { Accordion, Button, EmptyState, Input, QueryState } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { cn } from '@/shared/lib/cn';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
@@ -26,7 +27,7 @@ export default function FaqsPage() {
           <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Category">
             {['', ...categories].map((item) => (
               <button key={item || 'all'} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}
-                className={cn('rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset transition', category === item ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-ink-700 ring-ink-300 hover:text-brand-700')}>{item || 'All'}</button>
+                className={cn('rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset transition', category === item ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:text-ink-950 hover:ring-ink-400')}>{item || 'All'}</button>
             ))}
           </div>
           <QueryState query={query}>
@@ -38,8 +39,8 @@ export default function FaqsPage() {
               );
             }}
           </QueryState>
-          <div className="mt-12 rounded-2xl bg-brand-50 p-8 text-center">
-            <h2 className="text-xl font-extrabold">Still have a question?</h2>
+          <div className="mt-12 rounded-2xl border border-ink-200 bg-ink-50 p-8 text-center">
+            <h2 className="text-xl font-medium">Still have a question?</h2>
             <p className="mt-1 text-ink-600">Our team is happy to help.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <Button asChild variant="public-cta"><Link to="/admissions/inquiry">Ask admissions</Link></Button>

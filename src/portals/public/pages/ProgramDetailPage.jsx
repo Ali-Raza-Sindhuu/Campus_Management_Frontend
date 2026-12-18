@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import { BookOpen, Briefcase, CalendarClock, CheckCircle2, Clock, GraduationCap, Layers, Target, Users } from 'lucide-react';
 import { useProgram } from '@/features/academic/queries';
-import { Accordion, Badge, Button, Card, ErrorState, PageHero, Skeleton } from '@/shared/ui';
+import { Accordion, Badge, Button, Card, ErrorState, Skeleton } from '@/shared/ui';
+import { PageHero } from '@/shared/ui/public';
 import { daysUntil, formatDate, formatMoney, humanize } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import NotFoundPage from './NotFoundPage';
@@ -11,8 +12,8 @@ const sections = [['overview', 'Overview'], ['curriculum', 'Curriculum'], ['elig
 function Fact({ icon: Icon, label, value }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex size-10 items-center justify-center rounded-lg bg-white/10 text-gold-300"><Icon className="size-5" aria-hidden="true" /></span>
-      <span><span className="block text-xs uppercase tracking-[0.12em] text-white/60">{label}</span><span className="font-semibold text-white">{value}</span></span>
+      <span className="flex size-10 items-center justify-center rounded-lg bg-ink-50 text-ink-700 ring-1 ring-ink-200"><Icon className="size-[18px]" aria-hidden="true" /></span>
+      <span><span className="block text-[12.5px] text-ink-500">{label}</span><span className="font-medium text-ink-950">{value}</span></span>
     </div>
   );
 }
@@ -37,28 +38,28 @@ export default function ProgramDetailPage() {
         </div>
       </PageHero>
 
-      <nav aria-label="On this page" className="sticky top-16 z-20 border-b border-ink-200 bg-white/95 backdrop-blur">
+      <nav aria-label="On this page" className="sticky top-16 z-20 border-b border-ink-200 bg-white/90 backdrop-blur-md">
         <div className="container-page flex gap-1 overflow-x-auto py-2">
-          {sections.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink-600 hover:bg-brand-50 hover:text-brand-700">{label}</a>)}
+          {sections.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink-600 hover:bg-ink-50 hover:text-ink-950">{label}</a>)}
         </div>
       </nav>
 
       <div className="container-page grid gap-12 py-14 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-16">
           <section id="overview" className="scroll-mt-32">
-            <h2 className="text-3xl font-extrabold">Overview</h2>
+            <h2 className="text-3xl font-semibold">Overview</h2>
             <p className="mt-4 text-lg leading-8 text-ink-600">{program.description}</p>
             <p className="mt-4 text-ink-600">Offered by the <Link to={`/academics/departments/${program.departmentCode}`} className="font-semibold text-brand-600 hover:underline">{program.departmentName}</Link>, {program.facultyName}.</p>
             {program.outcomes.length > 0 && (
               <div className="mt-8 rounded-xl bg-ink-50 p-6">
-                <h3 className="flex items-center gap-2 text-lg font-bold"><Target className="size-5 text-brand-600" aria-hidden="true" />What you will be able to do</h3>
+                <h3 className="flex items-center gap-2 text-lg font-semibold"><Target className="size-5 text-brand-600" aria-hidden="true" />What you will be able to do</h3>
                 <ul className="mt-4 space-y-3">{program.outcomes.map((outcome) => <li key={outcome.code} className="flex gap-3 text-ink-700"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success-700" aria-hidden="true" />{outcome.statement}</li>)}</ul>
               </div>
             )}
           </section>
 
           <section id="curriculum" className="scroll-mt-32">
-            <h2 className="text-3xl font-extrabold">Curriculum</h2>
+            <h2 className="text-3xl font-semibold">Curriculum</h2>
             {curriculum ? (
               <>
                 <p className="mt-2 text-ink-500">{curriculum.name} · {curriculum.totalCreditHours} credit hours</p>
@@ -87,7 +88,7 @@ export default function ProgramDetailPage() {
           </section>
 
           <section id="eligibility" className="scroll-mt-32">
-            <h2 className="text-3xl font-extrabold">Eligibility</h2>
+            <h2 className="text-3xl font-semibold">Eligibility</h2>
             {admission.eligibility ? (
               <div className="mt-6 overflow-hidden rounded-xl border border-ink-200">
                 <table className="w-full text-left">
@@ -104,18 +105,18 @@ export default function ProgramDetailPage() {
           </section>
 
           <section id="fees" className="scroll-mt-32">
-            <h2 className="text-3xl font-extrabold">Fees</h2>
+            <h2 className="text-3xl font-semibold">Fees</h2>
             {feeStructure ? (
               <div className="mt-6 grid gap-6 md:grid-cols-2">
                 <Card className="p-6">
-                  <h3 className="font-bold">Every semester</h3>
+                  <h3 className="font-semibold">Every semester</h3>
                   <ul className="mt-4 divide-y divide-ink-100">{feeStructure.perSemester.map((line) => <li key={line.code} className="flex justify-between py-2.5 text-ink-700"><span>{line.name}</span><span className="tabular-nums">{formatMoney(line.amount)}</span></li>)}</ul>
-                  <p className="mt-3 flex justify-between border-t border-ink-200 pt-3 font-bold"><span>Semester total</span><span className="tabular-nums">{formatMoney(feeStructure.semesterTotal)}</span></p>
+                  <p className="mt-3 flex justify-between border-t border-ink-200 pt-3 font-semibold"><span>Semester total</span><span className="tabular-nums">{formatMoney(feeStructure.semesterTotal)}</span></p>
                 </Card>
                 <Card className="p-6">
-                  <h3 className="font-bold">One-time at admission</h3>
+                  <h3 className="font-semibold">One-time at admission</h3>
                   <ul className="mt-4 divide-y divide-ink-100">{feeStructure.oneTime.map((line) => <li key={line.code} className="flex justify-between py-2.5 text-ink-700"><span>{line.name}</span><span className="tabular-nums">{formatMoney(line.amount)}</span></li>)}</ul>
-                  <div className="mt-4 rounded-lg bg-brand-50 p-4"><p className="text-sm text-brand-700">First semester payable</p><p className="font-display text-2xl font-extrabold text-brand-800">{formatMoney(feeStructure.firstSemesterTotal)}</p></div>
+                  <div className="mt-4 rounded-lg bg-brand-50 p-4"><p className="text-sm text-brand-700">First semester payable</p><p className="font-display text-2xl font-semibold text-brand-800">{formatMoney(feeStructure.firstSemesterTotal)}</p></div>
                 </Card>
                 <p className="text-sm text-ink-500 md:col-span-2">Estimated total for the full programme: <strong className="text-ink-800">{formatMoney(feeStructure.programTotal)}</strong> ({feeStructure.academicYearLabel} rates). Scholarships can reduce this significantly — <Link to="/admissions/scholarships" className="font-semibold text-brand-600 hover:underline">see scholarships</Link>.</p>
               </div>
@@ -123,22 +124,22 @@ export default function ProgramDetailPage() {
           </section>
 
           <section id="careers" className="scroll-mt-32">
-            <h2 className="text-3xl font-extrabold">Career prospects</h2>
+            <h2 className="text-3xl font-semibold">Career prospects</h2>
             <div className="mt-6 flex flex-wrap gap-3">{program.careerProspects.map((career) => <span key={career} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-ink-800 ring-1 ring-ink-200"><Briefcase className="size-4 text-brand-600" aria-hidden="true" />{career}</span>)}</div>
           </section>
         </div>
 
         <aside className="lg:sticky lg:top-36 lg:self-start">
           <Card className="overflow-hidden">
-            <div className={admission.isOpen ? 'bg-brand-700 p-6 text-white' : 'bg-ink-100 p-6'}>
+            <div className={admission.isOpen ? 'bg-night-950 p-6 text-white' : 'bg-ink-50 p-6'}>
               {admission.isOpen ? (
                 <>
                   <Badge intent="success" dot className="bg-white ring-0">Admissions open</Badge>
-                  <p className="mt-3 font-display text-xl font-bold text-white">{admission.cycleName}</p>
+                  <p className="mt-3 font-display text-xl font-medium text-white">{admission.cycleName}</p>
                   <p className="mt-1 text-white/75">Apply by {formatDate(admission.closesAt)}{daysUntil(admission.closesAt) > 0 ? ` · ${daysUntil(admission.closesAt)} days left` : ''}</p>
                 </>
               ) : (
-                <><Badge intent="neutral" dot>Admissions closed</Badge><p className="mt-3 font-display text-lg font-bold">Next intake opens soon</p><p className="mt-1 text-ink-500">Leave your details and we’ll notify you.</p></>
+                <><Badge intent="neutral" dot>Admissions closed</Badge><p className="mt-3 font-display text-lg font-semibold">Next intake opens soon</p><p className="mt-1 text-ink-500">Leave your details and we’ll notify you.</p></>
               )}
             </div>
             <div className="space-y-4 p-6">

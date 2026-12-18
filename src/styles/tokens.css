@@ -35,6 +35,7 @@
   --color-ink-700: #343a48;
   --color-ink-800: #1f2430;
   --color-ink-900: #111827;
+  --color-ink-950: #0b0c0f; /* public display text only */
 
   /* Semantic */
   --color-success-50: #ecfdf3;
@@ -75,7 +76,13 @@
   --color-cyan-500: #4b5263;
   --color-sky-400: #9aa3b2;
 
-  /* Typography — portals (admin, teacher, student) use Geist; the public site overrides in .site-public */
+  /* Night — the public site's neutral dark surface (hero, stats band, footer). Portals do not use it. */
+  --color-night-950: #0b0c0f;
+  --color-night-900: #111216;
+  --color-night-800: #1a1b20;
+  --color-night-700: #26272d;
+
+  /* Typography — portals (admin, teacher, student) use Geist; the public site overrides in .site-public (public.css) */
   --font-display: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
@@ -111,12 +118,7 @@
   --gradient-violet: linear-gradient(135deg, #760b21 0%, #4f0716 100%);
 }
 
-/* Public website typography: Fraunces (editorial serif) for headings, Manrope for body. */
-.site-public {
-  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
-  --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  font-family: var(--font-sans);
-}
+/* Public website tokens (fonts, night surface) live in public.css, scoped to .site-public — docs/10 §3.1. */
 
 /*
  * Dark theme (docs/10 §2.8) — set by the top-bar light/dark toggle, which puts `class="dark"`

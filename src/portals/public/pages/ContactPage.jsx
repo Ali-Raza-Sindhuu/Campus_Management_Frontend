@@ -4,7 +4,8 @@ import { toast } from 'sonner';
 import { CheckCircle2, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { useInstitution } from '@/features/settings/queries';
 import { useSendContactMessage } from '@/features/content/queries';
-import { Button, Card, Field, Input, PageHero, Section, Textarea } from '@/shared/ui';
+import { Button, Card, Field, Input, Textarea } from '@/shared/ui';
+import { PageHero, Section } from '@/shared/ui/public';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Honeypot } from '../components/Honeypot';
@@ -45,7 +46,7 @@ export default function ContactPage() {
               [Clock, 'Office hours', 'Monday – Friday, 8:30 am – 4:30 pm'],
             ].map(([Icon, label, value]) => value && (
               <Card key={label} className="flex items-start gap-4 p-5">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Icon className="size-5" aria-hidden="true" /></span>
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-800 ring-1 ring-ink-200"><Icon className="size-5" aria-hidden="true" /></span>
                 <span><span className="block text-sm text-ink-500">{label}</span><span className="font-semibold text-ink-900">{value}</span></span>
               </Card>
             ))}
@@ -56,13 +57,13 @@ export default function ContactPage() {
             {mutation.isSuccess ? (
               <div className="flex flex-col items-center py-12 text-center">
                 <CheckCircle2 className="size-14 text-success-700" aria-hidden="true" />
-                <h2 className="mt-4 text-2xl font-extrabold">Thank you!</h2>
+                <h2 className="mt-4 text-2xl font-semibold">Thank you!</h2>
                 <p className="mt-2 max-w-sm text-ink-600">Your message has reached our team. We usually reply within two working days.</p>
                 <Button variant="secondary" className="mt-6" onClick={() => mutation.reset()}>Send another message</Button>
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-                <h2 className="text-2xl font-extrabold">Send us a message</h2>
+                <h2 className="text-2xl font-semibold">Send us a message</h2>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field label="Full name" required error={errors.name?.message}>{(field) => <Input id={field.id} invalid={field.invalid} aria-describedby={field.describedBy} autoComplete="name" {...register('name')} />}</Field>
                   <Field label="Email" required error={errors.email?.message}>{(field) => <Input id={field.id} invalid={field.invalid} aria-describedby={field.describedBy} type="email" autoComplete="email" {...register('email')} />}</Field>
