@@ -12,7 +12,7 @@ import { Field, Input } from '@/shared/ui/Field';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 
 function CycleForm({ lookups, onSave, busy }) {
-  const [form, setForm] = useState({ code: '', name: '', intakeTermId: '', opensAt: '', closesAt: '', applicationFee: '0' });
+  const [form, setForm] = useState({ code: '', name: '', intakeTermId: '', opensAt: '', closesAt: '', applicationFee: '0', admissionFee: '0' });
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
   const submit = async (event) => {
     event.preventDefault();
@@ -21,6 +21,7 @@ function CycleForm({ lookups, onSave, busy }) {
       code: form.code.toUpperCase(),
       intakeTermId: Number(form.intakeTermId),
       applicationFee: Number(form.applicationFee),
+      admissionFee: Number(form.admissionFee),
       opensAt: new Date(form.opensAt).toISOString(),
       closesAt: new Date(form.closesAt).toISOString(),
     });
@@ -75,19 +76,18 @@ function CycleForm({ lookups, onSave, busy }) {
           )}
         </Field>
       </div>
-      <Field label="Application fee (PKR)" required>
-        {(props) => (
-          <Input
-            type="number"
-            min="0"
-            step="1"
-            required
-            value={form.applicationFee}
-            onChange={(e) => set('applicationFee', e.target.value)}
-            {...props}
-          />
-        )}
-      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Processing fee (PKR)" required helper="Paid with the application (PF challan)">
+          {(props) => (
+            <Input type="number" min="0" step="1" required value={form.applicationFee} onChange={(e) => set('applicationFee', e.target.value)} {...props} />
+          )}
+        </Field>
+        <Field label="Admission fee (PKR)" required helper="Billed with each offer (AF challan)">
+          {(props) => (
+            <Input type="number" min="0" step="1" required value={form.admissionFee} onChange={(e) => set('admissionFee', e.target.value)} {...props} />
+          )}
+        </Field>
+      </div>
       <Button type="submit" loading={busy} className="sr-only">
         Create cycle
       </Button>
@@ -133,7 +133,15 @@ export default function AdmissionCyclesPage() {
         </span>
       ),
     },
-    { key: 'applicationFee', header: 'Fee', align: 'right', cell: (row) => formatMoney(row.applicationFee) },
+    {
+      key: 'fees', header: 'Fees', align: 'right', className: 'whitespace-nowrap',
+      cell: (row) => (
+        <div>
+          <div className="text-ink-900">{formatMoney(row.applicationFee)}</div>
+          <div className="text-xs text-ink-500">+ {formatMoney(row.admissionFee)} on offer</div>
+        </div>
+      ),
+    },
     { key: 'programCount', header: 'Programmes', align: 'right' },
     { key: 'totalSeats', header: 'Seats', align: 'right' },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },

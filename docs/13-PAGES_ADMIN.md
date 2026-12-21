@@ -351,6 +351,63 @@ rooms are checked against the timetable itself until the Campus module consumes 
 
 ## 7. Admissions (`admissions.*`)
 
+### 7.0 Admission model and rules (v2.9, 2026-12-21)
+
+**Research (2026-12-21).** Pakistani universities run one public cycle per intake. Applicants fill an online form, or a walk-in form at the admissions office. The form generates a **processing-fee challan** that is paid at a bank. Entry is through the university's own test or a national one (HEC USAT, ECAT, MDCAT). Merit is a weighted aggregate, for example Matric 10–30 %, Inter 40–70 % and test 30–50 %. Merit lists come out in **rounds** (1st, 2nd, 3rd list), and only candidates on a list get an **admission-fee voucher**. A seat is confirmed when that voucher is paid and the originals are verified. Seats are split into open merit plus reserved quotas: sports, disabled, employees' children, overseas and other regions. Admission can be **provisional**, based on Inter Part-I marks. Sources: [UVAS step-by-step](https://www.uvas.edu.pk/Merit-Lists/2026/step-by-step-guidelines.pdf), [PU eligibility 2026-27](https://pu.edu.pk/images/image/Admission-Notices/Instructions-Eligibility-Criteria-2026-27.pdf), [UET walk-in 2026](https://propakistani.pk/2026/09/11/uet-lahore-announces-walk-in-admissions-2026/), [FJWU vouchers to 1st-list candidates](https://fjwu.edu.pk/admission-news/latest-instructions-for-candidates-of-fall-2026-admissions/), [LCWU provisional admission](https://lcwu.edu.pk/admission-notice-fall-26.html), [HEC USAT](https://www.hec.gov.pk/english/services/students/etc/PublishingImages/Content%20Weightages%20for%20(USAT).pdf), [PU reserved seats](https://pu.edu.pk/regulations/contents/Reserved-Seats.html). Globally the same stages appear with different names. In Slate and Workday Student, review routes to an evaluator, decisions stay confidential until release, and a deposit turns "admit" into "intends to enroll" ([Workday](https://doc.workday.com/workday-education/en-us/course-manuals/student-recruiting-and-admissions-for-administrato/student-admissions-application-evaluation-and-deci.html), [Tulane Slate](https://tulaneu.atlassian.net/wiki/spaces/REGISTRAR/pages/1976205316/Processing+decisions+on+application+records+in+Slate)). In UCAS, conditional offers are confirmed when results arrive, and unfilled places go to Clearing ([UCAS](https://www.ucas.com/undergraduate/applying-university/advice-parents-guardians-and-carers/what-happens-once-ucas-gets-application)). The Pakistani "merit list round" plays the part of Clearing.
+
+**The pipeline (both channels).**
+
+```
+Setup ─► Inquiry ─► Application ─► Processing fee ─► Scrutiny ─► Test / interview ─► Merit list N ─► Offer ─► Admission fee ─► Enrolled
+ cycle    lead      online│walk-in   challan paid      docs +       Campus rooms        per programme     accept   challan paid    Students
+ seats                                                 eligibility   booked             + quota, round    decline  docs verified   module
+```
+
+| Stage | Online applicant | Walk-in (admissions counter) |
+|---|---|---|
+| Application | `/apply` wizard, own password | A-313 form filled by the officer (`recorded_by`) |
+| Processing fee | Challan generated on submit; pays at the bank; office marks it paid | Cash at the counter → challan marked paid on the spot with receipt no. **or** challan printed to pay at the bank |
+| Documents | Originals shown at the office (scrutiny desk) | Originals seen at the counter → ticked on the form → recorded as **verified** by the officer |
+| Track / respond | `/apply/track` (number + CNIC): stage tracker, challans, public notes | Same tracker; the office records accept/decline at the counter |
+
+**Two options per open decision (lower-risk pick in bold).**
+
+| Decision | Option A | Option B | Chosen |
+|---|---|---|---|
+| Fee collection while Finance is not signed off | Write Finance `invoices`/`challans` (payer_type `applicant`) now | **Admissions-owned `admission_fee_challans` stand-in, swapped for Finance invoices when Finance ships** | B — touches no Finance code paths |
+| Online document upload | Upload files in the public wizard | **Originals verified at the office (Pakistani practice); upload arrives with the signed-in applicant portal** | B — no public file upload surface |
+| Several preferences | Global preference optimisation across programmes | **Rounds: an applicant offered in a round leaves the pool; later rounds rank the rest** | B — matches published merit lists |
+| Interview panel | Wait for HR employees | **Panel picks active staff users; switches to employees when HR is signed off** | B |
+
+**Rules (enforced in the API, covered by `tests/admissions-rules.test.js`).**
+
+| # | Rule |
+|---|---|
+| AD1 | A cycle's intake term comes from Academic **Term planning**, and its programmes are Academic programmes with status `active`. |
+| AD2 | Each cycle programme shows its **intake batch** (the batch for that programme and intake term). Enrollment is refused (409) until that batch exists. |
+| AD3 | One application per CNIC per cycle (409 `DUPLICATE_APPLICATION`), and each programme may be chosen only once among the 1–3 preferences. |
+| AD4 | Every submitted application gets a **processing-fee challan** `PF-<cycle>-<00001>`, due at cycle close, with the amount equal to the cycle's application fee. A walk-in paid at the counter is marked paid at once with its receipt number. |
+| AD5 | Marking a challan paid needs the payment date, bank or counter, and a reference. It is one-way, and a second attempt is 409. The application's `fee_status` follows the processing challan. |
+| AD6 | **Mark eligible** requires: processing fee paid, every mandatory document verified, and at least one preference meeting its eligibility rule set (minimum % per qualification level). The API returns the per-preference check (`eligibility: [{rule, required, actual, met}]`). |
+| AD7 | Request correction → `correction_requested`. **Resubmit** (applicant via office) → `submitted`. **Withdraw** is allowed from any status before `enrolled`, releases any held seat and revokes a live offer. |
+| AD8 | Test allocation takes eligible applicants who have a preference that requires a test. Venue rooms come from Campus with exam capacity, and they are booked in `room_bookings` with no overlaps. |
+| AD9 | A merit list ranks eligible applicants for one programme and quota. If the programme requires a test, only applicants with **published** test results are ranked; if it requires an interview, only those with a **scored** interview. |
+| AD10 | Round N fills **free seats only**: quota seats − held − confirmed. Applicants beyond the free seats (up to the same number again) are `waitlist`. |
+| AD11 | Offers come only from a published list, with an expiry date. Each offer generates an **admission-fee challan** `AF-<cycle>-<00001>` (the cycle's admission fee, due at expiry). |
+| AD12 | An offer past its expiry that is still `issued` becomes `expired`, and its seat is released (lazy sweep on every offer read). |
+| AD13 | Admission challan paid on an accepted offer → offer `fee_paid`. **Confirm enrollment** needs `fee_paid`, mandatory documents verified and the intake batch (AD2). It writes the handoff, and the **Students module** creates the student, the registration number and a batch-section seat in the same transaction. |
+| AD14 | The applicant never sees internal notes or reviewer names. Tracking needs both the application number and the CNIC, and the CNIC never appears in a URL. |
+
+**Page changes (Dribbble references in `docs/design-reference/admissions/`).**
+- **A-305 Application detail**: a chevron **stage tracker** under the header (Applied → Fee → Scrutiny → Eligible → Assessment → Merit → Offer → Enrolled) shows "N days in stage" on the current step (ref 01, Fuček "ATS Candidates"). A right-hand **summary rail** holds the next step, challans with *Mark paid*, and key facts. The tabs are Personal · Academics · Preferences (with an eligibility ✓/✗ per rule) · Documents · Assessment · Decision (merit lists + offers) · Timeline. *Mark eligible* stays disabled until the processing fee is paid. Actions follow status: Start scrutiny, Request correction, Resubmit, Mark eligible/ineligible, Withdraw.
+- **A-313 Walk-in**: a numbered **step rail** on the left with completion checks (ref 02, Kirkman "Newcastle application portal"), anchored sections, and an **Admissions counter** section (fee received at counter + receipt no., or generate challan, plus a checklist of originals seen at the counter).
+- **A-304 Applications**: a **Board** view beside the table, with stage columns that each show a count (ref 03, Bondroy "Candidates pipeline"). Each card shows applicant, application no., first preference, channel and fee.
+- **A-309 Merit lists**: a seats strip (seats · held · confirmed · free) and the round name "Merit list N". The ranked table draws a **cut-off line** after the last offer row (ref 04, Saasfactor rankings).
+- **A-310 Offers**: an admission-challan column, with a *Mark paid* action that opens the payment dialog, and an intake-batch column (registration no. + batch once enrolled; "No batch yet" otherwise). Applicant, programme and documents share one cell, and expiry sits under the offer no., so actions fit at 1366 px. Confirm is enabled only at `fee_paid` with an intake batch.
+- **A-302 Cycles & seats**: an admission-fee field on the cycle, and an intake-batch chip per programme on the seats page (code, or "No intake batch" linking to Academic → Batches). The cycle list shows one Fees column (processing fee + admission fee on offer).
+- **P-04 `/apply` success and `/apply/track`**: the processing challan (number, amount, due date) and the same stage tracker, shown as a compact two-row grid in the narrow public column.
+
+
 **A-301 Admissions dashboard** · DASHBOARD · cycle selector · KPIs: Applications, Submitted, Fee paid, Eligible, Offers, Enrolled, Seats filled % · Funnel chart · applications by programme (bar) · daily submissions (line) · pending scrutiny queue.
 **A-302 Cycles & seats** · LIST of cycles · Cycle form (FORM-PAGE): Code*, Name*, Intake term*, Opens*, Closes*, Application fee* · **Programmes & seats GRID**: programme, total seats, quota split (per quota type), requires test, requires interview, eligibility rule set, merit formula · Actions: Open, Close, Archive.
 **A-303 Setup** tabs: Quota types · Eligibility rule sets (rules GRID: level, min %, required subjects, min test) · Merit formulas (weights sliders that must total 100 + tie-breakers order) · Document types (code, name, mandatory, accepted types).
@@ -406,18 +463,102 @@ rooms are checked against the timetable itself until the Campus module consumes 
 
 ## 11. Human Resources (`hr.*`)
 
-**A-701 HR dashboard** · KPIs: Headcount (faculty/staff), On leave today, Open vacancies, Payroll this month · charts: headcount by department, faculty by designation, attrition.
-**A-702 Employees** · LIST · Cols: Employee no · Name (avatar) · Department · Designation · Type · Faculty (✓) · Joining date · Status · Filters: department, designation, type, faculty, status.
-**A-703 Employee form** (FORM-PAGE/WIZARD for new): Personal (name, father name, CNIC, DOB, gender, marital status, phone, email, address, photo) · Employment (department*, designation*, employment type*, is faculty, joining date*, reporting to, office room) · Qualifications (repeatable: degree, institution, year, division/CGPA, HEC attested) · Experience (repeatable) · Bank (bank, account, IBAN) · Documents · Dependants.
-**A-704 Employee profile** · DETAIL · tabs: Overview · Employment & contracts · Qualifications · Teaching (sections this term, load vs limit, supervisions) · Leave · Attendance · Payroll (salary structure, payslips) · Appraisals · Training · Documents · Activity · Actions: Edit, Activate (creates user), Change status, Generate letter.
-**A-705 Recruitment** · tabs: Requisitions (form: department, designation, positions, justification → approval) · Vacancies (from approved requisitions; publish to careers) · **Candidate pipeline BOARD** per vacancy (Applied → Shortlisted → Interview → Selected → Offered → Hired / Rejected) · Interviews (calendar, panel scoring) · Offers.
-**A-706 Onboarding** · checklist per new hire (IT account, ID card, office room, documents, orientation) with progress bar.
-**A-707 Contracts** · LIST with expiry alerts (≤ 60 days warning) · renew/extend.
-**A-708 Leave** · tabs: Requests (approve/reject) · Balances GRID · Leave types & policies · Team calendar.
-**A-709 Attendance** · daily register GRID (employee × day, status), import biometric CSV, corrections.
-**A-710 Payroll** · Runs LIST (month, employees, gross, deductions, net, status) → run detail stepper (Draft → Calculate → Review (table of payslips with variances vs last month highlighted) → Approve → Post to finance) · Setup tabs: Pay scales, Salary components (allowance/deduction, fixed/% formula), Tax slabs, Loans.
-**A-711 Appraisals** · cycles, forms, scores, outcomes. **A-712 Training** · programmes & nominations. **A-713 Separations** · request → impact preview (sections to reassign, assets, loans) → clearance → final settlement.
-**A-714 HR setup** · Designations, leave types, document types, holidays.
+### 11.0 HR model, pages and rules (v3.0, 2026-12-21)
+
+**Research (2026-12-21), per page.** The sources are listed at the end of the section.
+
+| Page | How others run it | Pakistani university practice | What we take |
+|---|---|---|---|
+| A-701 Dashboard | Headline KPIs on top, breakdowns below, scoped to the viewer's area (Workday, Personio, UT Knoxville HR dashboard) | Faculty / staff split, faculty by cadre (Lecturer → Professor), contract expiries, vacancies | KPI row, by-department bars, faculty cadre mix, attendance today, alerts (contracts ≤ 60 days, pending leave, onboarding stuck) |
+| A-702 Employees | Directory table with status chips, filters, bulk actions | Employee no., cadre/BPS, employment type (permanent, contract, visiting, tenure track, daily wage) | Table with avatar, department, designation + BPS, type, status; filters |
+| A-703 New employee | Step-by-step wizard (personal → job → pay → documents) | Personal file: CNIC, father's name, domicile, qualifications (HEC-attested), experience, bank | Step rail like walk-in admission: Personal, Job, Qualifications, Experience, Bank & pay |
+| A-704 Profile | BambooHR / Trellis: header with status chips and Actions, summary tiles, tabs (Job, Pay, Time off, Documents) | Service record: appointment, contracts, leave account, pay slips, teaching load | Header + tiles (leave left, load, net pay, days in service), tabs: Overview, Job & contracts, Qualifications, Teaching, Leave, Attendance, Pay, Activity |
+| A-705 Recruitment | ATS pipeline board with stage columns and candidate cards (Greenhouse-style) | Advertisement → scrutiny → test/shortlisting (if many) → selection board interview → syndicate approval → appointment letter | Vacancies list + board per vacancy: Applied → Shortlisted → Interview → Selected → Offered → Hired; interview date + panel score; Hire creates the employee |
+| A-706 Onboarding | "Day N of 90", % ready, blocked items (Helyx) | Joining report, signed appointment letter, medical fitness certificate, verified (HEC-attested) credentials, character certificate | Checklist per new hire with day counter and %; three mandatory items gate account activation |
+| A-707 Contracts | Register with expiry alerts | Visiting faculty engaged per semester (HEC 2026 visiting-faculty guidelines); contract faculty renewed yearly | Register, ≤ 60-day warning, renew; visiting ≤ 6 months |
+| A-708 Leave | Approval shows balance and team overlap before deciding (Fuček time-off approval) | Casual ~10–15 days (not more than 5 at a time), earned/annual, sick, study; university leave rules | Requests with overlap timeline, balance, classes affected; balances grid; working days counted by the server |
+| A-709 Attendance | Day strip + check-in/out list; department × day heatmap | Biometric check-in 08:00–16:00; repeated late arrivals counted against casual leave (KP: 2 lates = 1 leave) | Month register grid (employee × day) with status cells, quick marking, late count |
+| A-710 Payroll | Run in steps; variance review vs last period; approval by a second person; post approved batches to the GL (ADP, Oracle) | BPS-2026 scales, house rent, medical (10 % exempt), conveyance; income tax TY2027 slabs; EOBI 1 % of minimum wage; provident fund | Run stepper Draft → Calculated → Approved → Posted, variance flags, approver ≠ calculator, absence deduction from the register |
+| A-711 Appraisals | Score per criterion, overall rating | Annual confidential report / yearly performance evaluation (teaching, research, service) | Cycle → reviews scored 1–5 on Teaching, Research, Service, Conduct → approval |
+| A-712 Training | Programmes with capacity and nominations | HEC/NAHE faculty development programmes | Programmes, nominations, approval, completion |
+| A-713 Separations | Exit steps + clearance checklist (Umechukwu exit page) | No-demand certificate from Library, Accounts, IT; handing/taking-over report | Request → approval → office clearances (Academic, Finance, IT, Library, HR) → settlement → completion |
+| A-714 HR setup | — | Cadre table with BPS, teaching load by cadre | Designations (BPS, category, max teaching credit hours), leave types, pay scales |
+
+**Design references (Dribbble, `docs/design-reference/hr/`).** 01 ProHR dashboard (KPI tiles with attendance split bar), 02 People directory (status chips, filters), 03 Trellis employee profile (header, tiles, tabs, right rail), 04 Hiring pipeline board, 05 Helyx onboarding "Day N, % ready", 06 Fuček time-off approval with team overlap, 07 Onboardly attendance day strip, 08 Taktiva attendance heatmap and score rings, 09 WeCraft payroll run steps, 10 Exit & offboarding steps + clearance list. Only the patterns are used. Colours, type and components stay ours (docs/10).
+
+**Two options per open decision (lower-risk pick in bold).**
+
+| Decision | Option A | Option B | Chosen |
+|---|---|---|---|
+| Existing HR code (migrations 0029–0034) | Rewrite the HR schema | **Keep the schema and endpoints (teacher portal + Finance use them); add migration 0042 and split the services by sub-part** | B |
+| Holidays | New HR holiday table | **Read Academic calendar events with category `holiday`** (one source) | B |
+| Job requisition approval | Separate requisition → approval chain | **Vacancy is the requisition: draft → published by `hr.recruitment.publish`; hires capped at its positions** | B |
+| Late arrivals | Deduct leave automatically | **Count and flag lates per month in the register; the deduction is a policy decision left to HR** | B |
+| Payroll posting while Finance is not signed off | Wait | **Keep the existing draft journal (Finance stand-in), posted only from an approved run** | B |
+| Interview panels (Admissions) | Keep staff users | **Active employees with a portal account (stored ids stay user ids)** | B — no data migration |
+
+**Rules (enforced in the API, covered by `tests/hr-rules.test.js`).**
+
+| # | Rule |
+|---|---|
+| HR1 | Employee numbers are generated: `EMP-<joining year>-<0001>` and are never reused. |
+| HR2 | CNIC (`12345-1234567-1`) is required, stored encrypted (AES-256-GCM) with a hash, unique across employees (409 `DUPLICATE_CNIC`), and shown masked (`35202-*******-1`). |
+| HR3 | Department must be an active Academic department and designation an active designation; **is_faculty follows the designation category** (`teaching`). Reporting-to must be another active employee. |
+| HR4 | A new employee starts `onboarding` with the joining checklist. **Activation (portal account) requires the joining report, signed appointment letter and medical fitness tasks completed**; it then sets `active`. |
+| HR5 | Leave balances open automatically per year; a joiner's entitlement is prorated by remaining months (rounded to 0.5). |
+| HR6 | Leave days are **counted by the server**: working days from–to, excluding Saturdays, Sundays and Academic calendar holidays. A request with 0 working days is refused. |
+| HR7 | No overlap with the employee's own submitted/approved leave (409); days ≤ available balance (409); casual leave at most 5 working days per request. |
+| HR8 | Reviewing a faculty member's leave shows the **class sections that meet on those days** (Academic timetable) and colleagues of the department already on leave. Rejection needs a note. |
+| HR9 | Approval deducts the balance and writes `on_leave` register rows for the working days; cancelling an approved request (before it starts) restores both. |
+| HR10 | Attendance can be marked only on working days between joining and separation, never `present` on an approved-leave day. Check-in after 09:15 is `late`; lates per month are counted in the register. |
+| HR11 | Payroll includes active / on-leave employees with a salary structure; **joiners are prorated** by days from joining; **absent days without approved leave** deduct (gross ÷ days in month) each. |
+| HR12 | One payroll run per month. Calculate is allowed in `draft` and `calculated` (recalculate); **the approver must be a different user from the one who calculated** (409); only approved runs post to Finance. |
+| HR13 | Run review flags payslips whose net changed > 10 % against the previous month. |
+| HR14 | **Teaching load:** an instructor's credit hours in a term may not exceed the designation's maximum (teaching load rule); Academic refuses the assignment (409) with the current load. |
+| HR15 | **Head of department / dean** is appointed from HR: the employee must be active faculty of that department (dean: of a department in that faculty). Academic shows the appointed name. |
+| HR16 | Recruitment stages move forward only (Applied → Shortlisted → Interview → Selected → Offered → Hired); Reject from any stage before Hired. Interview needs a date; Selected needs a panel score (0–10); Offered needs salary + joining date; **Hire creates the employee (onboarding)** and is capped at the vacancy's positions, after which the vacancy closes. |
+| HR17 | One active contract per employee; fixed-term and visiting contracts need an end date; **visiting contracts ≤ 6 months**; contracts ending within 60 days are flagged. |
+| HR18 | Appraisal: one per employee per open cycle; reviewer ≠ employee; scores 1–5 for Teaching, Research, Service, Conduct; overall = average. |
+| HR19 | Separation completes only when every office clearance (Academic, Finance, IT, Library, HR) is cleared **and** the employee has no current class sections, no batch advisorship, no head-of-department post and no active loan. Completion suspends the portal account and revokes sessions. |
+| HR20 | Final settlement = unpaid salary days to the last working day + earned-leave encashment (balance × basic ÷ 30) − outstanding loans; shown before completion. |
+
+**Links to other modules.**
+- **Academic.** Departments and holidays come from Academic. Instructors and batch advisors are HR employees, with the teaching load checked (HR14). Heads and deans are appointed from HR (HR15). Leave review shows affected sections (HR8). Separation is blocked by current sections and advisorships (HR19).
+- **Admissions.** Interview panels are active employees with a portal account.
+- **Teacher portal.** Activation creates the teacher account; faculty request leave there.
+- **Finance (not signed off).** Payroll posts a draft journal as a stand-in.
+
+**Pages (rebuilt in the v3 design system).**
+
+**A-701 HR dashboard** · KPI row (Headcount with faculty/staff split, Present today with present/late/absent/leave bar, On leave today, Open vacancies, Payroll this month) · Headcount by department (bars) · Faculty by cadre · Alerts list (contracts ending ≤ 60 days, leave awaiting review, onboarding items open > 7 days) · Upcoming joiners.
+**A-702 Employees** · LIST · search + filters (department, designation, type, status, faculty) · cols: Employee (avatar initials, name, employee no.) · Department · Designation (BPS) · Type · Joined · Status · row → profile · header action New employee.
+**A-703 New employee** · step rail (sticky, N of 5 complete): Personal (full name*, father's name*, CNIC*, date of birth*, gender*, marital status, phone*, email*, address) · Job (department*, designation*, employment type*, joining date*, reporting to, office room) · Qualifications (repeat: degree*, institution*, year, result, HEC attested) · Experience (repeat: employer*, title*, from, to) · Bank & pay (bank, IBAN, pay scale + stage → basic preview). Ctrl+S saves. On save → profile.
+**A-704 Employee profile** · header (avatar, name, designation · department, chips: status, type, faculty; actions: Activate account, Appoint as head, Change status, Start separation) · tiles (Days in service, Leave available, Teaching load x / max, Last net pay) · tabs: Overview (job details list + personal list + reporting line) · Contracts · Qualifications & experience · Teaching (sections this term from Academic, credit hours vs max, advised batch sections) · Leave (balances + requests) · Attendance (this month strip) · Pay (structure lines, payslips) · Activity (audit).
+**A-705 Recruitment** · Vacancies table (title, department, positions filled/total, closes, applicants, status, publish/close) · select a vacancy → **pipeline board** (6 stage columns + Rejected count) · candidate drawer: contact, qualification, experience, CV link, stage actions with required inputs (HR16), Hire.
+**A-706 Onboarding** · cards per new hire: Day N since joining, % complete bar, mandatory items flagged; drawer: checklist with complete/skip + note; Activate account when the gate opens (HR4).
+**A-707 Contracts** · LIST with status and "ends in N days" warnings · New contract · Renew (new contract from the old end date).
+**A-708 Leave** · tabs: Requests (filters; review drawer with balance, working days, overlap timeline of department colleagues, affected sections, approve / reject with note) · Balances (employee × leave type grid for the year) · New request on behalf (office entry).
+**A-709 Attendance** · month register GRID (employee × day; cells P / L / A / Lv, weekends and holidays shaded, late count column) · click a cell → mark day (status, check-in/out, note) · Mark all present for a day.
+**A-710 Payroll** · Runs list (month, employees, gross, deductions, tax, net, status) · run detail stepper Draft → Calculated → Approved → Posted with payslip table (variance chip), payslip drawer with lines · Setup (A-710b): pay scales (BPS-2026: min, increment, max), salary components, salary structure per employee (Apply BPS package), tax slabs TY2027, loans.
+**A-711 Appraisals** · cycles; reviews table with four criterion scores and overall; new review drawer; approve.
+**A-712 Training** · programmes (capacity used), nominations with approve / reject / complete.
+**A-713 Separations** · list; detail: steps (Requested → Approved → Clearing → Cleared → Completed), impact (sections, advisorships, head post, loans), clearance list, settlement preview, complete.
+**A-710b Pay setup** (`/admin/hr/payroll/setup`, opened from Payroll and HR setup, not a tab) · tabs: BPS-2026 pay scales · employee pay package (scale, stage, allowances; the previous package ends the day before) · components · TY2027 tax slabs · staff loans.
+**Routes (v3.0)** · `/admin/hr/employees/:id/edit` reuses A-703 · `/admin/hr/payroll/runs/:runId` is the A-710 run detail · `/admin/hr/separations/:id` is the A-713 detail · `?employeeId=` on Separations pre-fills the start dialog. The HR tabs are Overview · People (Employees, Onboarding, Contracts, Separations) · Recruitment · Time & leave · Payroll · Development (Appraisals, Training) · HR setup; New employee and Pay setup are reached by buttons.
+**A-714 HR setup** · Designations (code, title, category, BPS, minimum qualification, max teaching credit hours) · Leave types (code, name, days/year, carry forward).
+
+**Data-entry rehearsal (the manager demo).**
+1. HR setup → check Lecturer BPS-18, max 15 cr; Assistant Professor BPS-19, 12 cr.
+2. Recruitment → publish "Lecturer, Computer Science (2 posts)" → a candidate applies on the public careers page → Shortlist → Interview (date) → Selected (panel 8.2) → Offered (salary, joining 1 Jan 2027) → **Hire**.
+3. Onboarding → tick joining report, appointment letter and medical → **Activate account** (teacher portal login appears).
+4. Academic → Class sections → assign the new lecturer; assigning beyond 15 credit hours is refused (HR14).
+5. Leave → the lecturer applies for 3 days casual; the review drawer shows the two sections that meet those days → approve; balance drops; register shows Lv.
+6. Attendance → mark the month; one unapproved absence.
+7. Payroll → create run for the month → Calculate (prorated joiner, absence deduction) → approve as a second user → post.
+8. Profile → Appoint as head of department → Academic Departments shows the new head.
+9. Separation of a different employee → blocked by sections → reassign in Academic → clear offices → settlement → complete.
+
+**Sources.** HEC faculty appointment criteria (hec.gov.pk); HEC Guidelines for Engagement of Visiting Faculty 2026; BPS-2026 pay scale chart (qaaf.com.pk, effective 1 Jul 2026); FBR salaried slabs TY2027 (paktaxcalculator.pk, taxpakistan.pk); EOBI contribution 1 % / 5 % of minimum wage (Vialto); LUMS staff attendance policy 2024; KP 2-lates rule (Express Tribune 2026); HITEC and LUMS leave policies; Revised Leave Rules 1980 (Finance Division); LUMS faculty joining checklist; MUST service statutes (medical fitness); IUB employee clearance form 2025; Workday academic appointments (Penn, Clemson); Workday / Personio / Rippling HR dashboard guidance; ADP payroll reconciliation; Oracle JD Edwards payroll journal posting; NAHE NFDP.
 
 ## 12. Library / Hostel / Transport
 

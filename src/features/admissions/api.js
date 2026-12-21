@@ -21,6 +21,7 @@ export const listApplications = (params, signal) => getPage('admin/admissions/ap
 export const listScrutinyQueue = (params, signal) => getPage('admin/admissions/scrutiny', params, signal);
 export const getApplication = (id, signal) => get(`admin/admissions/applications/${id}`, undefined, signal);
 export const applicationAction = (id, action, body = {}) => post(`admin/admissions/applications/${id}/${action}`, body);
+export const payChallan = (id, body) => post(`admin/admissions/challans/${id}/pay`, body);
 export const verifyApplicationDocument = (id, docId, body) => post(`admin/admissions/applications/${id}/documents/${docId}/verify`, body);
 export const listTestSessions = (params, signal) => get('admin/admissions/test-sessions',params,signal);
 export const getTestSession = (id,signal) => get(`admin/admissions/test-sessions/${id}`,undefined,signal);

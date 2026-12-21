@@ -5,12 +5,21 @@ import { Building2, ChevronDown, Download, Globe2, ListFilter, Plus, Search } fr
 import { useAdmissionsLookups, useApplications, useCycles } from '@/features/admissions/queries';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { Button, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
+import { Button, EmptyState, PageHeader, SegmentedControl, Select, Skeleton, StatusBadge } from '@/shared/ui';
 import { DataTable, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { formatDate } from '@/shared/lib/format';
 import { DateRangePicker } from '../components/DateRangePicker';
 
-const statusOptions=['draft','submitted','under_scrutiny','correction_requested','eligible','ineligible','offered','enrolled','withdrawn'];
+const statusOptions=['submitted','under_scrutiny','correction_requested','eligible','ineligible','offered','offer_accepted','offer_declined','offer_expired','enrolled','withdrawn'];
+/** Board columns (docs/13 §7.0, design ref 03): one column per pipeline stage, count in the header. */
+const BOARD=[
+  {key:'new',label:'Submitted',statuses:['submitted']},
+  {key:'scrutiny',label:'Scrutiny',statuses:['under_scrutiny','correction_requested']},
+  {key:'eligible',label:'Eligible',statuses:['eligible']},
+  {key:'offer',label:'Offer',statuses:['offered','offer_accepted']},
+  {key:'enrolled',label:'Enrolled',statuses:['enrolled']},
+  {key:'closed',label:'Closed',statuses:['ineligible','withdrawn','offer_declined','offer_expired']},
+];
 const mask=(value)=>value?`${value.slice(0,5)}${'•'.repeat(Math.max(0,value.length-9))}${value.slice(-4)}`:'—';
 
 /** A-304 Application register. */
@@ -18,7 +27,10 @@ export default function AdmissionsApplicationsPage() {
   useDocumentTitle('Admissions applications');
   const [params,update]=useListParams({page:1,pageSize:10,search:'',sort:'-submitted','filter[cycleId]':'','filter[program]':'','filter[status]':'','filter[quotaId]':'','filter[feeStatus]':'','filter[international]':'','filter[channel]':'','filter[from]':'','filter[to]':''});
   const [filtersOpen,setFiltersOpen]=useState(false);
+  const [view,setView]=useState('table');
   const apps=useApplications(params);
+  const boardParams={...params,page:1,pageSize:100,'filter[status]':''};
+  const board=useApplications(boardParams,{enabled:view==='board'});
   const cycles=useCycles({page:1,pageSize:100,sort:'-opens'});
   const lookups=useAdmissionsLookups();
   const rows=apps.data?.items??[];
@@ -50,6 +62,7 @@ export default function AdmissionsApplicationsPage() {
         onClearAll={()=>update(Object.fromEntries(Object.keys(params).filter((key)=>key.startsWith('filter[')).map((key)=>[key,''])))}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl label="View" size="sm" value={view} onChange={setView} items={[{value:'table',label:'Table'},{value:'board',label:'Board'}]}/>
             <DateRangePicker from={params['filter[from]']} to={params['filter[to]']} onApply={({from,to})=>update({'filter[from]':from,'filter[to]':to})}/>
             <button
               type="button"
@@ -103,7 +116,49 @@ export default function AdmissionsApplicationsPage() {
         )}
       </AnimatePresence>
 
+      {view==='board'?<ApplicationBoard query={board}/>:<>
       <DataTable caption="Admissions applications" columns={columns} rows={rows} loading={apps.isLoading} error={apps.error} onRetry={apps.refetch} sort={params.sort} onSort={(sort)=>update({sort})} filtered={filterChips.length>0} meta={apps.data?.meta} empty={<EmptyState icon={Search} title="No applications found" description="Applications submitted by applicants will appear here."/>}/>
       <TablePagination meta={apps.data?.meta} onPageChange={(page)=>update({page})} onPageSizeChange={(pageSize)=>update({pageSize,page:1})}/>
+      </>}
     </TableCard></div>;
+}
+
+function ApplicationBoard({query}){
+  if(query.isLoading)return <div className="grid gap-3 p-4 md:grid-cols-3 xl:grid-cols-6">{BOARD.map((column)=><Skeleton key={column.key} className="h-64 rounded-xl"/>)}</div>;
+  const rows=query.data?.items??[];
+  const total=query.data?.meta?.total??rows.length;
+  return (
+    <div className="p-4">
+      {total>rows.length&&<p className="mb-3 text-[12.5px] text-ink-500">Showing the latest {rows.length} of {total} applications — narrow the search or filters to see the rest.</p>}
+      <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {BOARD.map((column)=>{
+          const items=rows.filter((row)=>column.statuses.includes(row.status));
+          return (
+            <section key={column.key} aria-label={column.label} className="flex min-h-64 flex-col rounded-xl bg-ink-50 p-2">
+              <header className="px-2 pb-2.5 pt-1.5">
+                <div className="flex items-baseline justify-between gap-2"><h3 className="text-[13px] font-semibold text-ink-900">{column.label}</h3><span className="text-[13px] font-semibold tabular-nums text-ink-500">{items.length}</span></div>
+                <div className={`mt-2 h-0.5 rounded-full ${column.key==='closed'?'bg-ink-300':column.key==='enrolled'?'bg-brand-700':'bg-brand-400'}`} aria-hidden="true"/>
+              </header>
+              <ul className="flex-1 space-y-2 overflow-y-auto">
+                {items.map((row)=>(
+                  <li key={row.id}>
+                    <Link to={`/admin/admissions/applications/${row.id}`} className="block rounded-lg border border-ink-200 bg-white px-3 py-2.5 shadow-xs transition hover:border-brand-300 focus-visible:shadow-focus focus-visible:outline-none">
+                      <p className="truncate text-[13px] font-medium text-ink-900">{row.applicantName}</p>
+                      <p className="font-mono text-[11.5px] text-ink-500">{row.applicationNo}</p>
+                      <div className="mt-2 flex items-center justify-between gap-2 text-[12px] text-ink-600">
+                        <span className="truncate">{row.firstProgramCode??'—'}</span>
+                        <span className="inline-flex items-center gap-1">{row.channel==='walk_in'?<Building2 className="size-3 text-brand-600" aria-label="Walk-in"/>:<Globe2 className="size-3 text-ink-400" aria-label="Online"/>}{row.feeStatus==='paid'?'Fee paid':'Fee due'}</span>
+                      </div>
+                      {column.key!=='new'&&column.statuses.length>1&&<div className="mt-1.5"><StatusBadge status={row.status}/></div>}
+                    </Link>
+                  </li>
+                ))}
+                {!items.length&&<li className="px-2 py-6 text-center text-[12px] text-ink-400">None</li>}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
 }

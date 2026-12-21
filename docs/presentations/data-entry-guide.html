@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data entry guide</title>
+<meta name="claude:search" content="Step-by-step data entry guide for a university management system covering Academics, Admissions and HR in order. Each step says where to click, what to type, what should happen and one deliberate mistake the system must refuse, with a tick box and a progress bar. Crimson and white checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--brand)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.hero{background:var(--deep);color:#fff}
+.hero p{color:#f3d6dc}
+.hero code{background:#ffffff1f;color:#fff}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.meter{background:#fff;color:#111827;border-radius:20px;padding:22px}
+.meter .row{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) minmax(0,3.6em);gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #eceef2}
+.meter .row:last-of-type{border:0}
+.meter .bar{height:12px;border-radius:6px;background:#eceef2;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:#94142f;transition:width .25s}
+.meter b{font-size:15px}.meter span{font-size:14px;color:#5b6274;text-align:right}
+.meter .all{font-size:40px;font-weight:700;line-height:1;margin-bottom:10px}
+.meter button{margin-top:12px}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.alt{background:var(--tint)}
+.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.pre div{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);font-size:15px}
+.pre b{display:block;margin-bottom:4px}
+.part-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;margin-bottom:6px}
+.count{font-size:14px;color:var(--soft)}
+.steps{display:grid;gap:14px;margin-top:18px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:18px;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.step.done{border-color:var(--ok)}
+.step.done h3{text-decoration:line-through;text-decoration-color:var(--ok)}
+.tick{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;font-size:15px;font-weight:700;color:var(--soft);padding:0}
+.tick:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.step h3{margin:0 0 2px;font-size:18px;line-height:1.3}
+.where{font-size:14px;color:var(--brand);font-weight:600;margin-bottom:6px}
+.step ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.step li{margin:3px 0}
+.lab{font-size:13px;font-weight:600;color:var(--soft);margin:0 0 2px}
+.expect{font-size:15px;margin-bottom:10px}
+.mistake{font-size:15px;border-left:3px solid var(--warn);padding:4px 0 4px 12px;background:transparent}
+.note{font-size:14px;color:var(--soft);margin-top:12px}
+button.ghost{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #d5d8de;background:#fff;color:#111827;cursor:pointer}
+button.ghost:focus-visible{outline:3px solid #94142f;outline-offset:2px}
+@media(max-width:860px){.hero .grid,.pre{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:44px minmax(0,1fr)}.step .right{grid-column:2}}
+@media(prefers-reduced-motion:reduce){.meter .bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap grid">
+    <div>
+      <h1>Data entry guide: Academics, Admissions and HR</h1>
+      <p>Enter real data into all three modules, one step at a time, in this order. Each step says where to go, what to type, what you should see and one mistake to try on purpose. If the system refuses the mistake, that rule works.</p>
+      <p>Open the admin portal at <code>http://localhost:5173/admin</code>. Tick each step when its result matches. Your ticks are kept in this browser only.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="all" id="all">0 of 0</div>
+      <div class="row"><b>Academics</b><div class="bar"><i id="bar-a"></i></div><span id="n-a"></span></div>
+      <div class="row"><b>Admissions</b><div class="bar"><i id="bar-b"></i></div><span id="n-b"></span></div>
+      <div class="row"><b>HR</b><div class="bar"><i id="bar-c"></i></div><span id="n-c"></span></div>
+      <button class="ghost" id="reset" type="button">Clear my ticks</button>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#before">Before you start</a><a href="#academics">A · Academics</a><a href="#admissions">B · Admissions</a><a href="#hr">C · HR</a><a href="#after">When you finish</a></nav>
+
+<section class="band" id="before">
+  <div class="wrap">
+    <h2>Do the parts in order: HR uses what Academics creates</h2>
+    <p>Part C assigns a new lecturer to a Fall 2027 section made in Part A and appoints a head for the department made in Part A. The names, CNICs and numbers below are examples; use your own if you prefer, but keep them consistent across steps.</p>
+    <div class="pre">
+      <div><b>Two staff accounts</b>Payroll approval refuses the person who calculated the run. Use your admin account, then sign in as <b>Nadia Hussain</b> (HR manager, seeded with the same password as the admin account) or another HR manager.</div>
+      <div><b>A small PDF</b>The public careers form takes a CV as a PDF up to 5 MB. Any PDF will do.</div>
+      <div><b>Dates</b>The register and leave refuse future attendance, using Pakistan time. Fall 2027 and Spring 2027 dates below are planning dates, so they are allowed.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="academics">
+  <div class="wrap">
+    <div class="part-head"><h2>A · Academics: a new faculty, a 2027-28 year and its timetable</h2><span class="count" id="c-a"></span></div>
+    <p>About 25 minutes. Builds Faculty of Art &amp; Design with a programme, a new course, the 2027-28 year, term FA27, intake BSCS-F27 and its first classes.</p>
+    <div class="steps" id="list-a"></div>
+  </div>
+</section>
+
+<section class="band" id="admissions">
+  <div class="wrap">
+    <div class="part-head"><h2>B · Admissions: one walk-in and one online applicant to enrolment</h2><span class="count" id="c-b"></span></div>
+    <p>About 25 minutes, in the open SP27 cycle. Uses BSSE, which already has its intake batch BSSE-S27, so enrolment works at the end.</p>
+    <div class="steps" id="list-b"></div>
+  </div>
+</section>
+
+<section class="band alt" id="hr">
+  <div class="wrap">
+    <div class="part-head"><h2>C · HR: hire a lecturer, then leave, attendance, payroll and exit</h2><span class="count" id="c-c"></span></div>
+    <p>About 35 minutes. Follows one person from vacancy to teaching, then runs the monthly HR work on existing staff.</p>
+    <div class="steps" id="list-c"></div>
+  </div>
+</section>
+
+<section class="band" id="after">
+  <div class="wrap">
+    <h2>When you finish, check the links between modules</h2>
+    <ul>
+      <li><b>Students</b> lists the two applicants you enrolled, in batch BSSE-S27.</li>
+      <li><b>Academics → Faculty workload → FA27</b> shows the new lecturer with credit hours out of 15.</li>
+      <li><b>Academics → Departments → DES</b> shows the head you appointed in HR.</li>
+      <li><b>HR → Overview</b> headcount went up by one; the alerts list anything still open.</li>
+    </ul>
+    <p class="note">Anything that does not match: note the step number and what you saw, and send it back for fixing.</p>
+  </div>
+</section>
+
+<script>
+{
+const A = [
+  ['Check the degree levels', 'Academics → Structure → Degree levels', ['BS exists: 4–6 years, at least 124 credit hours, HEC level 16.'], 'BS is listed with those limits.', 'Edit BS to a minimum of 5 years: refused, because BS programmes run 4 years.'],
+  ['Create a faculty', 'Structure → Faculties → Add faculty', ['Code <code>FAD</code>, name “Faculty of Art &amp; Design”.', 'Dean name Prof. Dr. Sana Malik, title Dean. Leave Public on.'], 'FAD appears in the list and in the Hierarchy.', 'Try code <code>FEC</code>: “Code FEC is already used”.'],
+  ['Create a department', 'Structure → Departments → Add department', ['Code <code>DES</code>, name “Department of Design”, faculty FAD.', 'Email design@northbridge.edu.pk. Leave the head empty: HR appoints one in step C11.'], 'DES appears under FAD.', 'Type the email as “design@”: flagged before saving.'],
+  ['Create and activate a programme', 'Structure → Programmes → Add programme', ['Code <code>BSID</code>, “BS Interior Design”, department DES, level BS.', 'Years, semesters and credits fill in as 4 · 8 · 124; change credits to 130.', 'Add PLO1–PLO3 as full sentences. Save (Draft), then Activate.'], 'The “ready to go live” checklist is all ticked; status becomes Active.', 'Set semesters to 5: the load check turns red and Save names Credit hours.'],
+  ['Add a course to the catalogue', 'Curriculum → Course catalogue → Add course', ['Code <code>CS-425</code>, “Generative AI”, department CS, 3 theory credits, elective.', 'CLO1 “Build and evaluate generative models”, mapped to BSCS PLO1.', 'Prerequisite CS-313, minimum grade C.'], 'CS-425 is in the catalogue with its prerequisite.', 'Edit CS-313 to require CS-425: refused, “This makes a loop”.'],
+  ['Add the 2027-28 year', 'Term planning → Years &amp; terms → Add year', ['Starts 01 Aug 2027, ends 31 Jul 2028. The code fills in as 2027-28.'], 'A planned year with an empty timeline.', 'Change the code to 2027-29: “The code should be 2027-28 for these dates”.'],
+  ['Add the Fall 2027 term', 'Years &amp; terms → Add term', ['Year 2027-28, type Fall, code <code>FA27</code>, name Fall 2027.', 'Classes start 06 Sep 2027, then “Suggest the other dates from the start”.'], 'The check line shows 16 teaching weeks. Create.', 'Move the last day of classes to 30 Nov 2027: the line turns amber, “12 teaching weeks”.'],
+  ['Create the intake batch and its sections', 'Term planning → Batches → Add batch', ['Programme BSCS, intake FA27. Scheme and code fill in (BSCS-F27).', 'Open the batch: add section A, 50 seats, morning; section B, 40 seats, evening.'], 'BSCS-F27 shows 90 seats in 2 sections, finishing Spring 2031.', 'Add BSCS · FA27 again: “BSCS already has the FA27 batch BSCS-F27”.'],
+  ['Generate the term’s offerings', 'Scheduling → Course offerings → FA27 → Generate from curricula', ['Tick BSCS-F27, leave Semester empty, keep “Also create class sections” on.'], 'Semester 1 courses are created, each with sections A and B.', 'Generate again: “0 created · n already existed”.'],
+  ['Place a class on the timetable', 'Scheduling → Timetable → FA27 → Place section', ['CS-101 A, Monday, P1 to P1, Lecture.', 'Pick a room from the list (only free rooms with 50+ seats show).'], 'The slot appears on Monday P1.', 'Place CS-102 A on Monday P1: “Batch section A has CS-101 A then”.'],
+];
+const B = [
+  ['Check the cycle and seats', 'Admissions → Cycles &amp; seats → SP27 → Seats', ['BSSE has seats and its intake batch BSSE-S27.'], 'Each programme shows its intake batch or a “No intake batch” warning.', 'Note a programme flagged “No intake batch”: its offers cannot be confirmed until Academics creates the batch.'],
+  ['Walk-in application at the counter', 'Admissions → Applications → Walk-in application', ['Ayesha Rauf, CNIC 35202-1122334-5, first preference BSSE.', 'Matric 990/1100, Inter 940/1100.', 'Fee received at the counter, receipt RCPT-003001. Tick CNIC, Matric and Inter originals seen.'], 'An APP-SP27 number is created; the PF challan is already paid; the step rail reaches 5 of 5.', 'Enter the same CNIC again in SP27: refused, one application per CNIC per cycle.'],
+  ['Online application', 'Public site → Apply (<code>/apply</code>)', ['Bilal Ahmed, CNIC 34101-5566778-9, BSSE.', 'Matric 85 %, Inter 70 %. Complete the five steps and submit.'], 'The success screen shows the PF challan (amount and due date).', 'On the public tracker, enter the number with a wrong CNIC: nothing is shown.'],
+  ['Mark the online fee paid', 'Applications → Bilal Ahmed → Challans → Mark paid', ['Paid date today, bank MCB GT Road, reference MCB-55120001.'], 'The challan shows paid; Mark eligible becomes available.', 'Before marking paid, try Mark eligible: locked while the fee is unpaid.'],
+  ['Scrutiny and eligibility', 'Applications → each applicant → Start scrutiny', ['Verify each document. On Preferences, check Matric and Inter percentages meet BSSE rules.', 'Mark eligible.'], 'The tracker moves Applied ✓ Fee ✓ Scrutiny ✓ Eligible ✓.', 'Mark eligible with a document still pending: refused, “Verify …”.'],
+  ['Entry test', 'Admissions → Admission tests', ['Pick a session with free seats → Allocate both applicants.', 'Publish roll slips. Mark attendance Present. Marks 78 and 66.', 'Save marks → Verify → Publish results.'], 'Each applicant has a roll number and a published score.', 'Enter marks again after Verify: refused, “The session is not ready for marks entry”.'],
+  ['Merit list', 'Admissions → Merit lists', ['SP27 · BSSE · Open merit → Calculate &amp; save draft → Publish.'], 'The seats strip shows seats, held and free; both applicants are ranked with their aggregate.', 'Calculate before results are published: they are left out of the ranking.'],
+  ['Offer and admission fee', 'Admissions → Offers', ['Issue offers from BSSE merit list 1, expiry 31 Jan 2027.', 'Record acceptance. Mark the AF challan paid (bank, date, reference).'], 'Each offer moves to accepted, then fee paid; the intake batch BSSE-S27 is shown.', 'Try Confirm before the AF challan is paid: the button stays disabled.'],
+  ['Confirm enrolment', 'Offers → Confirm', ['Confirm both offers.'], 'Each gets a registration number in batch BSSE-S27 and appears under Students.', 'An offer for a programme with no intake batch: Confirm stays disabled, “No batch yet”.'],
+  ['Interview panel (optional)', 'Admissions → Interviews', ['Only for programmes that require an interview. Schedule a slot and choose panel members.'], 'The panel list offers active HR employees with a portal account.', 'Look for an employee still in onboarding: not offered.'],
+];
+const C = [
+  ['Check the cadres', 'HR → HR setup', ['Lecturer: BPS-18, 15 credit hours a term. Assistant Professor: BPS-19, 12.'], 'Designations show BPS and the teaching limit; leave types show days a year.', 'Edit a non-teaching designation: there is no credit-hour field.'],
+  ['Publish a vacancy', 'HR → Recruitment → New vacancy', ['Title “Lecturer, Computer Science”, department CS, designation Lecturer, Permanent, pay scale BPS-18.', 'Posts 2, closing date 31 Jan 2027. Publish.'], 'The vacancy is listed as open and appears on the public careers page.', 'Publish with a closing date in the past: “Move the closing date into the future before publishing”.'],
+  ['Apply on the careers page', 'Public site → Careers (<code>/careers</code>) → the vacancy → Apply', ['Hira Saleem, CNIC 35202-9988776-1, email and mobile.', 'Experience 3 years, highest qualification “MS Computer Science, FAST (2023)”, attach a PDF CV.'], 'A confirmation; the vacancy shows 1 applicant in HR.', 'Attach a Word file: “Your CV must be a PDF file”.'],
+  ['Move through the selection board', 'Recruitment → the vacancy → pipeline board → Hira Saleem', ['Shortlist → Interview (date and time) → Selected (board score 8.2, remarks) → Offered (monthly salary Rs 120,000, joining 01 Jan 2027).'], 'The card moves column by column; each stage keeps its inputs.', 'Move to Interview without a date: the stage asks for it.'],
+  ['Hire', 'Candidate drawer → Hire', ['Father’s name, date of birth, gender, employment type Permanent, pay scale BPS-18, joining 01 Jan 2027.'], 'An employee record is created in onboarding with a joining checklist.', 'Hire more people than the vacancy’s posts: refused, the posts are already filled.'],
+  ['Onboarding and portal account', 'HR → People → Onboarding → Hira Saleem', ['Tick joining report, signed appointment letter and medical certificate.', 'Activate account; copy the one-time password shown.'], 'Status becomes Active; a teacher portal login exists.', 'Activate before the three items are ticked: refused, naming the missing items.'],
+  ['Give her a class', 'Academics → Class sections → FA27 → CS-101 B → instructor', ['Choose Hira Saleem.'], 'Faculty workload → FA27 shows her at 3 or 4 of 15 credit hours; her HR profile’s Teaching tab lists the section.', 'Keep adding sections past 15 credit hours: “Teaching load exceeded”.'],
+  ['Leave with classes affected', 'HR → Time &amp; leave → Record leave', ['Hamza Sheikh, Casual, 15–17 Feb 2027, reason “Family matter”.', 'Open the request: review shows balance, department overlap and the Monday section SE-BSSE11 A.', 'Approve with a note.'], 'Balance drops by 3; the request shows Approved.', 'Ask for 6 working days of casual leave: refused, casual leave is at most 5 days at a time.'],
+  ['Attendance register', 'Time &amp; leave → Attendance → December 2026', ['Mark unmarked present for today.', 'Click one person’s cell today → Absent, with a note.'], 'Cells show P / L / A / Lv; the late count updates.', 'Click a cell for tomorrow: refused, no future dates.'],
+  ['Payroll with a second approver', 'HR → Payroll → New run', ['Month December 2026 → Calculate. Open a payslip: earnings, deductions and tax lines.', 'Sign out; sign in as Nadia Hussain → Approve → Post.'], 'Stepper reaches Posted; a draft journal reference appears.', 'Approve with the same account that calculated: refused, segregation of duties.'],
+  ['Appoint a head', 'HR → People → an Associate Professor’s profile → Appoint as head', ['Post: head of Department of Design (DES).'], 'Academics → Departments → DES shows the head; the profile shows the post.', 'Appoint someone still in onboarding: the action is not offered.'],
+  ['Separation', 'HR → People → Separations', ['Open Imran Yousaf (clearing): clear the remaining offices, then Complete (type his employee number).', 'Start a separation for Ali Hassan: Impact lists CS-101 A. Reject it.'], 'Imran is marked resigned and his portal access is revoked.', 'Complete while an office is still pending: the button stays disabled.'],
+  ['Appraisal and training', 'HR → Development', ['Appraisals: New review for Hira Saleem’s head, rate four criteria, submit; approve.', 'Training: Nominate Hira Saleem to an open programme; approve.'], 'The review shows an overall score; the programme’s seats used go up.', 'Choose the same person as reviewer and employee: not offered.'],
+];
+const parts = { a: A, b: B, c: C };
+let ticks = {};
+try { ticks = JSON.parse(localStorage.getItem('deg-ticks') || '{}'); } catch { ticks = {}; }
+const save = () => { try { localStorage.setItem('deg-ticks', JSON.stringify(ticks)); } catch {} };
+function render() {
+  let done = 0, total = 0;
+  for (const [k, list] of Object.entries(parts)) {
+    document.getElementById('list-' + k).innerHTML = list.map(([t, w, enter, expect, mistake], i) => {
+      const id = k + i, on = !!ticks[id];
+      return `<article class="step${on ? ' done' : ''}"><button class="tick" type="button" id="t-${id}" data-id="${id}" aria-pressed="${on}" aria-label="Step ${k.toUpperCase()}${i + 1} done">${on ? '✓' : k.toUpperCase() + (i + 1)}</button>
+        <div><h3>${t}</h3><div class="where">${w}</div><ul>${enter.map((e) => `<li>${e}</li>`).join('')}</ul></div>
+        <div class="right"><p class="lab">You should see</p><p class="expect">${expect}</p><p class="lab">Try this mistake</p><p class="mistake">${mistake}</p></div></article>`;
+    }).join('');
+    const n = list.filter((_, i) => ticks[k + i]).length;
+    done += n; total += list.length;
+    document.getElementById('bar-' + k).style.width = (n / list.length * 100) + '%';
+    document.getElementById('n-' + k).textContent = n + '/' + list.length;
+    document.getElementById('c-' + k).textContent = n + ' of ' + list.length + ' done';
+  }
+  document.getElementById('all').textContent = done + ' of ' + total + ' steps';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.tick');
+  if (b) { ticks[b.dataset.id] = !ticks[b.dataset.id]; save(); render(); document.getElementById('t-' + b.dataset.id)?.focus(); }
+  if (e.target.id === 'reset') { ticks = {}; save(); render(); }
+});
+addEventListener('claude:export', (e) => {
+  const rows = [];
+  for (const [k, list] of Object.entries(parts)) list.forEach(([t, w, enter, expect, mistake], i) => rows.push({ Step: k.toUpperCase() + (i + 1), Title: t, Where: w.replace(/&amp;/g, '&'), Enter: enter.join(' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'), Expect: expect, Mistake: mistake.replace(/<[^>]+>/g, ''), Done: ticks[k + i] ? 'yes' : 'no' }));
+  e.detail.setRows('.steps', rows);
+});
+render();
+}
+</script>
+</body>
+</html>

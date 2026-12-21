@@ -55,11 +55,12 @@ function ApplicationWizard({ options }) {
     defaultValues: { ...emptyApplication(options.cycle.id), preferences: [{ cycleProgramId: '', quotaTypeId: options.quotas[0]?.id ?? '' }], password: '', confirmPassword: '', consent: false, website: '' },
   });
   useEffect(() => { top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [step]);
+  useEffect(() => { if (done) window.scrollTo({ top: 0, behavior: 'smooth' }); }, [done]);
 
   const next = async () => { if (await form.trigger(STEPS[step].fields)) setStep((current) => Math.min(current + 1, STEPS.length - 1)); };
   const goTo = async (index) => { if (index < step || await form.trigger(STEPS[step].fields)) setStep(index); };
   const submit = form.handleSubmit((values) => mutation.mutate(toApplicationBody(values), {
-    onSuccess: (data) => setDone({ applicationNo: data?.applicationNo, email: values.personal.email }),
+    onSuccess: (data) => setDone({ applicationNo: data?.applicationNo, challan: data?.challan, email: values.personal.email }),
     onError: (error) => {
       const applied = applyServerErrors(error, form.setError);
       if (applied) { const first = STEPS.findIndex((candidate) => candidate.fields.some((field) => form.getFieldState(field).invalid)); if (first >= 0) setStep(first); }
@@ -166,7 +167,7 @@ function ReviewStep({ options }) {
   );
 }
 
-function Submitted({ applicationNo, email, cycle }) {
+function Submitted({ applicationNo, challan, email, cycle }) {
   const copy = () => navigator.clipboard?.writeText(applicationNo).then(() => toast.success('Application number copied'));
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border border-ink-200 bg-white p-8 text-center shadow-xs sm:p-12">
@@ -176,6 +177,16 @@ function Submitted({ applicationNo, email, cycle }) {
       <button type="button" onClick={copy} className="mx-auto mt-6 flex items-center gap-3 rounded-xl border border-dashed border-brand-300 bg-brand-50 px-6 py-4 font-mono text-xl font-semibold tracking-wide text-brand-800 hover:border-brand-500">
         {applicationNo}<Copy className="size-4 text-brand-600" aria-label="Copy" />
       </button>
+      {challan && challan.status !== 'paid' && (
+        <div className="mx-auto mt-6 max-w-md rounded-xl border border-ink-200 px-5 py-4 text-left">
+          <p className="text-[12px] font-medium text-ink-500">Fee challan</p>
+          <div className="mt-1 flex items-baseline justify-between gap-3">
+            <span className="font-mono text-[15px] font-semibold text-ink-900">{challan.challanNo}</span>
+            <span className="text-[15px] font-semibold tabular-nums text-ink-900">Rs {formatNumber(challan.amount)}</span>
+          </div>
+          <p className="mt-1 text-[13px] text-ink-500">Quote this challan number at the bank. Pay by {formatDate(challan.dueOn)}.</p>
+        </div>
+      )}
       <ol className="mx-auto mt-8 max-w-md space-y-3 text-left text-sm text-ink-700">
         <li className="flex gap-3"><span className="font-semibold text-brand-700">1</span>Pay the processing fee of Rs {formatNumber(cycle.applicationFee)} at any partner bank branch.</li>
         <li className="flex gap-3"><span className="font-semibold text-brand-700">2</span>The admissions office verifies your documents and eligibility.</li>

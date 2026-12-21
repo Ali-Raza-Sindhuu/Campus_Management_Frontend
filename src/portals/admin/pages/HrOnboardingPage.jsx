@@ -1,154 +1,95 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { get, request } from '@/shared/api/httpClient';
-import { Button, EmptyState, PageHeader, StatusBadge } from '@/shared/ui';
+import { CheckCircle2, CircleDashed, ClipboardCheck, KeyRound, Lock, MinusCircle, UserPlus } from 'lucide-react';
+import { useHrMutation, useOnboarding, useOnboardingDetail } from '@/features/hr/queries';
+import { activateEmployee, updateOnboardingTask } from '@/features/hr/api';
+import { ActionDialog, Avatar, Progress } from '@/features/hr/components/HrUi';
+import { Badge, Button, Card, Drawer, EmptyState, PageHeader, SegmentedControl, Skeleton, StatusBadge } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { formatDate } from '@/shared/lib/format';
+import { cn } from '@/shared/lib/cn';
 
+/** A-706 Onboarding — docs/13 §11.0 (design ref 05: "Day N", % ready, blocked items). HR4 gate. */
 export default function HrOnboardingPage() {
-  useDocumentTitle('Onboarding — Admin');
-  const [employeeId, setEmployeeId] = useState('');
-  const [notes, setNotes] = useState({});
-  const client = useQueryClient();
-  const list = useQuery({
-    queryKey: ['hr', 'onboarding'],
-    queryFn: ({ signal }) => get('admin/hr/onboarding', undefined, signal).then((r) => r.data),
-  });
-  const detail = useQuery({
-    queryKey: ['hr', 'onboarding', employeeId],
-    queryFn: ({ signal }) => get(`admin/hr/onboarding/${employeeId}`, undefined, signal).then((r) => r.data),
-    enabled: Boolean(employeeId),
-  });
-  const update = useMutation({
-    mutationFn: ({ taskId, body }) => request(`admin/hr/onboarding/tasks/${taskId}`, { method: 'PATCH', body }),
-    onSuccess: () => {
-      toast.success('Onboarding task saved');
-      client.invalidateQueries({ queryKey: ['hr', 'onboarding'] });
-      client.invalidateQueries({ queryKey: ['hr', 'onboarding', employeeId] });
-    },
-  });
+  useDocumentTitle('Onboarding');
+  const board = useOnboarding();
+  const [view, setView] = useState('open');
+  const [openId, setOpenId] = useState(null);
+  const rows = (board.data ?? []).filter((row) => (view === 'open' ? row.status !== 'completed' || row.employeeStatus === 'onboarding' : true));
   return (
-    <div className="space-y-5">
-      <PageHeader title="Onboarding" description="Track new employee setup from account creation through orientation." />
-      {list.isError && (
-        <EmptyState
-          title="Could not load onboarding"
-          description={list.error.message}
-          action={<Button onClick={() => list.refetch()}>Try again</Button>}
-        />
-      )}
-      <section className="overflow-hidden rounded-xl border border-ink-200 bg-white">
-        <div className="border-b px-5 py-4">
-          <h2 className="font-semibold">New hires</h2>
-        </div>
-        {(list.data ?? []).map((person) => {
-          const percent = person.taskCount ? Math.round((Number(person.doneCount) / Number(person.taskCount)) * 100) : 0;
-          return (
-            <div key={person.employeeId} className="grid gap-3 border-b p-4 md:grid-cols-[1fr_180px_180px_auto] md:items-center">
-              <div>
-                <Link to={`/admin/hr/employees/${person.employeeId}`} className="font-semibold text-brand-700 hover:underline">
-                  {person.employeeNo} · {person.fullName}
-                </Link>
-                <p className="text-sm text-ink-500">
-                  {person.departmentName} · {person.designationTitle} · joins {person.joiningDate}
-                </p>
-              </div>
-              <StatusBadge status={person.status} />
-              <div>
-                <div className="flex justify-between text-xs">
-                  <span>Checklist</span>
-                  <span>
-                    {person.doneCount}/{person.taskCount}
-                  </span>
-                </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-100">
-                  <div className="h-full rounded-full bg-brand-600" style={{ width: `${percent}%` }} />
-                </div>
-              </div>
-              <Button size="sm" variant="secondary" onClick={() => setEmployeeId(String(person.employeeId))}>
-                View tasks
-              </Button>
-            </div>
-          );
-        })}
-        {list.data && !list.data.length && (
-          <p className="p-6 text-sm text-ink-500">
-            No employee onboarding checklists yet. Create an employee record to start one.
-          </p>
-        )}
-      </section>
-      {detail.data && (
-        <section className="space-y-4 rounded-xl border border-ink-200 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-semibold">
-                {detail.data.employeeNo} · {detail.data.fullName}
-              </h2>
-              <p className="text-sm text-ink-500">Joining date {detail.data.joiningDate}</p>
-            </div>
-            <StatusBadge status={detail.data.status} />
+    <div className="space-y-6">
+      <PageHeader title="Onboarding" description="Joining checklists for new hires. The portal account opens once the joining report, appointment letter and medical certificate are in."
+        actions={<><SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'open', label: 'In progress' }, { value: 'all', label: 'All' }]} /><Button asChild><Link to="/admin/hr/employees/new"><UserPlus className="size-4" />New employee</Link></Button></>} />
+      {board.isLoading ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((key) => <Skeleton key={key} className="h-52 rounded-2xl" />)}</div>
+        : rows.length ? (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {rows.map((row) => {
+              const done = Number(row.doneCount);
+              const pct = (done / Math.max(1, row.taskCount)) * 100;
+              return (
+                <Card key={row.checklistId} as="button" type="button" interactive onClick={() => setOpenId(row.employeeId)} className="p-5 text-left focus-visible:shadow-focus focus-visible:outline-none">
+                  <div className="flex items-start gap-3">
+                    <Avatar name={row.fullName} />
+                    <div className="min-w-0 flex-1"><p className="truncate font-medium text-ink-900">{row.fullName}</p><p className="truncate text-[12.5px] text-ink-500">{row.designationTitle} · {row.departmentName}</p></div>
+                    <StatusBadge status={row.employeeStatus} />
+                  </div>
+                  <div className="mt-4 flex items-baseline justify-between">
+                    <p className="font-display text-2xl font-semibold text-ink-900">{row.day >= 0 ? `Day ${row.day}` : `Joins in ${-row.day} d`}</p>
+                    <p className="text-[12.5px] text-ink-500">joined {formatDate(row.joiningDate)}</p>
+                  </div>
+                  <div className="mt-3"><Progress value={pct} label={`${done} of ${row.taskCount} done`} /></div>
+                  <p className={cn('mt-3 flex items-center gap-1.5 text-[12.5px]', Number(row.gateOpenItems) ? 'text-warning-700' : 'text-success-700')}>
+                    {Number(row.gateOpenItems) ? <><Lock className="size-3.5" aria-hidden="true" />{row.gateOpenItems} joining item(s) block activation</> : row.userId ? <><CheckCircle2 className="size-3.5" aria-hidden="true" />Portal account active</> : <><KeyRound className="size-3.5" aria-hidden="true" />Ready to activate</>}
+                  </p>
+                </Card>
+              );
+            })}
           </div>
-          {detail.data.tasks.map((task) => (
-            <div key={task.id} className="grid gap-3 border-t pt-3 md:grid-cols-[1fr_160px_1fr_auto] md:items-center">
-              <div>
-                <p className="font-medium">{task.title}</p>
-                <p className="text-xs text-ink-500">{task.taskCode}</p>
-              </div>
-              <StatusBadge status={task.status} />
-              <input
-                aria-label={`Note for ${task.title}`}
-                className="h-10 rounded-md border border-ink-300 px-3 text-sm"
-                placeholder="Add a note"
-                value={notes[task.id] ?? task.note ?? ''}
-                onChange={(event) => setNotes((current) => ({ ...current, [task.id]: event.target.value }))}
-              />
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  disabled={task.status === 'completed'}
-                  onClick={() =>
-                    update.mutate({
-                      taskId: task.id,
-                      body: { status: 'completed', version: task.version, note: notes[task.id] ?? task.note ?? '' },
-                    })
-                  }
-                >
-                  Complete
-                </Button>
-                {task.status !== 'pending' && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      update.mutate({
-                        taskId: task.id,
-                        body: { status: 'pending', version: task.version, note: notes[task.id] ?? task.note ?? '' },
-                      })
-                    }
-                  >
-                    Reopen
-                  </Button>
-                )}
-                {task.status === 'pending' && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      update.mutate({
-                        taskId: task.id,
-                        body: { status: 'skipped', version: task.version, note: notes[task.id] ?? task.note ?? '' },
-                      })
-                    }
-                  >
-                    Skip
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
+        ) : <EmptyState icon={ClipboardCheck} title="No one is onboarding" description="New employees and hires from Recruitment appear here with their joining checklist." />}
+      <ChecklistDrawer employeeId={openId} summary={(board.data ?? []).find((row) => row.employeeId === openId)} onClose={() => setOpenId(null)} />
     </div>
+  );
+}
+
+function ChecklistDrawer({ employeeId, summary, onClose }) {
+  const detail = useOnboardingDetail(employeeId);
+  const update = useHrMutation(({ id, ...body }) => updateOnboardingTask(id, body));
+  const activate = useHrMutation(() => activateEmployee(employeeId));
+  const [account, setAccount] = useState(null);
+  const gate = summary?.gate ?? [];
+  const tasks = detail.data?.tasks ?? [];
+  const gateOpen = gate.every((code) => tasks.find((task) => task.taskCode === code)?.status === 'completed');
+  const setTask = (task, status) => update.mutate({ id: task.id, status, version: task.version }, { onError: (error) => toast.error(error.message) });
+  return (
+    <Drawer open={Boolean(employeeId)} onOpenChange={(value) => !value && onClose()} title={summary?.fullName ?? 'Onboarding'} size="preview" formTitle="Joining checklist"
+      description={summary ? `${summary.employeeNo} · ${summary.designationTitle} · joined ${formatDate(summary.joiningDate)}` : undefined}
+      footer={({ requestClose }) => <div className="flex gap-2"><Button variant="secondary" onClick={requestClose}>Close</Button>
+        {summary && !summary.userId && <Button disabled={!gateOpen} loading={activate.isPending} onClick={() => activate.mutate(undefined, { onSuccess: setAccount, onError: (error) => toast.error(error.message) })}><KeyRound className="size-4" />Activate account</Button>}</div>}>
+      {detail.isLoading ? <Skeleton className="h-72 rounded-xl" /> : (
+        <ul className="divide-y divide-ink-100">
+          {tasks.map((task) => {
+            const required = gate.includes(task.taskCode);
+            const Icon = task.status === 'completed' ? CheckCircle2 : task.status === 'skipped' ? MinusCircle : CircleDashed;
+            return (
+              <li key={task.id} className="flex flex-wrap items-center gap-3 py-3">
+                <Icon className={cn('size-5 shrink-0', task.status === 'completed' ? 'text-success-700' : task.status === 'skipped' ? 'text-ink-400' : 'text-ink-300')} aria-hidden="true" />
+                <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-ink-900">{task.title}</span>
+                  <span className="block text-[12px] text-ink-500">{task.status === 'completed' && task.completedAt ? `Done ${formatDate(task.completedAt)}` : task.status === 'skipped' ? 'Skipped' : 'Pending'}</span></span>
+                {required && <Badge intent="warning">Required to activate</Badge>}
+                {task.status === 'pending' ? (
+                  <span className="flex gap-1">{!required && <Button size="sm" variant="ghost" onClick={() => setTask(task, 'skipped')}>Skip</Button>}<Button size="sm" variant="soft" onClick={() => setTask(task, 'completed')}>Mark done</Button></span>
+                ) : <Button size="sm" variant="ghost" onClick={() => setTask(task, 'pending')}>Undo</Button>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <ActionDialog open={Boolean(account)} onOpenChange={(value) => !value && setAccount(null)} title="Portal account created"
+        description="Give these details to the employee in person. The temporary password is shown only once and must be changed at first sign-in."
+        footer={<Button onClick={() => setAccount(null)}>Done</Button>}>
+        {account && <dl className="space-y-2 rounded-xl bg-ink-50 p-4 text-sm"><div className="flex justify-between"><dt className="text-ink-500">Sign-in</dt><dd className="font-mono font-semibold">{account.username}</dd></div><div className="flex justify-between"><dt className="text-ink-500">Temporary password</dt><dd className="font-mono font-semibold">{account.initialPassword}</dd></div></dl>}
+      </ActionDialog>
+    </Drawer>
   );
 }

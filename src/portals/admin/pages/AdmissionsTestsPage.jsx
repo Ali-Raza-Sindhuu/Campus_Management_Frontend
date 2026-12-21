@@ -302,7 +302,7 @@ function SessionDetail({ id, operations, onSaved }) {
           Import CSV
           <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => importCsv(e.target.files?.[0])} />
         </label>
-        <Button size="sm" variant="secondary" onClick={save} loading={operations.marks.isPending}>
+        <Button data-save size="sm" variant="secondary" onClick={save} loading={operations.marks.isPending}>
           Save marks
         </Button>
         <Button

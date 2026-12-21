@@ -10,6 +10,7 @@ import { Badge, Button, Field, Input, Skeleton } from '@/shared/ui';
 import { PageHero, Section } from '@/shared/ui/public';
 import { zodResolver } from '@/shared/lib/forms';
 import { formatDate } from '@/shared/lib/format';
+import { ChallanList } from '@/features/admissions/components/ChallanList';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 const schema = z.object({
@@ -79,7 +80,14 @@ export default function TrackApplicationPage() {
                     </li>
                   ))}
                 </ul>
-                <ApplicationTimeline className="mt-7" status={query.data.status} channel={query.data.channel} feeStatus={query.data.feeStatus} events={query.data.events} />
+                <ApplicationTimeline compact className="mt-7" status={query.data.status} channel={query.data.channel} feeStatus={query.data.feeStatus} events={query.data.events} />
+                {query.data.challans?.length > 0 && (
+                  <section className="mt-7 border-t border-ink-100 pt-5">
+                    <h3 className="mb-3 text-[14px] font-semibold text-ink-900">Fee challans</h3>
+                    <ChallanList challans={query.data.challans} canPay={false} />
+                    <p className="mt-3 text-[12.5px] text-ink-500">Pay at any partner bank branch quoting the challan number. Payments show here once the admissions office records them.</p>
+                  </section>
+                )}
               </article>
             )}
           </div>

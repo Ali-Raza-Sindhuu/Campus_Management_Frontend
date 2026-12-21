@@ -1,4 +1,5 @@
-import { Building2, Check, Globe2, AlertTriangle } from 'lucide-react';
+import { Building2, Globe2, AlertTriangle } from 'lucide-react';
+import { StageTracker, admissionStages } from './StageTracker';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatTime } from '@/shared/lib/format';
 
@@ -6,26 +7,16 @@ import { formatDate, formatTime } from '@/shared/lib/format';
  * Application journey — docs/12 P-04 tracking and docs/13 A-304 detail. One milestone track for both channels
  * (online / walk-in) followed by the dated event log. Applicants only ever receive public events from the API.
  */
-const MILESTONES = [
-  { key: 'submitted', label: 'Submitted' },
-  { key: 'fee', label: 'Fee received' },
-  { key: 'under_scrutiny', label: 'Scrutiny' },
-  { key: 'eligible', label: 'Eligible' },
-  { key: 'offered', label: 'Offer' },
-  { key: 'enrolled', label: 'Enrolled' },
-];
-const RANK = { draft: -1, submitted: 0, correction_requested: 2, under_scrutiny: 2, ineligible: 2, eligible: 3, offered: 4, accepted: 4, confirmed: 4, enrolled: 5 };
 const LABEL = {
   submitted: 'Submitted', under_scrutiny: 'Under scrutiny', correction_requested: 'Correction requested', eligible: 'Eligible',
-  ineligible: 'Not eligible', offered: 'Offer issued', accepted: 'Offer accepted', confirmed: 'Seat confirmed', enrolled: 'Enrolled', withdrawn: 'Withdrawn',
+  ineligible: 'Not eligible', offered: 'Offer issued', offer_accepted: 'Offer accepted', offer_declined: 'Offer declined', offer_expired: 'Offer expired', accepted: 'Offer accepted', confirmed: 'Seat confirmed', enrolled: 'Enrolled', withdrawn: 'Withdrawn',
 };
 export const applicationStatusLabel = (status) => LABEL[status] ?? String(status ?? '').replaceAll('_', ' ');
 
-export function ApplicationTimeline({ status, channel, feeStatus, events = [], className }) {
-  const reached = RANK[status] ?? 0;
+export function ApplicationTimeline({ status, channel, feeStatus, events = [], stageData, hideTrack = false, compact = false, className }) {
   const problem = status === 'ineligible' || status === 'correction_requested';
-  const done = (milestone, index) => (milestone.key === 'fee' ? feeStatus === 'paid' : index === 0 ? reached >= 0 : reached >= index);
   const ChannelIcon = channel === 'walk_in' ? Building2 : Globe2;
+  const lastChange = [...events].reverse().find((event) => event.toStatus)?.createdAt;
   return (
     <div className={className}>
       <div className="mb-5 flex items-center gap-2 text-[13px] text-ink-500">
@@ -33,20 +24,7 @@ export function ApplicationTimeline({ status, channel, feeStatus, events = [], c
         {channel === 'walk_in' ? 'Walk-in application — entered at the admissions office' : 'Online application'}
       </div>
 
-      <ol className="grid grid-cols-6 gap-1" aria-label="Application progress">
-        {MILESTONES.map((milestone, index) => {
-          const complete = done(milestone, index);
-          const current = !complete && index === Math.max(...MILESTONES.map((m, i) => (done(m, i) ? i : -1))) + 1;
-          return (
-            <li key={milestone.key} className="flex flex-col gap-2">
-              <span className={cn('h-1.5 rounded-full transition-colors', complete ? 'bg-brand-600' : current ? (problem ? 'bg-warning-700' : 'bg-brand-200') : 'bg-ink-100')} />
-              <span className={cn('flex items-center gap-1 text-[12px] font-medium', complete ? 'text-ink-900' : 'text-ink-400')}>
-                {complete && <Check className="size-3 text-brand-600" aria-hidden="true" />}{milestone.label}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      {!hideTrack && <StageTracker compact={compact} stages={admissionStages({ status, feeStatus, ...stageData })} since={lastChange} />}
 
       {problem && (
         <p className="mt-4 flex items-start gap-2 rounded-lg bg-warning-50 px-3 py-2.5 text-[13px] text-warning-700">

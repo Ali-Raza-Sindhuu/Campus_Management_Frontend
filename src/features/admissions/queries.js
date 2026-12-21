@@ -39,7 +39,7 @@ export const useCycles = (params = {}) => useQuery({ queryKey: key.cycles(params
 export const useCycle = (id) => useQuery({ queryKey: key.cycle(id), queryFn: ({ signal }) => api.getCycle(id, signal), enabled: Boolean(id) });
 export const useAdmissionsSetup = (resource) => useQuery({ queryKey: key.setup(resource), queryFn: ({ signal }) => api.listSetup(resource, signal) });
 export const useLeads = (params = {}) => useQuery({ queryKey: key.leads(params), queryFn: ({ signal }) => api.listLeads(params, signal) });
-export const useApplications = (params = {}) => useQuery({ queryKey: key.applications(params), queryFn: ({ signal }) => api.listApplications(params,signal) });
+export const useApplications = (params = {}, { enabled = true } = {}) => useQuery({ queryKey: key.applications(params), queryFn: ({ signal }) => api.listApplications(params,signal), enabled });
 export const useScrutinyQueue = (params = {}) => useQuery({ queryKey: key.scrutiny(params), queryFn: ({ signal }) => api.listScrutinyQueue(params,signal) });
 export const useAdmissionApplication = (id) => useQuery({ queryKey:key.application(id),queryFn:({signal})=>api.getApplication(id,signal),enabled:Boolean(id) });
 export const useTestSessions = (params={}) => useQuery({queryKey:key.testSessions(params),queryFn:({signal})=>api.listTestSessions(params,signal)});
@@ -73,11 +73,12 @@ export function useLeadMutations() {
   };
 }
 export function useApplicationMutations() {
-  const invalidate=useInvalidate(['admin','admissions','applications'],['admin','admissions','application'],['admin','admissions','scrutiny'],['admin','admissions','dashboard']);
+  const invalidate=useInvalidate(['admin','admissions','applications'],['admin','admissions','application'],['admin','admissions','scrutiny'],['admin','admissions','dashboard'],['admin','admissions','offers']);
   return {
     action:useMutation({mutationFn:({id,action,body})=>api.applicationAction(id,action,body),onSuccess:invalidate}),
     verifyDocument:useMutation({mutationFn:({id,docId,body})=>api.verifyApplicationDocument(id,docId,body),onSuccess:invalidate}),
     createWalkIn:useMutation({mutationFn:api.createWalkInApplication,onSuccess:invalidate}),
+    payChallan:useMutation({mutationFn:({id,body})=>api.payChallan(id,body),onSuccess:invalidate}),
   };
 }
 export function useAdmissionsOperations() {
@@ -94,6 +95,7 @@ export function useAdmissionsOperations() {
     runMerit:useMutation({mutationFn:api.runMerit,onSuccess:invalidate}),
     publishMerit:useMutation({mutationFn:api.publishMeritRun,onSuccess:invalidate}),
     issue:useMutation({mutationFn:api.issueOffers,onSuccess:invalidate}),
+    payChallan:useMutation({mutationFn:({id,body})=>api.payChallan(id,body),onSuccess:invalidate}),
     offerAction:useMutation({mutationFn:({id,action,body})=>api.updateOffer(id,action,body),onSuccess:invalidate}),
     respondGrievance:useMutation({mutationFn:({id,body})=>api.respondGrievance(id,body),onSuccess:invalidate}),
   };

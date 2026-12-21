@@ -146,7 +146,7 @@ function ScheduleForm({ cycles, lookups, onSave, busy }) {
           {(props) => <Input type="url" value={form.onlineLink} onChange={(e) => set('onlineLink', e.target.value)} {...props} />}
         </Field>
       )}
-      <Field label="Panel members" helper="Select staff members for the panel." required>
+      <Field label="Panel members" helper="Active HR employees with a portal account." required>
         {(props) => (
           <Select
             multiple
@@ -214,7 +214,7 @@ function ScoreEditor({ interview, operations }) {
         </div>
       ))}
       <div className="flex justify-end">
-        <Button size="sm" onClick={save} loading={operations.interviewScores.isPending}>
+        <Button data-save size="sm" onClick={save} loading={operations.interviewScores.isPending}>
           Save scores
         </Button>
       </div>

@@ -124,6 +124,13 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
                   </div>
 
                   <div className="flex items-center gap-2.5">
+                    {row.programId && (() => {
+                      const saved = cycle?.programs?.find((item) => String(item.programId) === row.programId);
+                      if (!saved) return null;
+                      return saved.intakeBatch
+                        ? <span className="rounded-md bg-ink-100 px-2.5 py-1 font-mono text-xs text-ink-700" title="Enrolled students join this Academic batch">{saved.intakeBatch.code}</span>
+                        : <Link to="/admin/academic/batches" className="rounded-md bg-warning-50 px-2.5 py-1 text-xs font-medium text-warning-700 hover:underline" title="Enrollment is blocked until the intake batch exists">No intake batch</Link>;
+                    })()}
                     <span
                       className={`rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums ${
                         allocationState === 'balanced'

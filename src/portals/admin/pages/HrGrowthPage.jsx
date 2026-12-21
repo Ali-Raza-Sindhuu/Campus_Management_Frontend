@@ -1,326 +1,191 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
-import { get, post } from '@/shared/api/httpClient';
-import { Button, Field, Input, PageHeader, Select, StatusBadge, Textarea } from '@/shared/ui';
+import { Award, GraduationCap, Plus, Star } from 'lucide-react';
+import { useGrowth, useHrLookups, useHrMutation } from '@/features/hr/queries';
+import { approveAppraisal, createAppraisalCycle, createTrainingProgram, nominateEmployee, setNominationStatus, submitAppraisal } from '@/features/hr/api';
+import { ActionDialog, EmployeeCell, Progress, rupees, today } from '@/features/hr/components/HrUi';
+import { Badge, Button, Card, EmptyState, Field, FilterSelect, Input, PageHeader, QueryState, Select, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
+import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { formatDate } from '@/shared/lib/format';
+import { cn } from '@/shared/lib/cn';
 
+const CRITERIA = ['Teaching', 'Research', 'Service', 'Conduct'];
+const parseScores = (value) => { try { return Array.isArray(value) ? value : JSON.parse(value ?? '[]'); } catch { return []; } };
+const fail = (error) => toast.error(error.message);
+
+/** A-711 Appraisals and A-712 Training — docs/13 §11.0 HR18 (design ref 08). */
 export default function HrGrowthPage() {
-  useDocumentTitle('Growth & performance — Admin');
   const training = useLocation().pathname.endsWith('/training');
-  const client = useQueryClient();
-  const [cycle, setCycle] = useState({ code: '', name: '', year: new Date().getFullYear(), startsOn: '', endsOn: '' });
-  const [review, setReview] = useState({
-    cycleId: '',
-    employeeId: '',
-    reviewerEmployeeId: '',
-    rating: 3,
-    comments: '',
-    outcome: '',
-  });
-  const [program, setProgram] = useState({
-    code: '',
-    name: '',
-    provider: '',
-    description: '',
-    startsOn: '',
-    endsOn: '',
-    capacity: 30,
-    budget: 0,
-  });
-  const [nomination, setNomination] = useState({ programId: '', employeeId: '', note: '' });
-  const data = useQuery({
-    queryKey: ['hr', 'growth'],
-    queryFn: ({ signal }) => get('admin/hr/growth', undefined, signal).then((r) => r.data),
-  });
-  const refresh = () => client.invalidateQueries({ queryKey: ['hr', 'growth'] });
-  const addCycle = useMutation({
-    mutationFn: () => post('admin/hr/appraisal-cycles', { ...cycle, year: Number(cycle.year) }),
-    onSuccess: () => {
-      toast.success('Appraisal cycle created');
-      refresh();
-    },
-  });
-  const submitReview = useMutation({
-    mutationFn: () =>
-      post('admin/hr/appraisals', {
-        ...review,
-        cycleId: Number(review.cycleId),
-        employeeId: Number(review.employeeId),
-        reviewerEmployeeId: Number(review.reviewerEmployeeId),
-        scores: [{ criterion: 'Overall performance', rating: Number(review.rating) }],
-      }),
-    onSuccess: () => {
-      toast.success('Appraisal submitted');
-      refresh();
-    },
-  });
-  const approveReview = useMutation({
-    mutationFn: ({ id, version }) => post(`admin/hr/appraisals/${id}/approve`, { version }),
-    onSuccess: refresh,
-  });
-  const addProgram = useMutation({
-    mutationFn: () =>
-      post('admin/hr/training-programs', { ...program, capacity: Number(program.capacity), budget: Number(program.budget) }),
-    onSuccess: () => {
-      toast.success('Training programme created');
-      refresh();
-    },
-  });
-  const nominate = useMutation({
-    mutationFn: () =>
-      post('admin/hr/training-nominations', {
-        ...nomination,
-        programId: Number(nomination.programId),
-        employeeId: Number(nomination.employeeId),
-      }),
-    onSuccess: () => {
-      toast.success('Employee nominated');
-      refresh();
-    },
-  });
-  const changeNomination = useMutation({
-    mutationFn: ({ id, status, version }) => post(`admin/hr/training-nominations/${id}/status`, { status, version }),
-    onSuccess: refresh,
-  });
-  const people = data.data?.employees ?? [];
+  useDocumentTitle(training ? 'Training' : 'Appraisals');
+  const growth = useGrowth();
+  return <QueryState query={growth} loading={<Skeleton className="h-96 rounded-xl" />}>{(data) => (training ? <Training data={data} /> : <Appraisals data={data} />)}</QueryState>;
+}
+
+function Appraisals({ data }) {
+  const [cycleId, setCycleId] = useState(String(data.cycles.find((cycle) => cycle.status === 'open')?.id ?? data.cycles[0]?.id ?? ''));
+  const [dialog, setDialog] = useState(null);
+  const approve = useHrMutation(({ id, version }) => approveAppraisal(id, version));
+  const rows = data.appraisals.filter((row) => !cycleId || String(row.cycleId) === cycleId);
+  const columns = [
+    { key: 'fullName', header: 'Employee', cell: (row) => <EmployeeCell id={row.employeeId} name={row.fullName} no={row.employeeNo} /> },
+    ...CRITERIA.map((criterion) => ({ key: criterion, header: criterion, align: 'right', cell: (row) => parseScores(row.scores).find((score) => score.criterion === criterion)?.rating ?? '—' })),
+    { key: 'totalRating', header: 'Overall', align: 'right', cell: (row) => <span className="inline-flex items-center gap-1 font-semibold text-ink-900"><Star className="size-3.5 text-gold-500" aria-hidden="true" />{Number(row.totalRating).toFixed(2)}</span> },
+    { key: 'reviewerName', header: 'Reviewer', priority: 1 },
+    { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
+    { key: 'actions', header: '', cell: (row) => row.status === 'submitted' && <Button size="sm" variant="soft" loading={approve.isPending && approve.variables?.id === row.id} onClick={() => approve.mutate({ id: row.id, version: row.version }, { onSuccess: () => toast.success('Appraisal approved'), onError: fail })}>Approve</Button> },
+  ];
+  const cycle = data.cycles.find((row) => String(row.id) === cycleId);
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title={training ? 'Training programmes' : 'Appraisals'}
-        description={
-          training
-            ? 'Schedule staff development and manage employee nominations.'
-            : 'Open appraisal cycles, submit employee ratings and approve reviews.'
-        }
-      />
-      {data.isError && <p className="rounded-lg bg-danger-50 p-4 text-danger-800">{data.error.message}</p>}
-      {!training ? (
-        <>
-          <section className="rounded-xl border bg-white p-5">
-            <h2 className="font-semibold">Create appraisal cycle</h2>
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              {[
-                ['code', 'Cycle code', 'text'],
-                ['name', 'Name', 'text'],
-                ['year', 'Year', 'number'],
-                ['startsOn', 'Starts', 'date'],
-                ['endsOn', 'Ends', 'date'],
-              ].map(([key, label, type]) => (
-                <Field key={key} label={label}>
-                  <Input type={type} value={cycle[key]} onChange={(e) => setCycle({ ...cycle, [key]: e.target.value })} />
-                </Field>
-              ))}
-            </div>
-            <Button className="mt-3" onClick={() => addCycle.mutate()}>
-              Open cycle
-            </Button>
-          </section>
-          <section className="rounded-xl border bg-white p-5">
-            <h2 className="font-semibold">Submit appraisal</h2>
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              <Field label="Cycle">
-                <Select value={review.cycleId} onChange={(e) => setReview({ ...review, cycleId: e.target.value })}>
-                  <option value="">Choose</option>
-                  {(data.data?.cycles ?? [])
-                    .filter((c) => c.status === 'open')
-                    .map((c) => (
-                      <option value={c.id} key={c.id}>
-                        {c.code} · {c.name}
-                      </option>
-                    ))}
-                </Select>
-              </Field>
-              <Field label="Employee">
-                <Select value={review.employeeId} onChange={(e) => setReview({ ...review, employeeId: e.target.value })}>
-                  <option value="">Choose</option>
-                  {people.map((e) => (
-                    <option value={e.id} key={e.id}>
-                      {e.employeeNo} · {e.fullName}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Reviewer employee">
-                <Select
-                  value={review.reviewerEmployeeId}
-                  onChange={(e) => setReview({ ...review, reviewerEmployeeId: e.target.value })}
-                >
-                  <option value="">Choose</option>
-                  {people.map((e) => (
-                    <option value={e.id} key={e.id}>
-                      {e.employeeNo} · {e.fullName}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Overall rating · 1–5">
-                <Input
-                  type="number"
-                  min="1"
-                  max="5"
-                  value={review.rating}
-                  onChange={(e) => setReview({ ...review, rating: e.target.value })}
-                />
-              </Field>
-              <Field label="Outcome">
-                <Input value={review.outcome} onChange={(e) => setReview({ ...review, outcome: e.target.value })} />
-              </Field>
-              <Field label="Comments">
-                <Textarea value={review.comments} onChange={(e) => setReview({ ...review, comments: e.target.value })} />
-              </Field>
-            </div>
-            <Button
-              className="mt-3"
-              disabled={!review.cycleId || !review.employeeId || !review.reviewerEmployeeId}
-              onClick={() => submitReview.mutate()}
-            >
-              Submit review
-            </Button>
-          </section>
-          <section className="rounded-xl border bg-white p-5">
-            <h2 className="mb-3 font-semibold">Appraisal records</h2>
-            {(data.data?.appraisals ?? []).map((a) => (
-              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 border-t py-3">
-                <div>
-                  <b>
-                    {a.employeeNo} · {a.fullName}
-                  </b>
-                  <p className="text-sm text-ink-500">
-                    {a.cycleName} · Reviewer {a.reviewerName} · Rating {a.totalRating}
-                  </p>
-                  <p className="text-sm">{a.outcome ?? a.comments}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <StatusBadge status={a.status} />
-                  {a.status === 'submitted' && (
-                    <Button size="sm" onClick={() => approveReview.mutate({ id: a.id, version: a.version })}>
-                      Approve
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </section>
-        </>
-      ) : (
-        <>
-          <section className="rounded-xl border bg-white p-5">
-            <h2 className="font-semibold">Create training programme</h2>
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              {[
-                ['code', 'Code', 'text'],
-                ['name', 'Name', 'text'],
-                ['provider', 'Provider', 'text'],
-                ['startsOn', 'Starts', 'date'],
-                ['endsOn', 'Ends', 'date'],
-                ['capacity', 'Capacity', 'number'],
-                ['budget', 'Budget', 'number'],
-              ].map(([key, label, type]) => (
-                <Field key={key} label={label}>
-                  <Input type={type} value={program[key]} onChange={(e) => setProgram({ ...program, [key]: e.target.value })} />
-                </Field>
-              ))}
-            </div>
-            <Button className="mt-3" onClick={() => addProgram.mutate()}>
-              Create programme
-            </Button>
-          </section>
-          <section className="rounded-xl border bg-white p-5">
-            <h2 className="font-semibold">Nominate an employee</h2>
-            <div className="mt-3 grid gap-3 md:grid-cols-3">
-              <Field label="Programme">
-                <Select
-                  value={nomination.programId}
-                  onChange={(e) => setNomination({ ...nomination, programId: e.target.value })}
-                >
-                  <option value="">Choose</option>
-                  {(data.data?.programs ?? [])
-                    .filter((p) => p.status === 'open')
-                    .map((p) => (
-                      <option value={p.id} key={p.id}>
-                        {p.code} · {p.name}
-                      </option>
-                    ))}
-                </Select>
-              </Field>
-              <Field label="Employee">
-                <Select
-                  value={nomination.employeeId}
-                  onChange={(e) => setNomination({ ...nomination, employeeId: e.target.value })}
-                >
-                  <option value="">Choose</option>
-                  {people.map((e) => (
-                    <option value={e.id} key={e.id}>
-                      {e.employeeNo} · {e.fullName}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Note">
-                <Input value={nomination.note} onChange={(e) => setNomination({ ...nomination, note: e.target.value })} />
-              </Field>
-            </div>
-            <Button className="mt-3" disabled={!nomination.programId || !nomination.employeeId} onClick={() => nominate.mutate()}>
-              Nominate
-            </Button>
-          </section>
-          <section className="rounded-xl border bg-white p-5">
-            <h2 className="mb-3 font-semibold">Programmes & nominations</h2>
-            {(data.data?.programs ?? []).map((p) => (
-              <div key={p.id} className="border-t py-3">
-                <div className="flex justify-between">
-                  <b>
-                    {p.code} · {p.name}
-                  </b>
-                  <StatusBadge status={p.status} />
-                </div>
-                <p className="text-sm text-ink-500">
-                  {p.startsOn}–{p.endsOn} · Capacity {p.capacity} · Budget {p.budget}
-                </p>
-                {(data.data?.nominations ?? [])
-                  .filter((n) => n.programId === p.id)
-                  .map((n) => (
-                    <div className="mt-2 flex items-center justify-between border-t pl-3 pt-2 text-sm" key={n.id}>
-                      <span>
-                        {n.employeeNo} · {n.fullName} · {n.note}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <StatusBadge status={n.status} />
-                        {n.status === 'nominated' && (
-                          <>
-                            <Button
-                              size="sm"
-                              onClick={() => changeNomination.mutate({ id: n.id, status: 'approved', version: n.version })}
-                            >
-                              Approve
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => changeNomination.mutate({ id: n.id, status: 'rejected', version: n.version })}
-                            >
-                              Reject
-                            </Button>
-                          </>
-                        )}
-                        {n.status === 'approved' && (
-                          <Button
-                            size="sm"
-                            onClick={() => changeNomination.mutate({ id: n.id, status: 'completed', version: n.version })}
-                          >
-                            Complete
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            ))}
-          </section>
-        </>
-      )}
+    <div>
+      <PageHeader title="Appraisals" description="Yearly performance evaluation: each criterion rated 1–5 by the head or reporting officer, then approved."
+        actions={<><Button variant="secondary" onClick={() => setDialog('cycle')}>New cycle</Button><Button onClick={() => setDialog('review')} disabled={!cycle || cycle.status !== 'open'}><Plus className="size-4" />New review</Button></>} />
+      <TableCard className="mt-6">
+        <TableToolbar actions={<FilterSelect label="Cycle" value={cycleId} onChange={setCycleId} options={data.cycles.map((row) => ({ value: String(row.id), label: `${row.code} · ${row.status}` }))} allLabel="All cycles" />}>
+          {cycle ? <p className="text-[13px] text-ink-600">{cycle.name} · {formatDate(cycle.startsOn)} – {formatDate(cycle.endsOn)}</p> : <span />}
+        </TableToolbar>
+        <DataTable caption="Appraisals" columns={columns} rows={rows} empty={<EmptyState icon={Award} title="No reviews in this cycle" description="Add a review for each employee." />} />
+      </TableCard>
+      {dialog === 'review' && <ReviewDialog cycle={cycle} onClose={() => setDialog(null)} />}
+      {dialog === 'cycle' && <CycleDialog onClose={() => setDialog(null)} />}
     </div>
+  );
+}
+
+function ReviewDialog({ cycle, onClose }) {
+  const lookups = useHrLookups();
+  const [form, setForm] = useState({ employeeId: '', reviewerEmployeeId: '', comments: '', outcome: '', ...Object.fromEntries(CRITERIA.map((key) => [key, 3])) });
+  const save = useHrMutation(submitAppraisal);
+  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+  const overall = CRITERIA.reduce((sum, key) => sum + Number(form[key]), 0) / CRITERIA.length;
+  const employees = lookups.data?.employees ?? [];
+  return (
+    <ActionDialog open onOpenChange={(open) => !open && onClose()} title={`New review · ${cycle.code}`} description="The reviewer cannot review themselves, and each employee has one review per cycle."
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={save.isPending} disabled={!form.employeeId || !form.reviewerEmployeeId} onClick={() => save.mutate({ cycleId: cycle.id, employeeId: Number(form.employeeId), reviewerEmployeeId: Number(form.reviewerEmployeeId), scores: CRITERIA.map((criterion) => ({ criterion, rating: Number(form[criterion]) })), comments: form.comments || undefined, outcome: form.outcome || undefined }, { onSuccess: () => { toast.success('Review submitted for approval'); onClose(); }, onError: fail })}>Submit review</Button></>}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Employee" required>{(field) => <Select id={field.id} value={form.employeeId} onChange={set('employeeId')}><option value="">Choose</option>{employees.map((row) => <option key={row.id} value={String(row.id)}>{row.fullName}</option>)}</Select>}</Field>
+        <Field label="Reviewer" required>{(field) => <Select id={field.id} value={form.reviewerEmployeeId} onChange={set('reviewerEmployeeId')}><option value="">Choose</option>{employees.filter((row) => String(row.id) !== form.employeeId).map((row) => <option key={row.id} value={String(row.id)}>{row.fullName}</option>)}</Select>}</Field>
+      </div>
+      <fieldset className="mt-5 space-y-3">
+        <legend className="text-[13.5px] font-medium text-ink-900">Ratings (1 = poor, 5 = outstanding)</legend>
+        {CRITERIA.map((criterion) => (
+          <div key={criterion} className="flex items-center gap-3">
+            <span className="w-24 text-sm text-ink-700">{criterion}</span>
+            <div role="radiogroup" aria-label={criterion} className="flex gap-1.5">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button key={value} type="button" role="radio" aria-checked={Number(form[criterion]) === value} onClick={() => setForm({ ...form, [criterion]: value })}
+                  className={cn('size-8 rounded-lg border text-sm font-semibold transition', Number(form[criterion]) === value ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-200 text-ink-600 hover:border-ink-300')}>{value}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <p className="text-sm text-ink-600">Overall <span className="font-semibold text-ink-900">{overall.toFixed(2)}</span></p>
+      </fieldset>
+      <div className="mt-4 grid gap-4">
+        <Field label="Comments">{(field) => <Textarea id={field.id} rows={2} value={form.comments} onChange={set('comments')} />}</Field>
+        <Field label="Outcome" helper="e.g. annual increment, training need">{(field) => <Input id={field.id} value={form.outcome} onChange={set('outcome')} />}</Field>
+      </div>
+    </ActionDialog>
+  );
+}
+
+function CycleDialog({ onClose }) {
+  const year = new Date().getFullYear();
+  const [form, setForm] = useState({ code: `APR-${year + 1}`, name: `Annual performance evaluation ${year + 1}`, year: String(year + 1), startsOn: `${year + 1}-12-01`, endsOn: `${year + 2}-01-31` });
+  const save = useHrMutation(createAppraisalCycle);
+  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+  return (
+    <ActionDialog open onOpenChange={(open) => !open && onClose()} title="New appraisal cycle"
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={save.isPending} onClick={() => save.mutate(form, { onSuccess: () => { toast.success('Cycle created'); onClose(); }, onError: fail })}>Create cycle</Button></>}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Code" required>{(field) => <Input id={field.id} value={form.code} onChange={set('code')} />}</Field>
+        <Field label="Year" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.year} onChange={set('year')} />}</Field>
+        <Field label="Name" required className="sm:col-span-2">{(field) => <Input id={field.id} value={form.name} onChange={set('name')} />}</Field>
+        <Field label="Opens" required>{(field) => <Input id={field.id} type="date" value={form.startsOn} onChange={set('startsOn')} />}</Field>
+        <Field label="Closes" required>{(field) => <Input id={field.id} type="date" value={form.endsOn} onChange={set('endsOn')} />}</Field>
+      </div>
+    </ActionDialog>
+  );
+}
+
+function Training({ data }) {
+  const [dialog, setDialog] = useState(null);
+  const transition = useHrMutation(({ id, ...body }) => setNominationStatus(id, body));
+  const move = (row, status) => transition.mutate({ id: row.id, status, version: row.version }, { onSuccess: () => toast.success(`Nomination ${status}`), onError: fail });
+  const columns = [
+    { key: 'fullName', header: 'Employee', cell: (row) => <EmployeeCell id={row.employeeId} name={row.fullName} no={row.employeeNo} /> },
+    { key: 'programName', header: 'Programme' },
+    { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
+    { key: 'actions', header: '', cell: (row) => (
+      <span className="flex justify-end gap-1">
+        {row.status === 'nominated' && <><Button size="sm" variant="ghost" onClick={() => move(row, 'rejected')}>Reject</Button><Button size="sm" variant="soft" onClick={() => move(row, 'approved')}>Approve</Button></>}
+        {row.status === 'approved' && <Button size="sm" variant="soft" onClick={() => move(row, 'completed')}>Mark completed</Button>}
+      </span>
+    ) },
+  ];
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Training" description="Faculty and staff development programmes (HEC/NAHE and in-house), seats and nominations."
+        actions={<><Button variant="secondary" onClick={() => setDialog('nominate')} disabled={!data.programs.some((row) => row.status === 'open')}>Nominate</Button><Button onClick={() => setDialog('program')}><Plus className="size-4" />New programme</Button></>} />
+      {data.programs.length ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {data.programs.map((program) => {
+            const taken = data.nominations.filter((row) => row.programId === program.id && ['approved', 'completed'].includes(row.status)).length;
+            return (
+              <Card key={program.id} className="p-5">
+                <div className="flex items-start justify-between gap-3"><span className="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><GraduationCap className="size-[18px]" aria-hidden="true" /></span><StatusBadge status={program.status} /></div>
+                <p className="mt-3 font-semibold text-ink-900">{program.name}</p>
+                <p className="text-[12.5px] text-ink-500">{program.provider} · {formatDate(program.startsOn)} – {formatDate(program.endsOn)}</p>
+                <p className="mt-2 line-clamp-2 text-[13px] text-ink-600">{program.description}</p>
+                <div className="mt-4"><Progress value={(taken / Math.max(1, program.capacity)) * 100} label={`${taken} of ${program.capacity} seats`} /></div>
+                <p className="mt-2 text-[12px] text-ink-500">Budget {rupees(program.budget)}</p>
+              </Card>
+            );
+          })}
+        </div>
+      ) : <EmptyState icon={GraduationCap} title="No programmes" description="Add a development programme to start taking nominations." />}
+      <TableCard><DataTable caption="Nominations" columns={columns} rows={data.nominations} empty={<EmptyState title="No nominations" description="Nominate employees to an open programme." />} /></TableCard>
+      {dialog === 'program' && <ProgramDialog onClose={() => setDialog(null)} />}
+      {dialog === 'nominate' && <NominateDialog programs={data.programs.filter((row) => row.status === 'open')} onClose={() => setDialog(null)} />}
+    </div>
+  );
+}
+
+function ProgramDialog({ onClose }) {
+  const [form, setForm] = useState({ code: '', name: '', provider: '', description: '', startsOn: today(), endsOn: today(), capacity: '20', budget: '0' });
+  const save = useHrMutation(createTrainingProgram);
+  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+  return (
+    <ActionDialog open onOpenChange={(open) => !open && onClose()} title="New training programme"
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={save.isPending} onClick={() => save.mutate(form, { onSuccess: () => { toast.success('Programme created'); onClose(); }, onError: fail })}>Create programme</Button></>}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Code" required>{(field) => <Input id={field.id} value={form.code} onChange={set('code')} placeholder="OBE-2027" />}</Field>
+        <Field label="Provider">{(field) => <Input id={field.id} value={form.provider} onChange={set('provider')} placeholder="NAHE, HEC" />}</Field>
+        <Field label="Name" required className="sm:col-span-2">{(field) => <Input id={field.id} value={form.name} onChange={set('name')} />}</Field>
+        <Field label="Starts" required>{(field) => <Input id={field.id} type="date" value={form.startsOn} onChange={set('startsOn')} />}</Field>
+        <Field label="Ends" required>{(field) => <Input id={field.id} type="date" value={form.endsOn} onChange={set('endsOn')} />}</Field>
+        <Field label="Seats" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.capacity} onChange={set('capacity')} />}</Field>
+        <Field label="Budget (Rs)">{(field) => <Input id={field.id} inputMode="numeric" value={form.budget} onChange={set('budget')} />}</Field>
+        <Field label="Description" className="sm:col-span-2">{(field) => <Textarea id={field.id} rows={3} value={form.description} onChange={set('description')} />}</Field>
+      </div>
+    </ActionDialog>
+  );
+}
+
+function NominateDialog({ programs, onClose }) {
+  const lookups = useHrLookups();
+  const [form, setForm] = useState({ programId: String(programs[0]?.id ?? ''), employeeId: '', note: '' });
+  const save = useHrMutation(nominateEmployee);
+  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+  return (
+    <ActionDialog open onOpenChange={(open) => !open && onClose()} title="Nominate an employee"
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={save.isPending} disabled={!form.programId || !form.employeeId} onClick={() => save.mutate({ programId: Number(form.programId), employeeId: Number(form.employeeId), note: form.note || undefined }, { onSuccess: () => { toast.success('Employee nominated'); onClose(); }, onError: fail })}>Nominate</Button></>}>
+      <div className="grid gap-4">
+        <Field label="Programme" required>{(field) => <Select id={field.id} value={form.programId} onChange={set('programId')}>{programs.map((row) => <option key={row.id} value={String(row.id)}>{row.name}</option>)}</Select>}</Field>
+        <Field label="Employee" required>{(field) => <Select id={field.id} value={form.employeeId} onChange={set('employeeId')}><option value="">Choose</option>{(lookups.data?.employees ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.fullName} · {row.designationTitle}</option>)}</Select>}</Field>
+        <Field label="Note">{(field) => <Input id={field.id} value={form.note} onChange={set('note')} />}</Field>
+      </div>
+    </ActionDialog>
   );
 }

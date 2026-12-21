@@ -12,7 +12,8 @@ import {
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button, DateTimePicker, EmptyState, PageHeader, Select, StatusBadge, usePrompt } from '@/shared/ui';
 import { DataTable, TableToolbar } from '@/shared/ui/DataTable';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
+import { useChallanPayment } from '@/features/admissions/components/ChallanList';
 
 /** A-310 Offer issue and response tracking, with the Academic intake seat ledger. */
 export default function AdmissionsOffersPage() {
@@ -28,6 +29,7 @@ export default function AdmissionsOffersPage() {
   const offers = useOffers(cycleId ? { cycleId: Number(cycleId) } : {});
   const ledger = useSeatLedger(ledgerId);
   const ops = useAdmissionsOperations();
+  const [pay, payDialog] = useChallanPayment(ops.payChallan);
 
   const act = async (id, action, body = {}) => {
     try {
@@ -60,22 +62,41 @@ export default function AdmissionsOffersPage() {
         <div>
           <span className="font-semibold text-ink-900">{o.offerNo}</span>
           <div className="text-xs text-ink-500">{o.applicationNo}</div>
+          <div className="font-sans text-xs text-ink-500">Expires {formatDate(o.expiresAt)}</div>
         </div>
       ),
     },
-    { key: 'applicantName', header: 'Applicant', className: 'font-medium text-ink-900' },
     {
-      key: 'programQuota',
-      header: 'Programme / quota',
-      cell: (o) => `${o.programCode} · ${o.quotaName}`,
+      key: 'applicantName',
+      header: 'Applicant',
+      cell: (o) => (
+        <div>
+          <span className="font-medium text-ink-900">{o.applicantName}</span>
+          <div className="text-xs text-ink-500">{o.programCode} · {o.quotaName}</div>
+          <div className="text-xs text-ink-500">{o.verifiedRequiredDocuments} documents verified</div>
+        </div>
+      ),
     },
-    { key: 'expiresAt', header: 'Expiry', className: 'whitespace-nowrap', cell: (o) => formatDate(o.expiresAt) },
-    { key: 'feeStatus', header: 'Fee', cell: (o) => <StatusBadge status={o.feeStatus} /> },
     {
-      key: 'verifiedRequiredDocuments',
-      header: 'Documents',
+      key: 'challan',
+      header: 'Admission fee',
+      cell: (o) => (o.challanNo ? (
+        <div className="space-y-1">
+          <div className="font-mono text-[12px] text-ink-900">{o.challanNo}</div>
+          <div className="text-xs text-ink-500">{formatMoney(o.challanAmount)}{o.challanStatus === 'unpaid' ? ` · due ${formatDate(o.challanDueOn)}` : ''}</div>
+          {o.challanStatus === 'unpaid' && ['issued', 'accepted'].includes(o.status) ? (
+            <Button size="sm" variant="soft" onClick={() => pay({ id: o.challanId, challanNo: o.challanNo, kind: 'admission', amount: o.challanAmount })}>Mark paid</Button>
+          ) : <StatusBadge status={o.challanStatus} />}
+        </div>
+      ) : <StatusBadge status={o.feeStatus} />),
+    },
+    {
+      key: 'intake',
+      header: 'Intake batch',
       className: 'whitespace-nowrap',
-      cell: (o) => `${o.verifiedRequiredDocuments} verified`,
+      cell: (o) => (o.registrationNo ? (
+        <div><span className="font-mono text-[12px] text-ink-900">{o.registrationNo}</span><div className="text-xs text-ink-500">{o.intakeBatchCode ?? '—'}</div></div>
+      ) : o.intakeBatchCode ? <span className="font-mono text-[12px]">{o.intakeBatchCode}</span> : <span className="text-xs font-medium text-warning-700" title="Create the batch in Academics → Term planning → Batches">No batch yet</span>),
     },
     { key: 'status', header: 'Status', cell: (o) => <StatusBadge status={o.status} /> },
     {
@@ -120,8 +141,8 @@ export default function AdmissionsOffersPage() {
             <Button
               size="sm"
               variant="secondary"
-              title={o.status === 'issued' ? 'Record the acceptance first' : o.feeStatus !== 'paid' ? 'Admission fee is not paid yet' : 'Confirm enrollment'}
-              disabled={o.feeStatus !== 'paid' || o.status === 'issued'}
+              title={o.status === 'issued' ? 'Record the acceptance first' : o.status !== 'fee_paid' ? 'Admission fee is not paid yet' : !o.intakeBatchCode ? 'No intake batch — create it in Academics first' : 'Confirm enrollment'}
+              disabled={o.status !== 'fee_paid' || !o.intakeBatchCode}
               onClick={() => act(o.id, 'confirm-enrollment')}
             >
               <Check className="size-4" />
@@ -130,7 +151,13 @@ export default function AdmissionsOffersPage() {
               size="sm"
               variant="ghost"
               title="Revoke offer"
-              onClick={() => act(o.id, 'revoke', { reason: 'Revoked by admissions' })}
+              onClick={async () => {
+                const values = await ask({
+                  title: `Revoke ${o.offerNo}`, description: 'The seat goes back to the merit list and any unpaid admission challan is voided. This cannot be undone.', submitLabel: 'Revoke offer', danger: true,
+                  fields: [{ name: 'reason', label: 'Reason', type: 'textarea', required: true, defaultValue: 'Revoked by admissions' }],
+                });
+                if (values) act(o.id, 'revoke', { reason: values.reason });
+              }}
             >
               <X className="size-4" />
             </Button>
@@ -142,6 +169,7 @@ export default function AdmissionsOffersPage() {
   return (
     <div>
       {promptDialog}
+      {payDialog}
       <PageHeader
         title="Offers & enrollment"
         description="Issue offers from published merit lists, track applicant responses, and hand confirmed seats to Academic."
@@ -171,7 +199,7 @@ export default function AdmissionsOffersPage() {
               .filter((r) => r.status === 'published')
               .map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.programCode} · {r.quotaName} · run {r.runNo}
+                  {r.programCode} · {r.quotaName} · merit list {r.runNo}
                 </option>
               ))}
           </Select>

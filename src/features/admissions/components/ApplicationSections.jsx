@@ -30,7 +30,7 @@ export function FormSection({ title, description, children, className }) {
 
 const errorOf = (errors, name) => get(errors, name)?.message;
 
-function TextField({ name, label, required, className, helper, transform, type, ...props }) {
+export function TextField({ name, label, required, className, helper, transform, type, ...props }) {
   const { register, formState: { errors } } = useFormContext();
   const registered = register(name);
   return (
@@ -45,7 +45,7 @@ function TextField({ name, label, required, className, helper, transform, type, 
   );
 }
 
-function SelectField({ name, label, required, className, placeholder = 'Select…', options, helper }) {
+export function SelectField({ name, label, required, className, placeholder = 'Select…', options, helper }) {
   const { control, formState: { errors } } = useFormContext();
   return (
     <Field label={label} required={required} error={errorOf(errors, name)} helper={helper} className={className}>

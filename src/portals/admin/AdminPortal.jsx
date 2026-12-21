@@ -51,7 +51,12 @@ const AdmissionsGrievancesPage = lazy(() => import('./pages/AdmissionsGrievances
 const StudentsPage = lazy(() => import('./pages/StudentsPage'));
 const RegistrationPage = lazy(() => import('./pages/RegistrationPage'));
 const ExamAdminPage = lazy(() => import('./pages/ExamAdminPage'));
-const HrAdminPage = lazy(() => import('./pages/HrAdminPage'));
+const HrDashboardPage = lazy(() => import('./pages/HrDashboardPage'));
+const HrEmployeesPage = lazy(() => import('./pages/HrEmployeesPage'));
+const HrEmployeeFormPage = lazy(() => import('./pages/HrEmployeeFormPage'));
+const HrEmployeeProfilePage = lazy(() => import('./pages/HrEmployeeProfilePage'));
+const HrLeavePage = lazy(() => import('./pages/HrLeavePage'));
+const HrAttendancePage = lazy(() => import('./pages/HrAttendancePage'));
 const HrRecruitmentPage = lazy(() => import('./pages/HrRecruitmentPage'));
 const HrOnboardingPage = lazy(() => import('./pages/HrOnboardingPage'));
 const HrContractsPage = lazy(() => import('./pages/HrContractsPage'));
@@ -145,20 +150,23 @@ export default function AdminPortal() {
         { path: 'finance/vendors', element: <FinancePage section="vendors" /> },
         { path: 'finance/bills', element: <FinancePage section="bills" /> },
         { path: 'finance/reports', element: <FinancePage section="reports" /> },
-        { path: 'hr', element: <HrAdminPage /> },
-        { path: 'hr/employees', element: <HrAdminPage /> },
-        { path: 'hr/employees/new', element: <HrAdminPage /> },
-        { path: 'hr/employees/:id', element: <HrAdminPage /> },
+        { path: 'hr', element: <HrDashboardPage /> },
+        { path: 'hr/employees', element: <HrEmployeesPage /> },
+        { path: 'hr/employees/new', element: <HrEmployeeFormPage /> },
+        { path: 'hr/employees/:id', element: <HrEmployeeProfilePage /> },
+        { path: 'hr/employees/:id/edit', element: <HrEmployeeFormPage /> },
         { path: 'hr/recruitment', element: <HrRecruitmentPage /> },
         { path: 'hr/onboarding', element: <HrOnboardingPage /> },
         { path: 'hr/contracts', element: <HrContractsPage /> },
+        { path: 'hr/leave', element: <HrLeavePage /> },
+        { path: 'hr/attendance', element: <HrAttendancePage /> },
         { path: 'hr/payroll', element: <HrPayrollPage /> },
+        { path: 'hr/payroll/runs/:runId', element: <HrPayrollPage /> },
         { path: 'hr/payroll/setup', element: <HrPayrollSetupPage /> },
         { path: 'hr/appraisals', element: <HrGrowthPage /> },
         { path: 'hr/training', element: <HrGrowthPage /> },
         { path: 'hr/separations', element: <HrSeparationPage /> },
-        { path: 'hr/leave', element: <HrAdminPage /> },
-        { path: 'hr/attendance', element: <HrAdminPage /> },
+        { path: 'hr/separations/:id', element: <HrSeparationPage /> },
         { path: 'hr/setup', element: <HrSetupPage /> },
         { path: 'access/security', element: <SecurityCenterPage /> },
         { path: '*', element: <ModulePreviewPage /> },

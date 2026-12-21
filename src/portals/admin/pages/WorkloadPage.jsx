@@ -88,8 +88,8 @@ export default function WorkloadPage() {
         )}
         {termId && (
           <p className="mt-3 text-xs text-ink-500">
-            Allowed load is the default {data?.allowedLoad ?? 12} credit hours a term until HR designations carry their own.
-            Instructors are HR faculty records; until HR employees are added, every section shows as unstaffed.
+            Allowed load comes from the instructor’s HR designation (HR setup); {data?.allowedLoad ?? 12} credit hours where none is set.
+            Assigning a section beyond the limit is refused.
           </p>
         )}
       </section>

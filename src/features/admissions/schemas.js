@@ -60,6 +60,7 @@ export const walkInSchema = applicationSchema.extend({
   feeStatus: z.enum(['paid', 'unpaid']),
   feeReference: z.string().trim().max(80).optional().default(''),
   note: z.string().trim().max(500).optional().default(''),
+  documentsSeen: z.array(z.coerce.number().int().positive()).default([]),
 }).refine((values) => values.feeStatus !== 'paid' || values.feeReference.length > 0, { message: 'Enter the receipt or challan number', path: ['feeReference'] });
 
 const blankQualification = (level) => ({ level, boardUniversity: '', institution: '', passingYear: '', rollNo: '', totalMarks: '', obtainedMarks: '' });

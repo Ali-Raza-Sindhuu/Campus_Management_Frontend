@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admissions module report</title>
+<meta name="claude:search" content="Sign-off report for the admissions module of a university management system: research on Pakistani and global admission flows, online and walk-in channels, fee challans, merit list rounds, offers and enrollment into the academic batch. It lists the design decisions, fourteen rules, the redesigned screens and a step-by-step data entry rehearsal with test results. Crimson and white technical report with a pipeline strip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+a{color:var(--brand)}
+.lede{font-size:18px;color:var(--soft)}
+.hero{background:var(--deep);color:#fff}
+.hero .lede{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px}
+.facts b{display:block;font-size:34px;line-height:1}
+.facts span{font-size:13px;color:#f3d6dc}
+.tree{background:#fff;color:#111827;border-radius:20px;padding:18px}
+.tree svg{width:100%;height:auto;display:block}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.alt{background:var(--tint)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg)}
+.pick{border:2px solid var(--brand)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--brand-bg);color:var(--brand)}
+.muted{color:var(--soft)}
+figure{margin:18px 0 0}figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td b{white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bars .bar{height:10px;border-radius:5px;background:var(--line);position:relative}
+.bars .bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--soft)}
+.bars .bar.a i{background:var(--brand)}
+.bars .head{font-size:13px;color:var(--soft);font-weight:600}
+.steps{counter-reset:s;display:grid;gap:18px;margin-top:20px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg)}
+.step h3{margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+.step h3::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:15px;display:grid;place-items:center}
+.step ul{margin:8px 0 0;padding-left:20px}
+.step li{margin:3px 0}
+.where{font-size:14px;color:var(--soft)}
+.sk{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--tint);font-size:14px}
+.sk .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.sk .btn{background:var(--brand);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.sk .btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sk .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sk .f div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.sk .f small{display:block;font-size:13px;color:var(--soft)}
+.sk .f .w{grid-column:1/-1}
+.sk .chk{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--brand)}.warn{color:var(--warn)}
+.try{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--brand-bg);font-size:14px}
+.rules td:first-child{font-weight:700;color:var(--brand);white-space:nowrap}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+footer{font-size:14px;color:var(--soft)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pipe span{flex:1 1 9em;background:#fff;color:#4d0617;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}.pipe small{display:block;font-weight:400;color:#7a5560;font-size:13px}.pipe span.k{background:#f8d7de}
+.shot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.shot .card{padding:16px}.shot .card p{font-size:14px}
+@media(max-width:860px){.shot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero .grid,.two,.step{grid-template-columns:minmax(0,1fr)}.bars .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bars .row>span:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<h1>Admissions works end to end, online and at the counter</h1>
+<p class="lede">Two applicants went in by hand today. One walked in and finished as student NBU-SP27-000055 in Academic batch BSAI-S27. The other applied online, and is eligible and waiting for the entry test.</p>
+<div class="pipe"><span>Setup<small>cycle · seats · fees</small></span><span>Application<small>online · walk-in</small></span><span class=k>Processing fee<small>PF challan</small></span><span>Scrutiny<small>docs + eligibility</small></span><span>Assessment<small>test · interview</small></span><span>Merit list N<small>per programme + quota</small></span><span class=k>Offer<small>AF challan</small></span><span>Admission fee<small>paid → fee_paid</small></span><span class=k>Enrolled<small>Students + batch</small></span></div>
+<div class="facts"><div><b>14</b><span>rules enforced in the API</span></div><div><b>78/78</b><span>backend tests pass</span></div><div><b>38</b><span>screens swept, 0 errors</span></div><div><b>2</b><span>channels, one record</span></div></div>
+</div></header>
+<nav class="scroll" aria-label="Sections"><a href="#research">Research</a><a href="#decisions">Decisions</a><a href="#rules">Rules</a><a href="#screens">Screens</a><a href="#rehearsal">Data entry rehearsal</a><a href="#tests">Tests</a><a href="#open">Open items</a></nav>
+
+<section class="band" id="research"><div class="wrap">
+<h2>Pakistani universities run challans and merit-list rounds</h2>
+<p>Applicants apply online or at the admissions office. The form produces a <b>processing-fee challan</b>, paid at a bank. The merit aggregate weights Matric, Inter and an entry test (university or HEC USAT). Lists come out in rounds, and only listed candidates get an <b>admission-fee voucher</b>. A seat is confirmed when that is paid and the originals are seen. Seats split into open merit and reserved quotas.</p>
+<p>Global systems such as Slate, Workday Student and UCAS have the same stages under other names: evaluator routing, confidential decisions until release, a deposit turning “admit” into “intends to enroll”, and Clearing for unfilled places. Here the merit-list round plays the part of Clearing.</p>
+<p class="muted">Sources: UVAS step-by-step guide, PU eligibility 2026-27 and reserved seats, UET walk-in 2026, FJWU vouchers to first-list candidates, LCWU provisional admission, HEC USAT weightages, Workday and Tulane Slate admin guides, UCAS. Links are in docs/13 §7.0.</p>
+</div></section>
+
+<section class="band alt" id="decisions"><div class="wrap">
+<h2>Four decisions, each the lower-risk option</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Decision</th><th>Option A</th><th>Chosen (B)</th></tr></thead><tbody>
+<tr><td>Fees while Finance is unfinished</td><td>Write Finance invoices now</td><td>Admissions-owned <span class="code">admission_fee_challans</span> stand-in, swapped for Finance invoices later</td></tr>
+<tr><td>Online documents</td><td>Upload in the public wizard</td><td>Originals verified at the office (Pakistani practice); upload comes with the applicant portal</td></tr>
+<tr><td>Several preferences</td><td>Global optimisation</td><td>Rounds: an applicant offered in a round leaves the pool</td></tr>
+<tr><td>Interview panel</td><td>Wait for HR</td><td>Active staff users until HR is signed off (dummy for HR)</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+<h2>Fourteen rules, all enforced by the API</h2>
+<div class="scroll"><table class="rules"><tbody><tr><td>AD1</td><td>Cycle intake term and programmes come from Academic (active programmes only).</td></tr><tr><td>AD2</td><td>Each cycle programme shows its intake batch; enrollment is refused until it exists.</td></tr><tr><td>AD3</td><td>One application per CNIC per cycle; a programme only once among 1–3 preferences.</td></tr><tr><td>AD4</td><td>Every application gets a PF processing challan; walk-in cash marks it paid at once.</td></tr><tr><td>AD5</td><td>Mark paid needs date, bank/counter and reference; one-way, a second attempt is refused.</td></tr><tr><td>AD6</td><td>Eligible needs fee paid + mandatory documents verified + one preference meeting its rule set.</td></tr><tr><td>AD7</td><td>Correction → resubmit; withdraw before enrolment releases seats and revokes offers.</td></tr><tr><td>AD8</td><td>Test allocation takes eligible applicants; Campus rooms are booked without overlaps.</td></tr><tr><td>AD9</td><td>Merit ranks only applicants with published tests / scored interviews where required.</td></tr><tr><td>AD10</td><td>Round N fills free seats only (quota − held − confirmed); the next block is waitlist.</td></tr><tr><td>AD11</td><td>Offers come from a published list, expire, and each issues an AF admission challan.</td></tr><tr><td>AD12</td><td>Overdue offers expire on read and release their seat.</td></tr><tr><td>AD13</td><td>Confirm enrollment needs fee_paid, documents and the intake batch; Students creates the record.</td></tr><tr><td>AD14</td><td>Applicants never see internal notes or reviewer names; tracking needs number + CNIC.</td></tr></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="screens"><div class="wrap">
+<h2>Screens redesigned from four Dribbble references</h2>
+<div class="shot">
+<div class="card"><span class="tag">A-305</span><h3>Stage tracker</h3><p>Chevron stages with “N days” on the current one, a next-step rail and challans with Mark paid. Ref: Marko Fuček, ATS candidates.</p></div>
+<div class="card"><span class="tag">A-313</span><h3>Walk-in step rail</h3><p>Numbered sections that tick as they complete, click to jump, and an originals-seen checklist. Ref: Scott Kirkman, Newcastle portal.</p></div>
+<div class="card"><span class="tag">A-304</span><h3>Applications board</h3><p>Table or Board: six stage columns with counts and cards that open the record. Ref: Bondroy, candidates pipeline.</p></div>
+<div class="card"><span class="tag">A-309</span><h3>Merit seats strip</h3><p>Seats, held, confirmed, free and ranked above the list, a cut-off marker and the label “Merit list N”. Ref: Saasfactor rankings.</p></div>
+</div>
+<p style="margin-top:18px">Also changed: offers show the AF challan, Mark paid and the intake batch or registration no.; cycles carry an admission fee; the seats page flags a missing intake batch; the public success page shows the PF challan; the public tracker shows the stages and challans.</p>
+</div></section>
+
+<section class="band" id="rehearsal"><div class="wrap">
+<h2>Data entry rehearsal in Chrome, 21 Dec 2026</h2>
+<p class="muted">Every value below was typed into the running app. Nothing was seeded for this run.</p>
+<div class="steps"><div class="step"><div><h3>Walk-in at the counter</h3><p class="where">A-313 Walk-in application</p><ul><li>Zainab Tariq, CNIC 35202-4567891-2, BSAI first preference, Matric 968/1100, Inter 902/1100.</li><li>Fee received at the counter, receipt RCPT-002611; CNIC, Matric and Inter originals ticked.</li><li>Step rail went 0 → 5 of 5 as sections completed.</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">APP-SP27-00021 recorded; challan PF-SP27-00021 paid at the counter; 3 documents verified by the officer.</p></div></div><div class="step"><div><h3>Scrutiny and eligibility</h3><p class="where">A-305 Application detail</p><ul><li>Start scrutiny → verify the photograph.</li><li>Preferences tab: Matric 88 % ≥ 60 %, Inter 82 % ≥ 50 % — eligible.</li><li>Mark eligible.</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">Tracker moved Applied ✓ Fee ✓ Scrutiny ✓ Eligible ✓; next step updated each time.</p></div></div><div class="step"><div><h3>Entry test</h3><p class="where">A-307 Admission tests</p><ul><li>Morning session (CSB-0-005, 36 seats): allocate → 3 candidates.</li><li>Publish roll slips; attendance Present; marks 71, 64, 83.</li><li>Save marks → Verify → Publish results.</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">Roll no. SP27-T003-0003 for Zainab; results published.</p></div></div><div class="step"><div><h3>Merit list</h3><p class="where">A-309 Merit lists</p><ul><li>SP27 · BSAI · Open merit → Calculate & save draft.</li><li>Aggregate 83.100 = 88×10 % + 82×40 % + 83×50 %.</li><li>Publish.</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">Seats strip: 100 seats, 0 held, 100 free, 1 ranked; cut-off marker on position 1.</p></div></div><div class="step"><div><h3>Offer and admission fee</h3><p class="where">A-310 Offers</p><ul><li>Issue offers from BSAI merit list 1, expiry 31 Dec 2026.</li><li>Record acceptance at the counter.</li><li>Mark paid AF-SP27-00005 (HBL Johar Town, HBL-TXN-77801234).</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">Offer O-SP27-000022 → accepted → fee_paid. Confirm stayed disabled: “No batch yet”.</p></div></div><div class="step"><div><h3>Academic link (AD2)</h3><p class="where">Academic → Term planning → Batches</p><ul><li>Add batch: BSAI · SP27 · scheme BSAI-2025 (auto) · code BSAI-S27.</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">Offers page picked up BSAI-S27; Confirm enrolled her as NBU-SP27-000055 in batch BSAI-S27, visible in Students.</p></div></div><div class="step"><div><h3>Online application</h3><p class="where">P-04 /apply</p><ul><li>Usman Ghani, CNIC 34101-7788990-1, BSSE, Matric 81 %, Inter 61 %.</li><li>Five-step wizard → submit.</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">APP-SP27-00022 with challan PF-SP27-00022, Rs 3,000, due 20 Jan 2027, shown on the success screen.</p></div></div><div class="step"><div><h3>Online at the office</h3><p class="where">A-305 Application detail</p><ul><li>Mark eligible locked while the fee is unpaid; Mark paid (MCB GT Road, MCB-55120987).</li><li>Mark eligible with documents pending → refused: “Verify every required document…”.</li><li>Request correction → Resubmit; photo rejected with a remark, then verified; Mark eligible.</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">Eligible and waiting for the next test session, as the rules require.</p></div></div><div class="step"><div><h3>Public tracker</h3><p class="where">P-04b /apply/track</p><ul><li>APP-SP27-00021 + CNIC.</li></ul></div><div class="sk"><div class="bar">Result</div><p class="ok" style="margin:0">Eight stages ticked, full public timeline, both challans; no internal notes.</p></div></div></div>
+</div></section>
+
+<section class="band alt" id="tests"><div class="wrap">
+<h2>Tests and checks pass</h2>
+<div class="bars">
+<div class="row head"><span>Check</span><span>Result</span><span></span></div>
+<div class="row"><span>Backend npm test</span><span class="bar a"><i style="width:100%"></i></span><span>78 / 78 pass, incl. 12 admissions-rule tests</span></div>
+<div class="row"><span>Backend npm run check</span><span class="bar a"><i style="width:100%"></i></span><span>127 / 127 files OK</span></div>
+<div class="row"><span>Frontend test + build</span><span class="bar a"><i style="width:100%"></i></span><span>7 / 7 pass, build OK</span></div>
+<div class="row"><span>Screen sweep</span><span class="bar a"><i style="width:100%"></i></span><span>38 Academic, Admissions and Students screens, 0 console errors</span></div>
+</div>
+<h3>Fixed during the rehearsal</h3>
+<ul>
+<li>A missing permission, <span class="code">admissions.applications.approve</span>, had blocked Mark eligible for everyone except super admin.</li>
+<li>Confirming enrollment double-counted the seat ledger (hold + confirm); the hold now converts.</li>
+<li>Ctrl+S did nothing in the test-marks and interview drawers; body buttons marked <span class="code">data-save</span> now respond.</li>
+<li>The tracker's screen-reader labels widened the public page; tracker ticks were clipped; the offers table pushed its actions off-screen at 1366 px.</li>
+</ul>
+</div></section>
+
+<section class="band" id="open"><div class="wrap">
+<h2>Open items</h2>
+<ul>
+<li><b>Finance:</b> challans are a stand-in. When Finance ships, swap them for invoices with payer type applicant.</li>
+<li><b>HR:</b> interview panels use staff users. The interview screen was checked empty, because no applicant to an interview programme (MBA, MSCS, PhD CS) has reached that stage. The flow is covered by the API tests.</li>
+<li><b>Applicant portal:</b> online document upload and online offer acceptance arrive with the signed-in portal. Today the office records them.</li>
+<li>Usman Ghani (APP-SP27-00022) is eligible for BSSE and is left in place for the next test session demo.</li>
+</ul>
+<footer><p>Northbridge University CMS · Admissions module v2.9 · docs/13 §7.0 is the source of truth.</p></footer>
+</div></section>
+</body>
+</html>

@@ -1,24 +1,63 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, CircleX, FileCheck2 } from 'lucide-react';
+import { ArrowRight, Building2, Check, CircleCheck, CircleX, FileCheck2, Globe2 } from 'lucide-react';
 import { useAdmissionApplication, useApplicationMutations } from '@/features/admissions/queries';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { Button, ErrorState, PageHeader, StatusBadge, Tabs, usePrompt } from '@/shared/ui';
-import { Field, Textarea } from '@/shared/ui/Field';
+import { Button, ErrorState, PageHeader, Skeleton, StatusBadge, Tabs, usePrompt } from '@/shared/ui';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { ApplicationTimeline } from '@/features/admissions/components/ApplicationTimeline';
+import { cn } from '@/shared/lib/cn';
+import { ApplicationTimeline, applicationStatusLabel } from '@/features/admissions/components/ApplicationTimeline';
+import { StageTracker, admissionStages } from '@/features/admissions/components/StageTracker';
+import { ChallanList, useChallanPayment } from '@/features/admissions/components/ChallanList';
+
+const LEVELS = { matric: 'Matric / O-level', intermediate: 'Intermediate / A-level', bachelor: 'Bachelor’s', master: 'Master’s' };
 
 function Value({ label, value }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">{label}</dt>
+      <dt className="text-[12px] font-medium text-ink-500">{label}</dt>
       <dd className="mt-1 text-sm text-ink-900">{value || '—'}</dd>
     </div>
   );
 }
+const Panel = ({ title, description, aside, children, className }) => (
+  <section className={cn('overflow-hidden rounded-xl border border-ink-200 bg-white', className)}>
+    {(title || aside) && (
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-3.5">
+        <div>
+          <h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>
+          {description && <p className="text-[13px] text-ink-500">{description}</p>}
+        </div>
+        {aside}
+      </header>
+    )}
+    {children}
+  </section>
+);
 
-/** A-305 Application 360 detail with actions, review, scoring and timeline. */
+/** What the office does next, by status (docs/13 §7.0) — shown at the top of the summary rail. */
+function nextStep(app) {
+  const docsLeft = app.documents.filter((doc) => doc.isMandatory && doc.status !== 'verified').length;
+  switch (app.status) {
+    case 'submitted': return app.feeStatus !== 'paid' ? 'Waiting for the processing-fee payment. Mark the challan paid when the bank copy arrives.' : 'Start scrutiny and check the originals.';
+    case 'under_scrutiny':
+      if (app.feeStatus !== 'paid') return 'Record the processing-fee payment before deciding eligibility.';
+      return docsLeft ? `Verify ${docsLeft} remaining required document${docsLeft === 1 ? '' : 's'}, then decide eligibility.` : 'All documents verified — mark eligible or ineligible.';
+    case 'correction_requested': return 'Waiting for the applicant’s correction. Record a resubmission when it arrives.';
+    case 'eligible': return 'Eligible — the applicant joins the next test session and merit list.';
+    case 'offered': return 'Offer issued — record acceptance and the admission-fee payment on Offers.';
+    case 'offer_accepted': return 'Offer accepted — waiting for the admission-fee challan to be paid.';
+    case 'enrolled': return 'Enrolled — the student record now lives in the Students module.';
+    case 'ineligible': return 'Closed as not eligible.';
+    case 'withdrawn': return 'Withdrawn by the applicant.';
+    case 'offer_declined': return 'The applicant declined the offer; the seat went back to the merit list.';
+    case 'offer_expired': return 'The offer expired; the seat went back to the merit list.';
+    default: return null;
+  }
+}
+
+/** A-305 Application detail (docs/13 §7.0, design ref 01): stage tracker, tabs, and a summary rail with fees and next step. */
 export default function AdmissionApplicationDetailPage() {
   const { id } = useParams();
   useDocumentTitle('Application review');
@@ -26,344 +65,281 @@ export default function AdmissionApplicationDetailPage() {
   const mutations = useApplicationMutations();
   const [tab, setTab] = useState('personal');
   const [ask, promptDialog] = usePrompt();
-  if (query.isPending) return <div className="p-8 text-ink-500">Loading application…</div>;
-  if (query.error)
-    return (
-      <div className="p-6">
-        <ErrorState error={query.error} onRetry={query.refetch} />
-      </div>
-    );
+  const [pay, payDialog] = useChallanPayment(mutations.payChallan);
+  if (query.isPending) return <div className="space-y-4"><Skeleton className="h-16 rounded-xl" /><Skeleton className="h-10 rounded-xl" /><Skeleton className="h-[420px] rounded-xl" /></div>;
+  if (query.error) return <ErrorState error={query.error} onRetry={query.refetch} />;
   const app = query.data;
-  const action = async (name, body = {}) => {
+  const name = app.personal.fullName ?? app.personal.name ?? 'Applicant';
+  const busy = mutations.action.isPending;
+
+  const run = async (action, body = {}, message) => {
     try {
-      await mutations.action.mutateAsync({ id, action: name, body });
-      toast.success({ 'start-scrutiny': 'Scrutiny started', 'request-correction': 'Correction requested from the applicant', 'mark-eligible': 'Marked eligible', 'mark-ineligible': 'Marked not eligible' }[name] ?? 'Application updated');
+      await mutations.action.mutateAsync({ id, action, body });
+      toast.success(message);
     } catch (error) {
       toast.error(error.message);
     }
+  };
+  const withNote = async (action, { title, description, label, submitLabel, defaultValue = '', danger = false, required = true, message }) => {
+    const values = await ask({ title, description, submitLabel, danger, fields: [{ name: 'note', label, type: 'textarea', required, defaultValue }] });
+    if (values) await run(action, { note: values.note.trim() }, message);
   };
   const reviewDoc = async (doc, status) => {
     let remark = null;
     if (status === 'rejected') {
       const values = await ask({
-        title: `Reject ${doc.documentName}`, description: 'The applicant sees this remark on their timeline and can re-submit the document.', submitLabel: 'Reject document', danger: true,
+        title: `Reject ${doc.documentName}`, description: 'The applicant sees this remark on their timeline and can bring a corrected document.', submitLabel: 'Reject document', danger: true,
         fields: [{ name: 'remark', label: 'What needs to change', type: 'textarea', required: true, defaultValue: doc.remarks ?? '' }],
       });
       if (!values) return;
       remark = values.remark.trim();
     }
     try {
-      await mutations.verifyDocument.mutateAsync({
-        id,
-        docId: doc.id,
-        body: { status, remarks: remark, isPublicRemark: status === 'rejected', version: doc.version },
-      });
+      await mutations.verifyDocument.mutateAsync({ id, docId: doc.id, body: { status, remarks: remark, isPublicRemark: status === 'rejected', version: doc.version } });
       toast.success(status === 'verified' ? `${doc.documentName} verified` : `${doc.documentName} returned to the applicant`);
     } catch (error) {
       toast.error(error.message);
     }
   };
+
+  const verified = app.documents.filter((doc) => doc.status === 'verified').length;
+  const stages = admissionStages(app);
+  const canDecide = ['submitted', 'under_scrutiny'].includes(app.status);
   const tabs = [
     {
-      value: 'personal',
-      label: 'Personal',
+      value: 'personal', label: 'Personal',
       content: (
-        <section className="rounded-xl border border-ink-200 bg-white p-5">
-          <h2 className="font-display text-lg font-semibold">Applicant details</h2>
-          <dl className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <Value label="Full name" value={app.personal.fullName ?? app.personal.name} />
-            <Value label="Father / guardian" value={app.personal.fatherName ?? (app.guardian?.name ? `${app.guardian.name}${app.guardian.relation ? ` (${app.guardian.relation})` : ''}` : null)} />
-            <Value label="CNIC / B-Form" value={app.personal.cnic} />
-            <Value label="Date of birth" value={app.personal.dateOfBirth ?? app.personal.dob ? formatDate(app.personal.dateOfBirth ?? app.personal.dob) : null} />
+        <Panel title="Applicant details">
+          <dl className="grid gap-5 p-5 sm:grid-cols-2 xl:grid-cols-3">
+            <Value label="Full name" value={name} />
+            <Value label="CNIC / B-form" value={app.personal.cnic} />
+            <Value label="Date of birth" value={app.personal.dateOfBirth ? formatDate(app.personal.dateOfBirth) : null} />
             <Value label="Gender" value={app.personal.gender ? app.personal.gender.charAt(0).toUpperCase() + app.personal.gender.slice(1) : null} />
             <Value label="Nationality" value={app.personal.nationality ?? (app.isInternational ? 'International' : 'Pakistani')} />
-            <Value label="Domicile" value={app.personal.domicile ?? app.personal.city} />
-            <Value label="Phone" value={app.personal.phone} />
+            <Value label="City" value={app.personal.city} />
+            <Value label="Mobile" value={app.personal.phone} />
             <Value label="Email" value={app.personal.email} />
             <Value label="Address" value={app.personal.address?.current ?? app.personal.address} />
-            <Value label="International" value={app.isInternational ? 'Yes' : 'No'} />
           </dl>
-          <h3 className="mt-8 font-semibold">Guardian</h3>
-          <dl className="mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <Value label="Name" value={app.guardian.name} />
-            <Value label="Relation" value={app.guardian.relation} />
-            <Value label="Phone" value={app.guardian.phone} />
-            <Value label="Occupation" value={app.guardian.occupation} />
-            <Value label="Monthly income" value={app.guardian.monthlyIncome ? formatMoney(app.guardian.monthlyIncome) : null} />
-          </dl>
-        </section>
+          <div className="border-t border-ink-100 px-5 py-4">
+            <h3 className="text-[13.5px] font-semibold text-ink-900">Guardian</h3>
+            <dl className="mt-3 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              <Value label="Name" value={app.guardian.name} />
+              <Value label="Relation" value={app.guardian.relation} />
+              <Value label="Phone" value={app.guardian.phone} />
+              <Value label="Occupation" value={app.guardian.occupation} />
+            </dl>
+          </div>
+        </Panel>
       ),
     },
     {
-      value: 'academics',
-      label: 'Academics',
+      value: 'academics', label: 'Academics',
       content: (
-        <section className="overflow-hidden rounded-xl border border-ink-200 bg-white">
-          <div className="border-b border-ink-200 p-5">
-            <h2 className="font-display text-lg font-semibold">Academic qualifications</h2>
-            <p className="text-sm text-ink-500">Percentages are calculated from marks supplied by the applicant.</p>
-          </div>
+        <Panel title="Academic record" description="Percentages are calculated from the marks on the result cards.">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-ink-50 text-left">
-                <tr>
-                  {['Level', 'Board / university', 'Institution', 'Year', 'Marks', 'Percent', 'Subjects'].map((label) => (
-                    <th key={label} className="px-4 py-3 font-semibold">
-                      {label}
-                    </th>
-                  ))}
-                </tr>
+              <thead className="bg-ink-50 text-left text-[12px] text-ink-500">
+                <tr>{['Level', 'Board / university', 'Institution', 'Year', 'Marks', 'Percent'].map((label) => <th key={label} className="px-5 py-2.5 font-medium">{label}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-ink-100">
                 {app.qualifications.map((q) => (
                   <tr key={q.id}>
-                    <td className="px-4 py-3">{q.level}</td>
-                    <td className="px-4 py-3">{q.boardUniversity}</td>
-                    <td className="px-4 py-3">{q.institution}</td>
-                    <td className="px-4 py-3">{q.passingYear}</td>
-                    <td className="px-4 py-3">
-                      {q.obtainedMarks} / {q.totalMarks}
-                    </td>
-                    <td className="px-4 py-3 font-semibold">{q.percent}%</td>
-                    <td className="px-4 py-3">{q.subjects.join(', ') || '—'}</td>
+                    <td className="px-5 py-3 text-ink-900">{LEVELS[q.level] ?? q.level}</td>
+                    <td className="px-5 py-3">{q.boardUniversity}</td>
+                    <td className="px-5 py-3">{q.institution}</td>
+                    <td className="px-5 py-3 tabular-nums">{q.passingYear}</td>
+                    <td className="px-5 py-3 tabular-nums">{q.obtainedMarks} / {q.totalMarks}</td>
+                    <td className="px-5 py-3 font-semibold tabular-nums">{q.percent}%</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </section>
+        </Panel>
       ),
     },
     {
-      value: 'preferences',
-      label: 'Preferences',
+      value: 'preferences', label: 'Preferences', count: app.preferences.length,
       content: (
-        <section className="space-y-3">
+        <div className="space-y-3">
           {app.preferences.map((pref) => (
-            <article key={pref.id} className="rounded-xl border border-ink-200 bg-white p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-semibold">
-                  {pref.preferenceOrder}. {pref.programCode} · {pref.programName}
-                </h2>
-                <StatusBadge status={pref.status} />
-              </div>
-              <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-                <Value label="Quota" value={pref.quotaName} />
-                <Value label="Seats" value={pref.totalSeats} />
-                <Value label="Eligibility rules" value={pref.eligibilityRuleSetName} />
-                <Value label="Merit formula" value={pref.meritFormulaName} />
-              </dl>
-            </article>
+            <Panel key={pref.id} title={`${pref.preferenceOrder}. ${pref.programCode} · ${pref.programName}`} description={`${pref.quotaName} · ${pref.totalSeats} seats · ${pref.meritFormulaName ?? 'no merit formula'}`}
+              aside={pref.eligibility?.length ? <StatusBadge status={pref.eligible ? 'eligible' : 'ineligible'} /> : null}>
+              {pref.eligibility?.length ? (
+                <ul className="divide-y divide-ink-100">
+                  {pref.eligibility.map((rule) => (
+                    <li key={rule.level} className="flex items-center gap-3 px-5 py-2.5 text-[13.5px]">
+                      {rule.met ? <CircleCheck className="size-4 text-success-700" aria-hidden="true" /> : <CircleX className="size-4 text-danger-700" aria-hidden="true" />}
+                      <span className="flex-1 text-ink-800">{LEVELS[rule.level] ?? rule.level} at least {rule.required}%</span>
+                      <span className={cn('tabular-nums', rule.met ? 'text-ink-600' : 'font-medium text-danger-700')}>{rule.actual === null ? 'not provided' : `${rule.actual}%`}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="px-5 py-3 text-[13px] text-ink-500">No eligibility rule set — any qualified applicant is eligible ({pref.eligibilityRuleSetName ?? 'none assigned'}).</p>}
+            </Panel>
           ))}
-        </section>
-      ),
-    },
-    {
-      value: 'documents',
-      label: 'Documents',
-      count: app.documents.length,
-      content: (
-        <section className="overflow-hidden rounded-xl border border-ink-200 bg-white">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-5 py-3.5">
-            <div>
-              <h2 className="text-[15px] font-semibold text-ink-900">Required documents</h2>
-              <p className="text-[13px] text-ink-500">{app.documents.filter((doc) => doc.status === 'verified').length} of {app.documents.length} verified · originals are checked at the admissions office</p>
-            </div>
-            <div className="h-1.5 w-40 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
-              <div className="h-full rounded-full bg-brand-600 transition-[width] duration-500" style={{ width: `${app.documents.length ? (app.documents.filter((doc) => doc.status === 'verified').length / app.documents.length) * 100 : 0}%` }} />
-            </div>
-          </header>
-          {app.documents.length ? (
-            <ul className="divide-y divide-ink-100">
-              {app.documents.map((doc) => (
-                <li key={doc.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
-                  <FileCheck2 className={doc.status === 'verified' ? 'size-5 shrink-0 text-success-700' : 'size-5 shrink-0 text-ink-400'} aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-ink-900">{doc.documentName}{doc.isMandatory ? <span className="ml-1 text-brand-600" title="Required">*</span> : null}</p>
-                    <p className="truncate text-xs text-ink-500">{doc.remarks ? `Remark: ${doc.remarks}` : doc.originalName ?? 'Original to be shown at the counter'}</p>
-                  </div>
-                  <StatusBadge status={doc.status} />
-                  <div className="flex gap-1.5">
-                    <Button size="sm" variant="ghost" onClick={() => reviewDoc(doc, 'rejected')} disabled={mutations.verifyDocument.isPending}><CircleX aria-hidden="true" />Reject</Button>
-                    <Button size="sm" variant={doc.status === 'verified' ? 'secondary' : 'soft'} onClick={() => reviewDoc(doc, 'verified')} disabled={doc.status === 'verified' || mutations.verifyDocument.isPending}><Check aria-hidden="true" />{doc.status === 'verified' ? 'Verified' : 'Verify'}</Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-5 py-10 text-center text-sm text-ink-500">No documents are required for this cycle.</p>
-          )}
-        </section>
-      ),
-    },
-    {
-      value: 'payments',
-      label: 'Payments',
-      content: (
-        <section className="rounded-xl border border-ink-200 bg-white p-5">
-          <h2 className="font-display text-lg font-semibold">Application fee</h2>
-          <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-            <Value label="Fee status" value={<StatusBadge status={app.feeStatus} />} />
-            <Value label="Payment reference" value={app.feeReference} />
-            <Value label="Cycle" value={`${app.cycleCode} · ${app.cycleName}`} />
-          </dl>
-          <p className="mt-4 text-sm text-ink-500">Payment collection and reconciliation are owned by Finance.</p>
-        </section>
-      ),
-    },
-    {
-      value: 'test-interview',
-      label: 'Test & interview',
-      content: (
-        <div className="grid gap-5 lg:grid-cols-2">
-          <section className="rounded-xl border border-ink-200 bg-white p-5">
-            <h2 className="font-display text-lg font-semibold">Admission tests</h2>
-            <ul className="mt-4 divide-y divide-ink-100">
-              {app.tests.map((test) => (
-                <li key={test.sessionId} className="py-3">
-                  <p className="font-semibold">
-                    {test.testName} · {test.rollNo ?? 'Not allocated'}
-                  </p>
-                  <p className="text-sm text-ink-500">
-                    {formatDate(test.startsAt)} · {test.attendance} · {test.marks ?? 'No marks'}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            {!app.tests.length && <p className="mt-3 text-sm text-ink-500">No test records.</p>}
-          </section>
-          <section className="rounded-xl border border-ink-200 bg-white p-5">
-            <h2 className="font-display text-lg font-semibold">Interviews</h2>
-            <ul className="mt-4 divide-y divide-ink-100">
-              {app.interviews.map((interview) => (
-                <li key={interview.id} className="py-3">
-                  <p className="font-semibold">
-                    {formatDate(interview.scheduledAt)} · {interview.status}
-                  </p>
-                  <p className="text-sm text-ink-500">
-                    {interview.roomCode ?? 'Online'} · Score {interview.score ?? 'pending'}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            {!app.interviews.length && <p className="mt-3 text-sm text-ink-500">No interview records.</p>}
-          </section>
         </div>
       ),
     },
     {
-      value: 'merit',
-      label: 'Merit',
+      value: 'documents', label: 'Documents', count: app.documents.length,
       content: (
-        <section className="rounded-xl border border-ink-200 bg-white p-5">
-          <h2 className="font-display text-lg font-semibold">Merit records</h2>
-          <ul className="mt-4 divide-y divide-ink-100">
-            {app.merit.map((entry) => (
-              <li key={`${entry.runId}-${entry.programCode}`} className="flex flex-wrap justify-between gap-2 py-3">
-                <span>
-                  {entry.programCode} · {entry.quotaName} · position {entry.position}
-                </span>
-                <span className="font-semibold">
-                  {entry.aggregate} · {entry.decision}
-                </span>
+        <Panel title="Required documents" description={`${verified} of ${app.documents.length} verified · originals are checked at the admissions office`}
+          aside={<div className="h-1.5 w-40 overflow-hidden rounded-full bg-ink-100" aria-hidden="true"><div className="h-full rounded-full bg-brand-600 transition-[width] duration-500" style={{ width: `${app.documents.length ? (verified / app.documents.length) * 100 : 0}%` }} /></div>}>
+          <ul className="divide-y divide-ink-100">
+            {app.documents.map((doc) => (
+              <li key={doc.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5">
+                <FileCheck2 className={doc.status === 'verified' ? 'size-5 shrink-0 text-success-700' : 'size-5 shrink-0 text-ink-400'} aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-ink-900">{doc.documentName}{doc.isMandatory ? <span className="ml-1 text-brand-600" title="Required">*</span> : null}</p>
+                  <p className="truncate text-xs text-ink-500">{doc.remarks ? doc.remarks : doc.status === 'verified' ? 'Original checked' : doc.originalName ?? 'Original to be shown at the counter'}</p>
+                </div>
+                <StatusBadge status={doc.status} />
+                <div className="flex gap-1.5">
+                  <Button size="sm" variant="ghost" onClick={() => reviewDoc(doc, 'rejected')} disabled={mutations.verifyDocument.isPending || app.status === 'enrolled'}><CircleX aria-hidden="true" />Reject</Button>
+                  <Button size="sm" variant={doc.status === 'verified' ? 'secondary' : 'soft'} onClick={() => reviewDoc(doc, 'verified')} disabled={doc.status === 'verified' || mutations.verifyDocument.isPending}><Check aria-hidden="true" />{doc.status === 'verified' ? 'Verified' : 'Verify'}</Button>
+                </div>
               </li>
             ))}
           </ul>
-          {!app.merit.length && <p className="mt-3 text-sm text-ink-500">No merit run has included this application.</p>}
-        </section>
+        </Panel>
       ),
     },
     {
-      value: 'offers',
-      label: 'Offers',
+      value: 'assessment', label: 'Assessment',
       content: (
-        <section className="rounded-xl border border-ink-200 bg-white p-5">
-          <h2 className="font-display text-lg font-semibold">Offers</h2>
-          <ul className="mt-4 divide-y divide-ink-100">
-            {app.offers.map((offer) => (
-              <li key={offer.id} className="flex flex-wrap justify-between gap-2 py-3">
-                <span>
-                  {offer.offerNo} · {offer.programCode} · {offer.quotaName}
-                </span>
-                <span>
-                  {formatDate(offer.expiresAt)} · <StatusBadge status={offer.status} />
-                </span>
-              </li>
-            ))}
-          </ul>
-          {!app.offers.length && <p className="mt-3 text-sm text-ink-500">No offers have been issued.</p>}
-        </section>
-      ),
-    },
-    {
-      value: 'timeline',
-      label: 'Timeline',
-      count: app.events.length,
-      content: (
-        <div className="rounded-xl border border-ink-200 bg-white p-6">
-          <ApplicationTimeline status={app.status} channel={app.channel} feeStatus={app.feeStatus}
-            events={app.events.map((event) => ({ ...event, note: event.note ? `${event.note}${event.isPublic ? '' : ' (internal)'}` : null, actorName: event.actorName ?? 'Applicant' }))} />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Admission tests">
+            {app.tests.length ? (
+              <ul className="divide-y divide-ink-100">
+                {app.tests.map((test) => (
+                  <li key={test.sessionId} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <div><p className="text-sm font-medium text-ink-900">{test.testName}</p><p className="text-[12.5px] text-ink-500">{formatDate(test.startsAt)} · roll no. {test.rollNo ?? '—'} · {test.attendance}</p></div>
+                    <span className="text-sm font-semibold tabular-nums">{test.marks ?? '—'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="px-5 py-6 text-[13px] text-ink-500">Not allocated to a test session yet.</p>}
+          </Panel>
+          <Panel title="Interviews">
+            {app.interviews.length ? (
+              <ul className="divide-y divide-ink-100">
+                {app.interviews.map((interview) => (
+                  <li key={interview.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <div><p className="text-sm font-medium text-ink-900">{formatDate(interview.scheduledAt)}</p><p className="text-[12.5px] text-ink-500">{interview.roomCode ?? 'Online'} · {interview.status}</p></div>
+                    <span className="text-sm font-semibold tabular-nums">{interview.score ?? '—'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="px-5 py-6 text-[13px] text-ink-500">No interview scheduled.</p>}
+          </Panel>
         </div>
+      ),
+    },
+    {
+      value: 'decision', label: 'Decision',
+      content: (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Merit lists">
+            {app.merit.length ? (
+              <ul className="divide-y divide-ink-100">
+                {app.merit.map((entry) => (
+                  <li key={`${entry.runId}-${entry.programCode}`} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <div><p className="text-sm font-medium text-ink-900">{entry.programCode} · {entry.quotaName}</p><p className="text-[12.5px] text-ink-500">Position {entry.position} · aggregate {entry.aggregate} · {entry.runStatus}</p></div>
+                    <StatusBadge status={entry.decision} />
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="px-5 py-6 text-[13px] text-ink-500">Not on a merit list yet.</p>}
+          </Panel>
+          <Panel title="Offers" aside={app.offers.length ? <Link to="/admin/admissions/offers" className="text-[13px] text-brand-700 hover:underline">Open offers</Link> : null}>
+            {app.offers.length ? (
+              <ul className="divide-y divide-ink-100">
+                {app.offers.map((offer) => (
+                  <li key={offer.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <div><p className="font-mono text-[12.5px] text-ink-900">{offer.offerNo}</p><p className="text-[12.5px] text-ink-500">{offer.programCode} · {offer.quotaName} · expires {formatDate(offer.expiresAt)}</p></div>
+                    <StatusBadge status={offer.status} />
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="px-5 py-6 text-[13px] text-ink-500">No offer issued.</p>}
+          </Panel>
+        </div>
+      ),
+    },
+    {
+      value: 'timeline', label: 'Timeline', count: app.events.length,
+      content: (
+        <Panel>
+          <div className="p-6">
+            <ApplicationTimeline hideTrack status={app.status} channel={app.channel} feeStatus={app.feeStatus}
+              events={app.events.map((event) => ({ ...event, note: event.note ? `${event.note}${event.isPublic ? '' : ' (internal)'}` : null, actorName: event.actorName ?? (app.channel === 'online' ? 'Applicant' : null) }))} />
+          </div>
+        </Panel>
       ),
     },
   ];
+
+  const ChannelIcon = app.channel === 'walk_in' ? Building2 : Globe2;
+  const next = nextStep(app);
   return (
     <div>
       {promptDialog}
+      {payDialog}
       <PageHeader
-        title={app.applicationNo}
-        description={`${app.personal.fullName ?? app.personal.name ?? 'Applicant'} · ${app.cycleName} · ${app.channel === 'walk_in' ? `walk-in${app.recordedByName ? `, recorded by ${app.recordedByName}` : ''}` : 'online'}`}
+        title={name}
+        description={`${app.applicationNo} · ${app.cycleName}`}
         breadcrumbs={[{ label: 'Applications', to: '/admin/admissions/applications' }, { label: app.applicationNo }]}
         badge={<StatusBadge status={app.status} />}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link to="/admin/admissions/applications">
-              <Button variant="secondary">
-                <ArrowLeft className="size-4" />
-                Applications
-              </Button>
-            </Link>
-            {app.status === 'submitted' && (
-              <Button variant="secondary" onClick={() => action('start-scrutiny')}>
-                Start scrutiny
-              </Button>
-            )}
-            {['submitted', 'under_scrutiny'].includes(app.status) && (
-              <>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    action('request-correction', { note: 'Please update the requested information.', isPublic: true })
-                  }
-                >
-                  Request correction
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => action('mark-ineligible', { note: 'Does not meet the published criteria.' })}
-                >
-                  Mark ineligible
-                </Button>
-                <Button onClick={() => action('mark-eligible')}>Mark eligible</Button>
-              </>
+            {app.status === 'submitted' && <Button variant="secondary" disabled={busy} onClick={() => run('start-scrutiny', {}, 'Scrutiny started')}>Start scrutiny</Button>}
+            {app.status === 'correction_requested' && <Button variant="secondary" disabled={busy} onClick={() => withNote('resubmit', { title: 'Record resubmission', description: 'The applicant brought the corrected information. It goes back to the scrutiny queue.', label: 'What was corrected', submitLabel: 'Resubmit', message: 'Application resubmitted' })}>Resubmit</Button>}
+            {canDecide && <Button variant="secondary" disabled={busy} onClick={() => withNote('request-correction', { title: 'Request a correction', description: 'The applicant sees this note on the tracker.', label: 'What should the applicant correct?', submitLabel: 'Send request', message: 'Correction requested' })}>Request correction</Button>}
+            {canDecide && <Button variant="secondary" disabled={busy} onClick={() => withNote('mark-ineligible', { title: 'Mark not eligible', description: 'The applicant sees this reason on the tracker.', label: 'Reason', defaultValue: 'Does not meet the published eligibility criteria.', submitLabel: 'Mark ineligible', danger: true, message: 'Marked not eligible' })}>Mark ineligible</Button>}
+            {canDecide && <Button disabled={busy || app.feeStatus !== 'paid'} title={app.feeStatus !== 'paid' ? 'Record the processing-fee payment first' : undefined} onClick={() => run('mark-eligible', {}, 'Marked eligible')}>Mark eligible</Button>}
+            {!['enrolled', 'withdrawn', 'ineligible', 'offer_declined', 'offer_expired'].includes(app.status) && (
+              <Button variant="ghost" disabled={busy} onClick={() => withNote('withdraw', { title: 'Withdraw application', description: 'Any live offer is revoked and its seat goes back to the merit list. This cannot be undone.', label: 'Reason', submitLabel: 'Withdraw', danger: true, message: 'Application withdrawn' })}>Withdraw</Button>
             )}
           </div>
         }
       />
-      <div className="mt-5 flex flex-wrap gap-2 text-sm">
-        <StatusBadge status={app.cycleStatus} />
-        <StatusBadge status={app.feeStatus} />
-        <span className="rounded-full bg-ink-100 px-3 py-1 text-ink-600">
-          Submitted {app.submittedAt ? formatDate(app.submittedAt) : 'not yet'}
-        </span>
-        {app.cycleStatus === 'closed' && (
-          <span className="rounded-md bg-warning-50 px-3 py-1 text-warning-700">
-            Cycle closed · application is read-only for applicant changes
-          </span>
-        )}
+
+      <div className="mt-5 rounded-xl border border-ink-200 bg-white p-3 shadow-xs">
+        <StageTracker stages={stages} since={app.stageEnteredAt} />
       </div>
-      <div className="mt-6">
-        <Tabs value={tab} onValueChange={setTab} tabs={tabs} label="Application record" />
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          <Tabs value={tab} onValueChange={setTab} tabs={tabs} label="Application record" />
+        </div>
+        <aside className="space-y-4">
+          {next && (
+            <section className="rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3.5">
+              <p className="text-[12px] font-medium text-brand-700">Next step</p>
+              <p className="mt-1 text-[13.5px] leading-5 text-ink-800">{next}</p>
+              {['offered', 'offer_accepted'].includes(app.status) && <Link to="/admin/admissions/offers" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand-700 hover:underline">Go to offers<ArrowRight className="size-3.5" aria-hidden="true" /></Link>}
+            </section>
+          )}
+          <section className="rounded-xl border border-ink-200 bg-white px-4 py-4">
+            <h2 className="mb-3 text-[13.5px] font-semibold text-ink-900">Fees</h2>
+            <ChallanList challans={app.challans} onPay={pay} canPay={!['withdrawn'].includes(app.status)} />
+          </section>
+          <section className="rounded-xl border border-ink-200 bg-white px-4 py-4">
+            <h2 className="mb-3 text-[13.5px] font-semibold text-ink-900">Record</h2>
+            <dl className="space-y-2.5 text-[13px]">
+              <div className="flex justify-between gap-3"><dt className="text-ink-500">Status</dt><dd className="text-ink-900">{applicationStatusLabel(app.status)}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-ink-500">Channel</dt><dd className="flex items-center gap-1.5 text-ink-900"><ChannelIcon className="size-3.5 text-brand-600" aria-hidden="true" />{app.channel === 'walk_in' ? 'Walk-in' : 'Online'}</dd></div>
+              {app.recordedByName && <div className="flex justify-between gap-3"><dt className="text-ink-500">Recorded by</dt><dd className="text-right text-ink-900">{app.recordedByName}</dd></div>}
+              <div className="flex justify-between gap-3"><dt className="text-ink-500">Submitted</dt><dd className="text-ink-900">{app.submittedAt ? formatDate(app.submittedAt) : '—'}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-ink-500">Cycle</dt><dd className="text-ink-900">{app.cycleCode} · <StatusBadge status={app.cycleStatus} /></dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-ink-500">Documents</dt><dd className="text-ink-900 tabular-nums">{verified} / {app.documents.length} verified</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-ink-500">1st preference</dt><dd className="text-ink-900">{app.preferences[0]?.programCode ?? '—'}</dd></div>
+              {app.challans?.length > 0 && <div className="flex justify-between gap-3"><dt className="text-ink-500">Total billed</dt><dd className="text-ink-900 tabular-nums">{formatMoney(app.challans.reduce((sum, row) => sum + Number(row.amount), 0))}</dd></div>}
+            </dl>
+          </section>
+        </aside>
       </div>
     </div>
   );

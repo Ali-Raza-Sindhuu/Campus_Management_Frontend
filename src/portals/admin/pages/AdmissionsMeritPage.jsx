@@ -53,8 +53,18 @@ export default function AdmissionsMeritPage() {
 
   const rows = runs.data ?? [];
 
+  const detail = selectedRun.data;
+  const cutOff = Math.max(0, ...(detail?.entries ?? []).filter((entry) => entry.decision === 'offer').map((entry) => entry.position));
   const entryColumns = [
-    { key: 'position', header: 'Pos', align: 'right', className: 'font-semibold text-ink-900' },
+    {
+      key: 'position', header: 'Pos', align: 'right', className: 'font-semibold text-ink-900',
+      cell: (entry) => (
+        <span className="inline-flex items-center gap-2">
+          {entry.position === cutOff && <span className="rounded bg-brand-600 px-1.5 py-0.5 text-[10.5px] font-medium text-white">Cut-off</span>}
+          {entry.position}
+        </span>
+      ),
+    },
     { key: 'applicationNo', header: 'Application', className: 'font-mono whitespace-nowrap' },
     { key: 'applicantName', header: 'Applicant', className: 'font-medium text-ink-900' },
     {
@@ -152,8 +162,8 @@ export default function AdmissionsMeritPage() {
               <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                 <div>
                   <p className="font-semibold text-ink-900">
-                    {item.cycleCode} · {item.programCode} · {item.quotaName}{' '}
-                    <span className="text-ink-400">Run {item.runNo}</span>
+                    {item.programCode} · {item.quotaName}{' '}
+                    <span className="font-normal text-ink-500">Merit list {item.runNo} · {item.cycleCode}</span>
                   </p>
                   <p className="text-sm text-ink-500">
                     {item.entryCount} applicants · {item.publishedAt ? `Published ${formatDate(item.publishedAt)}` : 'Draft'}
@@ -186,14 +196,30 @@ export default function AdmissionsMeritPage() {
           <div className="flex items-center justify-between border-b border-ink-200 px-4 py-3.5">
             <div>
               <h2 className="font-display text-base font-semibold text-ink-900">
-                {selectedRun.data ? `${selectedRun.data.programCode} · ${selectedRun.data.quotaName}` : 'Merit detail'}
+                {detail ? `${detail.programCode} · ${detail.quotaName} · ${detail.label ?? `Merit list ${detail.runNo}`}` : 'Merit detail'}
               </h2>
-              <p className="text-sm text-ink-500">Formula breakdown by qualification, test, and interview component.</p>
+              <p className="text-sm text-ink-500">Offers go to everyone above the cut-off; the next applicants wait for seats released by declines or expiries.</p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setRunId(null)}>
               Close
             </Button>
           </div>
+          {detail?.seats && (
+            <dl className="grid grid-cols-2 divide-ink-100 border-b border-ink-200 sm:grid-cols-5 sm:divide-x">
+              {[
+                ['Quota seats', detail.seats.seats],
+                ['Held by offers', detail.seats.held],
+                ['Confirmed', detail.seats.confirmed],
+                ['Free now', detail.seats.free],
+                ['Ranked', detail.entries.length],
+              ].map(([label, value]) => (
+                <div key={label} className="px-4 py-3">
+                  <dt className="text-[12px] text-ink-500">{label}</dt>
+                  <dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           <DataTable
             caption="Merit ranking entries"
             columns={entryColumns}

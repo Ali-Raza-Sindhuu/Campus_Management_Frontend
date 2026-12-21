@@ -42,7 +42,8 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
   const onKeyDown = (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
       event.preventDefault();
-      actionsRef.current?.querySelector('button[type="submit"]:not([disabled])')?.click();
+      // Header submit first; otherwise a body button marked data-save (e.g. a grid's "Save marks").
+      (actionsRef.current?.querySelector('button[type="submit"]:not([disabled])') ?? event.currentTarget.querySelector('button[data-save]:not([disabled])'))?.click();
     }
   };
   const width = size === 'wide' ? 'max-w-[1120px]' : size === 'preview' ? 'max-w-[960px]' : 'max-w-[840px]';

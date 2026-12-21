@@ -1,308 +1,151 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { get, post } from '@/shared/api/httpClient';
-import { Button, Field, Input, PageHeader, Select, StatusBadge } from '@/shared/ui';
+import { AlertTriangle, Calculator, CheckCheck, Landmark, Plus, Settings2, Wallet } from 'lucide-react';
+import { useHrMutation, usePayrollRun, usePayrollRuns } from '@/features/hr/queries';
+import { createPayrollRun, payrollAction } from '@/features/hr/api';
+import { ActionDialog, EmployeeCell, Section, Stepper, Tile, rupees, thisMonth } from '@/features/hr/components/HrUi';
+import { Badge, Button, ConfirmDialog, Drawer, EmptyState, Field, Input, PageHeader, QueryState, SegmentedControl, Skeleton, StatusBadge } from '@/shared/ui';
+import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { formatDateTime } from '@/shared/lib/format';
+import { cn } from '@/shared/lib/cn';
 
-const currentMonth = new Date().toISOString().slice(0, 7);
-const currentFiscal = `${currentMonth.slice(0, 4)}-${String(Number(currentMonth.slice(0, 4)) + 1)}`;
+const STEPS = ['Draft', 'Calculated', 'Approved', 'Posted'];
+const STEP_INDEX = { draft: 0, calculated: 1, approved: 2, posted: 3 };
+const monthName = (month) => new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+/** A-710 Payroll runs — docs/13 §11.0 (design ref 09: run in steps, variance, second approver, post). HR11–HR13. */
 export default function HrPayrollPage() {
-  useDocumentTitle('Payroll — Admin');
-  const client = useQueryClient();
-  const [runId, setRunId] = useState('');
-  const [runForm, setRunForm] = useState({ month: currentMonth, fiscalYear: currentFiscal });
-  const [component, setComponent] = useState({
-    code: '',
-    name: '',
-    componentType: 'allowance',
-    calculation: 'fixed',
-    defaultAmount: '0',
-    taxable: false,
-  });
-  const [structure, setStructure] = useState({ employeeId: '', componentId: '', amount: '', startsOn: `${currentMonth}-01` });
-  const runs = useQuery({
-    queryKey: ['hr', 'payroll-runs'],
-    queryFn: ({ signal }) => get('admin/hr/payroll-runs', undefined, signal).then((r) => r.data),
-  });
-  const setup = useQuery({
-    queryKey: ['hr', 'payroll', 'setup'],
-    queryFn: ({ signal }) => get('admin/hr/payroll/setup', undefined, signal).then((r) => r.data),
-  });
-  const detail = useQuery({
-    queryKey: ['hr', 'payroll-run', runId],
-    queryFn: ({ signal }) => get(`admin/hr/payroll-runs/${runId}`, undefined, signal).then((r) => r.data),
-    enabled: Boolean(runId),
-  });
-  const refresh = () => {
-    client.invalidateQueries({ queryKey: ['hr', 'payroll-runs'] });
-    if (runId) client.invalidateQueries({ queryKey: ['hr', 'payroll-run', runId] });
-    client.invalidateQueries({ queryKey: ['hr', 'payroll', 'setup'] });
-  };
-  const createRun = useMutation({
-    mutationFn: () => post('admin/hr/payroll-runs', runForm),
-    onSuccess: (r) => {
-      setRunId(String(r.data.id));
-      toast.success('Payroll run created');
-      refresh();
-    },
-  });
-  const calculate = useMutation({
-    mutationFn: () => post(`admin/hr/payroll-runs/${runId}/calculate`),
-    onSuccess: () => {
-      toast.success('Payroll calculated');
-      refresh();
-    },
-  });
-  const approve = useMutation({
-    mutationFn: () => post(`admin/hr/payroll-runs/${runId}/approve`, { version: detail.data.version }),
-    onSuccess: () => {
-      toast.success('Payroll approved');
-      refresh();
-    },
-  });
-  const sendToFinance = useMutation({
-    mutationFn: () => post(`admin/hr/payroll-runs/${runId}/post`),
-    onSuccess: () => {
-      toast.success('Finance journal draft created');
-      refresh();
-      client.invalidateQueries({ queryKey: ['finance', 'accounting'] });
-    },
-  });
-  const addComponent = useMutation({
-    mutationFn: () =>
-      post('admin/hr/payroll/salary-components', { ...component, defaultAmount: Number(component.defaultAmount) }),
-    onSuccess: () => {
-      toast.success('Salary component created');
-      refresh();
-    },
-  });
-  const assign = useMutation({
-    mutationFn: () =>
-      post('admin/hr/payroll/salary-structures', {
-        ...structure,
-        employeeId: Number(structure.employeeId),
-        componentId: Number(structure.componentId),
-        amount: Number(structure.amount),
-      }),
-    onSuccess: () => {
-      toast.success('Salary component assigned');
-      refresh();
-    },
-  });
+  const { runId } = useParams();
+  return runId ? <RunDetail id={runId} /> : <RunList />;
+}
+
+function RunList() {
+  useDocumentTitle('Payroll');
+  const navigate = useNavigate();
+  const runs = usePayrollRuns();
+  const [creating, setCreating] = useState(false);
+  const columns = [
+    { key: 'month', header: 'Month', cell: (row) => <span><span className="block font-medium text-ink-900">{monthName(row.month)}</span><span className="block text-[12px] text-ink-500">FY {row.fiscalYear}</span></span> },
+    { key: 'employeeCount', header: 'Employees', align: 'right' },
+    { key: 'grossTotal', header: 'Gross', align: 'right', cell: (row) => rupees(row.grossTotal) },
+    { key: 'deductionsTotal', header: 'Deductions', align: 'right', cell: (row) => rupees(row.deductionsTotal) },
+    { key: 'taxTotal', header: 'Income tax', align: 'right', cell: (row) => rupees(row.taxTotal) },
+    { key: 'netTotal', header: 'Net pay', align: 'right', cell: (row) => <span className="font-semibold text-ink-900">{rupees(row.netTotal)}</span> },
+    { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
+  ];
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Payroll"
-        description="Set employee pay components, calculate monthly payslips, review totals and approve a run."
-        actions={
-          <a href="/admin/hr/payroll/setup" className="rounded-lg border px-4 py-2 text-sm font-medium">
-            Tax, loans &amp; pay scales
-          </a>
-        }
-      />
-      <section className="rounded-xl border border-ink-200 bg-white p-5">
-        <h2 className="font-semibold">Payroll setup</h2>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <Field label="Component code">
-            <Input value={component.code} onChange={(e) => setComponent({ ...component, code: e.target.value.toUpperCase() })} />
-          </Field>
-          <Field label="Name">
-            <Input value={component.name} onChange={(e) => setComponent({ ...component, name: e.target.value })} />
-          </Field>
-          <Field label="Type">
-            <Select
-              value={component.componentType}
-              onChange={(e) => setComponent({ ...component, componentType: e.target.value })}
-            >
-              <option value="allowance">Allowance</option>
-              <option value="deduction">Deduction</option>
-            </Select>
-          </Field>
-          <Field label="Calculation">
-            <Select value={component.calculation} onChange={(e) => setComponent({ ...component, calculation: e.target.value })}>
-              <option value="fixed">Fixed amount</option>
-              <option value="percent">Percent of basic or selected base</option>
-            </Select>
-          </Field>
-          <Field label="Default amount">
-            <Input
-              type="number"
-              min="0"
-              value={component.defaultAmount}
-              onChange={(e) => setComponent({ ...component, defaultAmount: e.target.value })}
-            />
-          </Field>
-          <label className="flex items-center gap-2 self-end pb-2">
-            <input
-              type="checkbox"
-              checked={component.taxable}
-              onChange={(e) => setComponent({ ...component, taxable: e.target.checked })}
-            />{' '}
-            Taxable earning
-          </label>
-        </div>
-        <Button className="mt-3" onClick={() => addComponent.mutate()}>
-          Add component
-        </Button>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {(setup.data?.components ?? []).map((c) => (
-            <span key={c.id} className="rounded-full bg-ink-100 px-3 py-1 text-xs">
-              {c.code} · {c.componentType} · {c.calculation}
-            </span>
-          ))}
-        </div>
-        <div className="mt-6 border-t pt-4">
-          <h3 className="font-medium">Assign pay to an employee</h3>
-          <div className="mt-3 grid gap-3 md:grid-cols-4">
-            <Field label="Employee">
-              <Select value={structure.employeeId} onChange={(e) => setStructure({ ...structure, employeeId: e.target.value })}>
-                <option value="">Choose</option>
-                {(setup.data?.employees ?? []).map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.employeeNo} · {e.fullName}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Component">
-              <Select value={structure.componentId} onChange={(e) => setStructure({ ...structure, componentId: e.target.value })}>
-                <option value="">Choose</option>
-                {(setup.data?.components ?? []).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} · {c.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Amount">
-              <Input
-                type="number"
-                min="0"
-                value={structure.amount}
-                onChange={(e) => setStructure({ ...structure, amount: e.target.value })}
-              />
-            </Field>
-            <Field label="Effective from">
-              <Input
-                type="date"
-                value={structure.startsOn}
-                onChange={(e) => setStructure({ ...structure, startsOn: e.target.value })}
-              />
-            </Field>
-          </div>
-          <Button
-            className="mt-3"
-            variant="secondary"
-            disabled={!structure.employeeId || !structure.componentId || !structure.amount}
-            onClick={() => assign.mutate()}
-          >
-            Assign component
-          </Button>
-        </div>
-      </section>
-      <section className="rounded-xl border border-ink-200 bg-white p-5">
-        <h2 className="font-semibold">Create monthly payroll run</h2>
-        <div className="mt-3 flex flex-wrap items-end gap-3">
-          <Field label="Month">
-            <Input type="month" value={runForm.month} onChange={(e) => setRunForm({ ...runForm, month: e.target.value })} />
-          </Field>
-          <Field label="Fiscal year">
-            <Input value={runForm.fiscalYear} onChange={(e) => setRunForm({ ...runForm, fiscalYear: e.target.value })} />
-          </Field>
-          <Button onClick={() => createRun.mutate()}>Create draft run</Button>
-        </div>
-      </section>
-      <section className="overflow-auto rounded-xl border border-ink-200 bg-white">
-        <h2 className="border-b px-5 py-4 font-semibold">Payroll runs</h2>
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b text-ink-500">
-              <th className="p-3">Month</th>
-              <th>Status</th>
-              <th>Employees</th>
-              <th>Gross</th>
-              <th>Deductions</th>
-              <th>Tax</th>
-              <th>Net</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {(runs.data ?? []).map((r) => (
-              <tr key={r.id} className="border-b">
-                <td className="p-3">{r.month}</td>
-                <td>
-                  <StatusBadge status={r.status} />
-                </td>
-                <td>{r.employeeCount}</td>
-                <td>{Number(r.grossTotal).toFixed(2)}</td>
-                <td>{Number(r.deductionsTotal).toFixed(2)}</td>
-                <td>{Number(r.taxTotal).toFixed(2)}</td>
-                <td>{Number(r.netTotal).toFixed(2)}</td>
-                <td>
-                  <Button size="sm" variant="secondary" onClick={() => setRunId(String(r.id))}>
-                    Review
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-      {detail.data && (
-        <section className="space-y-4 rounded-xl border border-ink-200 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-semibold">Review · {detail.data.month}</h2>
-              <p className="text-sm text-ink-500">
-                Fiscal year {detail.data.fiscalYear} · {detail.data.payslips.length} payslips
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <StatusBadge status={detail.data.status} />
-              {detail.data.status === 'draft' && (
-                <Button loading={calculate.isPending} onClick={() => calculate.mutate()}>
-                  Calculate
-                </Button>
-              )}
-              {detail.data.status === 'calculated' && (
-                <Button loading={approve.isPending} onClick={() => approve.mutate()}>
-                  Approve
-                </Button>
-              )}
-              {detail.data.status === 'approved' && (
-                <Button loading={sendToFinance.isPending} onClick={() => sendToFinance.mutate()}>
-                  Send to Finance
-                </Button>
-              )}
-            </div>
-          </div>
-          <div className="space-y-3">
-            {detail.data.payslips.map((s) => (
-              <details key={s.id} className="rounded-lg border p-3">
-                <summary className="cursor-pointer">
-                  <span className="font-mono">{s.employeeNo}</span> · {s.fullName} · Gross {Number(s.gross).toFixed(2)} · Net{' '}
-                  {Number(s.net).toFixed(2)}
-                </summary>
-                <div className="mt-3 space-y-1">
-                  {(s.lines ?? []).map((line, index) => (
-                    <p className="flex justify-between text-sm" key={`${line.lineCode}-${index}`}>
-                      <span>
-                        {line.description} · {line.lineType}
-                      </span>
-                      <span>{Number(line.amount).toFixed(2)}</span>
-                    </p>
-                  ))}
-                </div>
-              </details>
-            ))}
-          </div>
-          <p className="text-xs text-ink-500">
-            Approved payroll must be sent to Finance, where an authorized Finance user posts its balanced journal.
-          </p>
-        </section>
-      )}
+    <div>
+      <PageHeader title="Payroll" description="One run per month: calculate from salary structures and the attendance register, review variances, approve by a second person, then post to Finance."
+        actions={<><Button asChild variant="secondary"><Link to="/admin/hr/payroll/setup"><Settings2 className="size-4" />Pay setup</Link></Button><Button onClick={() => setCreating(true)}><Plus className="size-4" />New run</Button></>} />
+      <TableCard className="mt-6">
+        <DataTable caption="Payroll runs" columns={columns} rows={runs.data ?? []} loading={runs.isLoading} error={runs.error} onRetry={runs.refetch} onRowClick={(row) => navigate(`/admin/hr/payroll/runs/${row.id}`)}
+          empty={<EmptyState icon={Wallet} title="No payroll runs yet" description="Create the first monthly run." />} />
+      </TableCard>
+      <NewRunDialog open={creating} onOpenChange={setCreating} />
     </div>
   );
 }
+
+function NewRunDialog({ open, onOpenChange }) {
+  const navigate = useNavigate();
+  const [month, setMonth] = useState(thisMonth());
+  const create = useHrMutation(createPayrollRun);
+  return (
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="New payroll run" description="Pays every active employee with a salary structure. Joiners are prorated; absences in the register are deducted."
+      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={create.isPending} disabled={!month} onClick={() => create.mutate({ month }, { onSuccess: (run) => { toast.success(`Run for ${monthName(run.month)} created`); onOpenChange(false); navigate(`/admin/hr/payroll/runs/${run.id}`); }, onError: (error) => toast.error(error.message) })}>Create run</Button></>}>
+      <Field label="Month" required>{(field) => <Input id={field.id} type="month" value={month} onChange={(event) => setMonth(event.target.value)} className="w-48" />}</Field>
+    </ActionDialog>
+  );
+}
+
+function RunDetail({ id }) {
+  const run = usePayrollRun(id);
+  useDocumentTitle(run.data ? `Payroll ${run.data.month}` : 'Payroll run');
+  return <QueryState query={run} loading={<Skeleton className="h-[560px] rounded-xl" />}>{(data) => <Run run={data} />}</QueryState>;
+}
+
+function Run({ run }) {
+  const [filter, setFilter] = useState('all');
+  const [slipId, setSlipId] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+  const action = useHrMutation(({ name, body }) => payrollAction(run.id, name, body));
+  const go = (name, done) => action.mutate({ name, body: name === 'approve' ? { version: run.version } : undefined }, { onSuccess: () => { toast.success(done); setConfirm(null); }, onError: (error) => { toast.error(error.message); setConfirm(null); } });
+  const rows = filter === 'flagged' ? run.payslips.filter((row) => row.flagged) : run.payslips;
+  const columns = [
+    { key: 'fullName', header: 'Employee', cell: (row) => <EmployeeCell id={row.employeeId} name={row.fullName} no={row.employeeNo} hint={row.designationTitle} /> },
+    { key: 'paidDays', header: 'Days', align: 'right', cell: (row) => <span>{Number(row.paidDays)}{Number(row.absentDays) > 0 && <span className="block text-[11px] text-danger-700">{Number(row.absentDays)} absent</span>}</span> },
+    { key: 'gross', header: 'Gross', align: 'right', cell: (row) => rupees(row.gross) },
+    { key: 'deductions', header: 'Deductions', align: 'right', cell: (row) => rupees(row.deductions) },
+    { key: 'tax', header: 'Tax', align: 'right', cell: (row) => rupees(row.tax) },
+    { key: 'net', header: 'Net', align: 'right', cell: (row) => <span className="font-semibold text-ink-900">{rupees(row.net)}</span> },
+    { key: 'variance', header: 'vs last month', align: 'right', cell: (row) => (row.variance === null ? <span className="text-ink-400">New</span> : <span className={cn('tabular-nums', row.flagged ? 'font-semibold text-warning-700' : 'text-ink-600')}>{row.flagged && <AlertTriangle className="mr-1 inline size-3.5" aria-hidden="true" />}{row.variance > 0 ? '+' : ''}{(row.variance * 100).toFixed(1)}%</span>) },
+  ];
+  const slip = run.payslips.find((row) => row.id === slipId);
+  return (
+    <div className="space-y-5">
+      <PageHeader title={`Payroll · ${monthName(run.month)}`} description={`Fiscal year ${run.fiscalYear}`} breadcrumbs={[{ label: 'Payroll', to: '/admin/hr/payroll' }]}
+        actions={<>
+          {['draft', 'calculated'].includes(run.status) && <Button variant={run.status === 'draft' ? 'primary' : 'secondary'} loading={action.isPending && action.variables?.name === 'calculate'} onClick={() => go('calculate', 'Payroll calculated')}><Calculator className="size-4" />{run.status === 'draft' ? 'Calculate' : 'Recalculate'}</Button>}
+          {run.status === 'calculated' && <Button onClick={() => setConfirm('approve')}><CheckCheck className="size-4" />Approve</Button>}
+          {run.status === 'approved' && <Button onClick={() => setConfirm('post')}><Landmark className="size-4" />Post to Finance</Button>}
+        </>} />
+      <Section bodyClassName="p-5">
+        <Stepper steps={STEPS} current={run.status === 'posted' ? 4 : STEP_INDEX[run.status]} label="Payroll run progress" />
+        <dl className="mt-4 grid gap-x-8 gap-y-2 text-[13px] text-ink-600 sm:grid-cols-3">
+          <div>Calculated: <span className="text-ink-900">{run.calculatedAt ? `${run.calculatedByName ?? '—'} · ${formatDateTime(run.calculatedAt)}` : '—'}</span></div>
+          <div>Approved: <span className="text-ink-900">{run.approvedAt ? `${run.approvedByName ?? '—'} · ${formatDateTime(run.approvedAt)}` : '—'}</span></div>
+          <div>Journal: <span className="text-ink-900">{run.journal ? `${run.journal.entryNo} (${run.journal.status})` : 'Not posted'}</span></div>
+        </dl>
+        {run.status === 'calculated' && <p className="mt-3 text-[12.5px] text-ink-500">Approval must come from someone other than {run.calculatedByName ?? 'the person who calculated it'} (segregation of duties).</p>}
+      </Section>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Tile label="Employees paid" value={run.employeeCount} />
+        <Tile label="Gross" value={rupees(run.grossTotal)} />
+        <Tile label="Tax and deductions" value={rupees(Number(run.taxTotal) + Number(run.deductionsTotal))} foot={`Tax ${rupees(run.taxTotal)}`} />
+        <Tile label="Net pay" value={rupees(run.netTotal)} foot={run.flagged ? `${run.flagged} payslip(s) changed more than 10%` : 'No unusual changes'} tone={run.flagged ? 'warn' : 'default'} icon={run.flagged ? AlertTriangle : undefined} />
+      </div>
+      {run.status === 'draft' ? <EmptyState icon={Calculator} title="Not calculated yet" description="Calculate to create a payslip for every active employee with a salary structure." /> : (
+        <TableCard>
+          <TableToolbar actions={<SegmentedControl label="Payslips" size="sm" value={filter} onChange={setFilter} items={[{ value: 'all', label: `All ${run.payslips.length}` }, { value: 'flagged', label: `Changed > 10% · ${run.flagged}` }]} />}><span /></TableToolbar>
+          <DataTable caption="Payslips" columns={columns} rows={rows} onRowClick={(row) => setSlipId(row.id)} paginate defaultPageSize={15}
+            empty={<EmptyState title="No payslips in this view" description="No payslip changed by more than 10% from last month." />} />
+        </TableCard>
+      )}
+      <PayslipDrawer slip={slip} month={run.month} onClose={() => setSlipId(null)} />
+      <ConfirmDialog open={confirm === 'approve'} onOpenChange={(open) => !open && setConfirm(null)} intent="primary" title={`Approve payroll for ${monthName(run.month)}?`}
+        description={`Net pay ${rupees(run.netTotal)} for ${run.employeeCount} employees. Payslips lock and loan installments are recovered.`} confirmLabel="Approve" loading={action.isPending} onConfirm={() => go('approve', 'Payroll approved')} />
+      <ConfirmDialog open={confirm === 'post'} onOpenChange={(open) => !open && setConfirm(null)} intent="primary" title="Post to Finance?"
+        description="Creates the payroll journal (salaries expense to salaries payable) for Finance to review. The run becomes read-only." confirmLabel="Post" loading={action.isPending} onConfirm={() => go('post', 'Payroll posted to Finance')} />
+    </div>
+  );
+}
+
+function PayslipDrawer({ slip, month, onClose }) {
+  const earnings = slip?.lines.filter((line) => line.lineType === 'earning' || line.lineType === 'allowance') ?? [];
+  const deductions = slip?.lines.filter((line) => !earnings.includes(line)) ?? [];
+  return (
+    <Drawer open={Boolean(slip)} onOpenChange={(value) => !value && onClose()} title={slip?.fullName ?? 'Payslip'} size="preview" formTitle="Payslip" formHint={slip?.payslipNo}
+      description={slip ? `${monthName(month)} · ${slip.designationTitle} · ${slip.departmentName}` : undefined}>
+      {slip && (
+        <div className="grid gap-5 md:grid-cols-2">
+          <Lines title="Earnings" lines={earnings} total={slip.gross} totalLabel="Gross" />
+          <Lines title="Deductions" lines={deductions} total={Number(slip.deductions) + Number(slip.tax)} totalLabel="Total deducted" negative />
+          <div className="flex items-center justify-between rounded-xl bg-brand-50 px-5 py-4 md:col-span-2">
+            <span className="text-sm font-medium text-brand-800">Net pay · {Number(slip.paidDays)} paid day(s){Number(slip.absentDays) ? `, ${Number(slip.absentDays)} absent` : ''}</span>
+            <span className="font-display text-2xl font-semibold text-brand-800">{rupees(slip.net)}</span>
+          </div>
+          {slip.previousNet !== null && <p className="text-[12.5px] text-ink-500 md:col-span-2">Last month net {rupees(slip.previousNet)} {slip.flagged && <Badge intent="warning">changed {(slip.variance * 100).toFixed(1)}%</Badge>}</p>}
+        </div>
+      )}
+    </Drawer>
+  );
+}
+
+const Lines = ({ title, lines, total, totalLabel, negative }) => (
+  <Section title={title}>
+    <ul className="divide-y divide-ink-100 text-sm">{lines.map((line, index) => <li key={index} className="flex justify-between gap-3 py-2"><span className="text-ink-700">{line.description}</span><span className="tabular-nums text-ink-900">{negative ? '−' : ''}{rupees(line.amount)}</span></li>)}</ul>
+    <p className="mt-2 flex justify-between border-t border-ink-200 pt-2 text-sm font-semibold"><span>{totalLabel}</span><span className="tabular-nums">{negative ? '−' : ''}{rupees(total)}</span></p>
+  </Section>
+);

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules sign-off report</title>
+<meta name="claude:search" content="Sign-off report for three modules of a university management system: Academics, Admissions and HR. It gives the verdict, test and screen-check results, what each module holds and how they connect, the HR rebuild with Pakistani pay and tax rules, fixes made in the final round, and the open items. Crimson and white technical report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--brand)}
+.hero{background:var(--deep);color:#fff}
+.hero p{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center}
+.board{background:#fff;color:#111827;border-radius:20px;padding:20px}
+.board .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #eceef2;font-size:15px}
+.board .row:last-child{border:0}
+.board b{font-size:18px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:#067647;white-space:nowrap}
+.pill.w{background:#fff4e5;color:#b54708}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.alt{background:var(--tint)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.card ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.card li{margin:3px 0}
+.nums{display:flex;flex-wrap:wrap;gap:18px;margin:10px 0 4px}
+.nums div{font-size:13px;color:var(--soft)}
+.nums b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
+.muted{color:var(--soft);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.flow div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;background:var(--bg)}
+.flow b{display:block;font-size:15px;color:var(--brand)}
+@media(max-width:900px){.hero .grid,.three,.two{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap grid">
+    <div>
+      <h1>Academics, Admissions and HR are ready for sign-off</h1>
+      <p>All automated tests pass, every admin screen of the three modules opens with live data and no errors, and the modules hand data to each other. Checked on 21 Dec 2026.</p>
+      <p>Next for you: enter data yourself with the step-by-step data entry guide (33 steps, all three modules), then sign off.</p>
+    </div>
+    <div class="board" aria-label="Check results">
+      <div class="row"><span>Backend tests (10 files)</span><b>87 / 87 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Backend module check</span><b>135 / 135 <span class="pill">OK</span></b></div>
+      <div class="row"><span>Frontend tests</span><b>7 / 7 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Frontend production build</span><b><span class="pill">built</span></b></div>
+      <div class="row"><span>Admin screens opened in Chrome</span><b>53 / 53 <span class="pill">0 errors</span></b></div>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#modules">The three modules</a><a href="#links">How they connect</a><a href="#hr">HR in detail</a><a href="#fixed">Fixed this round</a><a href="#open">Open items</a></nav>
+
+<section class="band" id="modules">
+  <div class="wrap">
+    <h2>Each module holds real data, entered or seeded, and has its own test file</h2>
+    <div class="three">
+      <div class="card"><h3>Academics</h3>
+        <div class="nums"><div><b>7</b>faculties</div><div><b>15</b>programmes</div><div><b>481</b>courses</div><div><b>10</b>class sections</div></div>
+        <ul><li>Structure: faculties, departments, degree levels, programmes with PLOs.</li><li>Curriculum: catalogue, schemes with maker-checker approval, grading.</li><li>Term planning: years, terms, calendar, batches.</li><li>Scheduling: offerings, timetable with clash checks, workload.</li></ul>
+        <p class="muted">Tests: structure, curriculum, term planning, scheduling, end-to-end. Signed off 17 Dec.</p></div>
+      <div class="card"><h3>Admissions</h3>
+        <div class="nums"><div><b>22</b>applications</div><div><b>5</b>offers</div><div><b>5</b>students enrolled</div></div>
+        <ul><li>Walk-in and online applications in one cycle.</li><li>PF and AF challans, scrutiny, entry tests, interviews.</li><li>Merit lists in rounds by quota; offers, enrolment into the intake batch.</li><li>Grievances and leads.</li></ul>
+        <p class="muted">Tests: admissions rules, 12 of 12 (AD1–AD14). Built 21 Dec.</p></div>
+      <div class="card"><h3>HR</h3>
+        <div class="nums"><div><b>28</b>employees</div><div><b>392</b>attendance days</div><div><b>56</b>payslips</div><div><b>5</b>vacancies</div></div>
+        <ul><li>14 screens: people, hiring, onboarding, contracts, leave, attendance.</li><li>Payroll on BPS-2026 with TY2027 tax, a second approver, and posting.</li><li>Appraisals, training, separations with office clearance.</li><li>HR setup: cadres with BPS and teaching load.</li></ul>
+        <p class="muted">Tests: HR rules, 9 of 9 (HR1–HR20). Built 21 Dec.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="links">
+  <div class="wrap">
+    <h2>Data flows one way along the student and staff paths</h2>
+    <div class="flow">
+      <div><b>Academics → Admissions</b>Cycles take the intake term and active programmes; enrolment needs the intake batch.</div>
+      <div><b>Admissions → Students</b>A confirmed, fee-paid offer creates the student record in the batch.</div>
+      <div><b>HR → Academics</b>Only active faculty can be instructors, within their cadre’s credit-hour limit.</div>
+      <div><b>HR → Academics</b>Heads and deans are appointed from HR and shown on departments and faculties.</div>
+      <div><b>HR → Admissions</b>Interview panels are active employees with a portal account.</div>
+    </div>
+    <p class="muted" style="margin-top:14px">Leave review lists the classes an absence affects; a separation is blocked while the person still teaches, advises or holds a post. Payroll posts a draft journal; Finance is not built yet, so it uses a stand-in fiscal year and two accounts.</p>
+  </div>
+</section>
+
+<section class="band" id="hr">
+  <div class="wrap">
+    <h2>HR was rebuilt on Pakistani public-sector rules</h2>
+    <div class="two">
+      <div class="card"><h3>Pay and tax</h3><ul>
+        <li>BPS-2026 pay scales (Finance Division, 21 Jul 2026), BPS-16 to 21: minimum, annual increment, maximum.</li>
+        <li>Allowances: house rent 45 %, medical 10 %, conveyance Rs 5,000. Deductions: provident fund 8.33 %, EOBI Rs 400.</li>
+        <li>Income tax on TY2027 salaried slabs (0 % up to Rs 600,000; top rate 35 % above Rs 7 million), worked out on the annual figure and divided by 12.</li>
+        <li>Calculated and approved by different people, then posted to Finance as a draft journal.</li></ul></div>
+      <div class="card"><h3>People and time</h3><ul>
+        <li>CNIC stored encrypted and shown masked; one record per CNIC.</li>
+        <li>Portal account opens only after joining report, appointment letter and medical are in.</li>
+        <li>Casual leave at most 5 working days at a time; balances prorated for joiners.</li>
+        <li>Late after 09:15; holidays come from the Academic calendar.</li>
+        <li>Visiting contracts limited to one semester (6 months).</li></ul></div>
+    </div>
+    <div class="scroll" style="margin-top:20px"><table class="stack">
+      <thead><tr><th>Screen</th><th>What it does</th><th>Checked in Chrome</th></tr></thead>
+      <tbody>
+        <tr><td>Overview</td><td>Headcount, today’s register ring, alerts, cadres, last payroll.</td><td>Viewed</td></tr>
+        <tr><td>Employees, profile, new/edit</td><td>Directory with CSV export; service record with 8 tabs; 5-section form.</td><td>Viewed</td></tr>
+        <tr><td>Recruitment, onboarding, contracts</td><td>Vacancies, selection board, hire; joining checklist; 60-day expiry warnings.</td><td>Viewed / opened</td></tr>
+        <tr><td>Leave, attendance</td><td>Review with overlap and classes affected; month register.</td><td>Viewed / opened</td></tr>
+        <tr><td>Payroll, pay setup</td><td>Run stepper and payslips; scales, packages, tax slabs, loans.</td><td>Viewed / opened</td></tr>
+        <tr><td>Appraisals, training, separations, setup</td><td>Reviews rated 1–5; programmes and seats; clearance and settlement; cadres.</td><td>Viewed / opened</td></tr>
+      </tbody></table></div>
+    <p class="muted" style="margin-top:10px">“Viewed” means I looked at the screen; “opened” means it loaded with data and no errors in the screen sweep. The full click-through of the HR flow was run through the API by the HR test, not by hand in the browser. The data entry guide is that click-through.</p>
+  </div>
+</section>
+
+<section class="band alt" id="fixed">
+  <div class="wrap">
+    <h2>Fixed in the final round</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Ticking an onboarding task failed with a server error.</td><td>The completion fields are now set correctly.</td></tr>
+        <tr><td>Before 05:00 Pakistan time, “today” was refused as a future date.</td><td>Attendance and leave use the local date.</td></tr>
+        <tr><td>Profiles showed teaching only for Fall 2026, but all classes are in Spring 2027.</td><td>Every current or upcoming term with classes is shown.</td></tr>
+        <tr><td>Workload compared everyone to a fixed 12 credit hours.</td><td>Each instructor’s limit comes from their cadre (15 lecturer, 12 assistant professor, 9 above).</td></tr>
+        <tr><td>Admissions tests broke after a real BSAI-S27 batch was created.</td><td>The test picks a programme with no intake batch itself; the real batch was left alone.</td></tr>
+        <tr><td>Three HR screens crashed on open; one old page did everything.</td><td>All HR screens rebuilt in the shared design; the old page was removed.</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="open">
+  <div class="wrap">
+    <h2>Open items, none blocking sign-off</h2>
+    <div class="two">
+      <div class="card"><h3>Waiting on other modules</h3><ul>
+        <li>Finance: challans, the fiscal year and the payroll accounts are stand-ins until Finance is built.</li>
+        <li>Suspending an employee does not end their open sessions yet; separation completion does.</li>
+        <li>The vacancy closing-date check uses the server’s UTC date, so it can be a day off around midnight in Pakistan.</li></ul></div>
+      <div class="card"><h3>Housekeeping</h3><ul>
+        <li>Nothing is committed to git yet.</li>
+        <li>Seeded demo data (28 employees, two payroll runs) stays until you reset the database.</li>
+        <li>The two temporary QA accounts used for this check were removed afterwards.</li></ul></div>
+    </div>
+    <p class="muted" style="margin-top:16px">Sources: Finance Division OM on BPS-2026 (finance.gov.pk), Business Recorder and ARY News on the 2026 pay revision; FBR TY2027 salaried slabs; HEC faculty appointment and visiting faculty guidelines; Revised Leave Rules 1980. Full list in docs/13 §11.0.</p>
+  </div>
+</section>
+</body>
+</html>
