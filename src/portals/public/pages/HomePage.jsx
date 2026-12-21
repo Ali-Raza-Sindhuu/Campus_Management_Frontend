@@ -277,7 +277,9 @@ export default function HomePage() {
                 <Quote className="size-6 text-brand-600" aria-hidden="true" />
                 <blockquote className="mt-5 flex-1 text-[17px] leading-8 text-ink-800">“{testimonial.quote}”</blockquote>
                 <figcaption className="mt-8 flex items-center gap-3 border-t border-ink-100 pt-5">
-                  <span className="flex size-10 items-center justify-center rounded-full bg-ink-900 font-display text-[13px] font-medium text-white">{testimonial.name.split(' ').map((part) => part[0]).join('')}</span>
+                  {testimonial.photoUrl
+                    ? <img src={resolveMediaUrl(testimonial.photoUrl)} alt="" loading="lazy" className="size-11 rounded-full object-cover object-top ring-1 ring-ink-200" />
+                    : <span className="flex size-10 items-center justify-center rounded-full bg-ink-900 font-display text-[13px] font-medium text-white">{testimonial.name.split(' ').map((part) => part[0]).join('')}</span>}
                   <span><span className="block text-[14.5px] font-medium text-ink-950">{testimonial.name}</span><span className="block text-[13px] text-ink-500">{testimonial.programLabel}</span></span>
                 </figcaption>
               </figure>

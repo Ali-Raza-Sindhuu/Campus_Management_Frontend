@@ -1,3 +1,4 @@
+import { resolveMediaUrl } from '@/shared/lib/media';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Clock, MapPin } from 'lucide-react';
 import { CoverArt } from '@/shared/ui/public';
@@ -69,6 +70,7 @@ export function EventRow({ event }) {
         <span className="font-display text-[30px] font-medium leading-none tabular-nums text-ink-950">{day}</span>
         <span className="mt-1 text-[11px] text-ink-400">{weekday}</span>
       </div>
+      {event.coverImageUrl && <div className="hidden h-[72px] w-[108px] shrink-0 overflow-hidden rounded-lg bg-ink-100 sm:block"><img src={resolveMediaUrl(event.coverImageUrl)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" /></div>}
       <div className="min-w-0 flex-1">
         <h3 className="font-display text-[16.5px] font-medium leading-snug text-ink-950">
           <Link to={`/events/${event.slug}`} className="after:absolute after:inset-0 focus:outline-none">{event.title}</Link>
