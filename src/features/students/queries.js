@@ -1,57 +1,36 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from './api';
+
+/** Students queries — every admin key lives under ['admin', 'students'] so one invalidation refreshes them all. */
 const key = ['admin', 'students'];
-const useRefresh = () => {
+
+export const useStudents = (params = {}) => useQuery({ queryKey: [...key, 'list', params], queryFn: ({ signal }) => api.listStudents(params, signal), placeholderData: (previous) => previous });
+export const useStudentSummary = () => useQuery({ queryKey: [...key, 'summary'], queryFn: ({ signal }) => api.studentSummary(signal) });
+export const useStudentLookups = () => useQuery({ queryKey: [...key, 'lookups'], queryFn: ({ signal }) => api.studentLookups(signal), staleTime: 300_000 });
+export const useStudent = (id) => useQuery({ queryKey: [...key, 'detail', String(id)], queryFn: ({ signal }) => api.getStudent(id, signal), enabled: Boolean(id) });
+export const useHolds = (active) => useQuery({ queryKey: [...key, 'holds', active], queryFn: ({ signal }) => api.listHolds(active ? { active: 1 } : undefined, signal) });
+export const useStatusRequests = (status) => useQuery({ queryKey: [...key, 'status-requests', status], queryFn: ({ signal }) => api.listStatusRequests(status ? { status } : undefined, signal) });
+export const useTransfers = (status) => useQuery({ queryKey: [...key, 'transfers', status], queryFn: ({ signal }) => api.listTransfers(status ? { status } : undefined, signal) });
+export const useActivationPreview = (params) => useQuery({ queryKey: [...key, 'activation', params], queryFn: ({ signal }) => api.previewActivation(params, signal), enabled: Boolean(params?.termId) });
+export const useDiscipline = () => useQuery({ queryKey: [...key, 'discipline'], queryFn: ({ signal }) => api.listDiscipline(signal) });
+export const useCards = () => useQuery({ queryKey: [...key, 'cards'], queryFn: ({ signal }) => api.listCards(signal) });
+export const useCardPrint = (id) => useQuery({ queryKey: [...key, 'card-print', String(id)], queryFn: ({ signal }) => api.cardPrintData(id, signal), enabled: Boolean(id) });
+export const useClearanceList = () => useQuery({ queryKey: [...key, 'clearance'], queryFn: ({ signal }) => api.listClearance(signal) });
+export const useClearanceDetail = (id) => useQuery({ queryKey: [...key, 'clearance', 'detail', id], queryFn: ({ signal }) => api.getClearance(id, signal), enabled: Boolean(id) });
+export const useStudentSearch = (search) => useQuery({ queryKey: [...key, 'search', search], queryFn: ({ signal }) => api.lookupStudents(search, signal), enabled: search.trim().length >= 2 });
+
+/** A mutation that refreshes every Students query (and Finance, since fines and holds cross over). */
+export function useStudentMutation(mutationFn) {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: key });
-};
-export const useStudents = (params = {}) =>
-  useQuery({ queryKey: [...key, 'list', params], queryFn: ({ signal }) => api.listStudents(params, signal) });
-export const useStudent = (id) =>
-  useQuery({ queryKey: [...key, 'detail', id], queryFn: ({ signal }) => api.getStudent(id, signal), enabled: Boolean(id) });
-export const useClearanceDetail = (id) =>
-  useQuery({
-    queryKey: [...key, 'clearance-detail', id],
-    queryFn: ({ signal }) => api.getClearance(id, signal),
-    enabled: Boolean(id),
-  });
-export const useStudentsWorkspace = (mode) =>
-  useQuery({
-    queryKey: [...key, mode],
-    queryFn: ({ signal }) =>
-      ({
-        requests: () => api.listStatusRequests({}, signal),
-        transfers: api.listTransfers,
-        holds: api.listHolds,
-        discipline: api.listDiscipline,
-        cards: api.listCards,
-        clearance: api.listClearance,
-      })[mode]?.(signal) ?? Promise.resolve([]),
-  });
-export function useStudentActions() {
-  const refresh = useRefresh();
-  return {
-    hold: useMutation({ mutationFn: ({ id, body }) => api.placeHold(id, body), onSuccess: refresh }),
-    release: useMutation({ mutationFn: api.releaseHold, onSuccess: refresh }),
-    review: useMutation({ mutationFn: ({ id, body }) => api.reviewStatusRequest(id, body), onSuccess: refresh }),
-    reviewTransfer: useMutation({ mutationFn: ({ id, body }) => api.reviewTransfer(id, body), onSuccess: refresh }),
-    discipline: useMutation({ mutationFn: api.createDiscipline, onSuccess: refresh }),
-    issueCard: useMutation({ mutationFn: api.issueCard, onSuccess: refresh }),
-    clearance: useMutation({ mutationFn: ({ id, body }) => api.updateClearanceItem(id, body), onSuccess: refresh }),
-  };
+  return useMutation({ mutationFn, onSuccess: () => { client.invalidateQueries({ queryKey: key }); client.invalidateQueries({ queryKey: ['admin', 'finance'] }); } });
 }
-export const useStudentDashboard = () =>
-  useQuery({ queryKey: ['student', 'dashboard'], queryFn: ({ signal }) => api.fetchStudentDashboard(signal) });
-export const useStudentProfile = () =>
-  useQuery({ queryKey: ['student', 'profile'], queryFn: ({ signal }) => api.fetchStudentProfile(signal) });
-export const useStudentPrograms = () =>
-  useQuery({ queryKey: ['student', 'programs'], queryFn: ({ signal }) => api.fetchStudentPrograms(signal), staleTime: 300_000 });
-export function useStudentSelfActions() {
+
+// Student portal
+export const useStudentDashboard = () => useQuery({ queryKey: ['student', 'dashboard'], queryFn: ({ signal }) => api.fetchStudentDashboard(signal) });
+export const useStudentProfile = () => useQuery({ queryKey: ['student', 'profile'], queryFn: ({ signal }) => api.fetchStudentProfile(signal) });
+export const useMyRequests = () => useQuery({ queryKey: ['student', 'requests'], queryFn: ({ signal }) => api.fetchMyRequests(signal) });
+export const useMyClearance = () => useQuery({ queryKey: ['student', 'clearance'], queryFn: ({ signal }) => api.fetchMyClearance(signal) });
+export function useStudentSelfMutation(mutationFn) {
   const client = useQueryClient();
-  const invalidate = () => client.invalidateQueries({ queryKey: ['student'] });
-  return {
-    statusRequest: useMutation({ mutationFn: api.submitStudentStatusRequest, onSuccess: invalidate }),
-    transfer: useMutation({ mutationFn: api.submitStudentTransfer, onSuccess: invalidate }),
-    clearance: useMutation({ mutationFn: api.startStudentClearance, onSuccess: invalidate }),
-  };
+  return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: ['student'] }) });
 }

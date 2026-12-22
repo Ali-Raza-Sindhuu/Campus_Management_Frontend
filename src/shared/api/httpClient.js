@@ -1,5 +1,10 @@
 /** The only network transport in the app — docs/11 §2.1 rule 2. */
+/**
+ * Absolute (`https://api.example.edu.pk/api/v1`, frontend and API on different hosts) or relative (`/api/v1`, one cPanel
+ * domain where Node also serves the built frontend — backend docs/05). Relative values resolve against the page origin.
+ */
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
+const pageOrigin = () => (typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
 
 export class ApiError extends Error {
   constructor({ status, code, message, errors = [], requestId }) {
@@ -17,7 +22,7 @@ export class ApiError extends Error {
 }
 
 function buildUrl(path, params) {
-  const url = new URL(`${API_BASE_URL}/${path.replace(/^\/+/, '')}`);
+  const url = new URL(`${API_BASE_URL}/${path.replace(/^\/+/, '')}`, pageOrigin());
   Object.entries(params ?? {}).forEach(([key, value]) => {
     if (value === undefined || value === null || value === '' || value === false) return;
     url.searchParams.set(key, String(value));

@@ -52,7 +52,7 @@ export default function BatchDetailPage() {
   const { data: batch, isLoading, error } = useAdminBatch(id);
   useDocumentTitle(batch ? `${batch.code} — Batches` : 'Batch detail — Admin');
   const mutations = useBatchMutations();
-  const studentQuery = useStudents({ page: 1, pageSize: 100, 'filter[batchId]': id });
+  const studentQuery = useStudents({ page: 1, pageSize: 100, batchId: id });
   const [open, setOpen] = useState(false); // false | true (new) | section (edit)
   const [deleting, setDeleting] = useState(null);
   const editingSection = open && open !== true ? open : null;

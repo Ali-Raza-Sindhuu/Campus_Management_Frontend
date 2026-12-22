@@ -49,7 +49,18 @@ const AdmissionsMeritPage = lazy(() => import('./pages/AdmissionsMeritPage'));
 const AdmissionsOffersPage = lazy(() => import('./pages/AdmissionsOffersPage'));
 const AdmissionsGrievancesPage = lazy(() => import('./pages/AdmissionsGrievancesPage'));
 const StudentsPage = lazy(() => import('./pages/StudentsPage'));
-const RegistrationPage = lazy(() => import('./pages/RegistrationPage'));
+const StudentDetailPage = lazy(() => import('./pages/StudentDetailPage'));
+const StudentRequestsPage = lazy(() => import('./pages/StudentRequestsPage'));
+const StudentHoldsPage = lazy(() => import('./pages/StudentHoldsPage'));
+const StudentDisciplinePage = lazy(() => import('./pages/StudentDisciplinePage'));
+const StudentIdCardsPage = lazy(() => import('./pages/StudentIdCardsPage'));
+const StudentClearancePage = lazy(() => import('./pages/StudentClearancePage'));
+const StudentImportPage = lazy(() => import('./pages/StudentImportPage'));
+const TermActivationPage = lazy(() => import('./pages/TermActivationPage'));
+const RegistrationWindowsPage = lazy(() => import('./pages/RegistrationWindowsPage'));
+const RegistrationEnrollmentsPage = lazy(() => import('./pages/RegistrationEnrollmentsPage'));
+const RegistrationRequestsPage = lazy(() => import('./pages/RegistrationRequestsPage'));
+const RegistrationAttendancePage = lazy(() => import('./pages/RegistrationAttendancePage'));
 const ExamAdminPage = lazy(() => import('./pages/ExamAdminPage'));
 const HrDashboardPage = lazy(() => import('./pages/HrDashboardPage'));
 const HrEmployeesPage = lazy(() => import('./pages/HrEmployeesPage'));
@@ -61,7 +72,19 @@ const HrRecruitmentPage = lazy(() => import('./pages/HrRecruitmentPage'));
 const HrOnboardingPage = lazy(() => import('./pages/HrOnboardingPage'));
 const HrContractsPage = lazy(() => import('./pages/HrContractsPage'));
 const HrPayrollPage = lazy(() => import('./pages/HrPayrollPage'));
-const FinancePage = lazy(() => import('./pages/FinancePage'));
+const FinanceOverviewPage = lazy(() => import('./pages/FinanceOverviewPage'));
+const FinanceFeeSetupPage = lazy(() => import('./pages/FinanceFeeSetupPage'));
+const FinanceVouchersPage = lazy(() => import('./pages/FinanceVouchersPage'));
+const FinanceInvoicePage = lazy(() => import('./pages/FinanceInvoicePage'));
+const FinancePaymentsPage = lazy(() => import('./pages/FinancePaymentsPage'));
+const FinanceReconciliationPage = lazy(() => import('./pages/FinanceReconciliationPage'));
+const FinanceStudentAccountsPage = lazy(() => import('./pages/FinanceStudentAccountsPage'));
+const FinanceScholarshipsPage = lazy(() => import('./pages/FinanceScholarshipsPage'));
+const FinanceFinesPage = lazy(() => import('./pages/FinanceFinesPage'));
+const FinanceRefundsPage = lazy(() => import('./pages/FinanceRefundsPage'));
+const FinanceAccountingPage = lazy(() => import('./pages/FinanceAccountingPage'));
+const FinancePayablesPage = lazy(() => import('./pages/FinancePayablesPage'));
+const FinanceReportsPage = lazy(() => import('./pages/FinanceReportsPage'));
 const HrPayrollSetupPage = lazy(() => import('./pages/HrPayrollSetupPage'));
 const HrGrowthPage = lazy(() => import('./pages/HrGrowthPage'));
 const HrSeparationPage = lazy(() => import('./pages/HrSeparationPage'));
@@ -114,22 +137,24 @@ export default function AdminPortal() {
         { path: 'admissions/merit-lists', element: <AdmissionsMeritPage /> },
         { path: 'admissions/offers', element: <AdmissionsOffersPage /> },
         { path: 'admissions/grievances', element: <AdmissionsGrievancesPage /> },
-        { path: 'students', element: <StudentsPage /> },
-        { path: 'students/:id', element: <StudentsPage /> },
-        { path: 'students/status-requests', element: <StudentsPage /> },
-        { path: 'students/transfers', element: <StudentsPage /> },
-        { path: 'students/holds', element: <StudentsPage /> },
-        { path: 'students/discipline', element: <StudentsPage /> },
-        { path: 'students/id-cards', element: <StudentsPage /> },
-        { path: 'students/clearance', element: <StudentsPage /> },
+        { path: 'students', element: <StudentsPage /> }, // A-401
+        { path: 'students/import', element: <StudentImportPage /> }, // A-411
+        { path: 'students/term-activation', element: <TermActivationPage /> }, // A-412
+        { path: 'students/status-requests', element: <StudentRequestsPage /> }, // A-404
+        { path: 'students/transfers', element: <StudentRequestsPage /> }, // A-404 (Transfers tab)
+        { path: 'students/holds', element: <StudentHoldsPage /> }, // A-406
+        { path: 'students/discipline', element: <StudentDisciplinePage /> }, // A-407
+        { path: 'students/id-cards', element: <StudentIdCardsPage /> }, // A-408
+        { path: 'students/clearance', element: <StudentClearancePage /> }, // A-409
+        { path: 'students/:id', element: <StudentDetailPage /> }, // A-402
         // Modules with no overview page: a bare /admin/<module> URL opens the module's first page.
         { path: 'registration', element: <Navigate to="/admin/registration/windows" replace /> },
         { path: 'exams', element: <Navigate to="/admin/exams/schedule" replace /> },
         { path: 'access', element: <Navigate to="/admin/access/security" replace /> },
-        { path: 'registration/windows', element: <RegistrationPage /> },
-        { path: 'registration/enrollments', element: <RegistrationPage /> },
-        { path: 'registration/add-drop', element: <RegistrationPage /> },
-        { path: 'registration/attendance', element: <RegistrationPage /> },
+        { path: 'registration/windows', element: <RegistrationWindowsPage /> },
+        { path: 'registration/enrollments', element: <RegistrationEnrollmentsPage /> },
+        { path: 'registration/add-drop', element: <RegistrationRequestsPage /> },
+        { path: 'registration/attendance', element: <RegistrationAttendancePage /> },
         { path: 'exams/schedule', element: <ExamAdminPage /> },
         { path: 'exams/seating', element: <ExamAdminPage /> },
         { path: 'exams/results', element: <ExamAdminPage /> },
@@ -137,19 +162,21 @@ export default function AdminPortal() {
         { path: 'exams/transcripts', element: <ExamAdminPage /> },
         { path: 'exams/degree-audit', element: <ExamAdminPage /> },
         { path: 'exams/convocation', element: <ExamAdminPage /> },
-        { path: 'finance', element: <FinancePage /> },
-        { path: 'finance/fee-setup', element: <FinancePage section="fee-setup" /> },
-        { path: 'finance/invoices', element: <FinancePage section="invoices" /> },
-        { path: 'finance/payments', element: <FinancePage section="payments" /> },
-        { path: 'finance/accounting', element: <FinancePage section="accounting" /> },
-        { path: 'finance/reconciliation', element: <FinancePage section="reconciliation" /> },
-        { path: 'finance/scholarships', element: <FinancePage section="scholarships" /> },
-        { path: 'finance/refunds', element: <FinancePage section="refunds" /> },
-        { path: 'finance/fines', element: <FinancePage section="fines" /> },
-        { path: 'finance/budgets', element: <FinancePage section="budgets" /> },
-        { path: 'finance/vendors', element: <FinancePage section="vendors" /> },
-        { path: 'finance/bills', element: <FinancePage section="bills" /> },
-        { path: 'finance/reports', element: <FinancePage section="reports" /> },
+        { path: 'finance', element: <FinanceOverviewPage /> }, // A-601
+        { path: 'finance/fee-setup', element: <FinanceFeeSetupPage /> }, // A-602
+        { path: 'finance/invoices', element: <FinanceVouchersPage /> }, // A-603
+        { path: 'finance/invoices/:id', element: <FinanceInvoicePage /> }, // A-603d
+        { path: 'finance/payments', element: <FinancePaymentsPage /> }, // A-604
+        { path: 'finance/reconciliation', element: <FinanceReconciliationPage /> }, // A-605
+        { path: 'finance/accounts', element: <FinanceStudentAccountsPage /> }, // A-614
+        { path: 'finance/scholarships', element: <FinanceScholarshipsPage /> }, // A-606
+        { path: 'finance/fines', element: <FinanceFinesPage /> }, // A-607
+        { path: 'finance/refunds', element: <FinanceRefundsPage /> }, // A-608
+        { path: 'finance/accounting', element: <FinanceAccountingPage /> }, // A-609
+        { path: 'finance/budgets', element: <FinancePayablesPage section="budgets" /> }, // A-610
+        { path: 'finance/vendors', element: <FinancePayablesPage section="vendors" /> }, // A-611
+        { path: 'finance/bills', element: <FinancePayablesPage section="bills" /> }, // A-613
+        { path: 'finance/reports', element: <FinanceReportsPage /> }, // A-612
         { path: 'hr', element: <HrDashboardPage /> },
         { path: 'hr/employees', element: <HrEmployeesPage /> },
         { path: 'hr/employees/new', element: <HrEmployeeFormPage /> },

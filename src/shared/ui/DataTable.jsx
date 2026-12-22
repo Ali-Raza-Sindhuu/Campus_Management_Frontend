@@ -94,7 +94,7 @@ function SortButton({ column, sort, onSort }) {
 
 /** ⋯ menu for a row. `items`: [{ label, icon, onSelect, danger, disabled, hidden }] — danger items go last after a separator. */
 export function RowActions({ items, label = 'Row actions' }) {
-  const visible = items.filter((item) => !item.hidden);
+  const visible = (Array.isArray(items) ? items : []).filter((item) => item && !item.hidden);
   if (!visible.length) return null;
   const normal = visible.filter((item) => !item.danger);
   const danger = visible.filter((item) => item.danger);
@@ -217,7 +217,7 @@ function renderCell(column, row, rowIndex) {
 /**
  * columns: [{ key, header, cell(row, rowIndex), sortKey?, align?, className?, priority? }]
  *   — `priority` (1–3) marks the columns shown on the stacked mobile cards (< md); the first column is the card title.
- * rowActions(row) → items for RowActions. onRowClick(row) makes the row clickable (the first cell should hold the real link).
+ * rowActions(row) → items for RowActions (an array; a falsy value means no menu for that row). onRowClick(row) makes the row clickable (the first cell should hold the real link).
  */
 /** Long-text columns wrap (with a sensible minimum width); every other column stays on one line. */
 const WRAPS = new Set(['name', 'title', 'description', 'summary', 'notes', 'message', 'subject', 'reason', 'remarks', 'courseTitle', 'programName']);

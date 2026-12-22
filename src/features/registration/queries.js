@@ -1,29 +1,33 @@
-import { useMutation,useQuery,useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from './api';
 
-export const useWindows=(params={})=>useQuery({queryKey:['admin','registration','windows',params],queryFn:({signal})=>api.listWindows(params,signal)});
-export const useAdminEnrollments=(params={})=>useQuery({queryKey:['admin','registration','enrollments',params],queryFn:({signal})=>api.listAdminEnrollments(params,signal)});
-export const useAddDrop=(params={})=>useQuery({queryKey:['admin','registration','add-drop',params],queryFn:({signal})=>api.listAddDrop(params,signal)});
-export const useAdminAttendance=(params={})=>useQuery({queryKey:['admin','registration','attendance',params],queryFn:({signal})=>api.adminAttendance(params,signal),enabled:Boolean(params.termId)});
-export const useAttendanceSessions=(sectionId)=>useQuery({queryKey:['admin','registration','sessions',sectionId],queryFn:({signal})=>api.attendanceSessions(sectionId,signal),enabled:Boolean(sectionId)});
-export const useAttendanceMarks=(sessionId)=>useQuery({queryKey:['admin','registration','marks',sessionId],queryFn:({signal})=>api.attendanceMarks(sessionId,signal),enabled:Boolean(sessionId)});
-export const useStudentOfferings=(termId)=>useQuery({queryKey:['student','registration','offerings',termId],queryFn:({signal})=>api.studentOfferings(termId,signal),enabled:Boolean(termId)});
-export const useStudentTerms=()=>useQuery({queryKey:['student','registration','terms'],queryFn:({signal})=>api.studentTerms(signal)});
-export const useStudentEnrollments=(termId)=>useQuery({queryKey:['student','registration','enrollments',termId],queryFn:({signal})=>api.studentEnrollments(termId,signal),enabled:Boolean(termId)});
-export const useStudentTimetable=(termId)=>useQuery({queryKey:['student','timetable',termId],queryFn:({signal})=>api.studentTimetable(termId,signal),enabled:Boolean(termId)});
-export const useStudentAttendance=(termId)=>useQuery({queryKey:['student','attendance',termId],queryFn:({signal})=>api.studentAttendance(termId,signal),enabled:Boolean(termId)});
-export const useStudentAttendanceDetail=(sectionId)=>useQuery({queryKey:['student','attendance-detail',sectionId],queryFn:({signal})=>api.attendanceDetail(sectionId,signal),enabled:Boolean(sectionId)});
-export const useStudentAddDropRequests=()=>useQuery({queryKey:['student','add-drop-requests'],queryFn:({signal})=>api.studentAddDropRequests(signal)});
-const useInvalidate=(prefix)=>{const client=useQueryClient();return()=>client.invalidateQueries({queryKey:prefix});};
-export function useRegistrationActions(){const invalidateAdmin=useInvalidate(['admin','registration']);const invalidateStudent=useInvalidate(['student']);return{
-  window:useMutation({mutationFn:({id,body})=>api.saveWindow(body,id),onSuccess:invalidateAdmin}),
-  bulk:useMutation({mutationFn:api.bulkRegister,onSuccess:invalidateAdmin}),
-  dropEnrollment:useMutation({mutationFn:({id,reason})=>api.adminDropEnrollment(id,reason),onSuccess:invalidateAdmin}),
-  review:useMutation({mutationFn:({id,decision,note})=>api.reviewAddDrop(id,decision,note),onSuccess:invalidateAdmin}),
-  createSession:useMutation({mutationFn:api.createAttendanceSession,onSuccess:invalidateAdmin}),
-  marks:useMutation({mutationFn:({id,marks})=>api.saveAttendanceMarks(id,marks),onSuccess:invalidateAdmin}),
-  transition:useMutation({mutationFn:({id,status})=>api.transitionAttendance(id,status),onSuccess:invalidateAdmin}),
-  register:useMutation({mutationFn:api.registerSections,onSuccess:invalidateStudent}),
-  leave:useMutation({mutationFn:api.submitLeave,onSuccess:invalidateStudent}),
-  addDrop:useMutation({mutationFn:api.submitAddDrop,onSuccess:invalidateStudent}),
-};}
+/** Registration queries — docs/13 §6.0. Admin keys start with ['admin','registration'], student keys with ['student']. */
+const admin = (...parts) => ['admin', 'registration', ...parts];
+
+export const useWindows = (params = {}) => useQuery({ queryKey: admin('windows', params), queryFn: ({ signal }) => api.listWindows(params, signal) });
+export const useRegistrationSummary = (termId) => useQuery({ queryKey: admin('summary', termId), queryFn: ({ signal }) => api.registrationSummary(termId, signal), enabled: Boolean(termId) });
+export const useTermSections = (params) => useQuery({ queryKey: admin('sections', params), queryFn: ({ signal }) => api.termSections(params, signal), enabled: Boolean(params.termId) });
+export const useEnrollments = (params) => useQuery({ queryKey: admin('enrollments', params), queryFn: ({ signal }) => api.listEnrollments(params, signal), placeholderData: keepPreviousData, enabled: Boolean(params.termId) });
+export const useChangeRequests = (params = {}) => useQuery({ queryKey: admin('requests', params), queryFn: ({ signal }) => api.listRequests(params, signal) });
+export const useAttendanceBySection = (termId) => useQuery({ queryKey: admin('attendance', termId), queryFn: ({ signal }) => api.attendanceBySection(termId, signal), enabled: Boolean(termId) });
+export const useSectionAttendance = (sectionId) => useQuery({ queryKey: admin('attendance-section', sectionId), queryFn: ({ signal }) => api.sectionAttendance(sectionId, signal), enabled: Boolean(sectionId) });
+export const useEligibility = (params) => useQuery({ queryKey: admin('eligibility', params), queryFn: ({ signal }) => api.eligibility(params, signal), enabled: Boolean(params.termId) });
+
+/** Any admin registration write; refreshes registration and the students it touches. */
+export function useRegistrationMutation(mutationFn) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn, onSuccess: () => { client.invalidateQueries({ queryKey: ['admin', 'registration'] }); client.invalidateQueries({ queryKey: ['admin', 'students'] }); } });
+}
+
+export const useStudentTerms = () => useQuery({ queryKey: ['student', 'registration', 'terms'], queryFn: ({ signal }) => api.studentTerms(signal) });
+export const useStudentOffer = (termId) => useQuery({ queryKey: ['student', 'registration', 'offer', termId], queryFn: ({ signal }) => api.studentOffer(termId, signal), enabled: Boolean(termId) });
+export const useStudentEnrollments = (termId) => useQuery({ queryKey: ['student', 'registration', 'enrollments', termId], queryFn: ({ signal }) => api.studentEnrollments(termId, signal), enabled: Boolean(termId) });
+export const useStudentTimetable = (termId) => useQuery({ queryKey: ['student', 'timetable', termId], queryFn: ({ signal }) => api.studentTimetable(termId, signal), enabled: Boolean(termId) });
+export const useStudentAttendance = (termId) => useQuery({ queryKey: ['student', 'attendance', termId], queryFn: ({ signal }) => api.studentAttendance(termId, signal), enabled: Boolean(termId) });
+export const useStudentAttendanceDetail = (sectionId) => useQuery({ queryKey: ['student', 'attendance-detail', sectionId], queryFn: ({ signal }) => api.attendanceDetail(sectionId, signal), enabled: Boolean(sectionId) });
+export const useStudentRequests = () => useQuery({ queryKey: ['student', 'add-drop-requests'], queryFn: ({ signal }) => api.studentRequests(signal) });
+
+export function useStudentRegistrationMutation(mutationFn) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: ['student'] }) });
+}

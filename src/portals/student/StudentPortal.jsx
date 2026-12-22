@@ -19,7 +19,9 @@ import { toast } from 'sonner';
 
 const Dashboard = lazyPage(() => import('./pages/StudentDashboardPage'));
 const Profile = lazyPage(() => import('./pages/StudentProfilePage'));
+const Requests = lazyPage(() => import('./pages/StudentRequestsPage'));
 const AcademicPages = lazyPage(() => import('./pages/StudentAcademicPages'));
+const RegistrationPage = lazyPage(() => import('./pages/StudentRegistrationPage'));
 const ExamPages = lazyPage(() => import('./pages/StudentExamPages'));
 const FinancePage = lazyPage(() => import('./pages/StudentFinancePage'));
 function RequireStudent({ children }) {
@@ -50,6 +52,7 @@ function Shell() {
     ['Assessments', '/student/assessments', ScrollText],
     ['Results & transcript', '/student/results', FileChartColumn],
     ['Fees', '/student/fees', FileChartColumn],
+    ['My requests', '/student/requests', ClipboardCheck],
     ['Profile', '/student/profile', UserRound],
   ];
   return (
@@ -98,9 +101,10 @@ export default function StudentPortal() {
       children: [
         { index: true, element: <Dashboard /> },
         { path: 'profile', element: <Profile /> },
+        { path: 'requests', element: <Requests /> },
         { path: 'courses', element: <AcademicPages /> },
         { path: 'timetable', element: <AcademicPages /> },
-        { path: 'registration', element: <AcademicPages /> },
+        { path: 'registration', element: <RegistrationPage /> },
         { path: 'attendance', element: <AcademicPages /> },
         { path: 'assessments', element: <ExamPages /> },
         { path: 'results', element: <ExamPages /> },

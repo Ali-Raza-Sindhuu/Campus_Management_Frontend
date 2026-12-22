@@ -1,164 +1,97 @@
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { get, post } from '@/shared/api/httpClient';
-import { Button, Input, PageHeader, Select, StatusBadge } from '@/shared/ui';
 import { toast } from 'sonner';
-const money = (value) => `PKR ${Number(value ?? 0).toLocaleString()}`;
+import { GraduationCap, Printer, ShieldAlert } from 'lucide-react';
+import { useApplyForScholarship, useMyAccount, useMyScholarships } from '@/features/finance/queries';
+import { PrintVoucherMenu, Section, Tile, methodLabel, rupees, sourceLabel } from '@/features/finance/components/FinanceUi';
+import { Badge, Button, EmptyState, Field, PageHeader, QueryState, Select, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { formatDate, humanize } from '@/shared/lib/format';
+
+/** S-08 Fees & challans — docs/14: balance, open vouchers to print (5 templates), statement, receipts, holds, scholarships. */
 export default function StudentFinancePage() {
-  const client = useQueryClient();
-  const [application, setApplication] = useState({ schemeId: '', statement: '' });
-  const invoices = useQuery({
-    queryKey: ['student', 'finance', 'invoices'],
-    queryFn: ({ signal }) => get('student/finance/invoices', undefined, signal),
-  });
-  const payments = useQuery({
-    queryKey: ['student', 'finance', 'payments'],
-    queryFn: ({ signal }) => get('student/finance/payments', undefined, signal),
-  });
-  const scholarships = useQuery({
-    queryKey: ['student', 'finance', 'scholarships'],
-    queryFn: ({ signal }) => get('student/finance/scholarships', undefined, signal),
-  });
-  const apply = useMutation({
-    mutationFn: () =>
-      post('student/finance/scholarships/applications', {
-        schemeId: Number(application.schemeId),
-        statement: application.statement,
-      }),
-    onSuccess: () => {
-      toast.success('Scholarship application submitted');
-      setApplication({ ...application, statement: '' });
-      client.invalidateQueries({ queryKey: ['student', 'finance', 'scholarships'] });
-    },
-  });
+  useDocumentTitle('Fees & challans');
+  const account = useMyAccount();
   return (
     <div className="space-y-5">
-      <PageHeader title="Fees & payments" description="View your invoices, active bank challans and verified payment receipts." />
-      <section className="overflow-auto rounded-xl border bg-white">
-        <h2 className="border-b p-4 font-semibold">Invoices and challans</h2>
-        {invoices.isLoading ? (
-          <p className="p-4">Loading…</p>
-        ) : invoices.isError ? (
-          <p role="alert" className="p-4">
-            {invoices.error.message}
-          </p>
-        ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr>
-                {['Invoice', 'Due date', 'Total', 'Paid', 'Balance', 'Challan', 'Status'].map((x) => (
-                  <th className="p-3" key={x}>
-                    {x}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {(invoices.data ?? []).map((row) => (
-                <tr className="border-t" key={row.publicId}>
-                  <td className="p-3">{row.invoiceNo}</td>
-                  <td>{row.dueDate}</td>
-                  <td>{money(row.total)}</td>
-                  <td>{money(row.paid)}</td>
-                  <td>{money(row.balance)}</td>
-                  <td>{row.challanNo ?? '—'}</td>
-                  <td>
-                    <StatusBadge status={row.status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        {!invoices.isLoading && !invoices.isError && !invoices.data?.length && (
-          <p className="p-4 text-sm text-ink-500">No invoices found.</p>
-        )}
-      </section>
-      <section className="overflow-auto rounded-xl border bg-white">
-        <h2 className="border-b p-4 font-semibold">Payment receipts</h2>
-        {payments.isError ? (
-          <p role="alert" className="p-4">
-            {payments.error.message}
-          </p>
-        ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr>
-                {['Receipt', 'Paid on', 'Method', 'Reference', 'Amount', 'Status'].map((x) => (
-                  <th className="p-3" key={x}>
-                    {x}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {(payments.data ?? []).map((row) => (
-                <tr className="border-t" key={row.receiptNo}>
-                  <td className="p-3">{row.receiptNo}</td>
-                  <td>{row.paidOn}</td>
-                  <td>{row.method}</td>
-                  <td>{row.bankReference ?? '—'}</td>
-                  <td>{money(row.amount)}</td>
-                  <td>
-                    <StatusBadge status={row.status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-        {!payments.isLoading && !payments.isError && !payments.data?.length && (
-          <p className="p-4 text-sm text-ink-500">No payment receipts found.</p>
-        )}
-      </section>
-      <section className="space-y-4 rounded-xl border bg-white p-5">
-        <h2 className="font-semibold">Scholarship schemes</h2>
-        <div className="grid gap-3 md:grid-cols-2">
-          {(scholarships.data?.schemes ?? []).map((s) => (
-            <article className="rounded-lg bg-ink-50 p-4" key={s.code}>
-              <h3 className="font-medium">{s.name}</h3>
-              <p className="mt-1 text-sm text-ink-500">{s.summary}</p>
-              <p className="mt-2 text-sm">
-                {s.valueType === 'percent' ? `${s.value}%` : `${money(s.value)}`} · {s.fundingSource ?? s.schemeType}
-              </p>
-            </article>
-          ))}
-        </div>
-        <div className="grid gap-3 md:grid-cols-[1fr_2fr_auto]">
-          <Select
-            aria-label="Scholarship scheme"
-            value={application.schemeId}
-            onChange={(e) => setApplication({ ...application, schemeId: e.target.value })}
-          >
-            <option value="">Choose scheme</option>
-            {(scholarships.data?.schemes ?? []).map((s) => (
-              <option value={s.id} key={s.code}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
-          <Input
-            aria-label="Application statement"
-            placeholder="Explain your eligibility and need"
-            value={application.statement}
-            onChange={(e) => setApplication({ ...application, statement: e.target.value })}
-          />
-          <Button
-            disabled={!application.schemeId || application.statement.length < 10 || apply.isPending}
-            onClick={() => apply.mutate()}
-          >
-            Apply
-          </Button>
-        </div>
-        <div className="space-y-2">
-          {(scholarships.data?.applications ?? []).map((a) => (
-            <p className="flex justify-between border-t pt-2 text-sm" key={a.id}>
-              <span>{a.schemeName}</span>
-              <StatusBadge status={a.status} />
-            </p>
-          ))}
-        </div>
-      </section>
+      <PageHeader title="Fees & challans" description="Print your fee voucher, pay at any listed bank or through 1Bill / Kuickpay, and see your receipts once Finance confirms the payment (usually the next working day)." />
+      <QueryState query={account} loading={<Skeleton className="h-[520px] rounded-xl" />}>{(data) => <Account data={data} />}</QueryState>
+      <Scholarships />
     </div>
+  );
+}
+
+function Account({ data }) {
+  return (
+    <>
+      {data.holds.length > 0 && (
+        <div role="alert" className="flex items-start gap-3 rounded-xl border border-danger-200 bg-danger-50 p-4 text-[13.5px] text-danger-800">
+          <ShieldAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+          <p><span className="font-semibold">Finance hold on your account.</span> Course registration, result cards and transcripts are blocked until the overdue balance of {rupees(data.overdue)} is paid. The hold lifts automatically once Finance confirms the payment.</p>
+        </div>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Tile label="Total charged" value={rupees(data.billed)} />
+        <Tile label="Paid" value={rupees(data.received)} />
+        <Tile label="Balance" value={rupees(data.outstanding)} tone={Number(data.overdue) > 0 ? 'warn' : 'default'} foot={Number(data.overdue) ? `${rupees(data.overdue)} is past due — late fee applies` : 'Nothing past due'} />
+        <Tile label="Scholarships" value={data.awards.filter((row) => row.status === 'active').length} foot={data.awards.filter((row) => row.status === 'active').map((row) => row.schemeName).join(', ') || 'None active'} />
+      </div>
+      <Section title="Vouchers to pay" description="Choose a layout when printing — bank challan with copies, a 1Bill / Kuickpay page, or a full fee statement.">
+        {data.vouchers.length === 0 ? <p className="text-sm text-ink-500">Nothing to pay right now.</p> : (
+          <ul className="divide-y divide-ink-100 text-[13.5px]">
+            {data.vouchers.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <span><span className="block font-semibold text-ink-900">{rupees(Number(row.amount) - Number(row.paid))}{row.installments > 1 && <span className="font-normal text-ink-500"> · instalment {row.sequence} of {row.installments}</span>}</span><span className="text-ink-500">Consumer no. <span className="font-mono text-ink-800">{row.challanNo}</span> · due {formatDate(row.dueDate)}</span></span>
+                <span className="flex items-center gap-2"><StatusBadge status={row.status} /><PrintVoucherMenu voucherNo={row.challanNo} scope="student" label="Print voucher" /></span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+      <div className="grid gap-5 xl:grid-cols-2">
+        <Section title="Invoices">
+          {data.invoices.length === 0 ? <p className="text-sm text-ink-500">No invoices yet.</p> : (
+            <ul className="divide-y divide-ink-100 text-[13px]">{data.invoices.map((row) => <li key={row.id} className="flex items-center justify-between gap-3 py-2"><span><span className="font-mono">{row.invoiceNo}</span> · {sourceLabel(row.sourceType)} {row.termCode ?? ''}<span className="block text-ink-500">due {formatDate(row.dueDate)}{Number(row.balance) > 0 ? ` · ${rupees(row.balance)} open` : ''}</span></span><span className="flex items-center gap-2"><span className="tabular-nums">{rupees(row.total)}</span><StatusBadge status={row.status} /></span></li>)}</ul>
+          )}
+        </Section>
+        <Section title="Receipts">
+          {data.payments.length === 0 ? <p className="text-sm text-ink-500">No payments yet.</p> : (
+            <ul className="divide-y divide-ink-100 text-[13px]">{data.payments.map((row) => <li key={row.id} className="flex items-center justify-between gap-3 py-2"><span><span className="font-mono">{row.receiptNo}</span><span className="block text-ink-500">{formatDate(row.paidOn)} · {methodLabel(row.method)}</span></span><span className="flex items-center gap-2"><span className="tabular-nums">{rupees(row.amount)}</span><StatusBadge status={row.status} label={row.status === 'pending_verification' ? 'Being checked' : undefined} />{row.status === 'verified' && <a href={`/print/receipt/${row.id}?as=student`} target="_blank" rel="noreferrer" className="rounded-md p-1 text-brand-700 hover:bg-brand-50" aria-label={`Print receipt ${row.receiptNo}`}><Printer className="size-4" /></a>}</span></li>)}</ul>
+          )}
+        </Section>
+      </div>
+      <Section title="Statement of account" description="Charges and payments in date order with your running balance." bodyClassName="p-0">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-[13px]">
+            <thead className="border-b border-ink-200 bg-ink-50 text-left text-ink-500"><tr><th className="px-5 py-2 font-medium">Date</th><th className="py-2 font-medium">Description</th><th className="py-2 text-right font-medium">Charged</th><th className="py-2 text-right font-medium">Paid</th><th className="px-5 py-2 text-right font-medium">Balance</th></tr></thead>
+            <tbody className="divide-y divide-ink-100">{data.statement.map((row, index) => <tr key={index}><td className="px-5 py-2">{formatDate(row.date)}</td><td className="py-2">{row.description} <span className="font-mono text-[11.5px] text-ink-500">{row.reference}</span></td><td className="py-2 text-right tabular-nums">{Number(row.debit) ? rupees(row.debit) : ''}</td><td className="py-2 text-right tabular-nums text-success-700">{Number(row.credit) ? rupees(row.credit) : ''}</td><td className="px-5 py-2 text-right font-semibold tabular-nums">{rupees(row.balance)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function Scholarships() {
+  const query = useMyScholarships();
+  const apply = useApplyForScholarship();
+  const [form, setForm] = useState({ schemeId: '', statement: '' });
+  const applyable = (query.data?.schemes ?? []).filter((row) => !/automatic/i.test(row.howToApply ?? ''));
+  return (
+    <Section title="Scholarships" description="Apply for need-based, sports, Hafiz-e-Quran or employee-ward schemes. Merit scholarships are awarded automatically at admission.">
+      <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+        <div className="space-y-3">
+          <Field label="Scheme" required>{(field) => <Select id={field.id} value={form.schemeId} onChange={(event) => setForm({ ...form, schemeId: event.target.value })}><option value="">Choose a scheme</option>{applyable.map((row) => <option key={row.id} value={String(row.id)}>{row.name}</option>)}</Select>}</Field>
+          <Field label="Why you qualify" required helper="At least 10 characters. Attach documents at the Finance office if asked.">{(field) => <Textarea id={field.id} rows={4} value={form.statement} onChange={(event) => setForm({ ...form, statement: event.target.value })} />}</Field>
+          <Button loading={apply.isPending} disabled={!form.schemeId || form.statement.trim().length < 10} onClick={() => apply.mutate({ schemeId: Number(form.schemeId), statement: form.statement }, { onSuccess: () => { toast.success('Application submitted — Finance will review it'); setForm({ schemeId: '', statement: '' }); }, onError: (error) => toast.error(error.message) })}>Apply</Button>
+        </div>
+        <div>
+          <h4 className="mb-2 text-[13px] font-semibold text-ink-900">Your applications</h4>
+          {(query.data?.applications ?? []).length === 0 ? <EmptyState icon={GraduationCap} title="No applications" className="py-6" /> : (
+            <ul className="divide-y divide-ink-100 text-[13px]">{query.data.applications.map((row) => <li key={row.id} className="flex items-center justify-between gap-3 py-2"><span>{row.schemeName}<span className="block text-ink-500">{formatDate(row.createdAt)}</span></span><StatusBadge status={row.status} label={humanize(row.status)} /></li>)}</ul>
+          )}
+          {applyable.length > 0 && <p className="mt-3 text-[12.5px] text-ink-500">{applyable.map((row) => <Badge key={row.id} className="mb-1 mr-1">{row.name}</Badge>)}</p>}
+        </div>
+      </div>
+    </Section>
   );
 }

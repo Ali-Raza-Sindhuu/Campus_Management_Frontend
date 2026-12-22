@@ -1,0 +1,36 @@
+/*
+ * Print documents only — vouchers, receipts, statements (docs/13 §10.0 F20). Scoped to `.print-doc` (set by PrintShell).
+ * Colours come from tokens.css; this file only sets paper size, margins and print behaviour.
+ */
+
+.print-doc {
+  font-family: var(--font-sans);
+  color: var(--color-ink-900);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Sheet preview on screen: a white page on grey, the size of the paper. */
+.print-doc .sheet { background: white; margin: 0 auto; box-shadow: var(--shadow-card); }
+.print-doc .sheet-a4-landscape { width: 297mm; min-height: 210mm; padding: 8mm; }
+.print-doc .sheet-a4-portrait { width: 210mm; min-height: 297mm; padding: 12mm; }
+.print-doc .sheet-a5-landscape { width: 210mm; min-height: 148mm; padding: 8mm; }
+.print-doc .sheet-receipt { width: 148mm; min-height: 105mm; padding: 8mm; }
+
+.print-doc .copy { break-inside: avoid; }
+.print-doc .tear { border-top: 1.5px dashed var(--color-ink-400); }
+.print-doc .tear-v { border-left: 1.5px dashed var(--color-ink-400); }
+
+@media print {
+  .print-doc { background: white !important; }
+  .print-doc .no-print { display: none !important; }
+  .print-doc .sheet { box-shadow: none; margin: 0; }
+  .print-doc .sheet-a4-landscape, .print-doc .sheet-a4-portrait, .print-doc .sheet-a5-landscape, .print-doc .sheet-receipt { width: auto; min-height: 0; padding: 0; }
+}
+
+@page a4-landscape { size: A4 landscape; margin: 7mm; }
+@page a4-portrait { size: A4 portrait; margin: 11mm; }
+@page a5-landscape { size: A5 landscape; margin: 7mm; }
+.print-doc .sheet-a4-landscape { page: a4-landscape; }
+.print-doc .sheet-a4-portrait { page: a4-portrait; }
+.print-doc .sheet-a5-landscape, .print-doc .sheet-receipt { page: a5-landscape; }

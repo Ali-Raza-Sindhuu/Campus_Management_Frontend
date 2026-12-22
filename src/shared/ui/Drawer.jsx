@@ -91,7 +91,7 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
                       <span className="size-1.5 rounded-full bg-brand-500" aria-hidden="true" />Unsaved changes
                     </span>
                   )}
-                  {footer ? footer({ requestClose: () => requestClose(false) }) : <Button variant="secondary" onClick={() => requestClose(false)}>Close</Button>}
+                  {typeof footer === 'function' ? footer({ requestClose: () => requestClose(false) }) : footer || <Button variant="secondary" onClick={() => requestClose(false)}>Close</Button>}
                 </div>
               )}
             </header>

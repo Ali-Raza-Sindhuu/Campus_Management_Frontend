@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
-import { Search } from 'lucide-react';
+import { Printer, Search } from 'lucide-react';
 import { useTrackApplication } from '@/features/admissions/queries';
 import { formatCnic } from '@/features/admissions/schemas';
 import { ApplicationTimeline, applicationStatusLabel } from '@/features/admissions/components/ApplicationTimeline';
@@ -84,8 +84,10 @@ export default function TrackApplicationPage() {
                 {query.data.challans?.length > 0 && (
                   <section className="mt-7 border-t border-ink-100 pt-5">
                     <h3 className="mb-3 text-[14px] font-semibold text-ink-900">Fee challans</h3>
-                    <ChallanList challans={query.data.challans} canPay={false} />
-                    <p className="mt-3 text-[12.5px] text-ink-500">Pay at any partner bank branch quoting the challan number. Payments show here once the admissions office records them.</p>
+                    <ChallanList challans={query.data.challans} canPay={false} renderPrint={(challan) => (
+                      <Link to={`/print/voucher/${challan.voucherNo}`} state={{ applicationNo: submitted.applicationNo, cnic: submitted.cnic }} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] font-semibold text-brand-700 hover:bg-brand-50"><Printer className="size-3.5" aria-hidden="true" />Print voucher</Link>
+                    )} />
+                    <p className="mt-3 text-[12.5px] text-ink-500">Print the voucher and pay at any listed bank branch, or through 1Bill / Kuickpay using the consumer number. Payments show here once Finance confirms them (usually the next working day).</p>
                   </section>
                 )}
               </article>

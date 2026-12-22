@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import { ApplicationTimeline, applicationStatusLabel } from '@/features/admissions/components/ApplicationTimeline';
 import { StageTracker, admissionStages } from '@/features/admissions/components/StageTracker';
 import { ChallanList, useChallanPayment } from '@/features/admissions/components/ChallanList';
+import { PrintVoucherMenu } from '@/features/finance/components/FinanceUi';
 
 const LEVELS = { matric: 'Matric / O-level', intermediate: 'Intermediate / A-level', bachelor: 'Bachelor’s', master: 'Master’s' };
 
@@ -324,7 +325,7 @@ export default function AdmissionApplicationDetailPage() {
           )}
           <section className="rounded-xl border border-ink-200 bg-white px-4 py-4">
             <h2 className="mb-3 text-[13.5px] font-semibold text-ink-900">Fees</h2>
-            <ChallanList challans={app.challans} onPay={pay} canPay={!['withdrawn'].includes(app.status)} />
+            <ChallanList challans={app.challans} onPay={pay} canPay={!['withdrawn'].includes(app.status)} renderPrint={(challan) => <PrintVoucherMenu voucherNo={challan.voucherNo} size="sm" label="Print" />} />
           </section>
           <section className="rounded-xl border border-ink-200 bg-white px-4 py-4">
             <h2 className="mb-3 text-[13.5px] font-semibold text-ink-900">Record</h2>

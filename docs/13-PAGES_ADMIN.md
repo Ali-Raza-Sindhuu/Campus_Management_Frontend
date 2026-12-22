@@ -344,10 +344,47 @@ rooms are checked against the timetable itself until the Campus module consumes 
 
 ## 6. Registration (`registration.*`)
 
-**A-241 Registration windows** · LIST · Cols: Term · Type · Opens · Closes · Applies to · Status (upcoming/open/closed) · Form (Drawer): Term*, Type*, Opens*, Closes*, Programmes/batches (multi).
-**A-242 Enrollments** · LIST · Cols: Student (avatar, reg no) · Course · Section · Type · Status · Registered at · Filters: term, programme, batch, section, status · Actions: **Bulk register batch** (Wizard: batch section → semester courses → preview seat checks → register), Register student (Drawer: student, sections with checks), Drop.
-**A-243 Add/drop requests** · LIST · Cols: Student · Action · Course/section · Advisor decision · Status · Submitted · row Approve/Reject.
-**A-244 Attendance overview** · LIST by section: Cols: Section · Instructor · Sessions held · Avg attendance % · Students below threshold (danger count) · Last marked · drill-down to section attendance GRID (read-only, export).
+### 6.0 Registration model and rules (v3.3, 2026-12-22)
+
+**Research (2026-12-22).** Pakistani universities register courses through a portal that checks prerequisites itself ([CUST/COMSATS regulations](https://cust.edu.pk/static/uploads/2020/09/CUST-RR.pdf)). The usual load is 15–18 credits, with an overload up to 21 for strong students (HEC UG Policy 2020; [ISRA 9–21](https://isra.edu.pk/course-registration/)). Add/drop runs in the first 2–3 weeks ([UIT](https://uitu.edu.pk/office-of-the-registrar/), [CECOS](https://cecos.edu.pk/examination-policy/)). A later withdrawal gives a **W**, which does not count in the CGPA ([LUMS handbook](https://sdsbadvising.lums.edu.pk/sites/default/files/2024-09/undergraduate_student_handbook_2019-2020_1.pdf), [NUTECH](https://nutech.edu.pk/?p=13886)). Below 75 % attendance a student may not sit the final exam, and the HOD may condone a few percent (CECOS). Globally, repeats are limited to low grades with a capped number of attempts, the best grade counts, and the old grade stays on the transcript ([Illinois](https://registrar.illinois.edu/faculty-staff/policies/campus-grade-replacement/), [Arizona](https://catalog.arizona.edu/pages/Yd3bWT8vr0O7kiu2HDTY)). Exceptions such as a prerequisite waiver or an overload go through the advisor or registrar, while seats and clashes are still checked ([Purdue](https://www.purdue.edu/registrar/faculty-staff/advisor/registration-error/), [CMU](https://www.cmu.edu/hub/registrar/registration/ctc-faq.html)). The limits live in the shared setting `academic.regulations` (with Students and Exams).
+
+**Two options per decision (lower-risk pick in bold).**
+
+| Decision | Option A | Option B | Chosen |
+|---|---|---|---|
+| Where the checks live | Each endpoint checks its own way | **One rule engine used by preview, student, Registrar, bulk and add/drop approval** | B — the same answer everywhere |
+| Exceptions (overload, prerequisite waiver) | A student exception-request workflow | **Registrar override while registering, with a reason, audited** | B — no new tables |
+| Below the minimum load | Block registration below 12 credits | **Warn, and list under-load students on A-242** | B — does not trap final-semester students |
+| Attendance condonation | A separate condonation table | **Columns on the enrolment (who, when, note)** | B |
+| Late registration charge | A new invoice line | **A Finance fine `late_registration` (F-rules already handle fines)** | B |
+| Prerequisite still in progress (registering for spring before fall results) | Refuse until results | **Accept provisionally; re-checked when results publish** | B — matches how terms overlap |
+
+**Rules (enforced in the API, covered by `tests/registration-rules.test.js`).**
+
+| # | Rule |
+|---|---|
+| RG1 | **Windows.** `regular` for the first registration, `add_drop` for changes, `late` after the regular window. A window may be limited to programmes or batches. Registering in a `late` window raises one **late registration fine** per student per term (`lateRegistrationFee`, Rs 1,000) in Finance. |
+| RG2 | **Who may register.** The student is `active`, has an **activated term** (ST6), has no hold that blocks `registration` (ST11) and is not `dismissal_recommended` (ST5). Errors: 423 `NOT_ACTIVATED`, `HOLD_BLOCKS`, `STANDING_BLOCK`. |
+| RG3 | **Which sections.** Same term, offering `open`, section `active`. The offering is for the student's batch (or open to all), **or** the course is in the student's curriculum (a repeat or backlog course offered to another batch). Otherwise 422 `NOT_OFFERED`. |
+| RG4 | **Prerequisites.** Every rule group needs one alternative passed at its minimum grade (any passing grade when none is set), using the best attempt. A prerequisite **registered in an earlier term without a result yet** counts **provisionally**; when Exams publishes and the prerequisite failed, the enrolment is flagged. Otherwise 422 `PREREQUISITE_MISSING`. |
+| RG5 | **Once per course.** One section per course per term. A course passed with a grade that cannot be improved is 409 `ALREADY_PASSED`. At most `maxRepeatsPerCourse` (2) repeats: 409 `REPEAT_LIMIT`. |
+| RG6 | **Enrolment type, set by the system.** Never attempted → `regular`; best grade F → `repeat`; best grade in `repeatGrades` (D, D+, C-) → `improvement`. The best grade counts in the CGPA (`repeatPolicy` best); older attempts stay on the transcript. |
+| RG7 | **Credit load.** The normal maximum is the larger of 18 and the semester's scheme load. CGPA ≥ 3.50 allows an **overload** up to 21. **Probation** limits the load to 15. More is 422 `CREDIT_LIMIT`. Fewer than 12 credits is a warning only. |
+| RG8 | **Clashes.** No overlap with registered sections or with other sections in the same request: 409 `SCHEDULE_CONFLICT`. |
+| RG9 | **Seats.** Taken atomically: 409 `CAPACITY_EXCEEDED`. |
+| RG10 | **All or nothing.** One failing section means nothing is saved. Every check is returned per section; **Check** (preview) runs the same rules without saving. |
+| RG11 | **Add / drop / swap** in the `add_drop` window: the student asks, the Registrar or HOD decides, and approval re-runs RG2–RG9 on the new section. A drop leaves no transcript entry. |
+| RG12 | **Withdraw (W).** After classes start and until week `withdrawWeeks` (10): the student asks, the Registrar decides. The enrolment becomes `withdrawn` (grade W at results, no CGPA effect) and the seat is freed. Later: 423 `WITHDRAW_CLOSED`. |
+| RG13 | **Attendance %** = (present + late) ÷ (submitted sessions − sessions marked leave). |
+| RG14 | **Exam eligibility.** ≥ 75 % eligible. 70–74.9 % may be **condoned** once by the Registrar with a reason (`attendanceCondonePercent` 5). Below 70 % is short attendance, **SA** — barred from the final. Exams reads this list. |
+| RG15 | **Bulk register a batch section** with its semester courses. Every student goes through the same rules and is either fully registered or skipped with the reasons. |
+| RG16 | **Registrar override** (`registration.enrollments.approve`) can waive RG4 and RG7 only, with a reason of 10+ characters. It is stored on the enrolment and audited. Activation, holds, clashes and seats cannot be overridden. |
+| RG17 | A freeze or withdrawal in Students (ST7, ST8) closes the term's enrolments and frees the seats. |
+
+**A-241 Registration windows** · LIST · Cols: Term · Type (regular / add-drop / late) · Opens · Closes · Applies to · Status (computed: scheduled / open / closed) · Form (Drawer): Term*, Type*, Opens*, Closes*, Programmes / batches (multi). A late window notes the late fee (RG1).
+**A-242 Enrollments** · LIST (server-paged) · counters: registered students, under-load (< 12 cr), overrides, provisional prerequisites · Cols: Student (avatar, reg no) · Course · Section · Type (regular / repeat / improvement) · Status · Override note · Registered at · Filters: term, batch, status, type, search · Actions: **Register student** (Drawer: student picker → term → sections → **Check** shows ✓/✗ per rule and the credit meter → Register; override boxes for RG4 / RG7 with a reason when permitted), **Bulk register** (Wizard: term → batch section → its semester sections → preview per student registered / skipped with reasons → register), row Drop (add/drop period) or Withdraw (W).
+**A-243 Change requests** · LIST · tabs Pending / Decided · Cols: Student · Action (add / drop / swap / withdraw) · Course → new section · Reason · Submitted · row Approve (re-runs the rules) / Reject with a note.
+**A-244 Attendance & eligibility** · tabs **By section** (Section · Instructor · Sessions held · Avg % · Below 75 % count · drill-down roster, read-only) and **Exam eligibility** (Student · Course · % · Status eligible / condonable / SA / condoned · row Condone with reason for 70–74.9 %) · term filter · export CSV.
 
 ## 7. Admissions (`admissions.*`)
 
@@ -424,17 +461,56 @@ Setup ─► Inquiry ─► Application ─► Processing fee ─► Scrutiny �
 
 ## 8. Students — SIS (`students.*`)
 
-**A-401 Students** · LIST · KPIs: Active, On probation, On leave, Graduating this term · Cols: Reg no (mono) · Student (avatar, name) · Programme · Batch/section · Semester · CGPA · Holds (danger count) · Status · Filters: faculty, department, programme, batch, section, status, gender, hold type, CGPA range · Actions: Export, Import (link), Bulk: place hold, send announcement.
-**A-402 Student 360 profile** `/admin/students/:id` · DETAIL · header: photo, name, reg no, programme, StatusBadge, holds chips; actions: Edit, Change status, Place hold, Issue ID card, Generate letter · tabs: **Overview** (personal, contact, guardians, emergency) · **Academic** (enrollments by term, results, CGPA trend chart, standing history, degree audit progress) · **Attendance** (per course %) · **Finance** (ledger: invoices, payments, balance, scholarships — read via finance) · **Documents** · **Requests** · **Discipline** · **Hostel/Transport/Library** (current services) · **Status history** · **Activity**.
-**A-403 Student edit** (FORM-PAGE): Personal (name, father name, CNIC, DOB, gender, nationality, domicile, religion, blood group) · Contact (phone, personal email, addresses) · Guardians (repeatable) · Education records (repeatable) · Medical (restricted permission). Programme/batch changes only via Transfers.
-**A-404 Status requests** · LIST · request types freeze/withdraw/readmit/rusticate; detail with approval chain timeline and Approve/Reject.
-**A-405 Transfers** · LIST of student requests · Approve / Reject with version check and credits to carry forward. Approval updates the SIS programme and links the student to the matching Academic intake batch. Course-by-course equivalency mapping is a later workflow.
-**A-406 Holds** · LIST · Cols: Student · Type · Blocks (chips) · Reason · Placed by/at · Status · Place hold (Drawer: student(s), type, blocks, reason) · Release.
-**A-407 Discipline cases** · LIST · Form: Student*, Incident date*, Description*, Evidence files, Committee members → decision, penalty (warning/fine/suspension/rustication) → effects (fine, status change) on approval.
-**A-408 ID cards** · LIST · print queue (select → Print preview card front/back with photo, QR) · mark lost/reissued.
-**A-409 Clearance** · LIST of requests · detail shows office items with status; each office clears from here.
-**A-410 Student requests** · LIST (letters/transcript copy/corrections) · process: generate document from template → mark ready.
-**A-411 Imports** · WIZARD: upload CSV (template download) → column mapping → validation results (row errors) → commit → job report.
+### 8.0 Student records model, pages and rules (v3.2, 2026-12-22)
+
+**Research.** Pakistani universities (HEC undergraduate policy; NUML, UVAS, IBA Sukkur, Punjab University, UMT and others' published regulations) and global SIS products (PeopleSoft Campus Solutions term activation and academic standing, Banner). Common practice adopted here:
+- A student is *activated* for each term before registering.
+- Academic standing (probation at CGPA below 2.00, dismissal after consecutive probations) is separate from enrolment status.
+- A semester freeze is capped (usually 2 semesters) and a 4-year degree has a maximum duration (usually 7 years).
+- Fines and fee dues block services through holds.
+- Clearance from every office comes before the final transcript and degree.
+
+Decisions (two options each, lower-risk chosen):
+- **Existing students at go-live:** CSV import with `admission_source = import` and no admission application. Rejected: fabricating admission applications, which would pollute Admissions reports.
+- **Semester number:** stored per term in `student_terms` by term activation. Rejected: deriving it from dates, which breaks on freezes and readmissions.
+- **Standing:** computed when Exams publishes term results and kept in `academic_standing_history`. A dismissal is only *recommended* by the system; the Registrar confirms it.
+
+All limits live in the setting **`academic.regulations`** (A-954), shared with Registration and Exams: `probationCgpa` 2.00, `dismissAfterProbations` 2, `deansListSgpa` 3.50, `deansListMinCredits` 15, `maxFrozenTerms` 2, `maxExtraSemesters` 6 (8-semester degree → 14 semesters = 7 years), `idCardReissueFee` 500, plus the Registration and Exams keys in §6.0 / §9.0.
+
+| # | Rule |
+|---|---|
+| ST1 | A student record comes from **Admissions** (enrolment handoff), **Import** (A-411) or **Manual** entry (A-401 *Add student*, for transfer-in cases). `admission_source` records which; `application_id` is set only for Admissions. |
+| ST2 | Registration number is unique: `NBU-<intake term>-<6 digits>`, generated when not supplied. It is the student's username. The login email is unique across all members. |
+| ST3 | CNIC / B-form `00000-0000000-0` is optional on import, stored encrypted with a keyed hash. It is unique among students and shown masked (`35202-*******-1`). |
+| ST4 | **Status** lifecycle: `active` ⇄ `on_leave` (freeze); `active` → `suspended` → `active`; `active`/`on_leave` → `withdrawn` → `active` (readmit); `active` → `dismissed`; `active` → `graduated` (set by Exams at degree conferral). Any other transition is refused (409). Every change writes `student_status_history` with reason, effective date and approver. |
+| ST5 | **Academic standing** (`good`, `probation`, `dismissal_recommended`, `deans_list`) is recalculated when a term's results are published. CGPA < `probationCgpa` gives probation. Probation in `dismissAfterProbations` consecutive terms gives `dismissal_recommended`, which the Registrar confirms or overrides with a reason. SGPA ≥ `deansListSgpa` with ≥ `deansListMinCredits` credits and no F gives the Dean's list. |
+| ST6 | **Term activation** (A-412): a student needs an activated `student_terms` row for the term before registering. Activation numbers the semester (previous activated semester + 1; frozen terms do not count). It is refused for non-active students and when the semester would pass `program.total_semesters + maxExtraSemesters` (maximum duration). Bulk activation lists each skipped student with the reason. Re-running is safe. |
+| ST7 | **Freeze** (request type `freeze_semester`, for one named term): approval marks that term frozen, sets status `on_leave` and drops the term's registered courses. Refused when the student already has `maxFrozenTerms` frozen terms. **Readmit** returns `on_leave`/`withdrawn` students to `active`, within the maximum duration. |
+| ST8 | **Withdrawal**: approval sets `withdrawn`, marks the current term's courses `withdrawn` (W on the transcript) and opens a clearance request (purpose `withdrawal`). Any refund follows the HEC schedule in Finance A-608. |
+| ST9 | **Second person**: a request is decided by staff, never by the student who made it. An admin-initiated status change needs a reason. A discipline decision is made by someone other than the person who opened the case (403 `SOD_VIOLATION`). |
+| ST10 | **Programme transfer**: approval moves the student to the target programme and a batch of that programme (chosen by the approver; default is the batch with the same intake term), records credits carried and keeps the history. Course-by-course equivalency is a later workflow. |
+| ST11 | **Holds**: types `FINANCE`, `ACADEMIC`, `LIBRARY`, `DISCIPLINE`, `DOCUMENTS`, `HOSTEL`. Blocks are any of `registration`, `results`, `transcript`, `degree`. Registration, the result card, transcripts and degree conferral each check the blocks. Finance holds are placed from A-612 and lift automatically when the overdue balance is paid. |
+| ST12 | **Discipline**: a case is `open` → `decided` (committee, decision text and penalty) → `closed`. Penalty effects: `warning` (none), `fine` (Finance fine of type discipline, issued with a voucher from A-607), `suspension` (status `suspended` plus a DISCIPLINE hold blocking registration until the end date, then lifted by *Reinstate*), `expulsion` (status `dismissed`). |
+| ST13 | **ID card**: only for active students; one live card each. Card no. = registration no. + `-` + issue count; valid until the batch's expected graduation term ends. *Reissue* (lost or damaged) marks the old card and adds a Finance fine of `idCardReissueFee`. Printable front and back. |
+| ST14 | **Clearance** (purpose `graduation` or `withdrawal`): offices library, finance, hostel, transport, department and examinations. The finance item clears only when the student's Finance outstanding balance is 0. A request is `completed` when every item is cleared or not applicable. Exams requires a completed graduation clearance for the final transcript and degree. |
+| ST15 | **Import** (A-411): CSV with header row. It validates every row first (required fields, formats, programme/batch/term codes, duplicate registration no., email or CNIC in the file or the database) and **commits nothing if any row fails**. Commit creates the account, student, primary guardian, status history and activated `student_terms` up to `currentSemester`, plus a legacy summary (CGPA, earned credits) flagged `imported`. It returns one-time initial passwords (must change at first sign-in). Maximum 1,000 rows. |
+| ST16 | **Edit** (A-403): personal, contact and guardian fields, with a version check. Programme and batch change only through a transfer, status only through ST4 actions. All edits are audited. |
+| ST17 | **Student 360** (A-402) reads from the owning modules and never copies: enrolments and results (Registration/Exams), attendance, Finance summary (billed, received, outstanding, holds), the Admissions application link, status and standing history. |
+| ST18 | **Student portal**: profile with contact edit (phone, personal email, address, emergency contact); requests (freeze for a term, withdraw, readmit, transfer); start graduation clearance; see own holds and standing. |
+| ST19 | **Photo** (added 2026-12-22): JPG / PNG / WEBP up to 4 MB, checked by its bytes. Stored as a **private** file (never under `/media`) and streamed with `no-store` only to staff with `students.students.view` and to the student. Replacing or removing deletes the old file. Shown on A-402, the printed ID card and S-17; the student cannot change it. |
+
+**Pages**
+- **A-401 Students** · LIST · KPIs: Active · On leave · On probation · With holds. Cols: Reg no (mono) · Student · Programme · Batch/section · Semester · CGPA · Standing · Holds · Status. Filters: search, programme, batch, status, standing, has holds. Actions: *Add student* (Drawer), *Import* (A-411), *Term activation* (A-412). Row → A-402.
+- **A-402 Student 360** `/admin/students/:id` · header: avatar, name, reg no, programme · batch · semester, status and standing badges, hold chips. Actions: Edit (A-403 drawer), Change status (ST4 dialog), Place hold, Issue / reissue ID card. Tabs: Overview (personal, contact, guardians) · Academic (term-by-term semesters, courses, SGPA/CGPA, standing history) · Attendance · Finance (summary + link to A-614) · Requests & discipline · History (status changes).
+- **A-404 Requests** · tabs *Status requests* and *Transfers*, each a LIST with Approve / Reject. A freeze shows the term; a transfer shows the target batch picker and credits carried.
+- **A-406 Holds** · LIST with Place hold (Drawer: student search, type, blocks, reason) and Release.
+- **A-407 Discipline** · LIST · Open case (Drawer) → Decide (committee, decision, penalty with its fields) → Reinstate (suspensions) → Close.
+- **A-408 ID cards** · LIST · Issue / Reissue (reason) · Print card (`/print/id-card/:studentId`).
+- **A-409 Clearance** · LIST of requests with progress → detail drawer with office items (Clear / Not applicable / Pending with remarks). The finance item shows the live balance.
+- **A-411 Import students** · WIZARD: download template → paste or upload CSV → validation table (row errors) → commit → report with initial passwords (Copy CSV).
+- **A-412 Term activation** · choose term (+ programme, batch) → preview eligible / skipped with reasons → Activate.
+- **A-405** is merged into A-404 (tabs; `/admin/students/transfers` opens the Transfers tab). **A-410 Student requests (letters)** is not built in this round.
+- **Built 2026-12-22:** every page above is live; the admin shell's group tabs replace back links. Mutations show their result inline (A-401 Add student → A-402 shows the one-time password once; A-411 → password CSV download).
 
 ## 9. Examinations (`exams.*`)
 
@@ -448,18 +524,110 @@ Setup ─► Inquiry ─► Application ─► Processing fee ─► Scrutiny �
 
 ## 10. Finance (`finance.*`)
 
-**A-601 Finance dashboard** · KPIs: Billed this term, Collected, Outstanding, Collection %, Scholarships awarded · charts: collections trend, aging buckets (0–30, 31–60, 61–90, 90+), collection by programme · lists: pending verifications, refunds awaiting approval.
-**A-602 Fee setup** · tabs: Fee heads (code, name, revenue account, refundable) · Fee structures LIST (programme, batch, basis, total, status) → structure form (FORM-PAGE: programme*, batch, name*, basis* + lines GRID fee head × amount / per-credit) · Approve.
-**A-603 Invoices** · LIST · Cols: Invoice no · Payer (student/applicant) · Term · Issue · Due · Total · Paid · Balance · Status · Filters: term, programme, batch, status, overdue only · Actions: **Generate term invoices** (Wizard: term → programmes/batches → preview counts & totals → generate) · New ad-hoc invoice (FORM-PAGE: payer*, lines GRID) · row: View, Download challan, Cancel (reason) · Invoice detail: lines, payments allocated, challans, journal links, activity.
-**A-604 Payments** · LIST · Cols: Receipt no · Payer · Amount · Method · Bank ref · Paid on · Status · Verified by · Actions: **Record payment** (Drawer: payer*, invoice(s)* with allocation amounts, amount*, method*, bank ref, date*, proof file; Idempotency-Key) · Verify / Reject (SoD: not by recorder) · Reverse · Print receipt.
-**A-605 Reconciliation** · Import bank statement (CSV/Excel mapping) → auto-match view (two columns: statement lines vs pending payments/challans, match confidence) → confirm matches → unmatched list.
-**A-606 Scholarships** · tabs: Schemes (form: code, name, type, funding source, value type/value, applies to fee heads, renewal criteria min CGPA, public) · Applications (review with documents) · Awards (student, scheme, terms, value, status; bulk renew by CGPA rule).
-**A-607 Fines** · LIST · add/waive (reason, approval).
-**A-608 Refunds** · LIST · request form (payer, invoice, amount ≤ refundable, reason) → approve → mark paid (payment voucher).
-**A-609 Accounting** · tabs: Chart of accounts (tree view, add account) · Journals LIST (entry no, date, narration, debit=credit total, source, status) → Journal form GRID (account, cost center, debit, credit, memo; live balance indicator must be 0.00 to post) · Fiscal years & periods (open/close) · Cost centers · Bank accounts.
-**A-610 Budgets** · per fiscal year × cost center GRID (account × amount) + budget vs actual report.
-**A-611 Vendors & bills** · Vendors LIST/form (code, name, NTN, STRN, contact, bank) · Bills (vendor, bill no, date, lines, tax) → approve → pay.
-**A-612 Finance reports** · Trial balance · Income statement · Balance sheet · Receivables aging · Defaulters list (→ place holds bulk) · Collections by date/method · Scholarship summary — each with filters, table, chart, export.
+### 10.0 Finance model, pages and rules (v3.1, 2026-12-22)
+
+**Research (2026-12-22).**
+
+| Topic | How others run it | Pakistani university practice | What we take |
+|---|---|---|---|
+| Charges | Banner AR "detail codes": each charge/payment code carries its GL distribution (revenue, cash, receivable) | Fee heads: tuition, admission (one-time), security (refundable), registration, exam, library, activities | Fee head = code + GL account + refundable + one-time; every issued voucher posts receivable/revenue by head |
+| Fee structure | Workday/Banner: rate by programme, level, cohort; per-credit or flat | Per-semester fee per programme and intake year; some charge per credit hour | Structure per programme (optional intake batch), per term or per credit hour, draft → approved by a second person, locked once approved (new version to change) |
+| Billing | Term billing run, statements, payment plans with N instalments in a sign-up window (Workday) | Semester **fee voucher / challan** in three copies (Bank · University · Student), 1Bill / Kuickpay **consumer number**, 1st/2nd instalment challans (IIU, NUTECH, UMT quarters) | Term billing wizard per batch; one invoice per student per term, split into ≤ 4 instalment vouchers, each with its own consumer number and due date |
+| Late payment | Late fee assessed on missed due date | Rs 100–150/day (UMT, PAF-IAST), tiered daily (TUF), or 5 % / 10 % (NUTECH); voucher prints "payable within due date" and "payable after due date"; voucher validity ends, then reissue | Late-fee rule in settings: grace days, per-day amount, cap; validity days; the voucher prints both amounts; a late payment gets the surcharge line automatically |
+| Payments | Application of payments in priority order; cashiering sessions; reversal | Bank stamps the challan; the bank settlement / 1Bill file is reconciled by the accounts office | Payment recorded → pending; verified by a second person (journal Dr Bank / Cr Receivable); bank statement import auto-matches by consumer number and verifies |
+| Holds | Financial hold blocks registration / transcripts (Banner hold type "Financial") | Defaulters cannot register, sit exams or get results | Defaulters report → FINANCE hold (blocks registration, results, transcript); released automatically when nothing is overdue |
+| Aid | Scholarship / waiver items attached to the student account | HEC need-based, merit, Hafiz, sports, employee ward concession | Award → negative concession line on each term voucher it covers; employee ward needs an active HR employee |
+| Refunds | Refund on credit balance, approval chain | HEC refund policy 2024: 100 % up to day 10 of classes, 80 % to 15, 60 % to 20, 50 % to 30, nothing after (tuition only); security deposit refundable on clearance | Schedule in settings (seeded with the 2024 bands); refund request shows the computed % from the term's classes-start date; approve → pay by different users |
+| Tax | — | Advance tax u/s 236I: 5 % of fee when annual fee > Rs 200,000 and the payer is not on the Active Taxpayers List (refundable deposits excluded) | Optional setting; "Guardian on ATL" flag per student account; tax line goes to a liability account |
+| Accounting | Double-entry GL, fiscal periods, SoD on posting | Fiscal year 1 Jul – 30 Jun | Balanced journals, open/closed periods, automatic journals from vouchers, payments, refunds and payroll |
+
+Sources: QAU / UoP / UHE / IIU / Ibadat fee vouchers (3 copies, 1Bill, Kuickpay); UMT payment of dues; TUF, NUTECH, PAF-IAST fee policies; HEC refund policy 2015 and 2024 (UITU, HITEC, SUIT, DUET); Income Tax Ordinance s.236I (Air University notice, Beaconhouse, FBR circulars); Ellucian Banner AR user guides (detail codes, instalment plans, holds); Workday Student payment plans and sponsor billing. Design references (Dribbble): Arto Plus *Invoice details* + *Activity log* (invoice page with payment timeline), *Invoice Management Dashboard*, openSIS billing dashboard (collected / overdue / upcoming), shadcn *stats-invoice-aging* (aging buckets), refine collections dashboard (account timeline).
+
+**Two options per open decision (lower-risk pick in bold).**
+
+| Decision | Option A | Option B | Chosen |
+|---|---|---|---|
+| Existing Finance code (migrations 0007, 0035–0037) | Rewrite the schema | **Keep schema and endpoints; add migration 0044; split services by sub-part** | B |
+| Admission challans (stand-in from v2.9) | Delete `admission_fee_challans`, rewrite Admissions on invoices | **Keep the Admissions table; every PF/AF challan is backed by a Finance invoice + voucher (`invoice_id`); paying either side syncs both** | B — Admissions rules AD4–AD13 unchanged |
+| Instalments | One invoice per instalment | **One invoice, up to 4 vouchers (challans) with amount + due date** | B — one balance per term |
+| Late fee | Nightly job adds fines | **Computed on demand: voucher prints both amounts; surcharge added when a late payment is recorded** | B — no scheduler (cPanel) |
+| Scholarships on bills | Credit memo after billing | **Negative concession line on the term invoice at generation** | B |
+| Defaulter holds | Automatic nightly | **Placed from the Defaulters report (bulk); released automatically on payment** | B |
+| Online channels | Live 1Bill / Kuickpay API | **Consumer number on the voucher + settlement CSV import that matches and verifies** | B — no merchant credentials needed |
+| Voucher layout | One fixed layout | **5 templates, default chosen in settings, switchable at print** | B |
+| Payroll | HR posts directly | **HR sends a draft journal; Finance posts it (poster ≠ creator)** | B |
+
+**Rules (enforced in the API, covered by `tests/finance-rules.test.js`).**
+
+| # | Rule |
+|---|---|
+| F1 | A fee head has a unique code, a GL account (revenue, or liability for refundable deposits and tax), refundable and one-time flags. |
+| F2 | A fee structure belongs to an active programme, optionally one intake batch, and an academic year; basis `per_term` or `per_credit_hour` (tuition line × registered credit hours). Lines need distinct heads with positive amounts. |
+| F3 | Draft → approved by a **different user** (403 `SOD_VIOLATION`). Approved structures are locked; *New version* copies one into a draft, and approving it retires the older approved one for the same programme/batch/year. |
+| F4 | Resolution for a student and term: approved structure for the student's batch, else for the programme, for the term's academic year. No structure → the student is skipped with the reason. |
+| F5 | Term billing creates **one invoice per student per term** (re-running skips existing ones). One-time heads are billed only if the student was never billed that head. Per-credit tuition needs registered credits in the term. |
+| F6 | Active scholarship awards covering the term add a **negative concession line** (percent of tuition, or a fixed amount), never more than tuition. |
+| F7 | With 236I enabled, an invoice whose annualised fee (term fee × 2, refundable heads excluded) exceeds Rs 200,000 gets a 5 % advance-tax line unless the student account is marked "guardian on ATL". |
+| F8 | Every issued invoice has at least one **voucher**. The consumer number is `<biller prefix><YY><6-digit sequence>` and never reused. |
+| F9 | Instalments: 2–4 vouchers, amounts total the open balance, due dates strictly ascending, allowed only before any payment. |
+| F10 | Late fee: per-day amount × days late **beyond the grace days** (e.g. grace 2, paid 4 days late → 2 days charged), capped; applicants are never charged; the voucher shows the amount payable after the due date (at its validity end). Past validity a voucher must be **reissued** (new consumer number, old one void). |
+| F11 | Recording a payment after the due date adds the LATE_FEE line to the invoice (server-computed) unless *waive late fee* is ticked by a user holding `finance.fines.update`. |
+| F12 | Payment allocations must target open vouchers of the same payer and stay within balances; an `Idempotency-Key` header is required; the payment starts `pending_verification` with a receipt number. |
+| F13 | Verify / reject by a **different user** than the recorder. Verify updates invoice + voucher status and posts Dr Bank / Cr Student receivable. Reverse (verified only, reason) restores balances and posts the opposite journal. |
+| F14 | Issuing an invoice posts Dr Receivable / Cr each head's account (concessions Dr Scholarships expense). Cancelling an unpaid invoice (reason) reverses it. |
+| F15 | Statement import matches a line to a voucher by consumer number + amount (or to a pending payment by bank reference + amount). A matched pending payment is verified; a matched unpaid voucher gets a verified bank payment. The importer must differ from the recorder. |
+| F16 | Defaulters = invoices with balance past due + grace. *Place hold* adds a FINANCE hold (blocks registration, results, transcript); verifying a payment releases it when nothing is overdue. |
+| F17 | Refund ≤ refundable paid amount; tuition uses the refund schedule by days since classes start; requester ≠ approver ≠ payer; paying posts Dr Receivable / Cr Bank. |
+| F18 | Fines are created against a student, waived by another user, or invoiced (fine head). |
+| F19 | **Admissions:** each PF / AF challan creates an applicant invoice + voucher; the voucher has its own 12-digit **consumer number** (what banks / 1Bill take) and shows the PF / AF challan number as a reference; voiding a challan or moving its due date in Admissions cancels / re-dates the Finance invoice and voucher in the same transaction; Admissions *Mark paid* records a verified counter/bank payment; a payment verified in Finance marks the challan paid and runs the Admissions effects (fee status, offer `fee_paid`). After enrollment, the student account includes the application's invoices. |
+| F20 | **Academics:** billing reads programmes, batches and terms from Academic; the term's classes-start date drives refunds; registered credits drive per-credit tuition. |
+| F21 | **HR:** payroll runs arrive as draft journals; Finance posts them (poster ≠ creator) and the run becomes `posted`. Employee-ward awards need an active employee and end when that employee's separation completes. A completed separation with a settlement creates a draft *final settlement* journal. |
+| F22 | Journals post only into open periods and must balance; closing a period blocks posting into it. |
+| F23 | Students see their vouchers, payments and statement in the portal and print vouchers; applicants print the processing voucher from the tracker. |
+| F24 | Every write is audited; money is DECIMAL(14,2) PKR. |
+
+**Voucher templates (print `/print/voucher/:voucherNo?template=`).**
+
+| Code | Name | Layout | Use |
+|---|---|---|---|
+| `bank3` | Bank challan, 3 copies | A4 landscape, Bank · University · Student copies side by side, bank stamp box | Default semester voucher (most Pakistani universities) |
+| `bank4` | Bank challan, 4 copies | Legal landscape, Bank · Accounts · Department · Student | Universities whose department keeps a copy |
+| `digital` | 1Bill / Kuickpay voucher | A4 portrait, one copy, large consumer number, payment channels (app, ATM, OTC, Kuickpay), steps | Online / app payment |
+| `statement` | Detailed fee bill | A4 portrait: itemised heads, concessions, previous balance, instalment schedule, terms | Parents who want the full breakdown |
+| `compact` | Compact 2-copy | A4 portrait cut in half: Bank / Student | Admission processing fee, fines, small bills |
+| Additional | Payment receipt (A5) · Thermal receipt (80 mm) · Statement of account | Receipts after verification; full ledger per student | |
+
+Each template prints: institution, collection bank account(s), voucher/consumer no., payer (registration / application no., name, programme, batch, term), heads, concessions, total, amount in words, issue date, due date, payable within due date, payable after due date, validity, and instructions.
+
+**Pages (v3 design system).**
+
+**A-601 Finance overview** · KPI row (Billed this term, Collected, Outstanding with overdue part, Collection %, Pending verification) · collections by week (bars) · receivables aging (0–30, 31–60, 61–90, 90+) · billed vs collected by programme · needs attention (payments to verify, refunds to approve, draft journals from HR, vouchers expiring this week).
+**A-602 Fee setup** · tabs: Fee structures (programme, batch, year, basis, per-term total, status; New / New version / Approve) → structure form (FORM-PAGE: programme*, batch, academic year*, basis*, lines GRID head × amount with live total) · Fee heads (code, name, GL account, refundable, one-time) · Policies (voucher template default with previews, biller prefix, collection bank accounts, late fee rule, validity days, refund schedule, 236I).
+**A-603 Vouchers & invoices** · LIST (voucher-centric: consumer no, payer, term, due, amount, paid, status, instalment n/m) · filters: term, programme, status, overdue · actions: **Bill a term** (Wizard: term → programmes/batches → preview per student with concessions and skips → generate) · New invoice (ad hoc) · row → invoice detail.
+**A-603d Invoice detail** · header (invoice no, status, payer link, actions: Print voucher ▾ template, Split into instalments, Reissue voucher, Record payment, Cancel) · lines with concessions and tax · vouchers table · payments allocated · journal links · activity timeline.
+**A-604 Payments** · LIST (receipt no, payer, amount, method, bank ref, paid on, status, recorded by, verified by) · Record payment (dialog: find voucher/consumer no or student → open vouchers → amount, method, date, reference, waive late fee) · Verify / Reject / Reverse · Print receipt.
+**A-605 Reconciliation** · Import settlement file (paste CSV / upload: date, consumer no or reference, amount) → result: matched (verified), suggested, unmatched; manual match.
+**A-614 Student accounts** · search student → statement of account (opening, invoices, payments, refunds, running balance), open vouchers with print, holds, awards, "guardian on ATL" flag.
+**A-606 Scholarships** · tabs: Schemes · Applications (review → award with term range) · Awards (student, scheme, terms, value, employee link for ward awards, status, end).
+**A-607 Fines** · LIST · add / waive / invoice.
+**A-608 Refunds** · LIST · request form (student, invoice, amount; shows refundable and schedule %) → approve → pay.
+**A-609 Accounting** · tabs: Journals (draft/posted/reversed, source; post, reverse) → journal form GRID with live difference · Chart of accounts (tree by type) · Fiscal years & periods (open/close) · Bank accounts.
+**A-610 Budgets** · per fiscal year budget with spent; approve by another user.
+**A-611 Vendors & bills** · vendors; bills (lines, tax) → approve.
+**A-612 Finance reports** · Trial balance · Income statement · Balance sheet · Aging · Defaulters (→ place holds) · Collections · Scholarships.
+
+**Data-entry rehearsal (manager demo).**
+1. Fee setup → Policies: choose the default voucher template, check the late fee (Rs 100/day after 0 grace days, cap Rs 3,000) and the HEC refund schedule.
+2. Fee setup → open BSCS 2026-27 → *New version* → change tuition → save draft → approve as a second user (the first is refused).
+3. Admissions → issue an offer → the AF voucher appears in Vouchers (payer = applicant) → print it (template `compact`).
+4. Vouchers → **Bill a term** → Spring 2027 → batch BSCS-SP27 → preview (one student shows the Hafiz concession) → generate.
+5. Open one invoice → **Split into instalments** (2) → print voucher 1 in `bank3`, switch to `digital`.
+6. Payments → record the first instalment (bank challan, reference) → verify as a second user → invoice partially paid; journal created.
+7. Reconciliation → paste a settlement line for another student's consumer number → matched and verified.
+8. Reports → Defaulters → place hold on an overdue student → Students → Holds shows FINANCE → pay → hold released.
+9. Refunds → request for a withdrawn student → shows the % from the schedule → approve → pay (different users).
+10. HR → post a payroll run → Accounting → Journals shows the draft → post as Finance manager.
+
 
 ## 11. Human Resources (`hr.*`)
 

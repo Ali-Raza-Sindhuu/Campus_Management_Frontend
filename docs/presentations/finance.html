@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance module report</title>
+<meta name="claude:search" content="Report on the Finance module of a university management system built for Pakistani practice: research basis, screens, five fee voucher templates, links with Admissions, Academics and HR, the 24 finance rules, fixes from testing, cPanel deployment and a data-entry rehearsal. Crimson and white technical report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--brand)}
+.hero{background:var(--deep);color:#fff}
+.hero p{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center}
+.board{background:#fff;color:#111827;border-radius:20px;padding:20px}
+.board .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #eceef2;font-size:15px}
+.board .row:last-child{border:0}
+.board b{font-size:18px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:#067647;white-space:nowrap}
+.pill.w{background:#fff4e5;color:#b54708}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.alt{background:var(--tint)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.card ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.card li{margin:3px 0}
+.nums{display:flex;flex-wrap:wrap;gap:18px;margin:10px 0 4px}
+.nums div{font-size:13px;color:var(--soft)}
+.nums b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
+.muted{color:var(--soft);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.flow div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;background:var(--bg)}
+.flow b{display:block;font-size:15px;color:var(--brand)}
+@media(max-width:900px){.hero .grid,.three,.two{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap grid">
+    <div>
+      <h1>Finance is built, connected and ready for your data-entry rehearsal</h1>
+      <p>Fee setup to bank reconciliation to the general ledger, built on Pakistani university practice. Students print vouchers in five layouts, and every rupee posts double-entry. It is linked to Admissions, Academics and HR. Checked on 22 Dec 2026.</p>
+      <p>Next for you: run the Finance part of the data entry guide (section D below), then sign off. The site can now be deployed to cPanel with one command.</p>
+    </div>
+    <div class="board" aria-label="Check results">
+      <div class="row"><span>Backend tests (12 files, incl. Finance rules F1–F24)</span><b>97 / 97 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Backend module check</span><b>146 / 146 <span class="pill">OK</span></b></div>
+      <div class="row"><span>Frontend tests (incl. voucher templates, CSV parser)</span><b>12 / 12 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Frontend production build</span><b><span class="pill">built</span></b></div>
+      <div class="row"><span>Finance screens opened in Chrome (admin, student, applicant, print)</span><b>23 / 23 <span class="pill">0 errors</span></b></div>
+      <div class="row"><span>Trial balance after demo data</span><b>Rs 1,832,550 = 1,832,550 <span class="pill">balanced</span></b></div>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#research">Research basis</a><a href="#screens">What was built</a><a href="#vouchers">5 voucher templates</a><a href="#links">Connections</a><a href="#rules">Controls</a><a href="#fixed">Fixed this round</a><a href="#deploy">cPanel</a><a href="#rehearsal">Data entry D</a><a href="#open">Open items</a></nav>
+
+<section class="band" id="research">
+  <div class="wrap">
+    <h2>Built the way Pakistani universities collect fees, with global accounting controls</h2>
+    <div class="three">
+      <div class="card"><h3>Pakistan practice</h3><ul>
+        <li>Fee voucher with a <b>consumer number</b> payable at any branch or through <b>1Bill / Kuickpay</b>, as at NUST, FAST, COMSATS and UET.</li>
+        <li>Bank challan in <b>3 or 4 copies</b> (bank, university, student, plus department), with the amount after the due date printed.</li>
+        <li>Daily late fee with a cap, fee instalments, and a refundable security deposit.</li>
+        <li><b>HEC refund schedule</b>: 100% to day 10, 80% to 15, 60% to 20, 50% to 30, none after. Editable in Policies.</li>
+        <li><b>236I advance tax</b>: 5% when the annual fee exceeds Rs 200,000 and the payer is not on the FBR Active Taxpayers List. Off by default, and rate and threshold are editable.</li>
+        <li>Hafiz-e-Quran, need-based (HEC), sports and employee-ward concessions.</li></ul></div>
+      <div class="card"><h3>Global controls</h3><ul>
+        <li>Accrual double-entry: issuing an invoice posts the receivable and income; payments clear it.</li>
+        <li><b>Maker-checker</b> on fee structures, payments, fines, refunds and journals. The same person can never do both steps (403 <code>SOD_VIOLATION</code>).</li>
+        <li>Idempotent payment entry, so a double-click never records twice.</li>
+        <li>Fiscal year July–June with open and closed periods, and gap-free numbering.</li>
+        <li>Receivables ageing, defaulter holds, and bank statement reconciliation.</li></ul></div>
+      <div class="card"><h3>Two options per decision, lower risk chosen</h3><ul>
+        <li><b>Late fee</b>: computed when the payment is recorded, not by a nightly job. It works on shared hosting with no cron.</li>
+        <li><b>Bank collection</b>: import the bank's settlement file rather than a live bank API. No bank contract is needed to go live.</li>
+        <li><b>Voucher layout</b>: chosen per institution in Policies, and any voucher can be printed in any of the five.</li>
+        <li><b>No barcode</b>: Pakistani banks key in the consumer number, and a wrong barcode is worse than none.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="screens">
+  <div class="wrap">
+    <h2>15 admin screens, one student page, applicant printing and a print portal</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Group</th><th>Screens</th><th>What you do there</th></tr></thead>
+      <tbody>
+        <tr><td>Overview</td><td>A-601</td><td>Term billed, collected, outstanding, collection rate, payments waiting for a second person, weekly collections, ageing.</td></tr>
+        <tr><td>Billing</td><td>A-602 Fee setup · A-603 Vouchers &amp; invoices · A-604 Payments · A-614 Student accounts · A-605 Reconciliation</td><td>Fee heads, structures per programme and batch, and Policies. <i>Bill a term</i> wizard (preview, then generate), instalments, reissue, cancel, record and verify payments, statement of account, and import of the bank or Kuickpay file.</td></tr>
+        <tr><td>Student aid</td><td>A-606 Scholarships · A-607 Fines · A-608 Refunds</td><td>Schemes, applications, awards (applied as a concession on the next bill), fines to voucher or waiver, and refunds quoted from the HEC schedule.</td></tr>
+        <tr><td>Accounting</td><td>A-609 Journals &amp; COA · A-610 Budgets · A-611 Vendors · A-613 Bills</td><td>Standard university chart of accounts, manual journals, period close, budgets and payables.</td></tr>
+        <tr><td>Reports</td><td>A-612</td><td>Trial balance, income statement, balance sheet, ageing, collections, scholarships, programme-wise income, defaulters with <i>Place hold</i>.</td></tr>
+        <tr><td>Student portal</td><td>S-08 Fees &amp; challans</td><td>Balance, vouchers to print, receipts, statement, holds, and applying for scholarships.</td></tr>
+        <tr><td>Applicant</td><td>Track application</td><td>Print the PF or AF voucher after confirming application number and CNIC.</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="vouchers">
+  <div class="wrap">
+    <h2>Five voucher templates; pick a default in Policies, or any at print time</h2>
+    <div class="three">
+      <div class="card"><h3>1 · Bank challan, 3 copies</h3><p class="muted">A4 landscape: bank, university and student copies with tear lines. The usual Pakistani format.</p></div>
+      <div class="card"><h3>2 · Bank challan, 4 copies</h3><p class="muted">Adds a department or accounts copy, for campuses that file one with the department.</p></div>
+      <div class="card"><h3>3 · 1Bill / Kuickpay voucher</h3><p class="muted">A4 portrait with a large consumer number and step-by-step mobile and internet banking instructions.</p></div>
+      <div class="card"><h3>4 · Fee statement + slip</h3><p class="muted">A full statement of charges, concessions, arrears and the instalment schedule, with a bank slip at the foot.</p></div>
+      <div class="card"><h3>5 · Compact slip</h3><p class="muted">A5 half-page for fines and small charges.</p></div>
+      <div class="card"><h3>Plus receipt and statement</h3><p class="muted">A payment receipt with the amount in words (lakh and crore), and a statement of account with running balance.</p></div>
+    </div>
+    <p class="muted" style="margin-top:14px">Every template prints the consumer number, payable-by and after-due amounts, the amount in words, collection banks with IBAN, concessions in brackets, and "instalment n of m". Paid vouchers never show a surcharge.</p>
+  </div>
+</section>
+
+<section class="band alt" id="links">
+  <div class="wrap">
+    <h2>Finance takes data from Admissions, Academics and HR, and sends results back</h2>
+    <div class="two">
+      <div class="card"><h3>Admissions → Finance</h3><ul>
+        <li>Each PF or AF challan becomes an applicant invoice and voucher, with its own consumer number.</li>
+        <li><i>Mark paid</i> in Admissions records a verified receipt. A payment verified in Finance marks the challan paid and runs the Admissions steps (fee status, offer <code>fee_paid</code>).</li>
+        <li>Voiding a challan or moving its due date in Admissions cancels or re-dates the Finance voucher in the same transaction.</li>
+        <li>After enrolment, the student's statement includes the admission invoices.</li></ul></div>
+      <div class="card"><h3>Academics → Finance</h3><ul>
+        <li>Term billing reads programmes, intake batches and terms. Per-credit structures use registered credit hours.</li>
+        <li>The HEC refund schedule counts days from the term's classes-start date.</li>
+        <li>A Finance hold blocks course registration, result cards and transcripts until the overdue balance is paid.</li></ul></div>
+      <div class="card"><h3>HR → Finance</h3><ul>
+        <li>An approved payroll run arrives as a draft journal (salaries, tax, EOBI, loans). A different Finance user posts it.</li>
+        <li>A completed separation posts the final settlement journal.</li>
+        <li>Employee-ward concessions end automatically when the employee leaves.</li></ul></div>
+      <div class="card"><h3>Finance → Students</h3><ul>
+        <li>The student portal shows balance, vouchers to print, receipts once verified, the statement and holds.</li>
+        <li>Scholarship applications go to the Finance review queue.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>24 Finance rules, each enforced by the API and tested</h2>
+    <p>Full wording is in frontend doc 13 §10.0, and <code>tests/finance-rules.test.js</code> runs them with three separate users. Highlights:</p>
+    <div class="three">
+      <div class="card"><h3>Money in</h3><ul><li>One invoice per student per term; re-running billing skips students already billed.</li><li>Instalments of 2–4 that total the balance. Splitting is allowed only before a payment.</li><li>Late fee counts only the days after the grace period, capped. Only a manager can waive it.</li><li>No overpayment; the same idempotency key always returns the same payment.</li></ul></div>
+      <div class="card"><h3>Second pair of eyes</h3><ul><li>Fee structures, payments, fine waivers and journals need a second person.</li><li>Refunds need three: request, approve, pay.</li><li>An invoice with payments cannot be cancelled. A refunded payment cannot be reversed.</li></ul></div>
+      <div class="card"><h3>Books</h3><ul><li>Every journal balances and posts only into an open period.</li><li>Ledger codes are fixed: security deposits and 236I are liabilities, and concessions are contra-income.</li><li>Every write is audited; money is DECIMAL(14,2) PKR.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="fixed">
+  <div class="wrap">
+    <h2>Found and fixed in this round's testing</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Problem</th><th>Found by</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Fee setup, Scholarships and Fines crashed on open</td><td>Chrome check</td><td>Row menus now take a plain list of actions. The drawer accepts both footer styles.</td></tr>
+        <tr><td>Bank file amounts like <code>"78,600"</code> split into two columns</td><td>New frontend test</td><td>The CSV reader respects quotes.</td></tr>
+        <tr><td>The late fee charged the grace days too</td><td>Rules test</td><td>Only days after the grace period count. Rule F10 wording clarified.</td></tr>
+        <tr><td>A new refund could not be approved (missing version)</td><td>Rules test</td><td>The request returns the version.</td></tr>
+        <tr><td>The officer who recorded a payment was offered <i>Verify</i></td><td>Chrome check as officer</td><td>Hidden, with a note that another manager must verify. The API also refuses.</td></tr>
+        <tr><td>Statement rows out of date order; admission invoices dated the day of the backfill</td><td>Statement check</td><td>Invoices take the challan's original date. Demo data re-seeded.</td></tr>
+        <tr><td>Paid vouchers showed a late surcharge; the receipt method was not readable</td><td>Print check</td><td>Surcharge removed when nothing is due. Method labels are readable.</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="deploy">
+  <div class="wrap">
+    <h2>cPanel deployment: one command builds both upload zips</h2>
+    <div class="two">
+      <div class="card"><h3>Option A, recommended: website + API subdomain</h3><p><code>npm run package:cpanel -- --api-url=https://api.your-domain/api/v1</code></p><ul><li><code>northbridge-web.zip</code> goes into <code>public_html</code>, with <code>.htaccess</code> for React routes, HTTPS and caching.</li><li><code>northbridge-api.zip</code> goes into a Node app through <i>Setup Node.js App</i>, with startup file <code>passenger.cjs</code>.</li></ul></div>
+      <div class="card"><h3>Option B: one domain, Node serves both</h3><p><code>npm run package:cpanel -- --one-domain</code></p><ul><li>One zip; set <code>SERVE_FRONTEND_DIR=web</code>.</li><li>Use it when the host does not allow subdomains.</li></ul></div>
+    </div>
+    <p class="muted" style="margin-top:14px">Backend doc 05 has a step-by-step guide: database, SSL, environment values, <code>npm run migrate</code>, <code>npm run seed -- --demo</code> for demo servers only, updates, backups and troubleshooting. Secrets are never packed into the zips.</p>
+  </div>
+</section>
+
+<section class="band alt" id="rehearsal">
+  <div class="wrap">
+    <h2>D · Finance data-entry rehearsal (about 45 minutes)</h2>
+    <p>Use two browsers: one signed in as <b>finance.officer</b> (Sana Javed, maker) and one as <b>finance.manager</b> (Imran Qureshi, checker).</p>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Who</th><th>Step</th><th>Check</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>Manager</td><td>Fee setup → Policies: choose the default template, set late fee Rs 100/day with a Rs 3,000 cap, and confirm both collection banks.</td><td>Saved; the template thumbnail is highlighted.</td></tr>
+        <tr><td>D2</td><td>Manager</td><td>Fee setup → New structure for BBA 2027-28 (tuition, registration, exam, library, security deposit). Save it as a draft.</td><td>Status: Draft. <i>Approve</i> is refused for you.</td></tr>
+        <tr><td>D3</td><td>Second manager or Super Admin</td><td>Approve the structure.</td><td>Status: Approved; it can no longer be edited.</td></tr>
+        <tr><td>D4</td><td>Officer</td><td>Vouchers → <i>Bill a term</i>: choose the term and batch, then preview and generate.</td><td>Students already billed are skipped with a reason. Totals match the preview.</td></tr>
+        <tr><td>D5</td><td>Officer</td><td>Open one invoice → <i>Split into instalments</i> (2 parts) → print instalment 1 in each of the five templates.</td><td>Each print says "instalment 1 of 2" with the after-due amount.</td></tr>
+        <tr><td>D6</td><td>Officer</td><td>Payments → Record payment by cheque, dated after the due date.</td><td>A late fee is added; status is <i>Pending verification</i>; you cannot verify it.</td></tr>
+        <tr><td>D7</td><td>Manager</td><td>Verify that payment, then print the receipt.</td><td>Invoice balance drops. The receipt shows the amount in words.</td></tr>
+        <tr><td>D8</td><td>Officer</td><td>Reconciliation → Import a CSV (Date, Consumer No, Amount) with one line for another open voucher.</td><td>Matched automatically. Importing the same file again reports a duplicate.</td></tr>
+        <tr><td>D9</td><td>Officer then manager</td><td>Fines → library fine Rs 500, then the manager waives it with a reason.</td><td>The recorder cannot waive.</td></tr>
+        <tr><td>D10</td><td>Officer → manager → second manager</td><td>Refunds → request on a paid tuition invoice, approve, then mark paid.</td><td>The quote follows the HEC schedule; three different people.</td></tr>
+        <tr><td>D11</td><td>Manager</td><td>Reports → Defaulters → <i>Place hold</i> on Zainab.</td><td>The student portal shows the hold alert; course registration is blocked.</td></tr>
+        <tr><td>D12</td><td>Manager</td><td>Accounting → post the HR payroll draft journal; Reports → Trial balance.</td><td>Debits equal credits.</td></tr>
+        <tr><td>D13</td><td>Student</td><td>Sign in as the billed student → Fees → print a voucher; apply for the need-based scholarship.</td><td>The application appears in Student aid → Applications.</td></tr>
+        <tr><td>D14</td><td>Applicant</td><td>Public site → Track application (number + CNIC) → Print voucher.</td><td>The PF voucher prints with its consumer number.</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="open">
+  <div class="wrap">
+    <h2>Open items, none blocking sign-off</h2>
+    <div class="two">
+      <div class="card"><h3>Finance</h3><ul>
+        <li>Refund, fine-waiver and fee-structure approvals rely on the API's refusal (with a clear message) rather than hiding the button. Payments hide it.</li>
+        <li>A live bank or Kuickpay API is not connected. The settlement-file import is the go-live path.</li>
+        <li>Purchase orders and vendor payments (phase 5) are not built yet; bills and budgets are.</li>
+        <li>An FBR 236I certificate print is not built. The tax is collected and posted to 2130.</li></ul></div>
+      <div class="card"><h3>Before go-live</h3><ul>
+        <li>Enter the real institution profile, biller prefix and bank accounts. The demo uses placeholder IBANs.</li>
+        <li>Confirm the refund schedule and 236I settings with the university's finance office.</li>
+        <li>Pick the cPanel layout and run the deployment guide on the real host.</li></ul></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

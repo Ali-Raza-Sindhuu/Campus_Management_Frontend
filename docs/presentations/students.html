@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Students module report</title>
+<meta name="claude:search" content="Report on the Students (SIS) module of a university management system: records from admissions, import and manual entry, term activation, status lifecycle, academic standing, holds, discipline, ID cards, clearance, student portal, research basis and data-entry rehearsal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--brand)}
+.hero{background:var(--deep);color:#fff}
+.hero p{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center}
+.board{background:#fff;color:#111827;border-radius:20px;padding:20px}
+.board .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #eceef2;font-size:15px}
+.board .row:last-child{border:0}
+.board b{font-size:18px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:#067647;white-space:nowrap}
+.pill.w{background:#fff4e5;color:#b54708}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.alt{background:var(--tint)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.card ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.card li{margin:3px 0}
+.nums{display:flex;flex-wrap:wrap;gap:18px;margin:10px 0 4px}
+.nums div{font-size:13px;color:var(--soft)}
+.nums b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
+.muted{color:var(--soft);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.flow div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;background:var(--bg)}
+.flow b{display:block;font-size:15px;color:var(--brand)}
+@media(max-width:900px){.hero .grid,.three,.two{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap grid">
+    <div>
+      <h1>Students is rebuilt, connected and working</h1>
+      <p>The Student Information System now follows Pakistani university rules: CNIC kept encrypted, term activation before registration, freeze and withdrawal limits, probation kept apart from status, discipline with fines and suspensions, ID cards and office clearance. Checked on 22 Dec 2026.</p>
+      <p>It is the base for the next two modules. Course registration will check term activation and holds. Exams will set academic standing and graduate students.</p>
+    </div>
+    <div class="board" aria-label="Check results">
+      <div class="row"><span>Backend tests (13 files, incl. Students rules ST1–ST18)</span><b>109 / 109 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Backend module check</span><b>153 / 153 <span class="pill">OK</span></b></div>
+      <div class="row"><span>Frontend tests (incl. import CSV parser, status rules)</span><b>16 / 16 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Frontend production build</span><b><span class="pill">built</span></b></div>
+      <div class="row"><span>Student screens opened in Chrome (admin, student, print)</span><b>14 / 14 <span class="pill">0 errors</span></b></div>
+      <div class="row"><span>Real records entered through the screens</span><b>3 imported · 1 card · 1 hold <span class="pill">done</span></b></div>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#built">What was built</a><a href="#rules">Rules</a><a href="#links">Connections</a><a href="#research">Research</a><a href="#rehearsal">Data entry</a><a href="#open">Open items</a></nav>
+
+<section class="band" id="built">
+  <div class="wrap">
+    <h2>What was built</h2>
+    <p>Before this round, all student screens shared one 459-line page with a simple list. Now each screen has its own page with a clear job, and the backend is split into four readable services: records, lifecycle, services and import.</p>
+    <div class="three">
+      <div class="card"><h3>Registrar screens</h3><ul>
+        <li><b>A-401 Students</b>: counters, filters, paged list, Add student</li>
+        <li><b>A-402 Student 360</b>: personal details, academics by term, attendance, fees, requests, history</li>
+        <li><b>A-411 Import</b>: template → check → all-or-nothing → one-time passwords</li>
+        <li><b>A-412 Term activation</b>: preview who will be activated and why others are skipped</li></ul></div>
+      <div class="card"><h3>Offices</h3><ul>
+        <li><b>A-404 Requests</b>: freeze, withdrawal, readmission and transfers</li>
+        <li><b>A-406 Holds</b>: place and release, with the blocks shown</li>
+        <li><b>A-407 Discipline</b>: open → decide (by someone else) → reinstate or close</li>
+        <li><b>A-408 ID cards</b>: issue, reissue with a fee, print at CR-80 size</li>
+        <li><b>A-409 Clearance</b>: six offices; Finance clears only at a zero balance</li></ul></div>
+      <div class="card"><h3>Student portal</h3><ul>
+        <li><b>S-01 Dashboard</b>: holds shown first, CGPA and standing, fees outstanding, today’s classes</li>
+        <li><b>S-17 Profile</b>: the student updates phone, email, address and emergency contact</li>
+        <li><b>S-18 My requests</b> (new): status requests, transfer, clearance, decision history</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="rules">
+  <div class="wrap">
+    <h2>The rules the system enforces</h2>
+    <p class="muted">Full text in frontend docs/13 §8.0. Each rule has an automated test.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Rule</th><th>Topic</th><th>What happens</th></tr></thead><tbody>
+      <tr><td>ST1–ST3</td><td>Where records come from</td><td>Admissions, import or manual entry. Imported and manual numbers start at 500001 per intake. CNIC is encrypted, shown masked, and unique.</td></tr>
+      <tr><td>ST4</td><td>Status</td><td>Active, on leave, suspended, withdrawn, dismissed, graduated. Only allowed changes, each with a reason. Graduation comes only from Exams.</td></tr>
+      <tr><td>ST5</td><td>Academic standing</td><td>Probation below CGPA 2.00. Two probations in a row → dismissal recommended; the Registrar decides. Dean’s list at SGPA ≥ 3.50 with 15+ credits and no F.</td></tr>
+      <tr><td>ST6</td><td>Term activation</td><td>A student needs an activated term to register. It sets the semester number; frozen terms do not count. Maximum duration = programme length + 6 semesters.</td></tr>
+      <tr><td>ST7–ST9</td><td>Freeze, withdraw, readmit</td><td>At most 2 frozen terms. A freeze drops that term’s courses. Withdrawal turns courses into W and opens clearance. Nobody decides their own request.</td></tr>
+      <tr><td>ST10</td><td>Programme transfer</td><td>The Registrar picks the new batch and how many credits carry over.</td></tr>
+      <tr><td>ST11</td><td>Holds</td><td>One active hold per type. A hold blocks registration, results, transcript or degree. Finance holds stay until the overdue amount is paid.</td></tr>
+      <tr><td>ST12</td><td>Discipline</td><td>The person who opens a case cannot decide it. A fine goes to Finance; a suspension blocks registration until reinstatement; expulsion dismisses.</td></tr>
+      <tr><td>ST13</td><td>ID card</td><td>One valid card. A reissue marks the old card lost or damaged and raises a Rs 500 fine.</td></tr>
+      <tr><td>ST14</td><td>Clearance</td><td>Library, finance, hostel, transport, department and examinations. Completes when all are cleared or not applicable.</td></tr>
+      <tr><td>ST15</td><td>Import</td><td>Up to 1,000 rows. Every row is checked against the database and the file. One bad row means nothing is saved.</td></tr>
+      <tr><td>ST16–ST18</td><td>Edit, 360 and portal</td><td>Edits need the current version and are audited. Student 360 reads each module live. The student edits contact details only.</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="links">
+  <div class="wrap">
+    <h2>Connections with the other modules</h2>
+    <div class="flow">
+      <div><b>Admissions →</b>Enrolment creates the student, account, guardian, history and the first activated term in one step. The CNIC comes from the application.</div>
+      <div><b>Finance ↔</b>Discipline and reissue fines become Finance fines. Fee holds come from Finance. Clearance and Student 360 read the live balance.</div>
+      <div><b>Registration ←</b>A freeze or withdrawal closes the term’s courses and frees the seats.</div>
+      <div><b>Exams ←</b>Published results will set standing through one shared function, already tested.</div>
+      <div><b>Academics</b>Programmes, batches, sections and terms come from Academics, never copied.</div>
+    </div>
+    <p class="muted" style="margin-top:14px">One shared setting, <code>academic.regulations</code>, holds the probation, freeze, duration, credit-load, attendance and repeat limits that Students, Registration and Exams all read.</p>
+  </div>
+</section>
+
+<section class="band alt" id="research">
+  <div class="wrap">
+    <h2>Research basis</h2>
+    <div class="two">
+      <div class="card"><h3>Pakistan</h3><ul>
+        <li>HEC Undergraduate Education Policy 2020: credit load and duration</li>
+        <li>UMT probation policy; FJWU, NUML, IBA Sukkur, PUCIT, MUET and UVAS academic rules</li>
+        <li>CECOS attendance policy (75%, condonation)</li>
+        <li>IBA Karachi and JUW improvement and repeat rules</li></ul></div>
+      <div class="card"><h3>Global</h3><ul>
+        <li>HBKU probation, dismissal and course-repeat policies</li>
+        <li>Oracle PeopleSoft Student Records: term activation, standing kept apart from status</li>
+        <li>Common practice: maker-checker on discipline and transfers, office clearance before the degree</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rehearsal">
+  <div class="wrap">
+    <h2>Data-entry rehearsal</h2>
+    <p>Steps E1–E4 were done in Chrome during testing. They left 3 imported BSSE students, 1 ID card, 1 hold and 1 rejected freeze request. You can repeat any step.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Step</th><th>Who</th><th>Do this</th><th>You should see</th></tr></thead><tbody>
+      <tr><td>E1</td><td>Registrar</td><td>Students → Import → paste rows with one wrong CNIC and one repeated email → Check rows.</td><td>Both problems listed by line and column; nothing saved. Fix them and import: one-time passwords to download.</td></tr>
+      <tr><td>E2</td><td>Registrar</td><td>Open an imported student → Issue ID card → Print card.</td><td>A CR-80 card with the emergency contact and the registration number.</td></tr>
+      <tr><td>E3</td><td>Student, then Registrar</td><td>Student: My requests → freeze SP27 with a reason. Registrar: Requests → Approve or Reject.</td><td>Approve: the student is on leave and the term is frozen. Reject: the note appears in the student’s history.</td></tr>
+      <tr><td>E4</td><td>Registrar</td><td>Holds → Place hold → search for a student → choose the blocks.</td><td>The student’s dashboard shows the hold at the top.</td></tr>
+      <tr><td>E5</td><td>Student Affairs, then Registrar</td><td>Discipline → Open case. A second person decides: fine Rs 2,000.</td><td>The opener cannot decide. Finance → Fines shows the pending fine.</td></tr>
+      <tr><td>E6</td><td>Registrar</td><td>Change a student’s status to Withdrawn.</td><td>Clearance opens with six offices. Finance can clear only at a zero balance.</td></tr>
+      <tr><td>E7</td><td>Registrar</td><td>Term activation → choose a term and a batch.</td><td>Eligible students with their next semester; skipped ones with a reason.</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="band alt" id="open">
+  <div class="wrap">
+    <h2>Open items, none blocking</h2>
+    <div class="two">
+      <div class="card"><h3>Students</h3><ul>
+        <li>Student photos are not stored yet; the card shows a photo box.</li>
+        <li>A-410 letter requests (bonafide, character certificate) are not built in this round.</li>
+        <li>Senior students with past semesters arrive with the Exams demo data (older terms and batches).</li></ul></div>
+      <div class="card"><h3>Next</h3><ul>
+        <li><b>Course registration</b>: activation and hold checks, prerequisites, 15–18 credit load, clashes, repeat and improvement, 75% attendance.</li>
+        <li><b>Exams and results</b>: eligibility slip, award list approval, SGPA/CGPA, standing, transcript, graduation.</li>
+        <li>Then Security, Teachers, and the public site restyle.</li></ul></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>
