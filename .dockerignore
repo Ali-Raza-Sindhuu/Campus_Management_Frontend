@@ -1,0 +1,10 @@
+# Never put secrets or local builds into an image (backend docs/06).
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+docs
+.git
+*.log
