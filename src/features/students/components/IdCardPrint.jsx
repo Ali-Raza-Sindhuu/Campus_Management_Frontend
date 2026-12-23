@@ -34,14 +34,14 @@ export function IdCardPrint({ d }) {
 
       <article className="flex h-[54mm] w-[85.6mm] flex-col overflow-hidden rounded-[3mm] border border-ink-300 bg-white px-3 py-2.5 text-[6.5pt] leading-snug text-ink-700 shadow-sm print:shadow-none" aria-label="Card back">
         <p className="font-semibold text-ink-900">This card is the property of {name}.</p>
-        <p className="mt-1">Carry it on campus and show it on request. It is not transferable. If found, please return it to the Registrar’s office{institution?.address ? `, ${institution.address}${institution.city ? `, ${institution.city}` : ''}` : ''}.</p>
+        <p className="mt-1">{institution?.documents?.idCardNote ?? 'Carry it on campus and show it on request. It is not transferable. If found, please return it to the Registrar’s office'}{institution?.address ? `, ${institution.address}${institution.city ? `, ${institution.city}` : ''}` : ''}.</p>
         {emergency && <p className="mt-1.5"><span className="font-semibold text-ink-900">In emergency:</span> {emergency.fullName}{emergency.phone ? ` · ${emergency.phone}` : ''}</p>}
         <p className="mt-1">{[institution?.phone, institution?.website].filter(Boolean).join(' · ')}</p>
         <div className="mt-auto">
           <Bars value={card.registrationNo} />
           <p className="text-center font-mono text-[6.5pt] tracking-[0.2em]">{card.registrationNo}</p>
         </div>
-        <p className="mt-1 flex justify-between text-[6pt] text-ink-500"><span>Issued {formatDate(card.issuedOn)}</span><span>Registrar</span></p>
+        <p className="mt-1 flex justify-between text-[6pt] text-ink-500"><span>Issued {formatDate(card.issuedOn)}</span><span>{institution?.documents?.idCardSigner ?? 'Registrar'}</span></p>
       </article>
     </div>
   );

@@ -12,6 +12,13 @@ import { formatDate } from '@/shared/lib/format';
 
 const ACTION = { add: ['brand', 'Add'], drop: ['neutral', 'Drop'], swap: ['info', 'Swap section'], withdraw: ['warning', 'Withdraw (W)'] };
 
+/** What the student's batch advisor recommended (TR6); the decision stays with the Registrar. */
+function AdvisorView({ row }) {
+  if (!['recommended', 'not_recommended'].includes(row.advisorStatus)) return <span className="text-[12.5px] text-ink-500">Not reviewed</span>;
+  const yes = row.advisorStatus === 'recommended';
+  return <span className="text-[12.5px]"><Badge intent={yes ? 'success' : 'danger'}>{yes ? 'Recommended' : 'Not recommended'}</Badge>{row.advisorNote && <span className="mt-0.5 line-clamp-2 block max-w-56 text-ink-500">{row.advisorNote}</span>}</span>;
+}
+
 /** A-243 Change requests — docs/13 RG11 (add / drop / swap in the add-drop window) and RG12 (withdraw until week 10). */
 export default function RegistrationRequestsPage() {
   useDocumentTitle('Change requests');
@@ -44,6 +51,7 @@ export default function RegistrationRequestsPage() {
             { key: 'action', header: 'Action', cell: (row) => <Badge intent={ACTION[row.action][0]}>{ACTION[row.action][1]}</Badge> },
             { key: 'courseCode', header: 'Course', cell: (row) => <span className="text-[12.5px]"><span className="font-mono font-semibold">{row.courseCode}</span> · Sec {row.sectionCode}{row.toSectionCode && <> → Sec {row.toSectionCode}</>}<span className="block max-w-56 truncate text-ink-500">{row.courseTitle} · {row.termCode}</span></span> },
             { key: 'reason', header: 'Reason', cell: (row) => <span className="line-clamp-2 max-w-72 text-[12.5px] text-ink-700">{row.reason}</span> },
+            { key: 'advisorStatus', header: 'Advisor', cell: (row) => <AdvisorView row={row} /> },
             { key: 'createdAt', header: 'Submitted', priority: 1, cell: (row) => <span className="text-[12.5px]">{formatDate(row.createdAt)}</span> },
             { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} />{row.reviewNote && <span className="block max-w-56 truncate text-[11.5px] text-ink-500" title={row.reviewNote}>{row.reviewedByUsername}: {row.reviewNote}</span>}</span> },
           ]}

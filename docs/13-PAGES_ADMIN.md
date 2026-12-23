@@ -132,6 +132,27 @@ Widgets appear only for permitted modules: KPIs (Active students, Faculty, Appli
 
 ## 3. Campus & Facilities (`campus.*`)
 
+### 3.0 Campus model, pages and rules (v3.6, 2026-12-23)
+
+A room is used by weekly **classes** (inside the teaching dates of a term), by **bookings** and by **closures**. One function (`clashes`) decides whether it is free. The teacher portal locks the same room row, so two people cannot take one slot.
+
+| Rule | |
+|---|---|
+| CA1 | A building code is unique and is part of every room code, so it cannot change once there are rooms. |
+| CA2 | Floors follow the two totals. A floor with rooms cannot be removed. |
+| CA3 | A room code is building, floor, number (`CSB-1-101`, basement `B1`). It is printed on doors and slips and never changes. |
+| CA4 | Exam seats ≤ seats. Seats cannot go below the enrolment of a class that meets there. |
+| CA5 | Closing a room shows the classes and bookings that then need another room and asks for confirmation. They are listed under *Needs a room* until moved. |
+| CA6 | A booking never overlaps a class or another booking. A weekly booking (up to 26 weeks) is saved for all weeks or none. |
+| CA7 | Only manual bookings are moved or cancelled here. Exam and test bookings change in their own module. |
+| CA8 | A building is deleted only without rooms, and closed only when no current class or coming booking uses it. |
+| CA9 | A maintenance request may close its room at once. The room opens again when the last such request is resolved. Starting needs a person, resolving needs *what was done*. |
+| CA10 | Asset tags are given by the system (`ITE-0001`) and never reused. Every move is kept. Disposed is final. |
+
+**Use** of a teaching room = weekly class hours ÷ 48.
+
+**Pages built:** A-101 photo cards · A-103 building as a cross-section (top floor first, rooms as wide as their seats and as dark as their use), busy hours, open maintenance · A-104 bulk rooms, checked before saving · A-105 rooms · A-107 room with its week · A-108 bookings (day timeline, list, needs a room) · A-109 board · A-110 register with history. **Not built:** floor plans, barcode printing, photos on a request, category setup. The text below is the original plan; this section wins.
+
 **A-101 Buildings** `/admin/campus/buildings` · LIST (card/table toggle; card view shows photo, code, name, type, status, floors, rooms count, utilisation bar)
 - KPIs: Buildings (active), Total rooms, Total teaching seats, Under maintenance rooms
 - Cols: Code · Name · Type · Floors · Rooms · Capacity (seats) · Managed by · Public · Status
@@ -374,6 +395,7 @@ rooms are checked against the timetable itself until the Campus module consumes 
 | RG9 | **Seats.** Taken atomically: 409 `CAPACITY_EXCEEDED`. |
 | RG10 | **All or nothing.** One failing section means nothing is saved. Every check is returned per section; **Check** (preview) runs the same rules without saving. |
 | RG11 | **Add / drop / swap** in the `add_drop` window: the student asks, the Registrar or HOD decides, and approval re-runs RG2–RG9 on the new section. A drop leaves no transcript entry. |
+| RG11a | **Self-drop while registering:** while the student's own `regular`/`late` window is open and classes have not started, the student removes a registered course directly (no request); the seat is freed, nothing reaches the transcript, and a late fee already raised stays. After that, changes go through RG11/RG12. |
 | RG12 | **Withdraw (W).** After classes start and until week `withdrawWeeks` (10): the student asks, the Registrar decides. The enrolment becomes `withdrawn` (grade W at results, no CGPA effect) and the seat is freed. Later: 423 `WITHDRAW_CLOSED`. |
 | RG13 | **Attendance %** = (present + late) ÷ (submitted sessions − sessions marked leave). |
 | RG14 | **Exam eligibility.** ≥ 75 % eligible. 70–74.9 % may be **condoned** once by the Registrar with a reason (`attendanceCondonePercent` 5). Below 70 % is short attendance, **SA** — barred from the final. Exams reads this list. |
@@ -514,13 +536,49 @@ All limits live in the setting **`academic.regulations`** (A-954), shared with R
 
 ## 9. Examinations (`exams.*`)
 
-**A-501 Exam schedule** · CALENDAR + LIST · term & exam type selector · **Generate schedule** wizard (sections → date slots avoiding batch clashes → preview) · Form: Section/offering*, Exam type*, Date/time*, Duration*.
-**A-502 Seating & invigilation** · per exam session: allocate rooms (exam capacity bars) → **Generate seating** (alternating batches) → seating chart visual per room (grid of seats with reg nos) → print door lists · Invigilation roster GRID (room × session, assign employees, load balancing view).
-**A-503 Result approval** · LIST of section results · Cols: Course/section · Instructor · Submitted · HOD · Controller · Status · Grade distribution sparkbar · Detail: marks breakdown table (components × students), grade distribution chart, anomalies (missing marks, all-A) · Actions: Return with comment, Approve, Publish (bulk publish by term).
-**A-504 Grade changes** · LIST with approval chain.
-**A-505 Transcripts** · search student → preview transcript (template) → Issue (provisional/final) → numbered PDF.
-**A-506 Degree audit** · run for batch/student → table: requirements, completed, remaining, eligible flag.
-**A-507 Convocation** · LIST · form: title, date, venue room · eligible graduates list → assign degree numbers → print.
+### 9.0 Exams & results model and rules (v3.4, 2026-12-22)
+
+**Research (2026-12-22).** In Pakistani universities the right to sit an exam depends on the semester fee being paid, attendance being met and no other academic deficiency. The department issues **roll-number slips** only to eligible students, and invigilators check them ([NUML conduct of examinations](https://numl.edu.pk/offices/policies/1781621927CONDUCT%20OF%20EXAMINATIONS.pdf)). A change to a slip after it is prepared needs the Controller of Examinations ([Hazara University rules 2020](https://www.hu.edu.pk/public/uploads/downloads/Hazara%20University-Examination%20Rules-amended%202020.pdf)). Attendance of 75 % per subject is the usual bar ([MUST regulations](https://must.edu.pk/wp-content/uploads/2023/05/1.-Admissions-Registration-and-Examinations-Regulations.pdf)). Results go teacher → HOD → Controller before they are declared, and a re-checking or grade change process follows declaration ([IIU UG regulations](https://www.iiu.edu.pk/wp-content/uploads/2025/06/Academic-Regulations-UG-Studies-Spring-2024-03062025.pdf), [IBA Sukkur examination regulations](https://iba-suk.edu.pk/Content/pdf/student-resources/ExaminationsRegulations%202024.pdf)). A bachelor's degree needs a CGPA of at least 2.00 and the scheme's credit hours, 124–140 under HEC ([HEC semester guidelines](https://bnu.edu.pk/portals/HEC-Draft-Policy-Guidelines-for-Semester-Examination-System-(Final).pdf), [CUST regulations](https://cust.edu.pk/static/uploads/2020/09/CUST-RR.pdf)). Limits live in `academic.regulations` (shared with Students and Registration): `minGraduationCgpa` 2.0, `gradeChangeDays` 30, `maxPapersPerDay` 2.
+
+**Two options per decision (lower-risk pick in bold).**
+
+| Decision | Option A | Option B | Chosen |
+|---|---|---|---|
+| Roll-number slips | A stored slip table, regenerated on every change | **Computed from the published date sheet, seats, attendance (RG14) and holds** | B — never out of date |
+| Short attendance in the final result | A separate `SA` grade outside the scheme | **Grade F with remark `SA`** (counts as F, as COMSATS/CUST do) | B — the grading scheme stays as it is |
+| Repeats in the CGPA | Average every attempt | **Best attempt counts (`repeatPolicy` best); older attempts stay on the transcript marked `R`** | B — matches RG6 |
+| Returning a result | Teacher edits published marks | **Return unpublishes the components so the teacher can correct and resubmit** | B — one place for marks |
+| Date sheet | Typed one by one only | **Generate: dates × slots, avoiding student clashes and more than 2 papers a day, preview then save** | B (manual add still works) |
+| Transcript copy | Rebuild from live data at print time | **Snapshot stored at issue; reprints show what was issued** | B — an issued document never changes |
+
+**Rules (enforced in the API, covered by `tests/exams-rules.test.js`).**
+
+| # | Rule |
+|---|---|
+| EX1 | **Date sheet.** One midterm and one final per section and term. No student may have two papers at the same time (409 `SCHEDULE_CONFLICT`). More than `maxPapersPerDay` papers on one day is a warning. Sessions are `scheduled` → `published` (students see them) or `cancelled`. **Generate** fills chosen dates × time slots with the term's sections, largest first, and returns a preview; saving creates the sessions. |
+| EX2 | **Who may sit.** A final needs a `registered` enrolment, attendance eligible or condoned (RG14) and no active hold that blocks `exams`. A midterm needs only the hold check. Finance's overdue-fee hold blocks `exams`. |
+| EX3 | **Roll-number slip.** Shown to the student once the date sheet is published: roll number, photo, and per course the date, time, room, seat and **Allowed** or **Barred** with the reason (short attendance, fee hold). The exam office sees the barred list for the term. |
+| EX4 | **Seating.** Only students allowed to sit are seated (EX2: a midterm checks holds only). **Seat all papers** picks the smallest free exam room for every unseated paper and seats it in one step. Releasing a room removes its seats and duties and cancels the booking. Rooms must hold all of them (409 `CAPACITY_EXCEEDED`). Seat numbers run per room (`A-001`). An invigilator cannot be in two rooms at overlapping times (409 `SCHEDULE_CONFLICT`). |
+| EX5 | **Marks.** The section's scheme is locked at exactly 100 %. Marks are between 0 and the component total. For a student barred by short attendance the final is recorded absent automatically. Publishing a component makes it visible to students and read-only. |
+| EX6 | **Submit.** Every component published and complete. Only the section's teacher (teacher portal) or the exam office submits. |
+| EX7 | **Approval.** `submitted` → HOD **approve** → Controller **approve** → Controller **publish**. Nobody approves a result they submitted (403 `SELF_APPROVAL`). The HOD is the one of the course's department, with the Dean as stand-in (RS8). **Return** needs a note (5+ characters), sends it back to `draft` and unpublishes the components for correction. |
+| EX8 | **Grades.** Total % → band of the section's grading scheme (HEC: A ≥ 85 … D ≥ 50, F below). Short attendance (RG14 `short`) → **F, remark SA**. An enrolment `withdrawn` during the term → **W** (no credits, not in GPA). |
+| EX9 | **GPA.** SGPA = quality points ÷ GPA credits of the term. CGPA uses the **best attempt** per course over all terms; superseded attempts are kept (`in_gpa` 0, shown `R`). Earned credits = credits of passed courses, counted once. |
+| EX10 | **After publish.** Term result and the student's CGPA and earned credits are updated. When none of the student's courses that term is still unpublished, **academic standing** is applied (ST5: probation, dismissal recommendation, Dean's list) and provisional registrations in later terms are re-checked (RG4). |
+| EX11 | **Student access.** Results appear only once published, and not while a hold blocks `results` (423 `HOLD_BLOCKS`). |
+| EX12 | **Grade change.** Only on a published result, within `gradeChangeDays` of publication, with a reason (10+ characters). HOD of the course's department → Controller (RS8); the requester cannot approve (403 `SELF_APPROVAL`). On approval the grade, GPA and standing are recomputed; the old grade stays in the request. |
+| EX13 | **Transcript.** All terms and attempts, with SGPA/CGPA, W, SA and R marks. Blocked by a hold on `transcript` (423 `HOLD_BLOCKS`). A **final** transcript only after the degree is conferred, otherwise provisional. Numbered `TR-YYYY-00000001`, with a stored snapshot. |
+| EX14 | **Degree audit.** Every required course passed, each elective group's minimum credits, total earned credits ≥ the curriculum total, CGPA ≥ `minGraduationCgpa`, no hold on `degree`. Each unmet item is listed. |
+| EX15 | **Convocation.** A degree is conferred only with a current eligible audit and a completed graduation clearance (Students A-409). The degree number is generated (`NBU-BSCS-2026-0001`), the student becomes `graduated`, and the conferral is audited. |
+
+**A-501 Date sheet** · LIST grouped by day · term and exam type · **Generate** (Drawer: dates, slots, duration → preview with clashes and heavy days → save) · Add session · Publish all / Cancel · paper-per-day warnings.
+**A-502 Seating & invigilation** · session picker → room allocations (capacity bars) → **Generate seating** (allowed students only) → seat list per room, print door list (`/print/door-list/:sessionId`) · invigilators per room (add, remove) · release a room.
+**A-503 Results** · counters by status · LIST of sections (course, section, teacher, enrolled, status, submitted by) · Detail drawer: marks per component and student, total %, grade, grade distribution bars, anomalies (missing marks, everyone the same grade) · While `draft`, the exam office can set and lock the scheme (HEC pattern offered), enter and publish the marks of each component and **Submit** (teachers do this in the teacher portal) · Actions by status: Approve (HOD), Approve (Controller), Publish, Return with note.
+**A-504 Grade changes** · LIST (student, course, old → new, reason, requested by, status, days since publication) · New request (result picker) · Approve / Reject by status.
+**A-505 Transcripts** · student search → preview (all terms) → Issue provisional / final → numbered, printable; issued list with reprint from snapshot.
+**A-506 Degree audit** · run for a student or a whole batch → table: required passed, electives, credits, CGPA, holds, eligible, unmet items.
+**A-507 Convocation** · convocations · eligible graduates (audit + clearance) · confer (generated degree number) · conferred list.
+**A-508 Exam eligibility** · term → counts: allowed, barred by attendance, barred by hold · barred list with reason · print slips for a batch (`/print/slips?termId&batchCode`).
 
 ## 10. Finance (`finance.*`)
 
@@ -730,14 +788,82 @@ Each template prints: institution, collection bank account(s), voucher/consumer 
 
 ## 12. Library / Hostel / Transport
 
-**A-801 Library catalogue** · LIST (title, authors, ISBN, type, copies available/total) · item form (ISBN lookup autofill, title*, authors*, publisher, edition, year, subjects, call no, language, cover, public) · copies sub-table (accession no, barcode, location room/shelf, status).
-**A-802 Circulation** · two-panel desk: scan member card → member info (loans, fines, block if unpaid fines > threshold) · scan book barcode → Issue/Return/Renew; due date auto from policy.
-**A-803 Members / Reservations / Fines** · LIST pages.
-**A-811 Hostels & beds** · building cards (hostel type only) → room grid per floor with bed dots (green available, red occupied, amber reserved) · add beds per room.
-**A-812 Hostel applications** · LIST → allocate (Drawer: suggests available beds matching gender & preference) · **Allocations** LIST (vacate, transfer) · Fee plans · Incidents.
-**A-821 Routes & stops** · route form with ordered stops GRID (name, pickup time, map point) · **Vehicles** (reg no, type, capacity, driver) · **Subscriptions** (approve, capacity per route).
+### 12.1 Library model, pages and rules (v3.9, 2026-12-23)
+
+| Rule | |
+|---|---|
+| LB1 | A copy has one open loan. A second desk that lends it at the same moment is refused. |
+| LB2 | Every active student and employee is a reader; nobody registers. The limits (`library.policies`): students 4 books for 14 days, employees 10 for 30. Lending stops with an overdue book, unpaid library fines above Rs 500, or at the limit. |
+| LB3 | A book is lent by its accession number or barcode, and returned without choosing the reader. |
+| LB4 | A loan is renewed at most twice, never when it is overdue or another reader waits. |
+| LB5 | A late return costs a student Rs 20 a day; a lost or damaged copy costs its price. Both go to Finance as a fine. |
+| LB6 | A returned copy is kept three days for the first waiting reader, then passes on. This is worked out when the list is read; no timer runs. |
+| LB7 | A title that was ever lent is never deleted. Accession numbers are one series. |
+| LB8 | The library office can clear a student only without open loans and unpaid library fines. |
+
+**Pages built:** A-801 catalogue `/admin/library` and title page (copies, history) · A-802 desk `/admin/library/circulation` with Desk, Loans, Reservations, Limits. A-803 is part of A-802. **Not built:** ISBN lookup.
+
+### 12.2 Hostel model, pages and rules (v4.0, 2026-12-23)
+
+A hostel is a building of type *hostel*; its rooms are the campus rooms of type *hostel room*.
+
+| Rule | |
+|---|---|
+| HS1 | A student gets a bed only in a hostel for their gender. Without a gender in the profile no bed is offered. |
+| HS2 | One bed has one student, one student has one bed, also when two people save at the same moment. |
+| HS3 | Beds follow the places of the room. "Add beds" adds only the missing ones. A bed in use cannot be closed. |
+| HS4 | A move ends the stay and starts a new one with a reason, so the history stays. |
+| HS5 | One open application for each student. Giving a bed accepts it; refusing needs a reason that the student sees. |
+| HS6 | A term is billed once for each resident, by room size (`hostel_charges`), as an invoice with a voucher. Bills already issued do not change with the charges. |
+| HS7 | An incident names a real student or none, and closes with what was done. |
+| HS8 | The hostel office can clear a student only after they have left the bed and paid their hostel bills. |
+
+**Pages built:** A-811 hostels `/admin/hostel` → bed map by floor with charges and incidents · A-812 `/admin/hostel/applications` with Applications and Residents (move, end stay, bill a term).
+
+### 12.3 Transport model, pages and rules (v4.0, 2026-12-23)
+
+| Rule | |
+|---|---|
+| TP1 | Stops are in the order of travel, each later than the one before. The campus is not listed. |
+| TP2 | A vehicle serves one route. |
+| TP3 | The seats of a route are the seats of its vehicles in use. A change that leaves fewer seats than riders is refused. |
+| TP4 | A request is accepted only while a seat is free; the last seat goes to one student. |
+| TP5 | A student may change the stop at any time and the route once in a term. |
+| TP6 | A term is billed once for each rider, at the fare of the route. |
+| TP7 | A route or stop that riders use is not stopped or removed. |
+| TP8 | The transport office can clear a student only without a seat and unpaid transport bills. |
+
+**Pages built:** A-821 `/admin/transport` with Routes, Vehicles (fitness date turns amber 30 days before) and Riders. **Not built:** map points and live position of the bus.
 
 ## 13. Website, Communication, Reports
+
+### 13.0 Website model, pages and rules (v3.7, 2026-12-23)
+
+| Rule | |
+|---|---|
+| WB1 | An address (`slug`) is unique. Once a post has been online its address stays. Page addresses never change. |
+| WB2 | Without `content.posts.publish` a person saves drafts only, and cannot change a post that is online. A later time makes a post *scheduled*; the public API shows it from that moment. |
+| WB3 | Editors write plain text with a few marks (`##`, `-`, `1.`, `>`, `**bold**`, `*italic*`, links, photos). The server escapes everything and builds the HTML (`richText.js`), so no typed or pasted HTML or script reaches the website. |
+| WB4 | A page has a **draft** and the **online** content. Saving changes the draft; publishing replaces the online page and keeps the version. An earlier version goes back into the draft, never straight online. |
+| WB5 | An event has a start, a place, and an end after its start. Times are Pakistan time. |
+| WB6 | Banners, questions, leadership and quotes are ordered lists and change at once. A banner button needs a text and a page of this website. Five due banners show at most. |
+| WB7 | Photos are checked by their bytes (JPG, PNG, WEBP, 4 MB), stored once, and cannot be deleted while a page, post, banner, person or building uses them. |
+| WB8 | A contact message goes new → read → answered → archived, with a note for colleagues. Only an archived message can be deleted. |
+
+**Pages built:** A-901 list and builder (8 block types, live preview at computer and phone width in an iframe, search result preview, earlier versions) · A-902 list and editor · A-903 banners, questions, leadership, quotes, photos · A-904 inbox. New pages open at `/pages/<address>`; the nine pages in the website menu (`FIXED_PAGES`) keep their address and are never deleted or taken offline. **Not built:** posts for students or staff only, sending the reply from the system (it opens the mail program). The text below is the original plan; this section wins.
+
+### 13.1 Announcements model, pages and rules (v4.1, 2026-12-23)
+
+| Rule | |
+|---|---|
+| AN1 | An announcement is for everyone, students, teachers or all employees, and can be narrowed to a department; for students also to a programme or a batch. Only these people receive it from the API. |
+| AN2 | It starts at once or at a later time and may have an end. The state is worked out from the times; no timer runs. |
+| AN3 | After publishing only the words change, and readers see that it was corrected. The people never change. Only a draft can be deleted. |
+| AN4 | A person is counted once as a reader, and only for what they can see. |
+| AN5 | It is never published to nobody; the number of people is shown before publishing. |
+| AN6 | Withdrawing needs a reason, takes it away from everyone at once, and is final. |
+
+**Pages built:** A-911 `/admin/comms/announcements` · A-003 `/admin/notifications` and the bell in the top bar · student *Notices → University* · teacher *Announcements*. Admins need no permission to read what is for them. **Not built:** A-912 and sending by email (the project has no mail service yet), A-913 tickets, A-921 reports catalogue.
 
 **A-901 Pages** · LIST · page builder: ordered blocks (Hero, Rich text, Image+text, Cards, FAQ, CTA) with live preview pane (desktop/mobile toggle) · SEO fields · Publish.
 **A-902 News & events** · LIST (type filter) · form: type*, title*, slug (auto), excerpt, cover*, body (rich text), event start/end, venue room, audience, publish at.
@@ -753,8 +879,58 @@ Each template prints: institution, collection bank account(s), voucher/consumer 
 **A-952 Number sequences** · LIST (code, pattern, next value, preview) · edit pattern with token help (`{YY}`, `{YYYY}`, `{PROG}`, `{DEPT}`, `{SEQ:n}`).
 **A-953 Email templates / Document templates** · LIST → editor (rich text with variable picker, preview with sample data).
 **A-954 System settings** · grouped key/value forms per module (registration, attendance thresholds, late fee rules, library loan policy, session timeouts).
-**A-961 Users** · LIST · Cols: Username · Name · Email · Roles (chips with scope) · Linked (student/employee) · Last login · Status · Actions: Add user (Drawer: name*, username*, email*, roles with scope rows, must change password), Lock/Unlock, Reset password, Revoke sessions.
-**A-962 Roles** · LIST (name, users count, system badge) → **Role editor**: name, description + permission matrix (rows = module/resource, columns = view/create/update/delete/approve/publish/export; module-level "select all"; search) · System roles: permissions editable, cannot delete.
-**A-963 Permissions** · read-only catalogue with "which roles have this".
-**A-964 Sessions** · active sessions LIST (user, portal, IP, device, last seen) · revoke.
-**A-965 Audit log** · LIST · Cols: Time · Actor · Action · Entity · Entity id · IP · Filters: actor, module, action, date range · row → diff viewer (before/after side by side, changed fields highlighted).
+
+### 14.1 Settings model, pages and rules (v3.8, 2026-12-23)
+
+| Rule | |
+|---|---|
+| ST1 | Each part (institution, facts, documents, rules) is saved on its own with a version, so two people do not overwrite each other. Only what changed is written to the audit log. |
+| ST2 | Limits that contradict each other are refused, for example a pass mark above the total. |
+| ST3 | Changing an academic rule needs a reason. Results already published do not change. |
+| ST4 | The formats of numbers are fixed in code. The page shows the format and the last number used. |
+| ST5 | The texts and signatures of transcripts, exam slips and ID cards come from Settings. |
+
+**Pages built:** Institution, Numbers, Documents, Academic rules. **Not built:** email templates (no mail service). Session times stay in the server configuration.
+
+### 14.0 Security model, pages and rules (v3.5, 2026-12-23)
+
+Access has three layers: **account** (can sign in) → **role** (a named set of permission codes, optionally with dates) → **permission** (`module.resource.action`, declared in code). Teacher and student portals need no role; the employee and student records open them.
+
+| Rule | |
+|---|---|
+| SE1 | A new account gets a one-time password made by the server. It is shown once, never stored or logged in readable form, and must be changed at the first sign-in. |
+| SE2 | Nobody gives more access than they hold, and nobody edits, resets, disables or signs out an account that holds more than they do. Only a Super Admin gives Super Admin. |
+| SE3 | Nobody changes their own roles, disables or resets themselves. One active Super Admin without an end date always remains. |
+| SE4 | A reset makes a new one-time password and ends every session of that account. |
+| SE5 | Disabling needs a reason and ends every session at once. |
+| SE6 | System roles are read-only: they are rewritten from code by every `npm run migrate`. To change one, copy it to a custom role. |
+| SE7 | In a custom role every action includes "See" of the same record. A person adds or removes only permissions they hold, and never edits a role they hold themselves (except a Super Admin). |
+| SE8 | A role in use cannot be deleted. A role outside its dates, or disabled, gives nothing. |
+| SE9 | Sessions past the idle limit are not listed as live. Your own session ends with Sign out. |
+| SE10 | The audit log is read-only. Passwords, tokens, CNIC and account numbers are masked in the page and the export; every export is itself logged; cells that look like formulas are written as text. |
+
+**Role scope (v4.2, 2026-12-23).** A role can reach the whole university or one part of it. PeopleSoft and Workday tie a role to an organization in the same way, and OWASP asks for "closed unless allowed". The other option was to read the HOD from HR and check approvals only; it left every list open, so it was not chosen.
+
+| Rule | |
+|---|---|
+| RS1 | **Head of Department** is always given for a department and **Dean** for a faculty. Without one the role opens nothing. All other roles are university-wide. One person may head two departments: one row each. |
+| RS2 | A faculty scope covers every department of that faculty, also one added later. |
+| RS3 | A scope limits only the permissions of its own role. With two roles a person has the sum of both. |
+| RS4 | **Closed unless allowed.** A route that does not apply the scope itself answers 403 to a scoped role, and its page is not in the menu. |
+| RS5 | Limited to the scope: students, batches, course offerings, class sections, workload, results, grade changes, leave, approval of curricula. Open to read for all: faculties, departments, programmes, courses, curricula, policies, terms, calendar, timetable. |
+| RS6 | A student or batch belongs to the department of its programme, an offering, section, result or grade change to the department of the **course**, a leave request to the department of the employee. |
+| RS7 | A record outside the scope answers 404, also when its link is opened directly. |
+| RS8 | The first approval of a result or grade change is made by the HOD of the course's department, not by the Controller. Nobody approves a result they submitted or a section they teach, and nobody decides their own leave. The **Dean** makes the first approval only when no HOD of that department can (none in office, or the HOD taught or submitted it). The Controller can still return or reject. |
+| RS9 | Only a person who holds a permission for the whole university can give it, so nobody gives a wider scope than their own. |
+| RS10 | The Dean role no longer opens finance, payroll, salaries, loans, contracts or the access module. |
+
+**Form "Change roles":** Role · Department (HOD, required, filled from the HR appointment) or Faculty (Dean, required, filled from the HR appointment) · From · Until (acting HOD).
+**Rehearsal:** 1 Dr. Usman Tariq → HOD of CS. 2 Dr. Zainab Ali → HOD of MATH. 3 Prof. Dr. Saima Qureshi → Dean of FEC. 4 Usman sees only CS students and results. 5 A MATH course result is submitted: Zainab sees it, Usman does not, and its link gives him 404. 6 Zainab approves, the Controller approves and publishes. 7 Saima sees the departments of FEC and no Finance in the menu.
+**Upgrade:** migration 0056 gives existing HOD and Dean roles the scope of the HR appointment. A role without an appointment stays closed, `npm run migrate` prints how many, and the user page asks for the department.
+**Not built:** hostel wardens limited to their hostel, facilities managers limited to a building, scope on custom roles.
+
+**A-961 Users** · LIST with account-type tabs and counts, state and role filters → **user page**: roles with dates, live sessions, recent activity, details, sign-in attempts · New user, Edit, Change roles, Reset password, Disable / Enable, Unlock, End sessions.
+**A-962 Roles** · custom and system roles, each with a strip of 17 bars (share of every module it opens) and its people → **role page**: modules on the left with given/total, the chosen module as record × See/Add/Edit/Delete/Export + Other; search across modules; changed cells are ringed while editing · Copy, Edit, Delete.
+**A-963 Permissions** · "who can do this?": search in plain words, filter by module and role, each code with its roles.
+**A-964 Sessions** · live sessions by portal, device, IP, last active; refreshed each minute · End.
+**A-965 Audit log** · 30-day bars that filter by day, sentences ("Tariq Mahmood published section result 22"), person / action / record / date filters → side panel: field-by-field before → after, device, history of the record, entries saved together · CSV.

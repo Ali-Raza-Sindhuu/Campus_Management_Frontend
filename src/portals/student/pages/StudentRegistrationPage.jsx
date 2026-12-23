@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { ArrowLeftRight, CalendarClock, CheckCircle2, ClipboardCheck, Lock, LogOut, Undo2 } from 'lucide-react';
-import { studentCheck, studentRegister, submitRequest } from '@/features/registration/api';
+import { ArrowLeftRight, CalendarClock, CheckCircle2, ClipboardCheck, Lock, LogOut, Trash2, Undo2 } from 'lucide-react';
+import { studentCheck, studentDropOwn, studentRegister, submitRequest } from '@/features/registration/api';
 import { useStudentOffer, useStudentRegistrationMutation, useStudentRequests, useStudentTerms } from '@/features/registration/queries';
 import { CreditMeter, RuleChecks, TermSelect, TypeBadge, defaultTerm, formatSchedule } from '@/features/registration/components/RegistrationUi';
-import { Badge, Button, EmptyState, PageHeader, StatusBadge, usePrompt } from '@/shared/ui';
+import { Badge, Button, ConfirmDialog, EmptyState, PageHeader, StatusBadge, usePrompt } from '@/shared/ui';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
@@ -24,7 +24,7 @@ function OfferRow({ row, checked, open, onToggle }) {
   );
 }
 
-/** S-04 Course registration — docs/14 S-04, rules docs/13 RG1–RG12. The server decides; Check shows every rule before saving. */
+/** S-04 Course registration — docs/14 S-04, rules docs/13 RG1–RG12 (RG11a self-remove). The server decides; Check shows every rule before saving. */
 export default function StudentRegistrationPage() {
   const terms = useStudentTerms();
   const [picked, setPicked] = useState('');
@@ -36,6 +36,8 @@ export default function StudentRegistrationPage() {
   const check = useStudentRegistrationMutation(studentCheck);
   const save = useStudentRegistrationMutation(studentRegister);
   const ask = useStudentRegistrationMutation(submitRequest);
+  const remove = useStudentRegistrationMutation(studentDropOwn);
+  const [removing, setRemoving] = useState(null);
   const [prompt, promptDialog] = usePrompt();
   useEffect(() => { setCart([]); setResult(null); }, [termId]);
   useEffect(() => setResult(null), [cart]);
@@ -48,6 +50,8 @@ export default function StudentRegistrationPage() {
   const selectedCredits = selected.reduce((sum, row) => sum + Number(row.credits), 0);
   const registered = (data?.registered ?? []).filter((row) => row.status === 'registered');
   const blocked = (data?.eligibility ?? []).filter((item) => !item.ok);
+  // RG11a: own courses can be removed directly while the own window is open and classes have not started.
+  const canRemove = Boolean(data?.window) && data?.change.mode === 'drop' && !(data?.change.classesStart && new Date().toISOString().slice(0, 10) >= data.change.classesStart);
   const myRequests = (requests.data ?? []).filter((row) => String(row.termId) === termId);
   const toggle = (id) => setCart((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
   const body = { termId: Number(termId), sectionIds: cart };
@@ -130,7 +134,8 @@ export default function StudentRegistrationPage() {
                   <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px]">
                     <span><span className="font-mono font-semibold">{row.courseCode}</span> {row.courseTitle} <span className="text-ink-500">· Sec {row.sectionCode} · {row.credits} cr</span> <TypeBadge type={row.enrollmentType} /></span>
                     <span className="flex gap-2">
-                      {data.change.mode === 'drop' && data.change.addDropOpen && <>
+                      {canRemove && <Button size="sm" variant="secondary" onClick={() => setRemoving(row)}><Trash2 className="size-3.5" />Remove</Button>}
+                      {!canRemove && data.change.mode === 'drop' && data.change.addDropOpen && <>
                         <Button size="sm" variant="secondary" onClick={() => change(row, 'swap')}><ArrowLeftRight className="size-3.5" />Swap</Button>
                         <Button size="sm" variant="secondary" onClick={() => change(row, 'drop')}><Undo2 className="size-3.5" />Drop</Button>
                       </>}
@@ -144,6 +149,10 @@ export default function StudentRegistrationPage() {
         </>
       )}
       {promptDialog}
+      <ConfirmDialog open={Boolean(removing)} onOpenChange={(open) => !open && setRemoving(null)} title={removing ? `Remove ${removing.courseCode}?` : ''}
+        description="The seat is released and nothing appears on your transcript. You can register again while the window is open. A late registration fee already charged is not refunded."
+        confirmLabel="Remove course" loading={remove.isPending}
+        onConfirm={() => remove.mutate(removing.id, { onSuccess: () => { toast.success(`${removing.courseCode} removed`); setRemoving(null); }, onError: (error) => toast.error(error.message) })} />
     </div>
   );
 }

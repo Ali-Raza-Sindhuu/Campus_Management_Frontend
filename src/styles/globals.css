@@ -61,6 +61,12 @@
   .prose-cms h2 { @apply mt-10 mb-4 text-2xl font-bold; }
   .prose-cms h3 { @apply mt-8 mb-3 text-xl font-semibold; }
   .prose-cms ul { @apply mb-5 list-disc space-y-2 pl-6 text-lg text-ink-700; }
+  .prose-cms ol { @apply mb-5 list-decimal space-y-2 pl-6 text-lg text-ink-700; }
+  .prose-cms blockquote { @apply my-8 border-l-2 border-brand-600 pl-6 text-xl leading-8 text-ink-900; }
+  .prose-cms blockquote p { @apply mb-0 text-xl leading-8 text-ink-900; }
+  .prose-cms figure { @apply my-8; }
+  .prose-cms figure img { @apply w-full rounded-xl; }
+  .prose-cms figcaption { @apply mt-2 text-sm text-ink-500; }
   .prose-cms a { @apply font-medium text-brand-600 underline underline-offset-4 hover:text-brand-700; }
 }
 

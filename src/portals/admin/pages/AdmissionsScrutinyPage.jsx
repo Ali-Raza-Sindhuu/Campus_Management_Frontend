@@ -50,7 +50,7 @@ export default function AdmissionsScrutinyPage() {
       ) : !current ? (
         <div className="mt-6"><EmptyState icon={Check} title="Queue is clear" description="There are no applications waiting for scrutiny." /></div>
       ) : (
-        <div className="mt-6 grid gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
           <section className="max-h-[70vh] overflow-y-auto rounded-xl border border-ink-200 bg-white">
             <h2 className="sticky top-0 border-b border-ink-200 bg-white p-4 font-display font-semibold">Next applications</h2>
             <ul className="divide-y divide-ink-100">
@@ -70,15 +70,15 @@ export default function AdmissionsScrutinyPage() {
               <div><p className="font-mono text-sm text-ink-500">{current.applicationNo}</p><h2 className="mt-1 font-display text-[22px] font-semibold">{current.applicantName}</h2><p className="mt-1 text-ink-600">{current.firstProgramCode} · {current.firstProgramName}</p></div>
               <StatusBadge status={current.status} />
             </div>
-            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+            <dl className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
               <div><dt className="text-xs font-semibold uppercase text-ink-500">Submitted</dt><dd className="mt-1">{current.submittedAt ? formatDate(current.submittedAt) : '—'}</dd></div>
               <div><dt className="text-xs font-semibold uppercase text-ink-500">Fee status</dt><dd className="mt-1"><StatusBadge status={current.feeStatus} /></dd></div>
               <div><dt className="text-xs font-semibold uppercase text-ink-500">Documents verified</dt><dd className="mt-1">{current.verifiedDocuments} of {current.totalDocuments}</dd></div>
               <div><dt className="text-xs font-semibold uppercase text-ink-500">Quota</dt><dd className="mt-1">{current.quotaName ?? '—'}</dd></div>
             </dl>
             <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-ink-100 pt-5">
-              <div className="flex gap-2"><Button variant="secondary" onClick={() => setIndex((value) => Math.max(0, value - 1))}><ChevronUp className="size-4" />Previous (K)</Button><Button variant="secondary" onClick={() => setIndex((value) => Math.min(rows.length - 1, value + 1))}>Next (J)<ChevronDown className="size-4" /></Button></div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => setIndex((value) => Math.max(0, value - 1))}><ChevronUp className="size-4" />Previous (K)</Button><Button variant="secondary" onClick={() => setIndex((value) => Math.min(rows.length - 1, value + 1))}>Next (J)<ChevronDown className="size-4" /></Button></div>
+              <div className="flex flex-wrap gap-2">
                 <Link to={`/admin/admissions/applications/${current.id}`}><Button variant="secondary">Open full review</Button></Link>
                 <Button variant="secondary" onClick={() => run('request-correction')} loading={mutation.action.isPending}><CornerUpLeft className="size-4" />Request correction (R)</Button>
                 <Button onClick={() => run('mark-eligible')} loading={mutation.action.isPending}><Check className="size-4" />Mark eligible (V)</Button>

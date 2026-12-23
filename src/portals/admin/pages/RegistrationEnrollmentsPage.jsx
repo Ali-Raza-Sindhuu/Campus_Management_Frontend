@@ -82,8 +82,8 @@ export default function RegistrationEnrollmentsPage() {
             { key: 'courseCode', header: 'Course', cell: (row) => <span><span className="font-mono text-[12.5px] font-semibold">{row.courseCode}</span> <span className="text-ink-500">· Sec {row.sectionCode}</span><span className="block max-w-64 truncate text-[12px] text-ink-600">{row.courseTitle} · {row.credits} cr</span></span> },
             { key: 'enrollmentType', header: 'Type', cell: (row) => <TypeBadge type={row.enrollmentType} /> },
             { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status === 'registered' ? 'active' : row.status === 'withdrawn' ? 'cancelled' : row.status} label={row.status === 'withdrawn' ? 'Withdrawn (W)' : humanize(row.status)} />{row.statusReason && <span className="block max-w-56 truncate text-[11.5px] text-ink-500" title={row.statusReason}>{row.statusReason}</span>}</span> },
-            { key: 'overrideReason', header: 'Notes', priority: 1, cell: (row) => <span className="block max-w-60 text-[12px]">
-              {row.overrideReason && <span className="block text-warning-700" title={row.overrideReason}>Override · {row.overrideByUsername}: {row.overrideReason}</span>}
+            { key: 'overrideReason', header: 'Notes', priority: 1, cell: (row) => <span className="block max-w-60 overflow-hidden text-[12px]">
+              {row.overrideReason && <span className="block truncate text-warning-700" title={`Override by ${row.overrideByUsername}: ${row.overrideReason}`}>Override · {row.overrideByUsername}: {row.overrideReason}</span>}
               {Number(row.provisionalPrerequisite) === 1 && <span className="block text-info-700">Prerequisite in progress</span>}
               {!row.overrideReason && Number(row.provisionalPrerequisite) !== 1 && <span className="text-ink-400">—</span>}</span> },
             { key: 'registeredAt', header: 'Registered', priority: 1, cell: (row) => <span className="text-[12.5px]">{formatDate(row.registeredAt)}</span> },

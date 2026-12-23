@@ -46,5 +46,5 @@ export function ErrorState({ error, onRetry, className }) {
 export function QueryState({ query, loading, children }) {
   if (query.isPending) return loading ?? <CardGridSkeleton />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
-  return children(query.data);
+  return typeof children === 'function' ? children(query.data) : children;
 }

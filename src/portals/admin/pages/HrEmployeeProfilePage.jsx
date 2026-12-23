@@ -11,7 +11,7 @@ import { formatDate, formatDateTime, formatNumber, humanize } from '@/shared/lib
 import { cn } from '@/shared/lib/cn';
 
 const years = (days) => (days >= 365 ? `${Math.floor(days / 365)} yr ${Math.floor((days % 365) / 30)} mo` : `${days} days`);
-const DAY_TONE = { present: 'bg-success-700', late: 'bg-warning-500', absent: 'bg-danger-700', on_leave: 'bg-info-700' };
+const DAY_TONE = { present: 'bg-success-700', late: 'bg-warning-700', absent: 'bg-danger-700', on_leave: 'bg-info-700' };
 
 /** A-704 Employee profile — docs/13 §11.0 (design ref 03: header + tiles + tabs). */
 export default function HrEmployeeProfilePage() {

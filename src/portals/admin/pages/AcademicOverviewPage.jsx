@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, BookOpen, ClipboardList, GraduationCap, Target } from 'lucide-react';
+import { getAdminTerm } from '@/features/academic/api';
 import { useAcademicOverview } from '@/features/academic/queries';
 import { ErrorState } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
@@ -61,24 +63,25 @@ function TermFocus({ term }) {
   );
 }
 
-const readinessChecks = (data) => [
+const readinessChecks = (data, term) => [
   { label: 'Every active programme has an active curriculum', done: data.programsWithoutCurriculum.length === 0, detail: data.programsWithoutCurriculum.length ? `Missing: ${data.programsWithoutCurriculum.map((row) => row.code).join(', ')}` : `${data.totals.curriculaActive} curricula active` },
   { label: 'Next term is defined', done: data.terms.length > 0, detail: data.terms[0]?.name ?? 'Add the next term' },
   { label: 'Academic calendar has upcoming dates', done: data.upcomingDates.length > 0, detail: `${data.upcomingDates.length} dates ahead` },
-  { label: 'Course offerings created', pending: true, detail: 'Arrives with A-224 Course offerings' },
-  { label: 'All sections have an instructor', pending: true, detail: 'Arrives with A-225 / A-227' },
-  { label: 'Timetable published', pending: true, detail: 'Arrives with A-226 Timetable' },
+  // The rest comes from the term itself (docs/13 §5.0), so this list and the term page always agree.
+  ...(term ? [['offerings', 'Course offerings created'], ['staffed', 'All sections have an instructor']].map(([key, label]) => { const item = term.readiness.find((row) => row.key === key); return { label, done: Boolean(item?.done), detail: item?.label }; }) : []),
 ];
 
 /** A-200 Academics overview — docs/13 §2 (common module overview), §4. */
 export default function AcademicOverviewPage() {
   useDocumentTitle('Academics · Admin');
   const { data, isPending, isError, error, refetch } = useAcademicOverview();
+  const termId = data?.terms[0]?.id;
+  const { data: term } = useQuery({ queryKey: ['academic', 'terms', 'overview', termId], queryFn: ({ signal }) => getAdminTerm(termId, signal), enabled: Boolean(termId) });
   if (isPending) return <OverviewSkeleton label="Loading academics overview" />;
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   const { totals } = data;
-  const checks = readinessChecks(data);
+  const checks = readinessChecks(data, term);
   const ready = checks.filter((check) => check.done).length;
 
   return (

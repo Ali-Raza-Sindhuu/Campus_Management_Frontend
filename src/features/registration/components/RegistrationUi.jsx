@@ -38,7 +38,7 @@ export function RuleChecks({ checks = [], compact = false }) {
 }
 
 /** RG7 — credits registered + selected against the allowed maximum. */
-export function CreditMeter({ load, selected = 0 }) {
+export function CreditMeter({ load, selected = 0, owner = 'your' }) {
   if (!load) return null;
   const total = Number(load.registered) + Number(selected);
   const max = Number(load.max) || 18;
@@ -58,7 +58,7 @@ export function CreditMeter({ load, selected = 0 }) {
         {load.registered} registered{selected ? ` + ${selected} selected` : ''} · minimum {load.min} ·{' '}
         {load.basis === 'probation' ? 'probation limit' : load.basis === 'overload' ? 'overload allowed (CGPA ≥ 3.50)' : 'normal limit'}
       </p>
-      {over && <p className="mt-1 flex items-center gap-1 text-[12.5px] text-danger-700"><CircleAlert className="size-3.5" aria-hidden="true" />Above your limit of {max} credits.</p>}
+      {over && <p className="mt-1 flex items-center gap-1 text-[12.5px] text-danger-700"><CircleAlert className="size-3.5" aria-hidden="true" />Above {owner} limit of {max} credits.</p>}
     </div>
   );
 }
@@ -77,7 +77,8 @@ export function TermSelect({ terms = [], value, onChange, label = 'Term' }) {
 
 /** The term to open by default: one in progress or in exams, else the next planned one, else the newest. */
 export function defaultTerm(terms = [], prefer = 'current') {
-  const by = (statuses) => terms.find((term) => statuses.includes(term.status));
+  // A student's own activated term wins over another open term (e.g. a planned term they are not activated for).
+  const by = (statuses) => terms.find((term) => statuses.includes(term.status) && term.activation) ?? terms.find((term) => statuses.includes(term.status));
   const pick = prefer === 'next' ? by(['registration', 'planned']) ?? by(['in_progress', 'exams']) : by(['in_progress', 'exams']) ?? by(['registration', 'planned']);
   return String((pick ?? terms[0])?.id ?? '');
 }

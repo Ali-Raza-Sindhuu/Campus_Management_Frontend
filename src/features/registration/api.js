@@ -33,6 +33,7 @@ export const studentTerms = (signal) => get('student/registration/terms', undefi
 export const studentOffer = (termId, signal) => get('student/registration/offerings', { termId }, signal);
 export const studentCheck = (body) => post('student/registration/check', body);
 export const studentRegister = (body) => post('student/registration/enrollments', body);
+export const studentDropOwn = (id) => send(`student/registration/enrollments/${id}`, 'DELETE');
 export const studentEnrollments = (termId, signal) => get('student/registration/enrollments', termId ? { termId } : undefined, signal);
 export const studentTimetable = (termId, signal) => get('student/timetable', { termId }, signal);
 export const studentAttendance = (termId, signal) => get('student/attendance', { termId }, signal);

@@ -5,12 +5,37 @@
 
 ---
 
+## What is built (v4.1, 2026-12-23)
+
+This part is the current state. The tables below are the full plan; where they differ, this part is right. Both portals share the grey sidebar and brand colour of the admin portal (`PortalShell`), with a bottom bar on phones.
+
+**Student:** Dashboard, Timetable (.ics), Notices (*University* and *My courses*), My courses and course page, Attendance (class by class, leave requests), Assessments, Exam slip, Results, Library, Hostel, Transport, Course registration, Fees, My requests, Profile. Clearance is in My requests, scholarships are in Fees. **Not built:** S-16 support tickets.
+
+**Teacher:** Dashboard, Timetable (.ics), Announcements, My sections and section workspace (roster, attendance, gradebook, notices), Attendance, Results, Advisees (with add/drop advice), Leave, My attendance, Payslips, Room booking, Library, Profile. **Not built:** T-09 supervisions, T-13 appraisal.
+
+| Rule | |
+|---|---|
+| TR1 | A teacher sees and changes only sections where they are the instructor or co-instructor, and photos only of students they teach or advise. |
+| TR2 | A class is opened not in the future, inside the teaching dates, and once for a date and time. |
+| TR3 | Everyone starts present; approved leave starts as leave. |
+| TR4 | Submitting counts the class and locks it. It can be opened again within 48 hours. |
+| TR5 | Approved leave turns the marks of those days into leave, so they do not count against attendance. |
+| TR6 | The advisor recommends on add/drop requests, with a reason when against. The Registrar decides. |
+| TR7 | A room is offered and booked only when no class or booking uses it. |
+| TR8 | Only the owner sees a payslip, and only after payroll is posted. |
+| TR9 | An advisor works only with the students of their batch sections. |
+| TR10 | Notices and materials reach the students of that section only; links must be http or https. |
+
+Library, hostel, transport and announcement rules: docs/13 §12.1–12.3 and §13.1.
+
+---
+
 # Student Portal `/student`
 
 ### Sidebar
 ```
 Dashboard
-ACADEMICS   My courses · Timetable · Course registration · Attendance · Assessments · Results & transcript
+ACADEMICS   My courses · Timetable · Course registration · Attendance · Assessments · Exam slip · Results & transcript
 FINANCE     Fees & challans · Scholarships
 SERVICES    Requests & letters · Library · Hostel · Transport · Clearance
             Announcements · Support · Profile
@@ -22,7 +47,7 @@ Global: term selector in top bar; **hold banner** (danger Banner under top bar) 
 | S-01 | `/student` | **Dashboard** | Greeting card (name, reg no, programme, semester, photo) · KPI row: CGPA (with trend arrow), Credits earned / required (progress ring), Attendance avg % (warning if < 80), Fee balance (danger if overdue) · **Today's classes** (time, course, room, building — "Now" highlight) · Upcoming deadlines (assessments, fee due, registration window) · Latest announcements · Quick actions (Download challan, Register courses (when window open), Request letter). SIS connects identity, programme, batch, intake term, CGPA/credits and active holds; Registration connects the term course list, today's classes, course timetable, enrollment and attendance data. Finance and notification widgets await their owning modules. |
 | S-02 | `/student/courses` | My courses | Cards per enrolled section: course code/title, credit hrs, instructor (avatar), schedule chips, attendance % bar, current marks % → `/student/courses/:enrollmentPublicId` detail tabs: Overview (CLOs, instructor contact, room) · Attendance (session list with status dots) · Assessments (components with marks/total, weight, class average after publish) |
 | S-03 | `/student/timetable` | Timetable | TimetableGrid week view (mobile: day list with day tabs), click block → course details; Export .ics / PDF |
-| S-04 | `/student/registration` | **Course registration** (v3.3, rules docs/13 RG1–RG16) | Term picker · status strip: window (open until … / closed), term activated, holds, standing · **credit meter** (selected + registered vs. min 12 / max allowed, overload or probation note) · left: **Offered for me** — my batch's semester sections, then repeat / improvement / backlog courses from my curriculum (course, credits, type chip, schedule, instructor, seats left, prerequisite ✓/✗/provisional) · right: **Selection** with **Check** (per-rule result from the API) and **Register** (all or nothing) · below: My registered courses with Request drop/swap (add-drop window) or Request withdrawal (W, until week 10) · My change requests with status. |
+| S-04 | `/student/registration` | **Course registration** (v3.3, rules docs/13 RG1–RG16) | **Remove** on a registered course while the window is open (RG11a) · Term picker · status strip: window (open until … / closed), term activated, holds, standing · **credit meter** (selected + registered vs. min 12 / max allowed, overload or probation note) · left: **Offered for me** — my batch's semester sections, then repeat / improvement / backlog courses from my curriculum (course, credits, type chip, schedule, instructor, seats left, prerequisite ✓/✗/provisional) · right: **Selection** with **Check** (per-rule result from the API) and **Register** (all or nothing) · below: My registered courses with Request drop/swap (add-drop window) or Request withdrawal (W, until week 10) · My change requests with status. |
 | S-05 | `/student/attendance` | Attendance | Table per course: sessions held, present, late, absent, leave, % bar with the exam-eligibility chip (eligible ≥ 75 %, condonable 70–74.9 %, SA < 70 %, condoned) and what it means · drill-down sessions list · Apply leave. Rules docs/13 RG13–RG14. |
 | S-06 | `/student/assessments` | Assessments | Course selector → components table (type, title, total, obtained, weight, weighted score), running total; unpublished components show "Pending" |
 | S-07 | `/student/results` | Results & transcript | Term accordion: courses (code, title, cr, grade, GP), SGPA, CGPA, standing badge · CGPA trend chart · Download unofficial transcript (PDF) · degree progress (requirements completed vs remaining from degree audit) — blocked by result hold Banner |
@@ -37,6 +62,7 @@ Global: term selector in top bar; **hold banner** (danger Banner under top bar) 
 | S-16 | `/student/support` | Support | Tickets list + new ticket (category, subject, message, attachment) + conversation view |
 | S-17 | `/student/profile` | Profile | Read-only academic identity (reg no, programme, batch, advisor) · editable contact (phone, personal email, current address, emergency contact) · guardians (read-only) · change password · sessions. Initial release shows SIS identity and read-only guardian data; contact editing and security controls use shared account workflows when available. |
 | S-18 | `/student/requests` | My requests (v3.2, 2026-12-22) | Rules docs/13 ST7, ST8, ST10, ST14, ST18. Status request card: only the requests the current status allows (freeze needs `active` and a current/upcoming term; withdraw needs `active`/`on_leave`; readmit needs `on_leave`/`withdrawn`), reason ≥ 10 chars, one pending request per type · Programme transfer card (active students; target programme + reason) · Clearance card (start once; office items with status) · History list with the Registrar’s decision and note. The dashboard (S-01) links here instead of embedding the forms. |
+| S-19 | `/student/exams` | Exam slip (v3.4, 2026-12-23) | Rules docs/13 EX2, EX3. Tiles: term, next paper, barred papers · per course: attendance, midterm and final date, time, room and seat, **Allowed** or **Barred** with the reason · Print slip (`/print/slip`) once the final date sheet is published. |
 
 ---
 

@@ -4,6 +4,7 @@ import { AlertTriangle, BookOpen, CalendarOff, Plus } from 'lucide-react';
 import { useHrLookups, useHrMutation, useLeaveBalances, useLeaveRequests, useLeaveReview } from '@/features/hr/queries';
 import { createLeaveRequest, decideLeave } from '@/features/hr/api';
 import { ActionDialog, EmployeeCell, Section } from '@/features/hr/components/HrUi';
+import { hasPermission, useMe } from '@/features/identity/queries';
 import { Button, Drawer, EmptyState, Field, FilterSelect, Input, PageHeader, Select, Skeleton, StatusBadge, Tabs, Textarea } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -20,6 +21,7 @@ export default function HrLeavePage() {
   const [departmentId, setDepartmentId] = useState('');
   const [reviewId, setReviewId] = useState(null);
   const [creating, setCreating] = useState(false);
+  const { data: me } = useMe();
   const lookups = useHrLookups();
   const requests = useLeaveRequests({ ...(status ? { status } : {}), ...(departmentId ? { departmentId } : {}) });
   const columns = [
@@ -34,13 +36,13 @@ export default function HrLeavePage() {
   return (
     <div>
       <PageHeader title="Leave" description="Requests are counted in working days (weekends and Academic holidays excluded). Check balance and class cover before approving."
-        actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />Record leave</Button>} />
+        actions={hasPermission(me, 'hr.leave-requests.create') && <Button onClick={() => setCreating(true)}><Plus className="size-4" />Record leave</Button>} />
       <Tabs className="mt-6" label="Leave" tabs={[
         { value: 'requests', label: 'Requests', content: (
           <TableCard>
             <TableToolbar actions={<div className="flex flex-wrap gap-2">
               <FilterSelect label="Status" value={status} onChange={setStatus} options={['submitted', 'approved', 'rejected', 'cancelled'].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} allLabel="All" />
-              <FilterSelect label="Department" value={departmentId} onChange={setDepartmentId} options={(lookups.data?.departments ?? []).map((row) => ({ value: String(row.id), label: row.code }))} allLabel="All" />
+              {lookups.data && <FilterSelect label="Department" value={departmentId} onChange={setDepartmentId} options={(lookups.data?.departments ?? []).map((row) => ({ value: String(row.id), label: row.code }))} allLabel="All" />}
             </div>}><span /></TableToolbar>
             <DataTable caption="Leave requests" columns={columns} rows={requests.data ?? []} loading={requests.isLoading} error={requests.error} onRetry={requests.refetch} onRowClick={(row) => setReviewId(row.id)} paginate defaultPageSize={15}
               empty={<EmptyState icon={CalendarOff} title={status === 'submitted' ? 'Nothing to review' : 'No leave requests'} description="Requests from the teacher portal and the HR office appear here." />} />
@@ -55,6 +57,7 @@ export default function HrLeavePage() {
 }
 
 function ReviewDrawer({ id, onClose }) {
+  const { data: me } = useMe();
   const review = useLeaveReview(id);
   const [note, setNote] = useState('');
   const decide = useHrMutation(({ decision }) => decideLeave(id, decision, note));
@@ -67,8 +70,8 @@ function ReviewDrawer({ id, onClose }) {
       footer={({ requestClose }) => (
         <div className="flex gap-2">
           <Button variant="secondary" onClick={requestClose}>Close</Button>
-          {request?.status === 'submitted' && <><Button variant="danger" disabled={!note.trim()} title={note.trim() ? undefined : 'Write a note to reject'} loading={decide.isPending} onClick={() => act('reject')}>Reject</Button><Button loading={decide.isPending} onClick={() => act('approve')}>Approve</Button></>}
-          {request?.status === 'approved' && <Button variant="ghost" loading={decide.isPending} onClick={() => act('cancel')}>Cancel leave</Button>}
+          {request?.status === 'submitted' && data.mayDecide && <><Button variant="danger" disabled={!note.trim()} title={note.trim() ? undefined : 'Write a note to reject'} loading={decide.isPending} onClick={() => act('reject')}>Reject</Button><Button loading={decide.isPending} onClick={() => act('approve')}>Approve</Button></>}
+          {request?.status === 'approved' && hasPermission(me, 'hr.leave-requests.update') && <Button variant="ghost" loading={decide.isPending} onClick={() => act('cancel')}>Cancel leave</Button>}
         </div>
       )}>
       {!data ? <Skeleton className="h-80 rounded-xl" /> : (
@@ -84,7 +87,7 @@ function ReviewDrawer({ id, onClose }) {
             {data.sections.length ? <ul className="space-y-2">{data.sections.map((row) => <li key={row.id} className="flex items-center gap-3 text-sm"><BookOpen className="size-4 text-brand-600" aria-hidden="true" /><span className="font-mono text-[13px] font-semibold">{row.courseCode}-{row.code}</span><span className="text-ink-700">{row.courseTitle}</span><span className="ml-auto text-[12.5px] text-ink-500">{row.meets}</span></li>)}</ul>
               : <p className="text-sm text-ink-500">No classes fall on these days.</p>}
           </Section>
-          {request.status === 'submitted' && <Field label="Note to the employee" helper="Required to reject">{(field) => <Textarea id={field.id} rows={2} value={note} onChange={(event) => setNote(event.target.value)} />}</Field>}
+          {request.status === 'submitted' && data.mayDecide && <Field label="Note to the employee" helper="Required to reject">{(field) => <Textarea id={field.id} rows={2} value={note} onChange={(event) => setNote(event.target.value)} />}</Field>}
           {request.reviewNote && <p className="text-[13px] text-ink-600">Reviewer note: {request.reviewNote}</p>}
         </div>
       )}

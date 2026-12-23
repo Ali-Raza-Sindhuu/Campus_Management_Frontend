@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course registration report</title>
+<meta name="claude:search" content="Report on the course registration module of a university management system: registration windows, one rule engine (activation, holds, prerequisites, credit load, clashes, seats), repeats and improvements, Registrar override, bulk registration, add/drop, withdrawal, attendance eligibility and condonation, research basis and data-entry rehearsal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#111827,#eceef3);--soft:light-dark(#5b6274,#a3a9b8);
+--line:light-dark(#e3e6eb,#2a2d37);--tint:light-dark(#f7f7f9,#1a1c23);
+--brand:light-dark(#94142f,#e0566f);--brand-bg:light-dark(#fdf2f4,#2a141b);--deep:light-dark(#4d0617,#1d0910);
+--ok:light-dark(#067647,#4ade80);--warn:light-dark(#b54708,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--brand)}
+.hero{background:var(--deep);color:#fff}
+.hero p{color:#f3d6dc}
+.hero .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;align-items:center}
+.board{background:#fff;color:#111827;border-radius:20px;padding:20px}
+.board .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #eceef2;font-size:15px}
+.board .row:last-child{border:0}
+.board b{font-size:18px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e7f6ee;color:#067647;white-space:nowrap}
+.pill.w{background:#fff4e5;color:#b54708}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--brand-bg);color:var(--brand);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.alt{background:var(--tint)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.card ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.card li{margin:3px 0}
+.nums{display:flex;flex-wrap:wrap;gap:18px;margin:10px 0 4px}
+.nums div{font-size:13px;color:var(--soft)}
+.nums b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
+.muted{color:var(--soft);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.flow div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;background:var(--bg)}
+.flow b{display:block;font-size:15px;color:var(--brand)}
+@media(max-width:900px){.hero .grid,.three,.two{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<body>
+<header class="band hero">
+  <div class="wrap grid">
+    <div>
+      <h1>Course registration is built, connected and working</h1>
+      <p>Students register in the portal, the Registrar registers one student or a whole batch, and every path goes through the same rules: term activation, holds, prerequisites, credit load, clashes and seats. Changes, withdrawals and attendance eligibility follow Pakistani university practice. Checked on 22 Dec 2026.</p>
+      <p>It connects Students (who may register), Academics (what is offered and when), Finance (the late fee) and Exams (who may sit the final).</p>
+    </div>
+    <div class="board" aria-label="Check results">
+      <div class="row"><span>Backend tests (14 files, incl. registration rules RG1–RG17)</span><b>121 / 121 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Same tests on a fresh Docker database</span><b>121 / 121 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Frontend tests (incl. schedule, default term, credit meter)</span><b>20 / 20 <span class="pill">pass</span></b></div>
+      <div class="row"><span>Frontend production build</span><b><span class="pill">built</span></b></div>
+      <div class="row"><span>Registration screens opened in Chrome (admin and student)</span><b>6 / 6 <span class="pill">0 errors</span></b></div>
+      <div class="row"><span>Real actions through the screens</span><b>20 activated · 8 bulk · 1 override · 1 condoned <span class="pill">done</span></b></div>
+    </div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#built">What was built</a><a href="#rules">Rules</a><a href="#links">Connections</a><a href="#research">Research</a><a href="#rehearsal">Data entry</a><a href="#fixed">Fixed in testing</a><a href="#open">Open items</a></nav>
+
+<section class="band" id="built">
+  <div class="wrap">
+    <h2>What was built</h2>
+    <p>Before this round, one 631-line page held every registration screen and each endpoint checked rules its own way. Now one rule engine answers every question, and each screen has its own page.</p>
+    <div class="three">
+      <div class="card"><h3>Registrar screens</h3><ul>
+        <li><b>A-241 Registration windows</b>: regular, late (with fee) and add/drop; can be limited to programmes or batches</li>
+        <li><b>A-242 Enrollments</b>: counters, paged list, <b>Register student</b> with Check and override, <b>Bulk register</b> a batch with a preview, drop</li>
+        <li><b>A-243 Change requests</b>: add, drop, swap and withdraw; approval re-checks the rules</li>
+        <li><b>A-244 Attendance &amp; eligibility</b>: who may sit the final, condone 70–74.9 %, export CSV</li></ul></div>
+      <div class="card"><h3>Student portal</h3><ul>
+        <li><b>S-04 Course registration</b>: status strip, credit meter, offered sections with each rule shown, Check then Register, Remove while the window is open, change requests</li>
+        <li><b>S-02 My courses</b> and <b>S-03 Timetable</b> for the chosen term</li>
+        <li><b>S-05 Attendance</b>: percentage per course, eligibility, sessions, leave request</li></ul></div>
+      <div class="card"><h3>Behind the screens</h3><ul>
+        <li>Five services: rules, windows, enrolment, requests, attendance</li>
+        <li>Migration 0047: override, provisional prerequisite and condonation kept on the enrolment</li>
+        <li>New permission <code>registration.enrollments.approve</code> for overrides</li>
+        <li>Demo data: 22 senior students with four closed terms, SP27 sections and repeat sections</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="rules">
+  <div class="wrap">
+    <h2>The rules the system enforces</h2>
+    <p>Every rule is checked by the server and covered by <code>tests/registration-rules.test.js</code>. <b>Check</b> runs the same rules without saving.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Rule</th><th>What it means</th><th>Refused with</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Rule">RG1 Windows</td><td data-l="Meaning">Students register only in an open window. A late window adds one Rs 1,000 fine per term in Finance.</td><td data-l="Code">WINDOW_CLOSED</td></tr>
+        <tr><td data-l="Rule">RG2 Who may register</td><td data-l="Meaning">Active, term activated, no registration hold, no dismissal recommendation. Cannot be overridden.</td><td data-l="Code">NOT_ACTIVATED, HOLD_BLOCKS, STANDING_BLOCK</td></tr>
+        <tr><td data-l="Rule">RG3 Which sections</td><td data-l="Meaning">Offered to the batch, or in the student’s curriculum (repeats and backlog).</td><td data-l="Code">NOT_OFFERED</td></tr>
+        <tr><td data-l="Rule">RG4 Prerequisites</td><td data-l="Meaning">OR within a group, AND across groups; one still in progress counts provisionally.</td><td data-l="Code">PREREQUISITE_MISSING</td></tr>
+        <tr><td data-l="Rule">RG5–RG6 Repeats</td><td data-l="Meaning">Type set by the system: regular, repeat (F) or improvement (D, D+, C-); at most 2 repeats; best grade counts.</td><td data-l="Code">ALREADY_PASSED, REPEAT_LIMIT</td></tr>
+        <tr><td data-l="Rule">RG7 Credit load</td><td data-l="Meaning">Up to 18 (or the scheme load), 21 with CGPA ≥ 3.50, 15 on probation. Under 12 is a warning.</td><td data-l="Code">CREDIT_LIMIT</td></tr>
+        <tr><td data-l="Rule">RG8–RG10</td><td data-l="Meaning">No timetable clash, seats taken safely, all or nothing.</td><td data-l="Code">SCHEDULE_CONFLICT, CAPACITY_EXCEEDED</td></tr>
+        <tr><td data-l="Rule">RG11 / RG11a Changes</td><td data-l="Meaning">While the window is open the student removes a course directly. In add/drop the student asks and the Registrar decides.</td><td data-l="Code">INVALID_STATE, WINDOW_CLOSED</td></tr>
+        <tr><td data-l="Rule">RG12 Withdraw (W)</td><td data-l="Meaning">After classes start, until week 10. W has no CGPA effect.</td><td data-l="Code">WITHDRAW_CLOSED</td></tr>
+        <tr><td data-l="Rule">RG13–RG14 Attendance</td><td data-l="Meaning">75 % to sit the final. 70–74.9 % may be condoned once with a reason. Below that is short attendance (SA).</td><td data-l="Code">NOT_CONDONABLE</td></tr>
+        <tr><td data-l="Rule">RG15 Bulk</td><td data-l="Meaning">A whole batch section, each student fully registered or skipped with reasons.</td><td data-l="Code">—</td></tr>
+        <tr><td data-l="Rule">RG16 Override</td><td data-l="Meaning">The Registrar may waive only prerequisites or the credit limit, with a reason; stored and audited.</td><td data-l="Code">—</td></tr>
+        <tr><td data-l="Rule">RG17 Freeze / withdrawal</td><td data-l="Meaning">A freeze or withdrawal in Students closes the term’s enrolments and frees seats.</td><td data-l="Code">—</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="links">
+  <div class="wrap">
+    <h2>Connections with the other modules</h2>
+    <div class="flow">
+      <div><b>Students</b>Term activation, holds, standing and probation decide who may register and how much. Freeze closes enrolments.</div>
+      <div><b>Academics</b>Offerings, sections, curriculum, prerequisites, bell periods and rooms decide what may be taken and when.</div>
+      <div><b>HR</b>Instructors on sections, shown to students; teaching load is checked when assigning.</div>
+      <div><b>Finance</b>A late registration raises a fine on the student’s account.</div>
+      <div><b>Exams (next)</b>Reads eligibility (75 % rule, condoned list) and re-checks provisional prerequisites after results.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="research">
+  <div class="wrap">
+    <h2>Research basis</h2>
+    <div class="two">
+      <div class="card"><h3>Pakistan</h3><ul>
+        <li>Portal registration with prerequisite checks (CUST, COMSATS regulations)</li>
+        <li>15–18 credits, overload to 21 for strong students (HEC UG Policy 2020)</li>
+        <li>Add/drop in the first 2–3 weeks; later withdrawal gives W (UIT, CECOS, LUMS, NUTECH)</li>
+        <li>75 % attendance to sit the final, a few percent condonable (CECOS)</li></ul></div>
+      <div class="card"><h3>Global practice</h3><ul>
+        <li>Repeats limited to low grades, capped attempts, best grade counts (Illinois, Arizona)</li>
+        <li>Overload and prerequisite exceptions through the registrar; seats and clashes still checked (Purdue, CMU)</li>
+        <li>Two options compared for each decision; the lower-risk one was chosen (e.g. one rule engine, override instead of a new request workflow)</li></ul></div>
+    </div>
+    <p class="muted" style="margin-top:14px">Sources and the full option tables: frontend docs/13 §6.0.</p>
+  </div>
+</section>
+
+<section class="band" id="rehearsal">
+  <div class="wrap">
+    <h2>Data-entry rehearsal</h2>
+    <p>Done in this order on the demo data (22 senior students with real history). It works the same in the Docker container.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>#</th><th>Who · where</th><th>Action</th><th>What the system does</th></tr></thead>
+      <tbody>
+        <tr><td data-l="#">1</td><td data-l="Where">Registrar · A-412 Term activation</td><td data-l="Action">Term SP27 → Activate students</td><td data-l="Result">20 activated; Bilal and Talha skipped (dismissal recommended)</td></tr>
+        <tr><td data-l="#">2</td><td data-l="Where">Hira (NBU-FA25-000107) · S-04</td><td data-l="Action">Tick 4 courses + CS-112 repeat (18 cr) → Check</td><td data-l="Result">RG7: 18 is above her probation limit of 15; nothing saved</td></tr>
+        <tr><td data-l="#">3</td><td data-l="Where">Hira · S-04</td><td data-l="Action">Untick SE-211 → Check → Register</td><td data-l="Result">4 courses (15 cr) incl. CS-112 marked Repeat (F)</td></tr>
+        <tr><td data-l="#">4</td><td data-l="Where">Hira · S-04</td><td data-l="Action">Remove CS-213 → register it again</td><td data-l="Result">Seat freed and taken again; no transcript entry (RG11a)</td></tr>
+        <tr><td data-l="#">5</td><td data-l="Where">Registrar · A-242 Bulk register</td><td data-l="Action">BSCS-FA24 · Section A → Preview → Register</td><td data-l="Result">7 registered, 1 skipped with both reasons; seats 40 → 33</td></tr>
+        <tr><td data-l="#">6</td><td data-l="Where">Registrar · A-242 Register student</td><td data-l="Action">Hira + SE-211 → Check → override “credit limit” with reason → Register</td><td data-l="Result">Saved; override counted and shown with the Registrar’s name</td></tr>
+        <tr><td data-l="#">7</td><td data-l="Where">Registrar · A-242 row → Drop</td><td data-l="Action">Drop SE-211 with a reason</td><td data-l="Result">Seat freed; Hira back to 15 credits</td></tr>
+        <tr><td data-l="#">8</td><td data-l="Where">Registrar · A-244 (FA26)</td><td data-l="Action">Saad Hussain, CS-202 at 70.8 % → Condone with reason</td><td data-l="Result">Condoned, with name and date; Talha at 66.7 % stays SA</td></tr>
+        <tr><td data-l="#">9</td><td data-l="Where">Hira · S-05 Attendance</td><td data-l="Action">Open FA26</td><td data-l="Result">Each course with %, present/late/absent and eligibility</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted" style="margin-top:12px">Change requests (A-243) open with the add/drop window on 8 Feb 2027. To show them earlier, edit that window’s dates in A-241; the request → approve flow is covered by the tests.</p>
+  </div>
+</section>
+
+<section class="band alt" id="fixed">
+  <div class="wrap">
+    <h2>Fixed during testing</h2>
+    <div class="two">
+      <div class="card"><h3>Registration</h3><ul>
+        <li>A student could not undo a course during registration; <b>Remove</b> added (RG11a)</li>
+        <li>The page opened a term the student was not activated for; it now prefers the activated term</li>
+        <li>Register student did not mark courses already taken; they now show <b>Registered</b> and are locked</li>
+        <li>Long override notes ran into the next column; now shortened with the full text on hover</li>
+        <li>Staff credit meter said “your limit”; it now says “the student’s limit”</li></ul></div>
+      <div class="card"><h3>Setup</h3><ul>
+        <li>One-container Docker setup (database + API + website), backend docs/06</li>
+        <li>Demo data now loads on a brand-new database (five seed fixes)</li>
+        <li>Same SQL mode on every server, so XAMPP, Docker and cPanel behave alike</li>
+        <li>Local XAMPP MySQL repaired after a crash; all 176 tables checked</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="open">
+  <div class="wrap">
+    <h2>Open items, none blocking</h2>
+    <ul>
+      <li><b>Exams &amp; results</b> (next): roll-number slips from the eligibility list, award lists, SGPA/CGPA, transcripts.</li>
+      <li>Make date inputs strict-SQL-safe before going live, then drop the relaxed SQL mode.</li>
+      <li>Letters (A-410) stay deferred, as agreed.</li>
+    </ul>
+  </div>
+</section>
+</body>
+</html>

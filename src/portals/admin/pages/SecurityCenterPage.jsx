@@ -80,7 +80,7 @@ function ActivityChart({ activity }) {
 function Controls({ controls }) {
   const areas = [...new Set(controls.map((control) => control.area))];
   return (
-    <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 md:grid-cols-2">
       {areas.map((area) => (
         <div key={area}>
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">{area}</p>
@@ -140,7 +140,7 @@ export default function SecurityCenterPage() {
           return (
             <div className="space-y-6">
               {/* Posture */}
-              <Reveal className="grid gap-4 lg:grid-cols-[1.25fr_2fr]">
+              <Reveal className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1.25fr_2fr]">
                 <section className="relative isolate overflow-hidden rounded-2xl bg-ink-900 p-6 text-white shadow-raised">
                   <span className="absolute -right-16 -top-20 -z-10 size-64 rounded-full bg-brand-600/35 blur-3xl" aria-hidden="true" />
                   <div className="flex items-center gap-5">
@@ -163,7 +163,7 @@ export default function SecurityCenterPage() {
                     ))}
                   </div>
                 </section>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
                   <Stat icon={Monitor} label="Active sessions" value={data.stats.activeSessions} hint="Signed in across all portals" />
                   <Stat icon={ShieldAlert} label="Failed sign-ins (24 h)" value={data.stats.failed24h} hint="Wrong password or unknown account" alert={data.stats.failed24h > 20} />
                   <Stat icon={Lock} label="Locked accounts" value={data.stats.lockedAccounts} hint="Locked for 15 min after 5 failures" alert={data.stats.lockedAccounts > 0} />
@@ -171,7 +171,7 @@ export default function SecurityCenterPage() {
                 </div>
               </Reveal>
 
-              <Reveal index={1} className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+              <Reveal index={1} className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[2fr_1fr]">
                 <Panel title="Sign-in activity" description="Successful and failed sign-ins, last 14 days">
                   <ActivityChart activity={data.activity} />
                 </Panel>
@@ -198,7 +198,7 @@ export default function SecurityCenterPage() {
                 </Panel>
               </Reveal>
 
-              <Reveal index={3} className="grid gap-4 xl:grid-cols-[3fr_2fr]">
+              <Reveal index={3} className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[3fr_2fr]">
                 <Panel title="Active sessions" description="Everyone signed in now. End a session to sign that device out immediately." bodyClassName="p-0">
                   {data.sessions.length === 0 ? <p className="p-5 text-sm text-ink-500">No active sessions.</p> : (
                     <ul className="divide-y divide-ink-100">

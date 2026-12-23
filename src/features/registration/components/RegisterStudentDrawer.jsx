@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { ShieldCheck } from 'lucide-react';
-import { Button, Checkbox, Drawer, Field, Textarea } from '@/shared/ui';
+import { Badge, Button, Checkbox, Drawer, Field, Textarea } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { StudentPicker } from '@/features/students/components/StudentUi';
 import { checkRegistration, registerStudent } from '../api';
-import { useRegistrationMutation, useTermSections } from '../queries';
+import { useEnrollments, useRegistrationMutation, useTermSections } from '../queries';
 import { CreditMeter, RuleChecks, TypeBadge, formatSchedule } from './RegistrationUi';
 
 /**
@@ -18,6 +18,8 @@ export function RegisterStudentDrawer({ open, onOpenChange, termId, termCode, ca
   const [result, setResult] = useState(null);
   const [override, setOverride] = useState({ prerequisite: false, creditLoad: false, reason: '' });
   const sections = useTermSections({ termId, batchSectionId: student?.batchSectionId });
+  const current = useEnrollments({ termId: student ? termId : undefined, search: student?.registrationNo, status: 'registered', pageSize: 100 });
+  const have = new Set((current.data?.items ?? []).filter((row) => Number(row.studentId) === Number(student?.id)).map((row) => Number(row.classSectionId)));
   const check = useRegistrationMutation(checkRegistration);
   const save = useRegistrationMutation(registerStudent);
   useEffect(() => { if (open) { setStudent(null); setPicked([]); setResult(null); setOverride({ prerequisite: false, creditLoad: false, reason: '' }); } }, [open]);
@@ -49,13 +51,14 @@ export function RegisterStudentDrawer({ open, onOpenChange, termId, termCode, ca
             <ul className="max-h-80 divide-y divide-ink-100 overflow-y-auto rounded-lg border border-ink-200">
               {(sections.data ?? []).map((row) => {
                 const checked = result?.sections?.find((item) => Number(item.sectionId) === Number(row.sectionId));
+                const registered = have.has(Number(row.sectionId));
                 return (
                   <li key={row.sectionId} className={cn('px-3 py-2.5', picked.includes(row.sectionId) && 'bg-brand-50/60')}>
                     <label className="flex cursor-pointer items-start gap-3">
-                      <input type="checkbox" className="mt-1 size-4 accent-brand-600" checked={picked.includes(row.sectionId)} onChange={() => toggle(row.sectionId)} />
+                      <input type="checkbox" className="mt-1 size-4 accent-brand-600" disabled={registered} checked={registered || picked.includes(row.sectionId)} onChange={() => toggle(row.sectionId)} />
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2 text-[13px]"><span className="font-mono font-semibold">{row.courseCode}</span><span className="text-ink-800">{row.courseTitle}</span>
-                          <span className="text-ink-500">· {row.credits} cr · Sec {row.sectionCode} · {row.batchCode ?? 'Open to all'}</span>{checked && <TypeBadge type={checked.type} />}</span>
+                          <span className="text-ink-500">· {row.credits} cr · Sec {row.sectionCode} · {row.batchCode ?? 'Open to all'}</span>{registered && <Badge intent="success">Registered</Badge>}{checked && <TypeBadge type={checked.type} />}</span>
                         <span className="block text-[12px] text-ink-500">{formatSchedule(row.schedule)} · {row.instructorName ?? 'Instructor TBA'} · {row.maxSeats - row.enrolledCount} seats left</span>
                         {checked && <div className="mt-1.5"><RuleChecks checks={checked.checks} compact /></div>}
                       </span>
@@ -70,7 +73,7 @@ export function RegisterStudentDrawer({ open, onOpenChange, termId, termCode, ca
         {result && (
           <div className="space-y-4 rounded-lg border border-ink-200 p-4">
             <RuleChecks checks={result.eligibility} />
-            <CreditMeter load={result.load} selected={result.load.selected} />
+            <CreditMeter load={result.load} selected={result.load.selected} owner="the student’s" />
             <RuleChecks checks={[result.load.check]} />
             <p className={cn('text-[13px] font-semibold', result.ok ? 'text-success-700' : 'text-danger-700')}>{result.ok ? 'All checks pass — ready to register.' : `${failing.length} check${failing.length === 1 ? '' : 's'} failed — nothing will be saved.`}</p>
           </div>

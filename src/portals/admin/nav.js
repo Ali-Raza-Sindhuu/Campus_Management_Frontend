@@ -59,9 +59,10 @@ export const adminNav = [
       {
         key: 'exams', label: 'Examinations', icon: ScrollText,
         children: [
-          { ...page('A-501', 'Exam schedule', '/admin/exams/schedule', 'exams.schedule.view', 'P4', 'Calendar', 'Midterm and final papers placed into exam rooms and slots without student clashes.'), status: 'live' },
+          { ...page('A-501', 'Date sheet', '/admin/exams/schedule', 'exams.schedule.view', 'P4', 'Calendar', 'Midterm and final papers placed into exam rooms and slots without student clashes.'), status: 'live' },
+          { ...page('A-508', 'Exam eligibility', '/admin/exams/eligibility', 'exams.schedule.view', 'P4', 'List', 'Who may sit the finals and who is barred by attendance or a hold; roll-number slips for a batch.'), status: 'live' },
           { ...page('A-502', 'Seating & invigilation', '/admin/exams/seating', 'exams.seating.view', 'P4', 'Grid', 'Seat plans per exam room and invigilator duties.'), status: 'live' },
-          { ...page('A-503', 'Result approval', '/admin/exams/results', 'exams.section-results.view', 'P4', 'List', 'Section results submitted by instructors move through department and controller approval before publishing.', { workflow: ['Submitted', 'HOD review', 'Controller review', 'Published'] }), status: 'live' },
+          { ...page('A-503', 'Results', '/admin/exams/results', 'exams.section-results.view', 'P4', 'List', 'Section results submitted by instructors move through department and controller approval before publishing.', { workflow: ['Submitted', 'HOD review', 'Controller review', 'Published'] }), status: 'live' },
           { ...page('A-504', 'Grade changes', '/admin/exams/grade-changes', 'exams.grade-changes.view', 'P4', 'List', 'Post-publication grade change requests with reasons and approvals.'), status: 'live' },
           { ...page('A-505', 'Transcripts', '/admin/exams/transcripts', 'exams.transcripts.view', 'P4', 'List', 'Issue verifiable transcripts and result cards.'), status: 'live' },
           { ...page('A-506', 'Degree audit', '/admin/exams/degree-audit', 'exams.degree-audits.view', 'P4', 'Detail', 'Check each student’s completed courses and CGPA against their curriculum before graduation.'), status: 'live' },
@@ -110,11 +111,11 @@ export const adminNav = [
       {
         key: 'campus', label: 'Campus', icon: Building2,
         children: [
-          page('A-101', 'Buildings', '/admin/campus/buildings', 'campus.buildings.view', 'P1', 'List', 'Every building on the single campus with photo, type, floors, rooms, seats and utilisation. Add new buildings as the university expands; floors are generated automatically.'),
-          page('A-105', 'Rooms', '/admin/campus/rooms', 'campus.rooms.view', 'P1', 'List', 'All rooms across buildings with type, capacity, exam capacity, features and status. Bulk-add room ranges per floor with conflict preview.'),
-          page('A-108', 'Room bookings', '/admin/campus/room-bookings', 'campus.room-bookings.view', 'P1', 'Calendar', 'One booking engine shared by timetable, exams, admission tests and events — clash detection, approvals and a room-by-day calendar.'),
-          page('A-109', 'Maintenance', '/admin/campus/maintenance', 'campus.maintenance.view', 'P1', 'Board', 'Maintenance tickets on a board (open → in progress → resolved); rooms under maintenance are blocked from booking.'),
-          page('A-110', 'Assets', '/admin/campus/assets', 'campus.assets.view', 'P1', 'List', 'Furniture and equipment per room with tags and condition.'),
+          page('A-101', 'Buildings', '/admin/campus/buildings', 'campus.buildings.view', 'P1', 'List', 'Every building on the single campus with photo, type, floors, rooms, seats and utilisation. Add new buildings as the university expands; floors are generated automatically.', { status: 'live' }),
+          page('A-105', 'Rooms', '/admin/campus/rooms', 'campus.rooms.view', 'P1', 'List', 'All rooms across buildings with type, capacity, exam capacity, features and status. Bulk-add room ranges per floor with conflict preview.', { status: 'live' }),
+          page('A-108', 'Room bookings', '/admin/campus/room-bookings', 'campus.room-bookings.view', 'P1', 'Calendar', 'One booking engine shared by timetable, exams, admission tests and events — clash detection, approvals and a room-by-day calendar.', { status: 'live' }),
+          page('A-109', 'Maintenance', '/admin/campus/maintenance', 'campus.maintenance.view', 'P1', 'Board', 'Maintenance tickets on a board (open → in progress → resolved); rooms under maintenance are blocked from booking.', { status: 'live' }),
+          page('A-110', 'Assets', '/admin/campus/assets', 'campus.assets.view', 'P1', 'List', 'Furniture and equipment per room with tags and condition.', { status: 'live' }),
         ],
       },
       {
@@ -156,11 +157,11 @@ export const adminNav = [
       {
         key: 'services', label: 'Campus services', icon: Library,
         children: [
-          page('A-801', 'Library catalogue', '/admin/library', 'library.catalogue.view', 'P5', 'List', 'Titles and copies with shelf locations.', { section: 'Library', end: true }),
-          page('A-802', 'Circulation', '/admin/library/circulation', 'library.circulation.view', 'P5', 'List', 'Issue, return, renew, reservations and fines.', { section: 'Library' }),
-          page('A-811', 'Hostels & beds', '/admin/hostel', 'hostel.hostels.view', 'P5', 'Grid', 'Hostel buildings with a room and bed map.', { section: 'Hostel', end: true, icon: BedDouble }),
-          page('A-812', 'Hostel applications', '/admin/hostel/applications', 'hostel.applications.view', 'P5', 'List', 'Applications and allocations.', { section: 'Hostel', icon: BedDouble }),
-          page('A-821', 'Transport', '/admin/transport', 'transport.routes.view', 'P5', 'List', 'Routes with stops, vehicles and student subscriptions.', { section: 'Transport', icon: Bus }),
+          page('A-801', 'Library catalogue', '/admin/library', 'library.catalogue.view', 'P5', 'List', 'Titles and copies with shelf locations.', { section: 'Library', end: true, status: 'live' }),
+          page('A-802', 'Library desk', '/admin/library/circulation', 'library.circulation.view', 'P5', 'List', 'Issue, return, renew, reservations and fines.', { section: 'Library', status: 'live' }),
+          page('A-811', 'Hostels & beds', '/admin/hostel', 'hostel.hostels.view', 'P5', 'Grid', 'Hostel buildings with a room and bed map.', { section: 'Hostel', end: true, icon: BedDouble, status: 'live' }),
+          page('A-812', 'Residents', '/admin/hostel/applications', 'hostel.applications.view', 'P5', 'List', 'Applications and allocations.', { section: 'Hostel', icon: BedDouble, status: 'live' }),
+          page('A-821', 'Transport', '/admin/transport', 'transport.routes.view', 'P5', 'List', 'Routes with stops, vehicles and student subscriptions.', { section: 'Transport', icon: Bus, status: 'live' }),
         ],
       },
     ],
@@ -171,16 +172,16 @@ export const adminNav = [
       {
         key: 'website', label: 'Website', icon: Newspaper,
         children: [
-          page('A-901', 'Pages', '/admin/website/pages', 'content.pages.view', 'P1', 'List', 'Static pages of the public website.'),
-          page('A-902', 'News & events', '/admin/website/posts', 'content.posts.view', 'P1', 'List', 'News articles and events with publishing schedule.'),
-          page('A-903', 'Banners, FAQs & people', '/admin/website/content', 'content.banners.view', 'P1', 'List', 'Home banners, FAQs, leadership profiles and the media library.'),
-          page('A-904', 'Contact messages', '/admin/website/messages', 'content.contact-messages.view', 'P1', 'List', 'Messages sent from the website contact form, with status and reply tracking.'),
+          page('A-901', 'Pages', '/admin/website/pages', 'content.pages.view', 'P1', 'List', 'Static pages of the public website.', { status: 'live' }),
+          page('A-902', 'News & events', '/admin/website/posts', 'content.posts.view', 'P1', 'List', 'News articles and events with publishing schedule.', { status: 'live' }),
+          page('A-903', 'Banners, FAQs & people', '/admin/website/content', 'content.banners.view', 'P1', 'List', 'Home banners, FAQs, leadership profiles and the media library.', { status: 'live' }),
+          page('A-904', 'Contact messages', '/admin/website/messages', 'content.contact-messages.view', 'P1', 'List', 'Messages sent from the website contact form, with status and reply tracking.', { status: 'live' }),
         ],
       },
       {
         key: 'comms', label: 'Communication', icon: Megaphone,
         children: [
-          page('A-911', 'Announcements', '/admin/comms/announcements', 'comms.announcements.view', 'P5', 'Form', 'Targeted announcements to roles, programmes and batches by in-app and email.'),
+          page('A-911', 'Announcements', '/admin/comms/announcements', 'comms.announcements.view', 'P5', 'Form', 'Announcements to students and employees, by department, programme and batch.', { status: 'live' }),
           page('A-912', 'Email outbox', '/admin/comms/outbox', 'comms.email-outbox.view', 'P5', 'List', 'Every system email with delivery status and resend.'),
         ],
       },
@@ -193,21 +194,21 @@ export const adminNav = [
       {
         key: 'settings', label: 'Settings', icon: Settings,
         children: [
-          page('A-951', 'Institution', '/admin/settings', 'settings.institution.view', 'P1', 'Form', 'Name, logo, contacts, social links and public website settings.', { end: true }),
-          page('A-952', 'Number sequences', '/admin/settings/sequences', 'settings.sequences.view', 'P1', 'List', 'Formats for registration numbers, invoice numbers and references.'),
-          page('A-953', 'Templates', '/admin/settings/templates', 'settings.email-templates.view', 'P1', 'List', 'Email and document templates (offer letters, challans, transcripts).'),
-          page('A-954', 'System settings', '/admin/settings/system', 'settings.system.view', 'P1', 'Form', 'Security, session and integration settings.'),
+          page('A-951', 'Institution', '/admin/settings', 'settings.institution.view', 'P1', 'Form', 'Name, logo, contacts, social links and public website settings.', { end: true, status: 'live' }),
+          page('A-952', 'Numbers', '/admin/settings/sequences', 'settings.sequences.view', 'P1', 'List', 'Formats for registration numbers, invoice numbers and references.', { status: 'live' }),
+          page('A-953', 'Documents', '/admin/settings/templates', 'settings.document-templates.view', 'P1', 'List', 'Email and document templates (offer letters, challans, transcripts).', { status: 'live' }),
+          page('A-954', 'Academic rules', '/admin/settings/system', 'settings.system.view', 'P1', 'Form', 'Security, session and integration settings.', { status: 'live' }),
         ],
       },
       {
         key: 'access', label: 'Security & access', icon: ShieldCheck,
         children: [
           page('A-960', 'Security center', '/admin/access/security', 'access.audit-logs.view', 'P1', 'Dashboard', 'Security posture score, controls in force, sign-in activity, live sessions, locked accounts and security events — on one page.', { status: 'live' }),
-          page('A-961', 'Users', '/admin/access/users', 'access.users.view', 'P1', 'List', 'Staff and admin accounts, scoped role assignments, lock/unlock and password resets.'),
-          page('A-962', 'Roles', '/admin/access/roles', 'access.roles.view', 'P1', 'Editor', 'System and custom roles with a permission matrix by module, resource and action.'),
-          page('A-963', 'Permissions', '/admin/access/permissions', 'access.permissions.view', 'P1', 'List', 'The permission catalogue (read-only) and which roles hold each code.'),
-          page('A-964', 'Sessions', '/admin/access/sessions', 'access.sessions.view', 'P1', 'List', 'Active sessions across portals with device, IP and last seen — revoke any session.'),
-          page('A-965', 'Audit log', '/admin/access/audit-log', 'access.audit-logs.view', 'P1', 'List', 'Append-only record of sign-ins, changes and approvals with before/after values.', { icon: Activity }),
+          page('A-961', 'Users', '/admin/access/users', 'access.users.view', 'P1', 'List', 'Staff and admin accounts, scoped role assignments, lock/unlock and password resets.', { status: 'live' }),
+          page('A-962', 'Roles', '/admin/access/roles', 'access.roles.view', 'P1', 'Editor', 'System and custom roles with a permission matrix by module, resource and action.', { status: 'live' }),
+          page('A-963', 'Permissions', '/admin/access/permissions', 'access.permissions.view', 'P1', 'List', 'The permission catalogue (read-only) and which roles hold each code.', { status: 'live' }),
+          page('A-964', 'Sessions', '/admin/access/sessions', 'access.sessions.view', 'P1', 'List', 'Active sessions across portals with device, IP and last seen — revoke any session.', { status: 'live' }),
+          page('A-965', 'Audit log', '/admin/access/audit-log', 'access.audit-logs.view', 'P1', 'List', 'Append-only record of sign-ins, changes and approvals with before/after values.', { icon: Activity, status: 'live' }),
         ],
       },
     ],
@@ -223,7 +224,7 @@ const isModule = (entry) => Array.isArray(entry.children);
  */
 const GROUPS = {
   'Course registration': ['A-241', 'A-242', 'A-243'], Attendance: ['A-244'],
-  'Exam conduct': ['A-501', 'A-502'], Results: ['A-503', 'A-504'], 'Records & graduation': ['A-505', 'A-506', 'A-507'],
+  'Exam conduct': ['A-501', 'A-508', 'A-502'], Results: ['A-503', 'A-504'], 'Records & graduation': ['A-505', 'A-506', 'A-507'],
   Intake: ['A-304', 'A-306'], Assessment: ['A-307', 'A-308', 'A-309'], Decisions: ['A-310', 'A-312'], 'Admissions setup': ['A-302', 'A-303'],
   'Student records': ['A-401', 'A-412', 'A-411', 'A-408'], Requests: ['A-404', 'A-409'], 'Holds & discipline': ['A-406', 'A-407'],
   Facilities: ['A-101', 'A-105', 'A-110'], 'Campus operations': ['A-108', 'A-109'],

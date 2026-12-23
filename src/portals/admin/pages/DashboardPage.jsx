@@ -373,8 +373,8 @@ function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
       <Skeleton className="h-20 rounded-xl" />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
-      <div className="grid gap-6 xl:grid-cols-3"><Skeleton className="h-72 rounded-xl xl:col-span-2" /><Skeleton className="h-72 rounded-xl" /></div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3"><Skeleton className="h-72 rounded-xl xl:col-span-2" /><Skeleton className="h-72 rounded-xl" /></div>
     </div>
   );
 }
@@ -421,7 +421,7 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI strip */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {w.academics && <Stat label="Active programmes" value={w.academics.programs} icon={GraduationCap} sub={`${w.academics.faculties} faculties`} to="/admin/academic" />}
         {w.campus && <Stat label="Teaching seats" value={w.campus.teachingSeats} icon={DoorOpen} sub={`${formatNumber(w.campus.rooms)} rooms`} to="/admin/campus/rooms" />}
         {w.leads && <Stat label="Inquiries this week" value={Number(w.leads.thisWeek ?? 0)} icon={UserPlus} sub={`${w.leads.thisWeek - w.leads.lastWeek >= 0 ? '+' : ''}${w.leads.thisWeek - w.leads.lastWeek} vs last week`} to="/admin/admissions/leads" />}
@@ -429,7 +429,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Chart + attention */}
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
         {w.leadsTrend && (
           <div className="xl:col-span-2">
             <Section title="Admission inquiries" description="Last 14 days"
@@ -442,14 +442,14 @@ export default function DashboardPage() {
       </div>
 
       {/* Middle row */}
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 xl:grid-cols-3">
         {w.roomsByType && <RoomMix rows={w.roomsByType} campus={w.campus} />}
         {w.programsByFaculty && <FacultyDonut rows={w.programsByFaculty} />}
         <PulseStack widgets={w} />
       </div>
 
       {/* Bottom row */}
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <InboxPanel widgets={w} />
         {w.upcomingEvents && <EventsPanel events={w.upcomingEvents} />}
         {w.activity && <ActivityPanel entries={w.activity} />}

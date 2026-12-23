@@ -34,6 +34,39 @@ const TimetablePage = lazy(() => import('./pages/TimetablePage'));
 const WorkloadPage = lazy(() => import('./pages/WorkloadPage'));
 const ModulePreviewPage = lazy(() => import('./pages/ModulePreviewPage'));
 const SecurityCenterPage = lazy(() => import('./pages/SecurityCenterPage'));
+const CampusBuildingsPage = lazy(() => import('./pages/CampusBuildingsPage'));
+const CampusBuildingPage = lazy(() => import('./pages/CampusBuildingPage'));
+const CampusRoomsPage = lazy(() => import('./pages/CampusRoomsPage'));
+const CampusRoomPage = lazy(() => import('./pages/CampusRoomPage'));
+const CampusBookingsPage = lazy(() => import('./pages/CampusBookingsPage'));
+const CampusMaintenancePage = lazy(() => import('./pages/CampusMaintenancePage'));
+const CampusAssetsPage = lazy(() => import('./pages/CampusAssetsPage'));
+const WebsitePagesPage = lazy(() => import('./pages/WebsitePagesPage'));
+const WebsitePagePage = lazy(() => import('./pages/WebsitePagePage'));
+const WebsitePostsPage = lazy(() => import('./pages/WebsitePostsPage'));
+const WebsitePostPage = lazy(() => import('./pages/WebsitePostPage'));
+const WebsiteContentPage = lazy(() => import('./pages/WebsiteContentPage'));
+const WebsiteMessagesPage = lazy(() => import('./pages/WebsiteMessagesPage'));
+const SettingsInstitutionPage = lazy(() => import('./pages/SettingsInstitutionPage'));
+const SettingsNumbersPage = lazy(() => import('./pages/SettingsNumbersPage'));
+const SettingsDocumentsPage = lazy(() => import('./pages/SettingsDocumentsPage'));
+const SettingsRulesPage = lazy(() => import('./pages/SettingsRulesPage'));
+const LibraryPage = lazy(() => import('./pages/LibraryPage'));
+const LibraryTitlePage = lazy(() => import('./pages/LibraryTitlePage'));
+const LibraryDeskPage = lazy(() => import('./pages/LibraryDeskPage'));
+const HostelsPage = lazy(() => import('./pages/HostelsPage'));
+const HostelApplicationsPage = lazy(() => import('./pages/HostelApplicationsPage'));
+const HostelPage = lazy(() => import('./pages/HostelPage'));
+const TransportPage = lazy(() => import('./pages/TransportPage'));
+const AnnouncementsPage = lazy(() => import('./pages/AnnouncementsPage'));
+const MyAnnouncementsPage = lazy(() => import('@/portals/shared/AnnouncementsPage'));
+const AccessUsersPage = lazy(() => import('./pages/AccessUsersPage'));
+const AccessUserPage = lazy(() => import('./pages/AccessUserPage'));
+const AccessRolesPage = lazy(() => import('./pages/AccessRolesPage'));
+const AccessRolePage = lazy(() => import('./pages/AccessRolePage'));
+const AccessPermissionsPage = lazy(() => import('./pages/AccessPermissionsPage'));
+const AccessSessionsPage = lazy(() => import('./pages/AccessSessionsPage'));
+const AccessAuditPage = lazy(() => import('./pages/AccessAuditPage'));
 const AdmissionsDashboardPage = lazy(() => import('./pages/AdmissionsDashboardPage'));
 const AdmissionCyclesPage = lazy(() => import('./pages/AdmissionCyclesPage'));
 const AdmissionCycleSeatsPage = lazy(() => import('./pages/AdmissionCycleSeatsPage'));
@@ -61,7 +94,14 @@ const RegistrationWindowsPage = lazy(() => import('./pages/RegistrationWindowsPa
 const RegistrationEnrollmentsPage = lazy(() => import('./pages/RegistrationEnrollmentsPage'));
 const RegistrationRequestsPage = lazy(() => import('./pages/RegistrationRequestsPage'));
 const RegistrationAttendancePage = lazy(() => import('./pages/RegistrationAttendancePage'));
-const ExamAdminPage = lazy(() => import('./pages/ExamAdminPage'));
+const ExamSchedulePage = lazy(() => import('./pages/ExamSchedulePage'));
+const ExamEligibilityPage = lazy(() => import('./pages/ExamEligibilityPage'));
+const ExamSeatingPage = lazy(() => import('./pages/ExamSeatingPage'));
+const ExamResultsPage = lazy(() => import('./pages/ExamResultsPage'));
+const ExamGradeChangesPage = lazy(() => import('./pages/ExamGradeChangesPage'));
+const ExamTranscriptsPage = lazy(() => import('./pages/ExamTranscriptsPage'));
+const ExamDegreeAuditPage = lazy(() => import('./pages/ExamDegreeAuditPage'));
+const ExamConvocationPage = lazy(() => import('./pages/ExamConvocationPage'));
 const HrDashboardPage = lazy(() => import('./pages/HrDashboardPage'));
 const HrEmployeesPage = lazy(() => import('./pages/HrEmployeesPage'));
 const HrEmployeeFormPage = lazy(() => import('./pages/HrEmployeeFormPage'));
@@ -155,13 +195,14 @@ export default function AdminPortal() {
         { path: 'registration/enrollments', element: <RegistrationEnrollmentsPage /> },
         { path: 'registration/add-drop', element: <RegistrationRequestsPage /> },
         { path: 'registration/attendance', element: <RegistrationAttendancePage /> },
-        { path: 'exams/schedule', element: <ExamAdminPage /> },
-        { path: 'exams/seating', element: <ExamAdminPage /> },
-        { path: 'exams/results', element: <ExamAdminPage /> },
-        { path: 'exams/grade-changes', element: <ExamAdminPage /> },
-        { path: 'exams/transcripts', element: <ExamAdminPage /> },
-        { path: 'exams/degree-audit', element: <ExamAdminPage /> },
-        { path: 'exams/convocation', element: <ExamAdminPage /> },
+        { path: 'exams/schedule', element: <ExamSchedulePage /> }, // A-501
+        { path: 'exams/eligibility', element: <ExamEligibilityPage /> }, // A-508
+        { path: 'exams/seating', element: <ExamSeatingPage /> }, // A-502
+        { path: 'exams/results', element: <ExamResultsPage /> }, // A-503
+        { path: 'exams/grade-changes', element: <ExamGradeChangesPage /> }, // A-504
+        { path: 'exams/transcripts', element: <ExamTranscriptsPage /> }, // A-505
+        { path: 'exams/degree-audit', element: <ExamDegreeAuditPage /> }, // A-506
+        { path: 'exams/convocation', element: <ExamConvocationPage /> }, // A-507
         { path: 'finance', element: <FinanceOverviewPage /> }, // A-601
         { path: 'finance/fee-setup', element: <FinanceFeeSetupPage /> }, // A-602
         { path: 'finance/invoices', element: <FinanceVouchersPage /> }, // A-603
@@ -196,6 +237,39 @@ export default function AdminPortal() {
         { path: 'hr/separations/:id', element: <HrSeparationPage /> },
         { path: 'hr/setup', element: <HrSetupPage /> },
         { path: 'access/security', element: <SecurityCenterPage /> },
+        { path: 'campus/buildings', element: <CampusBuildingsPage /> }, // A-101
+        { path: 'campus/buildings/:id', element: <CampusBuildingPage /> }, // A-103
+        { path: 'campus/rooms', element: <CampusRoomsPage /> }, // A-105
+        { path: 'campus/rooms/:id', element: <CampusRoomPage /> }, // A-107
+        { path: 'campus/room-bookings', element: <CampusBookingsPage /> }, // A-108
+        { path: 'campus/maintenance', element: <CampusMaintenancePage /> }, // A-109
+        { path: 'campus/assets', element: <CampusAssetsPage /> }, // A-110
+        { path: 'website/pages', element: <WebsitePagesPage /> }, // A-901
+        { path: 'website/pages/:id', element: <WebsitePagePage /> }, // A-901
+        { path: 'website/posts', element: <WebsitePostsPage /> }, // A-902
+        { path: 'website/posts/:id', element: <WebsitePostPage /> }, // A-902
+        { path: 'website/content', element: <WebsiteContentPage /> }, // A-903
+        { path: 'website/messages', element: <WebsiteMessagesPage /> }, // A-904
+        { path: 'settings', element: <SettingsInstitutionPage /> }, // A-951
+        { path: 'settings/sequences', element: <SettingsNumbersPage /> }, // A-952
+        { path: 'settings/templates', element: <SettingsDocumentsPage /> }, // A-953
+        { path: 'settings/system', element: <SettingsRulesPage /> }, // A-954
+        { path: 'library', element: <LibraryPage /> }, // A-801
+        { path: 'library/titles/:id', element: <LibraryTitlePage /> }, // A-801
+        { path: 'library/circulation', element: <LibraryDeskPage /> }, // A-802
+        { path: 'hostel', element: <HostelsPage /> }, // A-811
+        { path: 'hostel/applications', element: <HostelApplicationsPage /> }, // A-812
+        { path: 'hostel/:id', element: <HostelPage /> }, // A-811
+        { path: 'transport', element: <TransportPage /> }, // A-821
+        { path: 'comms/announcements', element: <AnnouncementsPage /> }, // A-911
+        { path: 'notifications', element: <MyAnnouncementsPage portal="admin" /> }, // A-003
+        { path: 'access/users', element: <AccessUsersPage /> },
+        { path: 'access/users/:id', element: <AccessUserPage /> },
+        { path: 'access/roles', element: <AccessRolesPage /> },
+        { path: 'access/roles/:id', element: <AccessRolePage /> },
+        { path: 'access/permissions', element: <AccessPermissionsPage /> },
+        { path: 'access/sessions', element: <AccessSessionsPage /> },
+        { path: 'access/audit-log', element: <AccessAuditPage /> },
         { path: '*', element: <ModulePreviewPage /> },
       ],
     },

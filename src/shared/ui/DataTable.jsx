@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { isValidElement, useEffect, useRef, useState } from 'react';
 import { DropdownMenu } from 'radix-ui';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Inbox, MoreHorizontal, Search, SearchX, X } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
@@ -145,7 +145,7 @@ export function TablePagination({ meta: incoming, onPageChange, onPageSizeChange
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
               className="h-9 w-[72px]"
             >
-              {[5, 10, 25, 50].map((n) => (
+              {[...new Set([5, 10, 25, 50, meta.pageSize])].sort((a, b) => a - b).map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
@@ -219,6 +219,9 @@ function renderCell(column, row, rowIndex) {
  *   — `priority` (1–3) marks the columns shown on the stacked mobile cards (< md); the first column is the card title.
  * rowActions(row) → items for RowActions (an array; a falsy value means no menu for that row). onRowClick(row) makes the row clickable (the first cell should hold the real link).
  */
+/** rowActions may also return ready buttons: they are shown as they are. */
+const RowMenu = ({ actions, label }) => (isValidElement(actions) ? actions : <RowActions items={actions} label={label} />);
+
 /** Long-text columns wrap (with a sensible minimum width); every other column stays on one line. */
 const WRAPS = new Set(['name', 'title', 'description', 'summary', 'notes', 'message', 'subject', 'reason', 'remarks', 'courseTitle', 'programName']);
 
@@ -276,7 +279,7 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
               <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('h-[52px] transition-colors hover:bg-brand-50/40', onRowClick && 'cursor-pointer')}>
                 <td className="px-4 py-2.5 text-ink-400 tabular-nums">{serialOffset + rowIndex + 1}</td>
                 {columns.map((column) => <td key={column.key} className={cn('px-4 py-2.5 text-ink-700', WRAPS.has(column.key) || column.wrap ? 'min-w-56' : 'whitespace-nowrap', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row, rowIndex)}</td>)}
-                {rowActions && <td className="px-4 text-right"><RowActions items={rowActions(row)} label={`Actions for ${row.code ?? row.name ?? 'row'}`} /></td>}
+                {rowActions && <td className="px-4 text-right"><RowMenu actions={rowActions(row)} label={`Actions for ${row.code ?? row.name ?? 'row'}`} /></td>}
               </tr>
             ))}
           </tbody>
@@ -293,7 +296,7 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
                 {mobileColumns.filter((column) => column !== columns[0]).map((column) => <div key={column.key} className="flex items-center gap-1"><dt>{column.header}:</dt><dd className="text-ink-800">{renderCell(column, row, rowIndex)}</dd></div>)}
               </dl>
             </div>
-            {rowActions && <RowActions items={rowActions(row)} />}
+            {rowActions && <RowMenu actions={rowActions(row)} />}
           </li>
         ))}
       </ul>

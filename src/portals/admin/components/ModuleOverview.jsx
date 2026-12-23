@@ -141,7 +141,7 @@ export function OverviewPanel({ title, description, action, children, className,
 
 /** `split` = two equal columns; default = primary (2/3) + support (1/3). */
 export const OverviewGrid = ({ split, children }) => (
-  <div className={cn('grid gap-5', split ? 'lg:grid-cols-2' : 'xl:grid-cols-3')}>{children}</div>
+  <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-5', split ? 'lg:grid-cols-2' : 'xl:grid-cols-3')}>{children}</div>
 );
 export const Primary = ({ children }) => <Reveal className="xl:col-span-2">{children}</Reveal>;
 export const Support = ({ children }) => <Reveal index={1}>{children}</Reveal>;

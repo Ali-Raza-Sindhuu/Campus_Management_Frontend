@@ -12,6 +12,8 @@ describe('Registration UI helpers (docs/13 §6.0)', () => {
     expect(defaultTerm(terms, 'current')).toBe('1');
     expect(defaultTerm(terms, 'next')).toBe('2');
     expect(defaultTerm([{ id: 9, status: 'closed' }])).toBe('9');
+    // students: the term they are activated for wins over another planned term
+    expect(defaultTerm([{ id: 125, status: 'planned' }, { id: 2, status: 'planned', activation: 'activated' }], 'next')).toBe('2');
   });
   it('credit meter warns above the limit (RG7)', () => {
     render(<CreditMeter load={{ registered: 15, min: 12, max: 18, basis: 'normal' }} selected={6} />);
