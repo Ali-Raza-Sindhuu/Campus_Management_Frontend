@@ -1,19 +1,14 @@
 import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { z } from 'zod';
 import { toast } from 'sonner';
 import { KeyRound } from 'lucide-react';
 import { useChangePassword, useLogout, useMe } from '@/features/identity/queries';
 import { Button, Field, Input, Skeleton } from '@/shared/ui';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { AuthLayout, PasswordStrength } from '../components/AuthLayout';
-
-export const passwordSchema = z.object({
-  currentPassword: z.string().min(1, 'Enter your current password'),
-  newPassword: z.string().min(10, 'Use at least 10 characters').regex(/[A-Z]/, 'Add an uppercase letter').regex(/[a-z]/, 'Add a lowercase letter').regex(/\d/, 'Add a number'),
-  confirmPassword: z.string(),
-}).refine((values) => values.newPassword === values.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });
+import { PasswordStrength } from '@/features/identity/components/PasswordStrength';
+import { passwordSchema } from '@/features/identity/password';
+import { AuthLayout } from '../components/AuthLayout';
 
 /** Forced first-sign-in password change — docs/01 §3.3, docs/12 P-11. */
 export default function ChangePasswordPage() {

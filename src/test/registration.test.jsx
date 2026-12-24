@@ -5,6 +5,7 @@ import { CreditMeter, RuleChecks, defaultTerm, formatSchedule } from '@/features
 describe('Registration UI helpers (docs/13 §6.0)', () => {
   it('groups timetable slots that share a time', () => {
     expect(formatSchedule('1:08:00-09:20,3:08:00-09:20,5:11:00-12:20')).toBe('Mon, Wed 08:00–09:20 · Fri 11:00–12:20');
+    expect(formatSchedule('1:08:00-09:20,3:08:00-09:20', (time) => `${Number(time.slice(0, 2))} AM`)).toBe('Mon, Wed 8 AM to 9 AM');
     expect(formatSchedule(null)).toBe('No timetable yet');
   });
   it('opens the current term for attendance and the next term for registration', () => {

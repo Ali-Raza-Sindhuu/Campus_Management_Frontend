@@ -1,87 +1,136 @@
+import { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle } from 'lucide-react';
-import { useStudentDashboard } from '@/features/students/queries';
-import { useStudentAttendance, useStudentTimetable } from '@/features/registration/queries';
-import { useStudentSlip, useStudentTranscript } from '@/features/exams/queries';
-import { roomText, useCoursePosts } from '@/features/teaching/studentApi';
-import { paperTime, paperDay } from '@/features/exams/components/ExamUi';
-import { StandingBadge } from '@/features/students/components/StudentUi';
+import { AlertTriangle, Award, CalendarCheck, GraduationCap } from 'lucide-react';
+import { NewsLines } from '@/features/comms/NewsLines';
+import { paperDay, paperTime } from '@/features/exams/components/ExamUi';
+import { useStudentGpaTrend, useStudentSlip } from '@/features/exams/queries';
+import { sourceLabel } from '@/features/finance/components/FinanceUi';
+import { useMyAccount } from '@/features/finance/queries';
 import { Section } from '@/features/hr/components/HrUi';
-import { DayLine, Ring, attendanceTone, dayLong, nowInPakistan } from '@/portals/shared/kit';
-import { Button, ErrorState, StatusBadge } from '@/shared/ui';
+import { useStudentAttendance, useStudentTimetable } from '@/features/registration/queries';
+import { StandingBadge } from '@/features/students/components/StudentUi';
+import { useStudentDashboard } from '@/features/students/queries';
+import { roomText } from '@/features/teaching/studentApi';
+import { CardTable, DaySchedule, FigureCard, MoreLink, changeFrom } from '@/portals/shared/HomeParts';
+import { nowInPakistan } from '@/portals/shared/kit';
+import { ErrorState, SegmentedControl, Skeleton, StatusBadge } from '@/shared/ui';
 import { PageSkeleton } from '@/shared/ui/Loader';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { daysUntil, formatMoney } from '@/shared/lib/format';
-import { NewsLines } from '@/features/comms/NewsLines';
-import { HoldNotice, PostList, useCurrentTerm } from '../components';
+import { daysUntil, formatDate, formatMoney } from '@/shared/lib/format';
+import { HoldNotice, useCurrentTerm } from '../components';
 
-/** S-01 — today first, then the numbers a student checks, then what needs care and what teachers posted. */
+const TrendChart = lazy(() => import('@/portals/shared/TrendChart'));
+const gpa = (value) => (value === null || value === undefined ? '—' : Number(value).toFixed(2));
+const INVOICE = { issued: 'To pay', partially_paid: 'Part paid' };
+
+/** S-01 — three figures, the GPA over time, the fee record, and the day beside them. */
 export default function StudentDashboardPage() {
   useDocumentTitle('Student dashboard');
   const query = useStudentDashboard();
   const { termId, term } = useCurrentTerm();
   const timetable = useStudentTimetable(termId);
   const attendance = useStudentAttendance(termId);
-  const slip = useStudentSlip();
-  const transcript = useStudentTranscript();
-  const posts = useCoursePosts();
-  const now = nowInPakistan();
+  const trend = useStudentGpaTrend();
   if (query.isLoading) return <PageSkeleton variant="dashboard" />;
   if (query.error) return <ErrorState error={query.error} onRetry={query.refetch} />;
   const { student, kpis } = query.data;
+  const finished = trend.data ?? [];
+  const last = finished.at(-1); const before = finished.at(-2);
+  // A course of the running term can be published early; attendance is compared with an earlier term only.
+  const earlier = finished.filter((row) => Number(row.termId) !== Number(termId)).at(-1)?.attendancePercent ?? null;
   const min = attendance.data?.rules?.minPercent ?? 75;
   const rows = attendance.data?.rows ?? [];
-  const held = rows.filter((row) => row.attendancePercent !== null);
-  const average = held.length ? Math.round(held.reduce((sum, row) => sum + Number(row.attendancePercent), 0) / held.length) : null;
-  const inClasses = term && now.date >= String(term.startsOn).slice(0, 10) && now.date <= String(term.endsOn).slice(0, 10);
-  const today = inClasses ? (timetable.data ?? []).filter((slot) => Number(slot.dayOfWeek) === now.weekday).sort((a, b) => a.startTime.localeCompare(b.startTime)) : [];
-  const care = rows.filter((row) => row.attendancePercent !== null && Number(row.attendancePercent) < min + 5);
-  const papers = (slip.data?.courses ?? []).flatMap((course) => [course.midterm, course.final].filter(Boolean).map((paper) => ({ ...paper, course }))).filter((paper) => new Date(paper.startsAt) > new Date()).sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
-  const required = transcript.data?.totals?.requiredCredits;
+  const marked = rows.filter((row) => row.attendancePercent !== null);
+  const average = marked.length ? Math.round(marked.reduce((sum, row) => sum + Number(row.attendancePercent), 0) / marked.length) : null;
+  const care = marked.filter((row) => Number(row.attendancePercent) < min + 5);
+  const held = kpis.resultsHeld; // TR16: a results hold hides the CGPA too.
+  const noResult = held || (trend.isSuccess && !finished.length);
+  const compare = 'Compared with last semester';
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-[26px] font-semibold tracking-tight">{dayLong(now.date)}</h1><p className="mt-1 text-[14px] text-ink-600">{student.fullName}, {student.programName}, semester {student.currentSemester || '—'}</p></div>
-        <span className="flex items-center gap-2">{student.status !== 'active' && <StatusBadge status={student.status} />}{student.academicStanding !== 'good' && <StandingBadge standing={student.academicStanding} />}</span>
-      </header>
+      <h1 className="sr-only">Student dashboard</h1>
       <HoldNotice holds={student.holds} />
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      {student.status !== 'active' && <p className="flex items-center gap-3 rounded-2xl bg-white p-5 text-[14px] text-ink-700 ring-1 ring-ink-200">Your student status is <StatusBadge status={student.status} /></p>}
+      <div className="grid gap-5 md:grid-cols-3">
+        <FigureCard icon={Award} label="Credits earned" to="/student/results" value={kpis.earnedCredits} total={kpis.requiredCredits} change={last && changeFrom(last.earnedCredits, 0)} note={last ? compare : kpis.earnedCredits ? 'From your published results' : 'Added after your first results'} />
+        <FigureCard icon={GraduationCap} label="CGPA" to="/student/results" value={noResult ? '—' : gpa(kpis.cgpa)} total={noResult ? null : '4.00'} badge={!noResult && student.academicStanding !== 'good' && <StandingBadge standing={student.academicStanding} />}
+          change={before && changeFrom(last.cgpa, before.cgpa, { digits: 2 })} note={held ? 'Hidden while your results are on hold' : noResult ? 'Shown after your first results' : before ? compare : 'From your published results'} />
+        <FigureCard icon={CalendarCheck} label="Attendance" to="/student/attendance" value={average === null ? '—' : `${average}%`} change={changeFrom(average, earlier, { unit: '%' })}
+          note={average === null ? 'No class recorded yet' : earlier !== null ? compare : `${marked.length} courses this semester, minimum ${min}%`} />
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
-          <Section title="Today's classes" action={<Link to="/student/timetable" className="text-[13px] font-medium text-brand-700 hover:underline">Full week</Link>}>
-            {timetable.isLoading ? <div className="h-24" /> : <DayLine slots={today.map((slot) => ({ ...slot, to: `/student/courses/${slot.classSectionId}` }))} empty="No classes today." />}
-          </Section>
+          <GpaPanel trend={trend} />
+          <FeePanel outstanding={kpis.outstanding} />
           {care.length > 0 && (
-            <Section title="Attendance to watch" bodyClassName="p-0"><ul className="divide-y divide-ink-100">{care.map((row) => (
-              <li key={row.classSectionId}><Link to={`/student/courses/${row.classSectionId}?tab=attendance`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-ink-25"><AlertTriangle className={`size-5 shrink-0 ${Number(row.attendancePercent) < min ? 'text-danger-700' : 'text-warning-700'}`} /><span className="min-w-0 flex-1"><span className="block font-medium text-ink-900">{row.courseTitle}</span><span className="text-[13px] text-ink-600">{roomText(row, min)}</span></span><span className={`font-display text-[18px] font-semibold tabular-nums ${Number(row.attendancePercent) < min ? 'text-danger-700' : 'text-warning-700'}`}>{Number(row.attendancePercent)}%</span></Link></li>
+            <Section title="Attendance to watch" action={<MoreLink to="/student/attendance">All courses</MoreLink>} bodyClassName="p-0"><ul className="divide-y divide-ink-100">{care.map((row) => (
+              <li key={row.classSectionId}><Link to={`/student/courses/${row.classSectionId}?tab=attendance`} className="flex items-center gap-4 px-5 py-3.5 hover:bg-ink-25"><AlertTriangle className={`size-5 shrink-0 ${Number(row.attendancePercent) < min ? 'text-danger-700' : 'text-warning-700'}`} aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block font-medium text-ink-900">{row.courseTitle}</span><span className="text-[13px] text-ink-600">{roomText(row, min)}</span></span><span className={`font-display text-[18px] font-semibold tabular-nums ${Number(row.attendancePercent) < min ? 'text-danger-700' : 'text-warning-700'}`}>{Number(row.attendancePercent)}%</span></Link></li>
             ))}</ul></Section>
           )}
-          <Section title="From the university" action={<Link to="/student/notices" className="text-[13px] font-medium text-brand-700 hover:underline">All announcements</Link>}><NewsLines portal="student" to="/student/notices" /></Section>
-          <Section title="From your teachers" action={<Link to="/student/notices?from=courses" className="text-[13px] font-medium text-brand-700 hover:underline">All notices</Link>}>
-            {posts.data?.length ? <PostList posts={posts.data.slice(0, 4)} showCourse /> : <p className="text-ink-500">Notices and materials from your courses appear here.</p>}
-          </Section>
+          <Section title="University news" action={<MoreLink to="/student/notices">All news</MoreLink>}><NewsLines portal="student" to="/student/notices" /></Section>
         </div>
-        <div className="space-y-6">
-          <Section bodyClassName="p-5">
-            <div className="flex items-center gap-5">
-              <Ring value={kpis.cgpa} max={4} size={116} stroke={10} tone={Number(kpis.cgpa) < 2 ? 'danger' : 'brand'} label={`CGPA ${Number(kpis.cgpa).toFixed(2)} of 4`}><span className="font-display text-[26px] font-semibold tabular-nums text-ink-900">{Number(kpis.cgpa).toFixed(2)}</span><span className="text-[12px] text-ink-500">CGPA</span></Ring>
-              <div className="flex-1 space-y-4">
-                <Meter label="Credits earned" value={kpis.earnedCredits} max={required} text={required ? `${kpis.earnedCredits} of ${required}` : kpis.earnedCredits} />
-                <Meter label="Attendance" value={average} max={100} text={average === null ? 'Not yet' : `${average}%`} tone={attendanceTone(average, min)} />
-              </div>
-            </div>
-            <Link to="/student/results" className="mt-4 inline-block text-[13px] font-medium text-brand-700 hover:underline">See results</Link>
+        {/* Below the wide layout the day comes first: today's classes are what a phone is opened for. */}
+        <div className="space-y-6 max-xl:order-first">
+          <Section title="Class schedule" action={<MoreLink to="/student/timetable">Full week</MoreLink>}>
+            {timetable.isLoading ? <Skeleton className="h-40 rounded-xl" /> : <DaySchedule todayNote={classesNote(term)} slots={(timetable.data ?? []).map((slot) => ({ ...slot, detail: [slot.instructorName, slot.credits && `${slot.credits} credits`].filter(Boolean).join(', '), to: `/student/courses/${slot.classSectionId}` }))} />}
           </Section>
-          <Section title="Next paper" bodyClassName="px-5 py-4">
-            {papers.length ? <><p className="font-display text-[20px] font-semibold text-ink-900">{paperDay(papers[0].startsAt)}</p><p className="text-[13.5px] text-ink-700">{papers[0].course.courseTitle}</p><p className="mt-1 text-[13px] text-ink-500">{paperTime(papers[0].startsAt, papers[0].durationMin)}{papers[0].roomCode && `, room ${papers[0].roomCode}, seat ${papers[0].seatNo}`}</p><p className="mt-1 text-[13px] text-ink-500">in {daysUntil(papers[0].startsAt)} days{papers.length > 1 && `, ${papers.length - 1} more after it`}</p><Button asChild variant="secondary" className="mt-3"><Link to="/student/exams">Exam slip</Link></Button></> : <p className="text-ink-500">No exam is scheduled.</p>}
-          </Section>
-          <Section title="Fees" bodyClassName="px-5 py-4"><p className="flex items-baseline justify-between gap-3"><span className="text-ink-600">{Number(kpis.outstanding) > 0 ? 'Left to pay' : 'Nothing to pay'}</span><span className={`font-display text-[20px] font-semibold tabular-nums ${Number(kpis.outstanding) > 0 ? 'text-danger-700' : 'text-ink-900'}`}>{formatMoney(kpis.outstanding)}</span></p><Link to="/student/fees" className="mt-2 inline-block text-[13px] font-medium text-brand-700 hover:underline">{Number(kpis.outstanding) > 0 ? 'View and print vouchers' : 'Fee record'}</Link></Section>
+          <NextPaper />
         </div>
       </div>
     </div>
   );
 }
 
-const TONE = { brand: 'bg-brand-600', success: 'bg-success-700', warning: 'bg-warning-700', danger: 'bg-danger-700' };
-function Meter({ label, value, max, text, tone = 'brand' }) {
-  return <div><p className="flex justify-between gap-2 text-[13px]"><span className="text-ink-600">{label}</span><span className="font-semibold tabular-nums text-ink-900">{text}</span></p><span className="mt-1.5 block h-2 rounded-full bg-ink-100"><span className={`block h-2 rounded-full ${TONE[tone]}`} style={{ width: `${max ? Math.min(100, (100 * Number(value ?? 0)) / max) : 0}%` }} /></span></div>;
+/** Said instead of today's classes when the term is not teaching today. */
+function classesNote(term) {
+  if (!term) return null;
+  const { date } = nowInPakistan(); const [from, to] = [term.classesStartOn, term.classesEndOn].map((value) => String(value).slice(0, 10));
+  if (date < from) return `Classes of ${term.name} start on ${formatDate(from)}.`;
+  return date > to ? `Classes of ${term.name} ended on ${formatDate(to)}.` : null;
+}
+
+function GpaPanel({ trend }) {
+  const [view, setView] = useState('semester');
+  const [own, other] = view === 'semester' ? ['sgpa', 'classSgpa'] : ['cgpa', 'classCgpa'];
+  const rows = (trend.data ?? []).map((row) => ({ label: row.termCode, title: row.termName, own: row[own], other: row[other] }));
+  return (
+    <Section title="Your GPA and the class average">
+      {trend.isLoading ? <Skeleton className="h-72 rounded-xl" />
+        : trend.error ? <p className="py-6 text-center text-[13.5px] text-ink-500">{trend.error.status === 423 ? 'Your results are on hold. The notice above says which office to contact.' : trend.error.message}</p>
+        : rows.length ? <Suspense fallback={<Skeleton className="h-72 rounded-xl" />}><TrendChart data={rows} ownLabel="You" otherLabel="Class average" ticks={[0, 1, 2, 3, 4]} format={gpa}
+          control={<SegmentedControl size="sm" label="GPA shown" value={view} onChange={setView} items={[{ value: 'semester', label: 'Each semester' }, { value: 'overall', label: 'CGPA' }]} />} /></Suspense>
+        : <p className="py-6 text-center text-[13.5px] text-ink-500">Your GPA appears here after your first results.</p>}
+    </Section>
+  );
+}
+
+function FeePanel({ outstanding }) {
+  const account = useMyAccount();
+  const invoices = [...(account.data?.invoices ?? [])].reverse().slice(0, 5);
+  return (
+    <Section title="Payments and fees" description={Number(outstanding) > 0 ? `${formatMoney(outstanding)} left to pay` : undefined} action={<MoreLink to="/student/fees">{Number(outstanding) > 0 ? 'Print voucher' : 'All fees'}</MoreLink>} bodyClassName={invoices.length ? 'p-0' : undefined}>
+      {account.isLoading ? <Skeleton className="h-32 rounded-xl" /> : account.error ? <p className="text-ink-500">{account.error.message}</p> : invoices.length ? (
+        <CardTable>
+          <thead><tr><th className="hidden text-left sm:table-cell">Number</th><th className="text-left max-sm:pl-5">For</th><th className="hidden text-left sm:table-cell">Due date</th><th className="text-right">Amount</th><th className="text-left">Status</th></tr></thead>
+          <tbody>{invoices.map((row) => <tr key={row.id}><td className="hidden font-mono text-[12.5px] sm:table-cell">{row.invoiceNo}</td><td className="font-medium max-sm:pl-5">{sourceLabel(row.sourceType)}{row.termCode ? `, ${row.termCode}` : ''}<span className="block text-[12.5px] font-normal text-ink-500 sm:hidden">{formatDate(row.dueDate)}</span></td><td className="hidden whitespace-nowrap sm:table-cell">{formatDate(row.dueDate)}</td><td className="whitespace-nowrap text-right tabular-nums">{formatMoney(row.total)}</td><td><StatusBadge status={row.status} label={INVOICE[row.status]} /></td></tr>)}</tbody>
+        </CardTable>
+      ) : <p className="py-2 text-[13.5px] text-ink-500">No fee has been charged yet. Invoices appear here when Finance issues them.</p>}
+    </Section>
+  );
+}
+
+function NextPaper() {
+  const slip = useStudentSlip();
+  const papers = (slip.data?.courses ?? []).flatMap((course) => [course.midterm, course.final].filter(Boolean).map((paper) => ({ ...paper, course }))).filter((paper) => new Date(paper.startsAt) > new Date()).sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
+  const [paper] = papers;
+  if (!paper) return null;
+  const days = daysUntil(paper.startsAt);
+  return (
+    <Section title="Next exam" action={<MoreLink to="/student/exams">Exam slip</MoreLink>}>
+      <p className="font-display text-[19px] font-semibold text-ink-900">{paperDay(paper.startsAt)}</p>
+      <p className="mt-0.5 text-[14px] text-ink-700">{paper.course.courseTitle}</p>
+      <p className="mt-1 text-[13px] text-ink-500">{paperTime(paper.startsAt, paper.durationMin)}{paper.roomCode && `, room ${paper.roomCode}, seat ${paper.seatNo}`}</p>
+      <p className="mt-1 text-[13px] text-ink-500">{days <= 1 ? 'Within a day' : `In ${days} days`}{papers.length > 1 && `, ${papers.length - 1} more after it`}</p>
+    </Section>
+  );
 }

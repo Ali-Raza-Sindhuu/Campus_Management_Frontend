@@ -1,15 +1,23 @@
+import { Suspense, lazy } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Check, ClipboardCheck, GraduationCap } from 'lucide-react';
 import { NewsLines } from '@/features/comms/NewsLines';
 import { openClass, useTeacherDashboard, useTeacherMutation } from '@/features/teaching/api';
-import { ResultStatusBadge, paperDay, paperTime } from '@/features/exams/components/ExamUi';
+import { paperDay, paperTime } from '@/features/exams/components/ExamUi';
 import { Section } from '@/features/hr/components/HrUi';
-import { DayLine, Ring, attendanceTone, clock, dayLong, dayShort, nowInPakistan } from '@/portals/shared/kit';
-import { Button, ErrorState } from '@/shared/ui';
+import { CardTable, DaySchedule, FigureCard, MoreLink, changeFrom } from '@/portals/shared/HomeParts';
+import { nowInPakistan } from '@/portals/shared/kit';
+import { Button, ErrorState, Skeleton, StatusBadge } from '@/shared/ui';
 import { PageSkeleton } from '@/shared/ui/Loader';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { daysUntil, formatDate } from '@/shared/lib/format';
+import { formatDate } from '@/shared/lib/format';
+
+const TrendChart = lazy(() => import('@/portals/shared/TrendChart'));
+const percent = (value) => (value === null || value === undefined ? '—' : `${Math.round(value)}%`);
+
+/** Where a result stands, in the teacher's words. */
+const RESULT = { draft: 'Not submitted', submitted: 'With the HOD', hod_approved: 'With the Controller', controller_approved: 'Approved', published: 'Published', locked: 'Closed' };
 
 /** Opens the attendance sheet of a timetabled class, creating it when it has not been opened yet. */
 export function useStartClass() {
@@ -22,69 +30,88 @@ export function useStartClass() {
   };
 }
 
-/** T-01 — what today holds first, then what is waiting, then each section's state. */
+/** T-01 — three figures, attendance over the weeks, the sections, and the day beside them. */
 export function TeacherDashboardPage() {
   useDocumentTitle('Teacher dashboard');
   const { data: d, error, refetch, isLoading } = useTeacherDashboard();
-  const { start, pending } = useStartClass();
-  const { date } = nowInPakistan();
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (isLoading) return <PageSkeleton variant="dashboard" />;
   const k = d.kpis;
+  const thisWeek = d.weekly.at(-1)?.percent ?? null; const lastWeek = d.weekly.at(-2)?.percent ?? null;
+  const left = k.classesHeld - k.classesMarked;
   const over = k.maxCredits && k.credits > k.maxCredits;
-  const deadlines = d.term ? [['Final exams start', d.term.finalStart], ['Final exams end', d.term.finalEnd], ['Results published', d.term.resultPublishOn]].filter(([, on]) => on && String(on).slice(0, 10) >= date) : [];
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-[26px] font-semibold tracking-tight">{dayLong(date)}</h1>
-          <p className="mt-1 text-[14px] text-ink-600">{d.term ? `${d.term.name}: ${k.sections} sections, ${k.students} students, ${k.credits}${k.maxCredits ? ` of ${k.maxCredits}` : ''} credit hours` : 'No sections are assigned to you yet.'}{over && <span className="font-medium text-warning-700"> (above the limit)</span>}</p></div>
-        <Button asChild variant="secondary"><Link to="/teacher/timetable">Week timetable</Link></Button>
-      </header>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <h1 className="sr-only">Teacher dashboard</h1>
+      <div className="grid gap-5 md:grid-cols-3">
+        <FigureCard icon={ClipboardCheck} label="Classes marked" to="/teacher/attendance" value={k.classesMarked} total={k.classesHeld || null} note={!k.classesHeld ? 'No class held yet' : left ? `${left} still to mark` : 'Every class is marked'} />
+        <FigureCard icon={CalendarCheck} label="Average attendance" to="/teacher/sections" value={percent(k.attendanceAverage)} change={changeFrom(thisWeek, lastWeek, { unit: '%' })} note={thisWeek === null ? 'After the first marked class' : `Last marked week ${percent(thisWeek)}`} />
+        <FigureCard icon={GraduationCap} label="Results submitted" to="/teacher/results" value={k.resultsSubmitted} total={k.resultsTotal || null} note={!k.resultsTotal ? 'No section with students' : k.resultsSubmitted === k.resultsTotal ? 'All with the HOD' : d.term?.resultPublishOn ? `Results are published on ${formatDate(d.term.resultPublishOn)}` : 'Publish the marks, then submit'} />
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
-          <Section title="Today's classes">
-            <DayLine slots={d.today.map((slot) => ({ ...slot, hint: `${slot.batchCode ?? `Section ${slot.sectionCode}`}, ${slot.students} students`, to: `/teacher/sections/${slot.classSectionId}` }))} empty="No classes today."
-              renderAside={(slot, state) => (['submitted', 'locked'].includes(slot.sessionStatus)
-                ? <Button asChild size="sm" variant="ghost"><Link to={`/teacher/attendance/${slot.sessionId}`}><Check className="text-success-700" />Marked</Link></Button>
-                : d.sections.some((row) => row.id === slot.classSectionId && (row.resultStatus ?? 'draft') !== 'draft') ? <span className="text-[12.5px] text-ink-500">Result submitted</span>
-                : <Button size="sm" variant={state === 'next' ? 'secondary' : 'primary'} loading={pending?.sectionId === slot.classSectionId && pending?.startTime === slot.startTime} onClick={() => start(slot, date)}>{slot.sessionId ? 'Continue' : 'Mark attendance'}</Button>)} />
-          </Section>
-          <Section title="My sections" bodyClassName="p-0" action={<Link to="/teacher/sections" className="text-[13px] font-medium text-brand-700 hover:underline">All sections</Link>}>
-            <ul className="divide-y divide-ink-100">
-              {d.sections.map((row) => (
-                <li key={row.id}>
-                  <Link to={`/teacher/sections/${row.id}`} className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-4 transition hover:bg-ink-25 sm:grid-cols-[auto_1fr_150px_170px]">
-                    <Ring value={row.attendanceAverage} size={52} stroke={5} tone={attendanceTone(row.attendanceAverage)} label={`Average attendance ${row.attendanceAverage ?? 'not recorded'}`}><span className="text-[12px] font-semibold tabular-nums">{row.attendanceAverage === null ? '—' : `${Math.round(row.attendanceAverage)}%`}</span></Ring>
-                    <span className="min-w-0"><span className="block truncate text-[14.5px] font-medium text-ink-900">{row.courseTitle}</span><span className="text-[12.5px] text-ink-500"><span className="font-mono">{row.courseCode}</span> · {row.batchCode ?? `Section ${row.sectionCode}`} · {row.students} students</span></span>
-                    <span className="hidden sm:block"><span className="text-[12.5px] text-ink-600">{row.publishedComponents} of {row.componentCount} marks published</span><span className="mt-1.5 flex gap-1" aria-hidden="true">{Array.from({ length: row.componentCount || 1 }, (_, index) => <span key={index} className={`h-1.5 flex-1 rounded-full ${index < row.publishedComponents ? 'bg-brand-600' : 'bg-ink-100'}`} />)}</span></span>
-                    <span className="justify-self-end"><ResultStatusBadge status={row.resultStatus ?? 'draft'} /></span>
-                  </Link>
-                </li>
-              ))}
-              {!d.sections.length && <li className="px-5 py-8 text-ink-500">Your department assigns sections in the course offering of each term.</li>}
-            </ul>
+          <AttendanceTrend weekly={d.weekly} min={d.minPercent} />
+          <Section title="My sections" description={d.term ? `${d.term.name}, ${k.students} students, ${k.credits}${k.maxCredits ? ` of ${k.maxCredits}` : ''} credit hours${over ? ' (above the limit)' : ''}` : undefined} bodyClassName={d.sections.length ? 'p-0' : undefined} action={<MoreLink to="/teacher/sections">All sections</MoreLink>}>
+            {d.sections.length ? <SectionTable rows={d.sections} min={d.minPercent} /> : <p className="py-2 text-[13.5px] text-ink-500">Your department assigns sections in the course offering of each term.</p>}
           </Section>
         </div>
-        <div className="space-y-6">
+        {/* Below the wide layout the day comes first: today's classes are what a phone is opened for. */}
+        <div className="space-y-6 max-xl:order-first">
+          <Section title="Class schedule" action={<MoreLink to="/teacher/timetable">Full week</MoreLink>}><Schedule d={d} /></Section>
           <Section title="Waiting for you" bodyClassName="p-2">
             {d.tasks.length ? d.tasks.map((task) => (
-              <Link key={task.key} to={task.to} className="group flex items-center gap-4 rounded-xl px-3 py-3 hover:bg-ink-50"><span className="min-w-8 text-center font-display text-[22px] font-semibold tabular-nums text-brand-700">{task.count}</span><span className="flex-1 text-[13.5px] text-ink-800">{task.label}</span><ArrowRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5 group-hover:text-ink-700" /></Link>
-            )) : <p className="px-3 py-4 text-ink-500">Nothing is waiting. Attendance, requests and results are up to date.</p>}
+              <Link key={task.key} to={task.to} className="group flex items-center gap-4 rounded-xl px-3 py-3 hover:bg-ink-50 focus-visible:shadow-focus focus-visible:outline-none"><span className="min-w-8 text-center font-display text-[22px] font-semibold tabular-nums text-brand-700">{task.count}</span><span className="flex-1 text-[13.5px] text-ink-800">{task.label}</span><ArrowRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5 group-hover:text-ink-700" aria-hidden="true" /></Link>
+            )) : <p className="px-3 py-4 text-[13.5px] text-ink-500">Nothing is waiting. Attendance, requests and results are up to date.</p>}
           </Section>
-          <Section title="From the university" action={<Link to="/teacher/announcements" className="text-[13px] font-medium text-brand-700 hover:underline">All</Link>}><NewsLines portal="teacher" to="/teacher/announcements" /></Section>
-          {d.unmarked.rows.length > 0 && (
-            <Section title="Latest unmarked classes" bodyClassName="px-5 py-2">
-              <ul className="divide-y divide-ink-100">{d.unmarked.rows.slice(0, 3).map((row) => (
-                <li key={`${row.classSectionId}${row.date}${row.startTime}`} className="flex items-center justify-between gap-3 py-2.5"><span><span className="block text-[13.5px] font-medium text-ink-900">{row.courseCode}, {dayShort(row.date)}</span><span className="text-[12.5px] text-ink-500">{clock(row.startTime)}</span></span><Button size="sm" variant="soft" onClick={() => start(row, row.date)}>Mark</Button></li>
-              ))}</ul>
-            </Section>
-          )}
-          <Section title="Exam duties" bodyClassName="px-5 py-2">
-            {d.duties.length ? <ul className="divide-y divide-ink-100">{d.duties.map((duty) => <li key={duty.id} className="py-3"><p className="font-medium text-ink-900">{paperDay(duty.startsAt)}</p><p className="text-[12.5px] text-ink-500">{paperTime(duty.startsAt, duty.durationMin)} · Room {duty.roomCode} · {duty.courseCode} · {duty.seats} students</p></li>)}</ul> : <p className="py-3 text-ink-500">No invigilation is assigned to you.</p>}
-          </Section>
-          {deadlines.length > 0 && <Section title="Coming up" bodyClassName="px-5 py-2"><ul className="divide-y divide-ink-100">{deadlines.map(([label, on]) => <li key={label} className="flex justify-between gap-3 py-2.5 text-[13.5px]"><span className="text-ink-700">{label}</span><span className="text-right"><span className="font-medium text-ink-900">{formatDate(on)}</span><span className="block text-[12px] text-ink-500">in {daysUntil(on)} days</span></span></li>)}</ul></Section>}
+          {d.duties.length > 0 && <Section title="Exam duties" bodyClassName="px-5 py-2"><ul className="divide-y divide-ink-100">{d.duties.map((duty) => <li key={duty.id} className="py-3"><p className="font-medium text-ink-900">{paperDay(duty.startsAt)}</p><p className="text-[12.5px] text-ink-500">{paperTime(duty.startsAt, duty.durationMin)}, room {duty.roomCode}, {duty.courseCode}, {duty.seats} students</p></li>)}</ul></Section>}
+          <Section title="University news" action={<MoreLink to="/teacher/announcements">All</MoreLink>}><NewsLines portal="teacher" to="/teacher/announcements" /></Section>
         </div>
       </div>
     </div>
   );
+}
+
+function AttendanceTrend({ weekly, min }) {
+  const rows = weekly.map((row) => ({ label: formatDate(row.weekStart).slice(0, 6), title: `Week of ${formatDate(row.weekStart)}`, own: row.percent, other: min, note: `${row.classes} ${row.classes === 1 ? 'class' : 'classes'}` }));
+  const low = Math.min(min, ...rows.map((row) => row.own ?? 100));
+  const from = low >= 60 ? 50 : 0;
+  return (
+    <Section title="Attendance of your sections by week">
+      {rows.length ? <Suspense fallback={<Skeleton className="h-72 rounded-xl" />}><TrendChart data={rows} ownLabel="Average attendance" otherLabel={`Minimum ${min}%`} ticks={from ? [50, 60, 70, 80, 90, 100] : [0, 25, 50, 75, 100]} format={percent} /></Suspense>
+        : <p className="py-6 text-center text-[13.5px] text-ink-500">The weeks appear here once you submit attendance.</p>}
+    </Section>
+  );
+}
+
+function SectionTable({ rows, min }) {
+  return (
+    <CardTable>
+      <thead><tr><th className="text-left">Section</th><th className="text-right">Attendance</th><th className="hidden text-left md:table-cell">Marks published</th><th className="text-left">Result</th></tr></thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id}>
+            <td><Link to={`/teacher/sections/${row.id}`} className="font-medium text-ink-900 hover:text-brand-700">{row.courseTitle}</Link><span className="block text-[12.5px] text-ink-500"><span className="font-mono">{row.courseCode}</span>, {row.batchCode ?? `section ${row.sectionCode}`}, {row.students} students</span></td>
+            <td className={`text-right font-medium tabular-nums ${row.attendanceAverage !== null && row.attendanceAverage < min ? 'text-danger-700' : ''}`}>{percent(row.attendanceAverage)}</td>
+            <td className="hidden md:table-cell">{row.componentCount ? `${row.publishedComponents} of ${row.componentCount}` : 'No plan yet'}</td>
+            <td className="whitespace-nowrap"><StatusBadge status={row.resultStatus ?? 'draft'} label={RESULT[row.resultStatus ?? 'draft']} /></td>
+          </tr>
+        ))}
+      </tbody>
+    </CardTable>
+  );
+}
+
+function Schedule({ d }) {
+  const { start, pending } = useStartClass();
+  const { date, weekday } = nowInPakistan();
+  const line = (slot) => ({ ...slot, detail: `${slot.batchCode ?? `Section ${slot.sectionCode}`}, ${slot.students} students`, to: `/teacher/sections/${slot.classSectionId}` });
+  // Today comes with the attendance state of each class, the other days are the plain week.
+  const slots = [...d.today, ...d.slots.filter((slot) => slot.dayOfWeek !== weekday)].map(line);
+  const teaching = d.term && !d.inClasses ? (date < d.term.startDate ? `Classes of ${d.term.name} start on ${formatDate(d.term.startDate)}.` : `Classes of ${d.term.name} ended on ${formatDate(d.term.endDate)}.`) : null;
+  const action = (slot, state) => {
+    if (['submitted', 'locked'].includes(slot.sessionStatus)) return <Button asChild size="sm" variant="ghost"><Link to={`/teacher/attendance/${slot.sessionId}`}><Check className="text-success-700" aria-hidden="true" />Attendance marked</Link></Button>;
+    if (d.sections.some((row) => row.id === slot.classSectionId && (row.resultStatus ?? 'draft') !== 'draft')) return <span className="text-[12.5px] text-ink-500">Result submitted</span>;
+    return <Button size="sm" variant={state === 'next' ? 'secondary' : 'primary'} loading={pending?.sectionId === slot.classSectionId && pending?.startTime === slot.startTime} onClick={() => start(slot, date)}>{slot.sessionId ? 'Continue attendance' : 'Mark attendance'}</Button>;
+  };
+  return <DaySchedule slots={slots} todayNote={teaching} renderAction={action} />;
 }

@@ -4,17 +4,23 @@ import { CalendarPlus } from 'lucide-react';
 import { useMySections, useTeacherTerms, useTeacherTimetable } from '@/features/teaching/api';
 import { ExamTermSelect, ResultStatusBadge, paperDay, paperTime } from '@/features/exams/components/ExamUi';
 import { Section } from '@/features/hr/components/HrUi';
-import { DAYS, Ring, WeekTimetable, attendanceTone, clock } from '@/portals/shared/kit';
+import { DAYS, Ring, WeekTimetable, attendanceTone, clock, nowInPakistan } from '@/portals/shared/kit';
 import { downloadCalendar } from '@/portals/shared/ics';
 import { Button, EmptyState, ErrorState, PageHeader, Skeleton } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 const slotLine = (slots) => slots.map((slot) => `${DAYS[slot.dayOfWeek - 1].slice(0, 3)} ${clock(slot.startTime)}`).join(', ');
 
+/** TR14 — opens on the term that contains today, else the latest one that has started. */
+export function termOfToday(terms = [], date = nowInPakistan().date) {
+  const on = (value) => String(value).slice(0, 10);
+  return terms.find((term) => on(term.startsOn) <= date && on(term.endsOn) >= date) ?? terms.find((term) => on(term.startsOn) <= date) ?? terms[0];
+}
+
 function useTermPick() {
   const terms = useTeacherTerms();
   const [picked, setPicked] = useState('');
-  const termId = picked || String(terms.data?.[0]?.id ?? '');
+  const termId = picked || String(termOfToday(terms.data)?.id ?? '');
   return { termId, control: (terms.data?.length ?? 0) > 1 ? <ExamTermSelect terms={terms.data} value={termId} onChange={setPicked} /> : null };
 }
 
@@ -34,7 +40,7 @@ export function SectionsPage() {
           <Link key={row.id} to={`/teacher/sections/${row.id}`} className="group flex flex-col rounded-2xl bg-white p-5 shadow-xs ring-1 ring-ink-200 transition hover:shadow-raised focus-visible:shadow-focus focus-visible:outline-none">
             <span className="flex items-start justify-between gap-4">
               <span className="min-w-0"><span className="font-mono text-[12.5px] font-semibold text-brand-700">{row.courseCode}</span><span className="mt-1 block text-balance text-[17px] font-semibold leading-snug text-ink-900 group-hover:text-brand-700">{row.courseTitle}</span><span className="mt-1 block text-[13px] text-ink-500">{row.batchCode ? `${row.batchCode}, ` : ''}section {row.sectionCode}</span></span>
-              <Ring value={row.attendanceAverage} size={64} stroke={6} tone={attendanceTone(row.attendanceAverage)} label="Average attendance"><span className="text-[14px] font-semibold tabular-nums">{row.attendanceAverage === null ? '—' : `${Math.round(row.attendanceAverage)}%`}</span></Ring>
+              <Ring value={row.attendanceAverage} size={64} stroke={6} tone={attendanceTone(row.attendanceAverage, data.minPercent)} label="Average attendance"><span className="text-[14px] font-semibold tabular-nums">{row.attendanceAverage === null ? '—' : `${Math.round(row.attendanceAverage)}%`}</span></Ring>
             </span>
             <span className="mt-4 text-[13px] text-ink-600">{row.slots.length ? slotLine(row.slots) : 'No weekly slot yet'}</span>
             <span className="mt-4 flex items-center justify-between gap-3 border-t border-ink-100 pt-4 text-[13px] text-ink-600"><span>{row.students} students · {row.sessionsHeld} classes held</span><ResultStatusBadge status={row.resultStatus ?? 'draft'} /></span>

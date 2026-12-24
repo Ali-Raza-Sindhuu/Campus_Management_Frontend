@@ -6,6 +6,7 @@ import { Section } from '@/features/hr/components/HrUi';
 import { AttendanceDots, AttendanceKey, DAYS, Fact, Ring, attendanceTone, clock, dayShort } from '@/portals/shared/kit';
 import { Badge, EmptyState, PageHeader, Skeleton, Tabs } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { PortalNotFound } from '@/portals/shared/NotFound';
 import { PostList, useCurrentTerm } from '../components';
 import { MarksTable } from './StudentExamPages';
 
@@ -28,6 +29,7 @@ export default function StudentCoursePage() {
   if (all.isLoading || !termId) return <Skeleton className="h-96 rounded-2xl" />;
   const summary = attendance.data?.rows?.find((item) => String(item.classSectionId) === sectionId);
   const course = row ?? summary ?? posts.data?.[0];
+  if (!course && !attendance.isLoading && !posts.isLoading) return <PortalNotFound title="This course is not one of yours" description="Only the courses you are registered in open here." to="/student/courses" back="My courses" />;
   const min = attendance.data?.rules?.minPercent ?? 75;
   const slots = (timetable.data ?? []).filter((slot) => String(slot.classSectionId) === sectionId);
   const held = (sessions.data ?? []).filter((item) => item.attendanceStatus);

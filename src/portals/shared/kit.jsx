@@ -50,52 +50,12 @@ export function Ring({ value, max = 100, size = 84, stroke = 8, tone = 'brand', 
 }
 export const attendanceTone = (percent, min = 75) => (percent === null || percent === undefined ? 'brand' : percent < min ? 'danger' : percent < min + 5 ? 'warning' : 'success');
 
-function useNow() {
+export function useNow() {
   const [now, setNow] = useState(nowInPakistan);
   useEffect(() => { const timer = setInterval(() => setNow(nowInPakistan()), 30_000); return () => clearInterval(timer); }, []);
   return now;
 }
-const stateOf = (slot, minutes) => (minutes >= minutesOf(slot.endTime) ? 'past' : minutes >= minutesOf(slot.startTime) ? 'now' : 'next');
-
-/**
- * The day as a line of hours: classes sit where they fall and a marker moves with the clock.
- * `slots`: [{ courseCode, courseTitle, startTime, endTime, roomCode, to }] · `renderAside` adds an action per class.
- */
-export function DayLine({ slots, empty, renderAside }) {
-  const now = useNow();
-  if (!slots.length) return <p className="text-[14px] text-ink-500">{empty}</p>;
-  const from = Math.min(8 * 60, ...slots.map((slot) => Math.floor(minutesOf(slot.startTime) / 60) * 60));
-  const to = Math.max(17 * 60, ...slots.map((slot) => Math.ceil(minutesOf(slot.endTime) / 60) * 60));
-  const at = (minutes) => `${((minutes - from) / (to - from)) * 100}%`;
-  const hours = Array.from({ length: (to - from) / 60 + 1 }, (_, index) => from + index * 60);
-  const inside = now.minutes >= from && now.minutes <= to;
-  return (
-    <div>
-      <div className="relative hidden h-14 sm:block" aria-hidden="true">
-        <div className="absolute inset-x-0 top-6 h-2 rounded-full bg-ink-100" />
-        {inside && <div className="absolute left-0 top-6 h-2 rounded-full bg-ink-200" style={{ width: at(now.minutes) }} />}
-        {slots.map((slot) => <div key={slot.startTime + slot.courseCode} title={`${slot.courseCode} ${clock(slot.startTime)}`} className={cn('absolute top-6 h-2 rounded-full', stateOf(slot, now.minutes) === 'past' ? 'bg-brand-300' : 'bg-brand-600')} style={{ left: at(minutesOf(slot.startTime)), width: `calc(${at(minutesOf(slot.endTime))} - ${at(minutesOf(slot.startTime))})` }} />)}
-        {[...new Set(slots.map((slot) => slot.startTime))].map((time) => <span key={time} className="absolute top-0 whitespace-nowrap font-mono text-[11.5px] font-semibold text-ink-700" style={{ left: at(minutesOf(time)) }}>{slots.filter((slot) => slot.startTime === time).map((slot) => slot.courseCode).join(', ')}</span>)}
-        {inside && <div className="absolute top-[18px] h-5 w-0.5 -translate-x-1/2 rounded bg-ink-900" style={{ left: at(now.minutes) }} />}
-        {hours.map((minute, index) => <span key={minute} className={cn('absolute top-10 text-[11px] tabular-nums text-ink-500', index === 0 ? '' : index === hours.length - 1 ? '-translate-x-full' : '-translate-x-1/2')} style={{ left: at(minute) }}>{(minute / 60) % 12 || 12}{index === 0 || minute === 720 ? (minute < 720 ? ' AM' : ' PM') : ''}</span>)}
-      </div>
-      <ul className="mt-2 divide-y divide-ink-100 sm:mt-4">
-        {slots.map((slot) => {
-          const state = stateOf(slot, now.minutes);
-          const body = <><span className="block font-medium text-ink-900 sm:truncate">{slot.courseTitle}</span><span className="block text-[12.5px] text-ink-500"><span className="font-mono">{slot.courseCode}</span> · Room {slot.roomCode ?? 'to be announced'}{slot.hint ? ` · ${slot.hint}` : ''}</span></>;
-          return (
-            <li key={`${slot.startTime}${slot.courseCode}`} className={cn('flex items-center gap-4 py-3', state === 'past' && 'opacity-70')}>
-              <span className="w-[72px] shrink-0 text-[13px] tabular-nums leading-tight text-ink-700">{clock(slot.startTime)}<span className="block text-[12px] text-ink-500">{clock(slot.endTime)}</span></span>
-              <span className="min-w-0 flex-1">{slot.to ? <Link to={slot.to} className="block hover:[&>span:first-child]:text-brand-700">{body}</Link> : body}</span>
-              {state === 'now' && <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-[12px] font-semibold text-white">Now</span>}
-              {renderAside?.(slot, state)}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
+export const slotState = (slot, minutes) => (minutes >= minutesOf(slot.endTime) ? 'past' : minutes >= minutesOf(slot.startTime) ? 'now' : 'next');
 
 /** Classes at the same time share the width of the day: each gets its lane and the number of lanes in its group. */
 function lanes(slots) {

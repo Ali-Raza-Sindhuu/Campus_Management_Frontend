@@ -12,4 +12,4 @@
 | 13 | [Admin portal pages](13-PAGES_ADMIN.md) | Frontend |
 | 14 | [Student & teacher portal pages](14-PAGES_STUDENT_AND_TEACHER.md) | Frontend |
 
-`archive/` holds superseded reports written before 2026-12-13. Do not build from them.
+Reports from before 2026-12-13 were removed on 2026-12-23; git history still has them.

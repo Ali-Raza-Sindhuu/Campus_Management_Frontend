@@ -1,4 +1,5 @@
 import { cn } from '@/shared/lib/cn';
+import { initials } from '@/shared/lib/names';
 
 export function BrandMark({ className }) {
   return (
@@ -8,7 +9,7 @@ export function BrandMark({ className }) {
   );
 }
 
-export const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+export { initials };
 
 export function Avatar({ name, size = 'md', className }) {
   return (

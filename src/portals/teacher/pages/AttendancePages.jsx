@@ -45,7 +45,8 @@ function ToMark({ query }) {
               <li key={`${row.classSectionId}${row.startTime}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
                 <span className="w-20 shrink-0 text-[13px] tabular-nums text-ink-600">{clock(row.startTime)}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink-900">{row.courseTitle}</span><span className="text-[12.5px] text-ink-500"><span className="font-mono">{row.courseCode}</span> · Section {row.sectionCode} · Room {row.roomCode ?? 'not set'}</span></span>
-                <Button size="sm" variant="soft" loading={pending?.sectionId === row.classSectionId && pending?.sessionDate === row.date && pending?.startTime === row.startTime} onClick={() => start(row, row.date)}>Mark attendance</Button>
+                {row.sessionId && <Badge intent="warning">Not submitted</Badge>}
+                <Button size="sm" variant="soft" loading={pending?.sectionId === row.classSectionId && pending?.sessionDate === row.date && pending?.startTime === row.startTime} onClick={() => start(row, row.date)}>{row.sessionId ? 'Continue' : 'Mark attendance'}</Button>
               </li>
             ))}
           </ul>

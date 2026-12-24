@@ -12,6 +12,6 @@ Hard rules:
 - Build each page exactly from its spec ID (e.g. `A-105`). If the spec is missing or wrong, update the doc first in the same change.
 - No colours, font sizes, shadows or button styles outside `src/styles/tokens.css` and `src/shared/ui`.
 - No hard-coded data; all data from the API through `src/features/<module>/api.js` + TanStack Query.
-- Do not create new report/handoff/plan markdown files in the repo root. `docs/archive/` is history only — do not follow it.
+- Do not create new report/handoff/plan markdown files in the repo root.
 - Plain JavaScript only (`.js` / `.jsx`). No TypeScript files.
 - Before finishing: `npm test` and `npm run build`.

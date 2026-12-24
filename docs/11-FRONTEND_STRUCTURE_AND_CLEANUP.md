@@ -1,6 +1,6 @@
 # 11 — Frontend Structure, Rules & Cleanup Plan
 
-> Status: **FINAL v1.0** — 2026-12-13. Supersedes `FRONTEND_ARCHITECTURE.md`, `agent.md`, `*_report.md`, `admission_flow.md`, `sidebar_behavior_report.md` (moved to `docs/archive/`).
+> Status: **FINAL v1.0** — 2026-12-13. Supersedes `FRONTEND_ARCHITECTURE.md`, `agent.md`, `*_report.md`, `admission_flow.md`, `sidebar_behavior_report.md` (removed; see git history).
 
 ## 1. Stack (locked)
 

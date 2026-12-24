@@ -32,7 +32,7 @@ export default function StudentProfilePage() {
         <DescriptionList className="mt-5" items={[
           { label: 'Father’s name', value: s.fatherName }, { label: 'CNIC / B-form', value: s.cnicMasked ?? '—' }, { label: 'Date of birth', value: formatDate(s.dob) },
           { label: 'Programme', value: `${s.programCode} · ${s.programName}` }, { label: 'Batch', value: s.batchCode ?? 'Pending' }, { label: 'Semester', value: s.currentSemester || '—' },
-          { label: 'CGPA', value: Number(s.cgpa).toFixed(2) }, { label: 'Credits earned', value: s.earnedCredits }, { label: 'Intake', value: s.admissionTermCode },
+          { label: 'CGPA', value: s.resultsHeld ? 'Hidden, results on hold' : Number(s.cgpa).toFixed(2) }, { label: 'Credits earned', value: s.earnedCredits }, { label: 'Intake', value: s.admissionTermCode },
           { label: 'Mobile', value: s.phone ?? '—' }, { label: 'Personal email', value: s.personalEmail ?? '—' }, { label: 'Address', value: address(s.address) || '—' },
         ]} />
       </Card>

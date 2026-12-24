@@ -1,12 +1,17 @@
+import { useMemo } from 'react';
 import { useRoutes } from 'react-router-dom';
 import { BedDouble, BookOpen, Bus, CalendarDays, CalendarCheck, ClipboardList, GraduationCap, IdCard, LayoutDashboard, Library as LibraryIcon, ListPlus, Megaphone, ScrollText, Wallet } from 'lucide-react';
 import { lazyPage } from '@/app/lazyPage';
 import { useFeed } from '@/features/comms/api';
+import { useStudentEnrollments } from '@/features/registration/queries';
 import { ownPhotoUrl } from '@/features/students/api';
 import { useStudentDashboard } from '@/features/students/queries';
 import { PortalLogin, RequirePortal } from '@/portals/shared/PortalAuth';
+import { PortalNotFound } from '@/portals/shared/NotFound';
+import { PortalPasswordPage } from '@/portals/shared/PortalPasswordPage';
 import { PortalShell } from '@/portals/shared/PortalShell';
 import { PersonPhoto } from '@/portals/shared/kit';
+import { useCurrentTerm } from './components';
 
 const Dashboard = lazyPage(() => import('./pages/StudentDashboardPage'));
 const Courses = lazyPage(() => import('./pages/StudentCoursesPage'));
@@ -36,18 +41,24 @@ const sectionsWith = (unread) => [
   ] },
 ];
 
-/** Student portal — docs/14 S-01…S-19. */
+/** Student portal — docs/14 S-01…S-20. */
 function Shell() {
   const { data } = useStudentDashboard();
   const { data: feed } = useFeed('student');
+  const { termId } = useCurrentTerm();
+  const { data: enrolled } = useStudentEnrollments(termId);
   const student = data?.student;
-  return <PortalShell portal="student" label="Student portal" home="/student" sections={sectionsWith(feed?.unread ?? 0)} primary={['/student', '/student/courses', '/student/timetable', '/student/attendance']} identity={student?.registrationNo}
+  const unread = feed?.unread ?? 0;
+  const sections = useMemo(() => sectionsWith(unread), [unread]);
+  const courses = useMemo(() => (enrolled ?? []).map((row) => ({ id: `course-${row.classSectionId}`, label: row.courseTitle, group: `${row.courseCode}, my courses`, to: `/student/courses/${row.classSectionId}`, icon: BookOpen })), [enrolled]);
+  return <PortalShell portal="student" label="Student portal" home="/student" noticesTo="/student/notices" sections={sections} courses={courses} primary={['/student', '/student/courses', '/student/timetable', '/student/attendance']} identity={student?.registrationNo}
     photo={student?.hasPhoto ? <PersonPhoto name={student.fullName} src={ownPhotoUrl(student.photoVersion)} /> : undefined} />;
 }
 
 export default function StudentPortal() {
   return useRoutes([
     { path: 'login', element: <PortalLogin portal="student" title="Student sign in" hint="Use your registration number or university email." identifierLabel="Registration number or email" image="/images/login-student.jpg" points={['Your classes, attendance, marks and fees in one place.', 'Print your exam slip and vouchers whenever you need them.']} other={{ to: '/teacher/login', label: 'Teacher sign in' }} /> },
+    { path: 'change-password', element: <PortalPasswordPage portal="student" image="/images/login-student.jpg" /> },
     {
       element: <RequirePortal portal="student"><Shell /></RequirePortal>,
       children: [
@@ -56,7 +67,7 @@ export default function StudentPortal() {
         { path: 'timetable', element: <Timetable /> }, { path: 'attendance', element: <Attendance /> }, { path: 'notices', element: <Notices /> },
         { path: 'registration', element: <Registration /> }, { path: 'assessments', element: <Exams /> }, { path: 'exams', element: <Exams /> }, { path: 'results', element: <Exams /> },
         { path: 'fees', element: <Finance /> }, { path: 'requests', element: <Requests /> }, { path: 'hostel', element: <Hostel /> }, { path: 'transport', element: <Transport /> }, { path: 'library', element: <Library portal="student" /> }, { path: 'profile', element: <Profile /> },
-        { path: '*', element: <Dashboard /> },
+        { path: '*', element: <PortalNotFound to="/student" back="Back to the dashboard" /> },
       ],
     },
   ]);

@@ -73,4 +73,5 @@ export const conferDegree = (body) => post(`${base}/degree-conferrals`, body);
 export const studentSlip = (termId, signal) => get('student/exams/slip', termId ? { termId } : undefined, signal);
 export const studentAssessments = (sectionId, signal) => get(`student/assessments/${sectionId}`, undefined, signal);
 export const studentResults = (signal) => get('student/results', undefined, signal);
+export const studentGpaTrend = (signal) => get('student/results/trend', undefined, signal);
 export const studentTranscript = (signal) => get('student/transcript', undefined, signal);

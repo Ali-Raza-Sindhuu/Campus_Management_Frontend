@@ -86,8 +86,8 @@ Brand = **Northbridge Crimson** (kept from the current palette). Neutrals are sl
 | Portal | Sidebar | Top-bar accent | Login illustration |
 |---|---|---|---|
 | Admin | Dark (gray-900) with brand-600 active indicator | none | Campus aerial photo |
-| Teacher | White, active item brand-50 bg + brand-700 text | 3 px top border **teal `#0E9384`** | Lecture hall photo |
-| Student | White, active item brand-50 bg + brand-700 text | 3 px top border **indigo `#444CE7`** | Students on campus photo |
+| Teacher | White, active item grey pill (§7.1a) | none | Lecture hall photo |
+| Student | White, active item grey pill (§7.1a) | none | Students on campus photo |
 | Applicant | No sidebar, top nav + stepper | brand-600 | Admissions banner |
 
 ### 2.7 Vivid accents & gradients (admin dashboards only)
@@ -304,6 +304,22 @@ Labels are humanised (`pending_verification` → "Pending verification").
 - Sidebar collapsed state is remembered per browser (`localStorage`); its width is published as `--app-sidebar-w`, and the fixed chrome height as `--app-chrome-h` (64 px, or 185 px when the module header card is shown), which full-page forms read so they start below it.
 - **Module header + page groups (v2.1, card in v2.4, admin).** The sidebar has ONE entry per module. Under the top bar a sticky **module header card** names the module and lists its **groups** as tabs (e.g. Academics → Overview · Structure · Curriculum · Term planning · Scheduling) — full spec in `13-PAGES_ADMIN.md` §1. Groups are declared in `portals/admin/nav.js` (`section` on a page, or the `GROUPS` map); a page without a group is its own group. On a group's list pages the shell renders `PageGroupHeader` (group title left, segmented tabs right) once, and each page's `PageHeader` collapses to one row (description · actions) — no breadcrumb or duplicate title. Detail and form pages (e.g. `/applications/:id`, `/applications/walk-in`) keep the full `PageHeader` with breadcrumbs. Pages flagged `tab: false` (e.g. *New employee*) belong to a group without a tab.
 - Term selector (teacher/student/admin academic pages) sets the global `termId` in URL.
+
+### 7.1a Student and teacher shell — v5.0 (2026-12-24)
+
+The student and teacher portals follow `docs/design-reference/student_portal_design_01.webp` in the brand red. They differ from the admin shell above in these points only; colours, type, buttons and dark theme are the same tokens.
+
+| Part | Rule |
+|---|---|
+| Sidebar | White (`bg-white`) with a hairline `ink-200` on its right. 256 px, or 72 px folded (icons with tooltips). The fold button (`«`) sits beside the logo. Navigation only, nothing at the foot. |
+| Nav groups | A titled group folds with a chevron. The group of the open page is always unfolded. Both choices are kept per browser. |
+| Active item | Grey pill (`bg-ink-100`, `ink-900` label, crimson icon). |
+| Top bar | White, h 72, hairline below. Left: "Welcome back, {first name}" with today's date. Right: search field (`Ctrl K`), light/dark, bell, account photo. On phones: menu, page name, search, bell, account. |
+| Content | `ink-50`, max 1320 px. Cards are white, `rounded-2xl`, `ring-ink-200`. |
+| Figure card | Icon tile and label, a link arrow at the right, the number at 40 px with the total at 20 px in `ink-500`, then "Compared with last semester" and the change chip (green up, red down, grey same). |
+| Phone | Bottom bar with the four most used pages and *More*. |
+
+Admin keeps §7.1 unchanged.
 
 ### 7.2 Public shell
 

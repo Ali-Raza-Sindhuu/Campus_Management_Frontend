@@ -5,7 +5,7 @@ import { CornerDownLeft, Search } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 
 /** CommandPalette — docs/10 §5.5: Ctrl/⌘ + K jumps to any page the user can access. Fully keyboard driven. */
-export function CommandPalette({ open, onOpenChange, items }) {
+export function CommandPalette({ open, onOpenChange, items, placeholder = 'Search pages…' }) {
   const [term, setTerm] = useState('');
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
@@ -36,13 +36,13 @@ export function CommandPalette({ open, onOpenChange, items }) {
           <Primitive.Description className="sr-only">Type to filter pages, use the arrow keys and press Enter to open.</Primitive.Description>
           <div className="flex items-center gap-3 border-b border-ink-200 px-4">
             <Search className="size-5 text-ink-400" aria-hidden="true" />
-            <input autoFocus value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Search pages…" aria-label="Search pages"
+            <input autoFocus value={term} onChange={(event) => setTerm(event.target.value)} placeholder={placeholder} aria-label={placeholder.replace('…', '')}
               role="combobox" aria-expanded="true" aria-controls="command-results" aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
               className="h-14 flex-1 bg-transparent text-[15px] text-ink-900 placeholder:text-ink-400 focus:outline-none" />
             <kbd className="rounded border border-ink-200 px-1.5 py-0.5 text-[11px] font-medium text-ink-500">Esc</kbd>
           </div>
           <ul id="command-results" ref={listRef} role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
-            {results.length === 0 && <li className="px-3 py-10 text-center text-sm text-ink-500">No pages match “{term}”.</li>}
+            {results.length === 0 && <li className="px-3 py-10 text-center text-sm text-ink-500">Nothing matches “{term}”.</li>}
             {results.map((item, index) => {
               const Icon = item.icon;
               return (

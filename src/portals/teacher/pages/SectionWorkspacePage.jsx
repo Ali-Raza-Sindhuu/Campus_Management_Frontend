@@ -61,14 +61,14 @@ function Roster({ d }) {
           <tbody>{rows.map((row) => (
             <tr key={row.enrollmentId}>
               <td><span className="flex items-center gap-3"><PersonPhoto name={row.fullName} src={teacherPhotoUrl(row.studentId, row.photoVersion)} /><span><span className="block font-medium text-ink-900">{row.fullName}</span><span className="font-mono text-[12px] text-ink-500">{row.registrationNo}</span></span></span></td>
-              <td>{row.attendancePercent === null ? <span className="text-ink-500">No class yet</span> : <span className="flex items-center gap-3"><span className="relative h-2 min-w-24 flex-1 rounded-full bg-ink-100"><span className={cn('absolute inset-y-0 left-0 rounded-full', row.risk === 'ok' ? 'bg-success-700' : row.attendancePercent < 75 ? 'bg-danger-700' : 'bg-gold-500')} style={{ width: `${row.attendancePercent}%` }} /><span className="absolute -inset-y-1 left-3/4 w-px bg-ink-400" title="75% needed for the final" /></span><span className="w-12 text-right font-medium tabular-nums text-ink-900">{row.attendancePercent}%</span></span>}</td>
+              <td>{row.attendancePercent === null ? <span className="text-ink-500">No class yet</span> : <span className="flex items-center gap-3"><span className="relative h-2 min-w-24 flex-1 rounded-full bg-ink-100"><span className={cn('absolute inset-y-0 left-0 rounded-full', row.risk === 'ok' ? 'bg-success-700' : row.attendancePercent < d.minPercent ? 'bg-danger-700' : 'bg-gold-500')} style={{ width: `${row.attendancePercent}%` }} /><span className="absolute -inset-y-1 w-px bg-ink-400" style={{ left: `${d.minPercent}%` }} title={`${d.minPercent}% needed for the final`} /></span><span className="w-12 text-right font-medium tabular-nums text-ink-900">{row.attendancePercent}%</span></span>}</td>
               <td className="tabular-nums">{row.absent} of {row.held}</td>
               <td className="tabular-nums">{row.totalPercent === null ? '—' : `${row.totalPercent}%`}</td>
             </tr>
           ))}
           {!rows.length && <tr><td colSpan={4} className="py-10 text-center text-ink-500">{d.roster.length ? 'No student matches.' : 'No student is registered in this section.'}</td></tr>}</tbody></table>
       </div>
-      <p className="mt-3 text-[12.5px] text-ink-500">The line on each bar is 75%, the attendance a student needs to sit the final.</p>
+      <p className="mt-3 text-[12.5px] text-ink-500">The line on each bar is {d.minPercent}%, the attendance a student needs to sit the final.</p>
     </>
   );
 }
@@ -99,7 +99,7 @@ function Classes({ d }) {
         )}
       </Section>
       <Section title="Not marked yet" bodyClassName="px-5 py-2">
-        {unmarked.data?.length ? <ul className="divide-y divide-ink-100">{unmarked.data.map((row) => <li key={row.date + row.startTime} className="flex items-center justify-between gap-3 py-2.5"><span className="text-[13.5px] text-ink-900">{dayShort(row.date)}<span className="block text-[12px] text-ink-500">{clock(row.startTime)}</span></span><Button size="sm" variant="soft" onClick={() => start(row, row.date)}>Mark</Button></li>)}</ul> : <p className="py-3 text-ink-500">Every timetabled class is marked.</p>}
+        {unmarked.data?.length ? <ul className="divide-y divide-ink-100">{unmarked.data.map((row) => <li key={row.date + row.startTime} className="flex items-center justify-between gap-3 py-2.5"><span className="text-[13.5px] text-ink-900">{dayShort(row.date)}<span className="block text-[12px] text-ink-500">{clock(row.startTime)}</span></span><Button size="sm" variant="soft" onClick={() => start(row, row.date)}>{row.sessionId ? 'Continue' : 'Mark'}</Button></li>)}</ul> : <p className="py-3 text-ink-500">Every timetabled class is marked.</p>}
       </Section>
       <ActionDialog open={Boolean(form)} onOpenChange={(next) => !next && setForm(null)} title="Add an extra class" description="For a class outside the timetable, such as a makeup class." className="max-w-md">
         {form && <form onSubmit={add} className="space-y-4">
@@ -160,7 +160,7 @@ function Posts({ sectionId }) {
       </Section>
       <div>
         {list.isLoading && <Skeleton className="h-48 rounded-2xl" />}
-        {list.data?.length === 0 && <EmptyState icon={Megaphone} title="Nothing shared yet" description="Students of this section see your notices and materials on their course page and dashboard." />}
+        {list.data?.length === 0 && <EmptyState icon={Megaphone} title="Nothing shared yet" description="Students of this section see your notices and materials on their course page and under the bell." />}
         <ul className="space-y-3">{list.data?.map((post) => (
           <li key={post.id} className="flex gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-ink-200">
             <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{post.kind === 'notice' ? <Megaphone className="size-4" /> : <FileText className="size-4" />}</span>

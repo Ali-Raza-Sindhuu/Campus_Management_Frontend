@@ -5,10 +5,10 @@ import { cn } from '@/shared/lib/cn';
 /** Shared Registration UI — docs/13 §6.0 (RG1–RG16). */
 
 export const DAYS = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-/** "1:08:00-09:20,3:08:00-09:20" → "Mon, Wed 08:00–09:20". */
-export function formatSchedule(schedule) {
+/** "1:08:00-09:20,3:08:00-09:20" → "Mon, Wed 08:00–09:20". The portals pass their 12-hour `clock`: "Mon, Wed 8:00 AM to 9:20 AM". */
+export function formatSchedule(schedule, clock) {
   if (!schedule) return 'No timetable yet';
-  const slots = String(schedule).split(',').map((part) => { const at = part.indexOf(':'); return { day: Number(part.slice(0, at)), range: part.slice(at + 1).replace('-', '–') }; });
+  const slots = String(schedule).split(',').map((part) => { const at = part.indexOf(':'); return { day: Number(part.slice(0, at)), range: clock ? part.slice(at + 1).split('-').map(clock).join(' to ') : part.slice(at + 1).replace('-', '–') }; });
   const byRange = new Map();
   for (const slot of slots) byRange.set(slot.range, [...(byRange.get(slot.range) ?? []), DAYS[slot.day]]);
   return [...byRange.entries()].map(([range, days]) => `${days.join(', ')} ${range}`).join(' · ');
@@ -20,8 +20,18 @@ export const TypeBadge = ({ type }) => <Badge intent={TYPE_INTENT[type] ?? 'neut
 const ELIGIBILITY = { eligible: ['success', 'Eligible'], condonable: ['warning', 'Condonable'], short: ['danger', 'Short attendance (SA)'], condoned: ['info', 'Condoned'] };
 export const EligibilityBadge = ({ value }) => { const [intent, label] = ELIGIBILITY[value] ?? ['neutral', value]; return <Badge intent={intent} dot>{label}</Badge>; };
 
+/** The same results in the student's words: no rule numbers, and what to do about a failed one (S-04). */
+const STUDENT_WORDS = {
+  NOT_ACTIVE: () => 'Only active students can register. Ask the Registrar about your status.',
+  NOT_ACTIVATED: () => 'The Registrar has not opened this semester for you yet.',
+  HOLD_BLOCKS: (item) => `A hold blocks registration: ${(item.holds ?? []).map((hold) => hold.reason).join('; ') || 'ask the Registrar'}`,
+  STANDING_BLOCK: () => 'The Registrar must decide about your academic standing first.',
+  PREREQUISITE_MISSING: (item) => item.message.replace(/^Missing: /, 'Pass first: '),
+};
+export const studentWords = (item) => ((!item.ok && STUDENT_WORDS[item.code]?.(item)) || item.message.replace(/ \((normal|overload|probation)\)/, ''));
+
 /** One line per rule result from the API (RG2–RG9). */
-export function RuleChecks({ checks = [], compact = false }) {
+export function RuleChecks({ checks = [], compact = false, forStudent = false }) {
   return (
     <ul className={cn('space-y-1', compact ? 'text-[12px]' : 'text-[13px]')}>
       {checks.map((item, index) => {
@@ -29,7 +39,7 @@ export function RuleChecks({ checks = [], compact = false }) {
         return (
           <li key={`${item.rule}-${index}`} className="flex items-start gap-1.5">
             <Icon className={cn('mt-0.5 size-3.5 shrink-0', !item.ok ? 'text-danger-700' : item.provisional || item.waived ? 'text-warning-700' : 'text-success-700')} aria-hidden="true" />
-            <span className={cn(!item.ok ? 'text-danger-700' : 'text-ink-700')}><span className="font-mono text-[11px] text-ink-500">{item.rule}</span> {item.message}</span>
+            <span className={cn(!item.ok ? 'text-danger-700' : 'text-ink-700')}>{forStudent ? studentWords(item) : <><span className="font-mono text-[11px] text-ink-500">{item.rule}</span> {item.message}</>}</span>
           </li>
         );
       })}

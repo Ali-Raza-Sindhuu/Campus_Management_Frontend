@@ -30,7 +30,7 @@ export default function StudentCoursesPage() {
           <Link key={row.id} to={`/student/courses/${row.classSectionId}${termId === current.termId ? '' : `?term=${termId}`}`} className="group flex flex-col rounded-2xl bg-white p-5 shadow-xs ring-1 ring-ink-200 transition hover:shadow-raised focus-visible:shadow-focus focus-visible:outline-none">
             <span className="flex items-start justify-between gap-4">
               <span className="min-w-0"><span className="font-mono text-[12.5px] font-semibold text-brand-700">{row.courseCode}</span><span className="mt-1 block text-balance text-[17px] font-semibold leading-snug text-ink-900 group-hover:text-brand-700">{row.courseTitle}</span></span>
-              <Ring value={percent(row.classSectionId)} size={64} stroke={6} tone={attendanceTone(percent(row.classSectionId))} label="Attendance"><span className="text-[14px] font-semibold tabular-nums">{percent(row.classSectionId) === null ? '—' : `${Math.round(percent(row.classSectionId))}%`}</span></Ring>
+              <Ring value={percent(row.classSectionId)} size={64} stroke={6} tone={attendanceTone(percent(row.classSectionId), attendance.data?.rules?.minPercent)} label="Attendance"><span className="text-[14px] font-semibold tabular-nums">{percent(row.classSectionId) === null ? '—' : `${Math.round(percent(row.classSectionId))}%`}</span></Ring>
             </span>
             <span className="mt-3 text-[13px] text-ink-600">{row.instructorName ?? 'Teacher to be announced'}</span>
             <span className="mt-0.5 text-[13px] text-ink-500">{times(row.classSectionId) || 'No weekly slot'}</span>

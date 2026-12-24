@@ -39,4 +39,6 @@ export function useExamMutation(mutationFn) {
 export const useStudentSlip = (termId) => useQuery({ queryKey: student('slip', termId), queryFn: ({ signal }) => api.studentSlip(termId, signal), retry: false });
 export const useStudentAssessments = (sectionId) => useQuery({ queryKey: student('assessments', sectionId), queryFn: ({ signal }) => api.studentAssessments(sectionId, signal), enabled: Boolean(sectionId) });
 export const useStudentResults = () => useQuery({ queryKey: student('results'), queryFn: ({ signal }) => api.studentResults(signal), retry: false });
+/** Own GPA per term beside the class average (TR13); a results hold answers 423. */
+export const useStudentGpaTrend = () => useQuery({ queryKey: student('trend'), queryFn: ({ signal }) => api.studentGpaTrend(signal), retry: false });
 export const useStudentTranscript = () => useQuery({ queryKey: student('transcript'), queryFn: ({ signal }) => api.studentTranscript(signal), retry: false });

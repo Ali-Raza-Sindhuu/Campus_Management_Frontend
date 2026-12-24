@@ -2,6 +2,8 @@ import { lazy } from 'react';
 import { useRoutes } from 'react-router-dom';
 import { Banknote, BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, DoorOpen, GraduationCap, LayoutDashboard, Library as LibraryIcon, Megaphone, Palmtree, UsersRound } from 'lucide-react';
 import { PortalLogin, RequirePortal } from '@/portals/shared/PortalAuth';
+import { PortalNotFound } from '@/portals/shared/NotFound';
+import { PortalPasswordPage } from '@/portals/shared/PortalPasswordPage';
 import { PortalShell } from '@/portals/shared/PortalShell';
 import { useFeed } from '@/features/comms/api';
 import { useTeacherDashboard } from '@/features/teaching/api';
@@ -31,12 +33,14 @@ function Shell() {
       { label: 'Library', to: '/teacher/library', icon: LibraryIcon },
     ] },
   ];
-  return <PortalShell portal="teacher" label="Teacher portal" home="/teacher" sections={sections} primary={['/teacher', '/teacher/sections', '/teacher/attendance', '/teacher/timetable']} identity={data?.employee?.designationTitle} />;
+  const courses = (data?.sections ?? []).map((row) => ({ id: `section-${row.id}`, label: row.courseTitle, group: `${row.courseCode}, ${row.batchCode ?? `section ${row.sectionCode}`}`, to: `/teacher/sections/${row.id}`, icon: BookOpen }));
+  return <PortalShell portal="teacher" label="Teacher portal" home="/teacher" noticesTo="/teacher/announcements" sections={sections} courses={courses} primary={['/teacher', '/teacher/sections', '/teacher/attendance', '/teacher/timetable']} identity={data?.employee?.designationTitle} />;
 }
 
 export default function TeacherPortal() {
   return useRoutes([
     { path: 'login', element: <PortalLogin portal="teacher" title="Teacher sign in" hint="Use your employee number or official email." identifierLabel="Employee number or email" image="/images/login-teacher.jpg" points={['Mark attendance from your phone, class by class.', 'Enter marks like a spreadsheet and submit them to your HOD.']} other={{ to: '/student/login', label: 'Student sign in' }} /> },
+    { path: 'change-password', element: <PortalPasswordPage portal="teacher" image="/images/login-teacher.jpg" /> },
     {
       element: <RequirePortal portal="teacher"><Shell /></RequirePortal>,
       children: [
@@ -56,6 +60,7 @@ export default function TeacherPortal() {
         { path: 'announcements', element: <Announcements portal="teacher" /> },
         { path: 'library', element: <Library portal="teacher" /> },
         { path: 'profile', element: page(own, 'ProfilePage') },
+        { path: '*', element: <PortalNotFound to="/teacher" back="Back to the dashboard" /> },
       ],
     },
   ]);

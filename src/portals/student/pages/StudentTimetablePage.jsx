@@ -23,7 +23,7 @@ export default function StudentTimetablePage() {
       <PageHeader title="Timetable" description={data?.length ? `${data.length} classes a week. Open a class to see its course.` : undefined} actions={<><TermSelect terms={current.terms.data ?? []} value={termId} onChange={setPicked} />{data?.length > 0 && <Button variant="secondary" onClick={() => downloadCalendar(data, term, 'my-timetable.ics')}><CalendarPlus />Add to calendar</Button>}</>} />
       {error && <ErrorState error={error} onRetry={refetch} />}
       {isLoading && <Skeleton className="h-[480px] rounded-2xl" />}
-      {data && (data.length ? <WeekTimetable slots={data} onPick={(slot) => navigate(`/student/courses/${slot.classSectionId}`)} /> : <EmptyState title="No timetable for this term" description="Your classes appear here once you are registered in sections with weekly times." />)}
+      {data && (data.length ? <WeekTimetable slots={data} onPick={(slot) => navigate(`/student/courses/${slot.classSectionId}?term=${termId}`)} /> : <EmptyState title="No timetable for this term" description="Your classes appear here once you are registered in sections with weekly times." />)}
     </>
   );
 }

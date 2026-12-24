@@ -137,7 +137,7 @@ export const Select = forwardRef(function Select(
 
   return (
     <SelectPrimitive.Root
-      value={hasCurrentOption ? radixValue : undefined}
+      value={hasCurrentOption ? radixValue : ''}
       onValueChange={handleValueChange}
       open={open}
       onOpenChange={(nextOpen) => {

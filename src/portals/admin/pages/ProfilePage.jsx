@@ -9,8 +9,8 @@ import { formatDate, formatTime, humanize } from '@/shared/lib/format';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Avatar } from '../components/Brand';
-import { PasswordStrength } from '../components/AuthLayout';
-import { passwordSchema } from './ChangePasswordPage';
+import { PasswordStrength } from '@/features/identity/components/PasswordStrength';
+import { passwordSchema } from '@/features/identity/password';
 
 const tabs = [['profile', 'Profile'], ['security', 'Security'], ['roles', 'Roles & access']];
 
