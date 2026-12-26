@@ -8,7 +8,7 @@ import { emptyApplication, walkInSchema } from '@/features/admissions/schemas';
 import { AcademicsSection, FormSection, GuardianSection, PersonalSection, PreferencesSection } from '@/features/admissions/components/ApplicationSections';
 import { Button, EmptyState, Field, FormBar, Input, QueryState, Skeleton, Textarea } from '@/shared/ui';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
-import { formatDate, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
@@ -123,7 +123,7 @@ function StepRail({ fee }) {
         </nav>
         <div className="flex items-start gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3.5 shadow-xs">
           <Receipt className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
-          <p className="text-[12.5px] leading-5 text-ink-600">A processing-fee challan of <span className="font-medium text-ink-900">Rs {formatNumber(fee)}</span> is generated when you record the application.</p>
+          <p className="text-[12.5px] leading-5 text-ink-600">A processing-fee challan of <span className="font-medium text-ink-900">{formatMoney(fee)}</span> is generated when you record the application.</p>
         </div>
       </div>
     </aside>
@@ -135,7 +135,7 @@ function CounterSection({ fee, documents = [] }) {
   const feeStatus = useWatch({ name: 'feeStatus' });
   const seen = useWatch({ name: 'documentsSeen' }) ?? [];
   const choices = [
-    { value: 'paid', label: 'Fee received at the counter', hint: `Rs ${formatNumber(fee)} collected now — challan marked paid` },
+    { value: 'paid', label: 'Fee received at the counter', hint: `${formatMoney(fee)} collected now — challan marked paid` },
     { value: 'unpaid', label: 'Pay at the bank', hint: 'Challan printed; the office marks it paid later' },
   ];
   const toggle = (id) => setValue('documentsSeen', seen.includes(id) ? seen.filter((value) => value !== id) : [...seen, id], { shouldDirty: true });

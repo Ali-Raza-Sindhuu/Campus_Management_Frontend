@@ -56,8 +56,8 @@ function Policies({ data }) {
         <Section title="Late payment" description="Added when a payment dated after the due date is verified (F10). Applicants are never charged.">
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Grace days">{(field) => <Input id={field.id} type="number" min="0" value={form.lateFee.graceDays} onChange={(event) => set('lateFee.graceDays', event.target.value)} />}</Field>
-            <Field label="Per day (Rs)">{(field) => <Input id={field.id} type="number" min="0" value={form.lateFee.perDay} onChange={(event) => set('lateFee.perDay', event.target.value)} />}</Field>
-            <Field label="Cap (Rs)">{(field) => <Input id={field.id} type="number" min="0" value={form.lateFee.cap} onChange={(event) => set('lateFee.cap', event.target.value)} />}</Field>
+            <Field label="Per day (PKR)">{(field) => <Input id={field.id} type="number" min="0" value={form.lateFee.perDay} onChange={(event) => set('lateFee.perDay', event.target.value)} />}</Field>
+            <Field label="Cap (PKR)">{(field) => <Input id={field.id} type="number" min="0" value={form.lateFee.cap} onChange={(event) => set('lateFee.cap', event.target.value)} />}</Field>
           </div>
           <p className="mt-3 rounded-lg bg-ink-50 px-3 py-2 text-[12.5px] text-ink-600">Example: paid {exampleDays} days late → late fee <span className="font-semibold text-ink-900">{rupees(example)}</span>.</p>
           <Field label="Place holds after (days overdue)" className="mt-4 max-w-56" helper="Defaulters list suggests a Finance hold after this many days.">{(field) => <Input id={field.id} type="number" min="0" value={form.holdGraceDays} onChange={(event) => set('holdGraceDays', event.target.value)} />}</Field>
@@ -82,7 +82,7 @@ function Policies({ data }) {
           <Checkbox label="Collect 236I advance tax" checked={form.tax236i.enabled} onChange={(event) => set('tax236i.enabled', event.target.checked)} />
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label="Rate (%)">{(field) => <Input id={field.id} type="number" min="0" max="50" step="0.5" disabled={!form.tax236i.enabled} value={form.tax236i.rate} onChange={(event) => set('tax236i.rate', event.target.value)} />}</Field>
-            <Field label="Annual fee threshold (Rs)">{(field) => <Input id={field.id} type="number" min="0" disabled={!form.tax236i.enabled} value={form.tax236i.threshold} onChange={(event) => set('tax236i.threshold', event.target.value)} />}</Field>
+            <Field label="Annual fee threshold (PKR)">{(field) => <Input id={field.id} type="number" min="0" disabled={!form.tax236i.enabled} value={form.tax236i.threshold} onChange={(event) => set('tax236i.threshold', event.target.value)} />}</Field>
           </div>
         </Section>
       </div>

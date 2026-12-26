@@ -1,0 +1,70 @@
+/* User Manual (docs/10 §5.9): diagrams, example tables and the A4 portrait print layout. Token colours only. */
+@page manual { size: A4 portrait; margin: 12mm; }
+
+.manual-scroll { max-width: 100%; overflow-x: auto; }
+.manual-print-only { display: none; }
+.manual-closed { display: none; }
+
+.manual-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.5; }
+.manual-table th { padding: 0.5rem 0.75rem; background: var(--color-ink-25); color: var(--color-ink-500); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-align: left; text-transform: uppercase; }
+.manual-table td { padding: 0.625rem 0.75rem; border-top: 1px solid var(--color-ink-100); color: var(--color-ink-700); text-align: left; vertical-align: top; }
+.manual-features { min-width: 56rem; table-layout: fixed; }
+.manual-features th:nth-child(1) { width: 15%; }
+.manual-features th:nth-child(2) { width: 24%; }
+.manual-features th:nth-child(3) { width: 37%; }
+
+.system-map { display: block; width: 100%; min-width: 56rem; }
+.flow-svg { display: block; width: 100%; max-width: 1180px; min-width: 56rem; margin: auto; }
+.flow-portrait, .flow-return-print { display: none; }
+
+.map-node rect:first-child { fill: var(--color-white); stroke: var(--color-ink-200); stroke-width: 1.5; }
+.map-node-main rect:first-child { stroke: var(--color-brand-600); stroke-width: 2; }
+.map-icon { fill: var(--color-brand-50); }
+.map-glyph { color: var(--color-brand-600); }
+.map-title { fill: var(--color-ink-900); font-size: 14px; font-weight: 600; }
+.map-note { fill: var(--color-ink-500); font-size: 12px; }
+a:hover .map-node rect:first-child, a:focus-visible .map-node rect:first-child { stroke: var(--color-brand-600); }
+.map-edge { fill: none; stroke: var(--color-ink-300); stroke-width: 1.6; }
+.map-edge-dashed { stroke-dasharray: 5 5; }
+.map-edge-label { fill: var(--color-ink-600); font-size: 11px; font-weight: 500; paint-order: stroke; stroke: var(--color-white); stroke-width: 5px; }
+
+.flow-setup { fill: var(--color-ink-50); stroke: var(--color-ink-300); stroke-dasharray: 5 4; }
+.flow-heading { fill: var(--color-ink-900); font-size: 14px; font-weight: 600; }
+.flow-need rect, .flow-stage rect { fill: var(--color-white); stroke: var(--color-ink-200); stroke-width: 1.5; }
+.flow-stage-goal rect { stroke: var(--color-brand-600); stroke-width: 2; }
+.flow-badge { fill: var(--color-brand-600); }
+.flow-number { fill: var(--color-ink-0); font-size: 12px; font-weight: 700; }
+.flow-title { fill: var(--color-ink-900); font-size: 13.5px; font-weight: 600; }
+.flow-note { fill: var(--color-ink-500); font-size: 11.5px; }
+.flow-sub { fill: var(--color-brand-700); font-size: 12px; font-weight: 500; }
+.flow-link { cursor: pointer; }
+.flow-link:hover rect, .flow-link:focus-visible rect { stroke: var(--color-brand-600); }
+.flow-link:hover .flow-sub, .flow-link:focus-visible .flow-sub { text-decoration: underline; }
+.flow-line { fill: none; stroke: var(--color-ink-400); stroke-width: 1.6; }
+.flow-return { fill: none; stroke: var(--color-ink-300); stroke-width: 1.4; stroke-dasharray: 5 5; }
+.flow-arrowhead { fill: var(--color-ink-400); }
+.flow-arrow-label { fill: var(--color-ink-600); font-size: 11.5px; font-weight: 600; }
+
+@media print {
+  html:has(.user-manual), body:has(.user-manual) { background: var(--color-white); }
+  .user-manual { page: manual; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .user-manual .manual-screen-only { display: none !important; }
+  .user-manual .manual-print-only, .user-manual .flow-return-print { display: block; }
+  .user-manual .manual-closed { display: block; }
+  .user-manual .manual-scroll { overflow: visible; }
+  .user-manual * { box-shadow: none !important; }
+  .user-manual .manual-features { min-width: 0; font-size: 8pt; }
+  .user-manual .manual-group { overflow: visible; }
+  .user-manual tr { break-inside: avoid; }
+  .user-manual thead { display: table-header-group; }
+  .user-manual .system-map { min-width: 0; }
+  .user-manual .flow-screen { display: none; }
+  .user-manual .flow-portrait { display: block; min-width: 0; max-width: 150mm; }
+  .manual-footer { margin-top: 6mm; font-size: 8pt; color: var(--color-ink-500); }
+
+  /* An open form example prints on its own. */
+  body:has(.manual-dialog) #root, body:has(.manual-dialog) .fixed.inset-0 { display: none !important; }
+  .manual-dialog { position: static !important; transform: none !important; max-height: none !important; width: 100% !important; max-width: none !important; overflow: visible !important; box-shadow: none !important; page: manual; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .manual-dialog button { display: none !important; }
+  .manual-dialog .manual-scroll { overflow: visible; }
+}

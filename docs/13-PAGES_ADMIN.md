@@ -934,3 +934,17 @@ Access has three layers: **account** (can sign in) → **role** (a named set of 
 **A-963 Permissions** · "who can do this?": search in plain words, filter by module and role, each code with its roles.
 **A-964 Sessions** · live sessions by portal, device, IP, last active; refreshed each minute · End.
 **A-965 Audit log** · 30-day bars that filter by day, sentences ("Tariq Mahmood published section result 22"), person / action / record / date filters → side panel: field-by-field before → after, device, history of the record, entries saved together · CSV.
+
+---
+
+## 15. User manual (`manual.*`)
+
+Sidebar section **Help → User manual**. Written content comes from the API (backend docs/03 §5.6); every example is fictional.
+
+| Id | Route | Permission | Page |
+|---|---|---|---|
+| A-981 | `/admin/manual/software-features` | `manual.software-features.view` | Features grouped by module: name, what it does, steps, note. Search, module filter, expand and collapse, Excel, Print, PDF (browser print dialog). |
+| A-982 | `/admin/manual/system-flow` | `manual.system-flow.view` | One SVG map of the 13 modules. A module opens its flows (only with A-983 access). |
+| A-983 | `/admin/manual/modules-flows` | `manual.modules-flows.view` | Module tabs, feature chips, an SVG diagram per feature ("Needed first" and 3 numbered stages with a return arrow). A box opens a read-only example form: purpose, steps, rules, field guide, sample data, **Open live screen** (if permitted). State is in the URL: `?module=&feature=&form=`. |
+
+Print is A4 portrait with the sidebar, top bar and tabs hidden.

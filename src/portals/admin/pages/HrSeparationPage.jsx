@@ -8,7 +8,7 @@ import { ActionDialog, EmployeeCell, Section, Stepper, rupees, today } from '@/f
 import { Button, ConfirmDialog, EmptyState, Field, Input, PageHeader, QueryState, Select, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, TableCard } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, humanize } from '@/shared/lib/format';
+import { formatDate, humanize, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const STEPS = ['Requested', 'Approved', 'Clearing', 'Cleared', 'Completed'];
@@ -118,7 +118,7 @@ function SeparationDetail({ data }) {
           </Section>
           <Section title="Final settlement" description="Estimate; Finance pays the final amount">
             <dl className="space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-ink-600">Salary for {settlement.salaryDays} day(s) of the final month</dt><dd className="tabular-nums">{rupees(settlement.salaryAmount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-600">Salary for {plural(settlement.salaryDays, 'day')} of the final month</dt><dd className="tabular-nums">{rupees(settlement.salaryAmount)}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-600">Earned leave encashment ({settlement.earnedLeaveDays} days)</dt><dd className="tabular-nums">{rupees(settlement.leaveEncashment)}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-600">Loan recovery</dt><dd className="tabular-nums text-danger-700">−{rupees(settlement.loanRecovery)}</dd></div>
               <div className="flex justify-between border-t border-ink-200 pt-2 font-semibold"><dt>Payable</dt><dd className="tabular-nums">{rupees(data.settlementAmount ?? settlement.total)}</dd></div>

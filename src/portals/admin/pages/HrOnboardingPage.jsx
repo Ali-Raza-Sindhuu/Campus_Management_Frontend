@@ -7,7 +7,7 @@ import { activateEmployee, updateOnboardingTask } from '@/features/hr/api';
 import { ActionDialog, Avatar, Progress } from '@/features/hr/components/HrUi';
 import { Badge, Button, Card, Drawer, EmptyState, PageHeader, SegmentedControl, Skeleton, StatusBadge } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 /** A-706 Onboarding — docs/13 §11.0 (design ref 05: "Day N", % ready, blocked items). HR4 gate. */
@@ -40,7 +40,7 @@ export default function HrOnboardingPage() {
                   </div>
                   <div className="mt-3"><Progress value={pct} label={`${done} of ${row.taskCount} done`} /></div>
                   <p className={cn('mt-3 flex items-center gap-1.5 text-[12.5px]', Number(row.gateOpenItems) ? 'text-warning-700' : 'text-success-700')}>
-                    {Number(row.gateOpenItems) ? <><Lock className="size-3.5" aria-hidden="true" />{row.gateOpenItems} joining item(s) block activation</> : row.userId ? <><CheckCircle2 className="size-3.5" aria-hidden="true" />Portal account active</> : <><KeyRound className="size-3.5" aria-hidden="true" />Ready to activate</>}
+                    {Number(row.gateOpenItems) ? <><Lock className="size-3.5" aria-hidden="true" />{plural(row.gateOpenItems, 'joining item')} to finish before activation</> : row.userId ? <><CheckCircle2 className="size-3.5" aria-hidden="true" />Portal account active</> : <><KeyRound className="size-3.5" aria-hidden="true" />Ready to activate</>}
                   </p>
                 </Card>
               );

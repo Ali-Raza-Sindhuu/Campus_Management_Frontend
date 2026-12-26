@@ -126,9 +126,9 @@ function ScaleDialog({ scale, onClose }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Code" required>{(field) => <Input id={field.id} value={form.code} onChange={set('code')} disabled={Boolean(scale)} placeholder="BPS-18" />}</Field>
         <Field label="Name" required>{(field) => <Input id={field.id} value={form.name} onChange={set('name')} />}</Field>
-        <Field label="Minimum (Rs)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.minSalary} onChange={set('minSalary')} />}</Field>
-        <Field label="Annual increment (Rs)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.annualIncrement} onChange={set('annualIncrement')} />}</Field>
-        <Field label="Maximum (Rs)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.maxSalary} onChange={set('maxSalary')} />}</Field>
+        <Field label="Minimum (PKR)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.minSalary} onChange={set('minSalary')} />}</Field>
+        <Field label="Annual increment (PKR)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.annualIncrement} onChange={set('annualIncrement')} />}</Field>
+        <Field label="Maximum (PKR)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.maxSalary} onChange={set('maxSalary')} />}</Field>
         <Field label="Effective from" required>{(field) => <Input id={field.id} type="date" value={form.effectiveFrom} onChange={set('effectiveFrom')} />}</Field>
       </div>
     </ActionDialog>
@@ -160,9 +160,9 @@ function SlabDialog({ onClose }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Fiscal year" required>{(field) => <Input id={field.id} value={form.fiscalYear} onChange={set('fiscalYear')} placeholder="2026-2027" />}</Field>
         <Field label="Rate (%)" required>{(field) => <Input id={field.id} inputMode="decimal" value={form.rate} onChange={set('rate')} />}</Field>
-        <Field label="From (Rs a year)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.minAmount} onChange={set('minAmount')} />}</Field>
-        <Field label="To (Rs a year)" helper="Empty for the top slab">{(field) => <Input id={field.id} inputMode="numeric" value={form.maxAmount} onChange={set('maxAmount')} />}</Field>
-        <Field label="Fixed amount (Rs)">{(field) => <Input id={field.id} inputMode="numeric" value={form.fixedAmount} onChange={set('fixedAmount')} />}</Field>
+        <Field label="From (PKR a year)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.minAmount} onChange={set('minAmount')} />}</Field>
+        <Field label="To (PKR a year)" helper="Empty for the top slab">{(field) => <Input id={field.id} inputMode="numeric" value={form.maxAmount} onChange={set('maxAmount')} />}</Field>
+        <Field label="Fixed amount (PKR)">{(field) => <Input id={field.id} inputMode="numeric" value={form.fixedAmount} onChange={set('fixedAmount')} />}</Field>
       </div>
     </ActionDialog>
   );
@@ -179,8 +179,8 @@ function LoanDialog({ onClose }) {
         <Field label="Employee" required className="sm:col-span-2">{(field) => <Select id={field.id} value={form.employeeId} onChange={set('employeeId')}><option value="">Choose</option>{(lookups.data?.employees ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.fullName} · {row.employeeNo}</option>)}</Select>}</Field>
         <Field label="Loan no." required>{(field) => <Input id={field.id} value={form.loanNo} onChange={set('loanNo')} />}</Field>
         <Field label="Starts" required>{(field) => <Input id={field.id} type="date" value={form.startsOn} onChange={set('startsOn')} />}</Field>
-        <Field label="Principal (Rs)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.principal} onChange={set('principal')} />}</Field>
-        <Field label="Monthly installment (Rs)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.monthlyInstallment} onChange={set('monthlyInstallment')} />}</Field>
+        <Field label="Principal (PKR)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.principal} onChange={set('principal')} />}</Field>
+        <Field label="Monthly installment (PKR)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.monthlyInstallment} onChange={set('monthlyInstallment')} />}</Field>
       </div>
     </ActionDialog>
   );

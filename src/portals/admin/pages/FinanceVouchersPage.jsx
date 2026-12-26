@@ -8,7 +8,7 @@ import { ActionDialog, Money, PayerCell, PrintVoucherMenu, Stepper, rupees, sour
 import { Badge, Button, Checkbox, Drawer, EmptyState, Field, Input, PageHeader, Select, StatusBadge } from '@/shared/ui';
 import { DataTable, FilterSelect, SearchInput, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, plural } from '@/shared/lib/format';
 
 /** A-603 Vouchers & invoices — docs/13 §10.0 F5–F9: voucher-centric list, Bill a term wizard, ad hoc invoice. */
 export default function FinanceVouchersPage() {
@@ -81,7 +81,7 @@ function BillingWizard({ open, onClose }) {
         {step > 0 && <Button variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
         {step === 0 && <Button disabled={!form.termId || !form.dueDate || form.dueDate < form.issueDate} onClick={() => setStep(1)}>Next: choose batches</Button>}
         {step === 1 && <Button loading={runPreview.isPending} disabled={!form.batchIds.length} onClick={toPreview}>Preview vouchers</Button>}
-        {step === 2 && <Button loading={generate.isPending} disabled={!preview?.billable} onClick={() => generate.mutate(body, { onSuccess: (result) => { toast.success(`${result.created} voucher(s) issued · ${rupees(result.total)}`); close(); navigate(`/admin/finance/invoices?term=${form.termId}`); }, onError: (error) => toast.error(error.message) })}>Issue {preview?.billable ?? 0} voucher(s)</Button>}
+        {step === 2 && <Button loading={generate.isPending} disabled={!preview?.billable} onClick={() => generate.mutate(body, { onSuccess: (result) => { toast.success(`${plural(result.created, 'voucher')} issued · ${rupees(result.total)}`); close(); navigate(`/admin/finance/invoices?term=${form.termId}`); }, onError: (error) => toast.error(error.message) })}>Issue {plural(preview?.billable ?? 0, 'voucher')}</Button>}
       </>}>
       <Stepper steps={['Term and dates', 'Batches', 'Preview and issue']} current={step} label="Billing steps" />
       <div className="mt-6">
@@ -98,7 +98,7 @@ function BillingWizard({ open, onClose }) {
             {byProgram.map(([program, rows]) => (
               <fieldset key={program} className="rounded-xl border border-ink-200 p-4">
                 <legend className="px-1 text-[13px] font-semibold text-ink-900">{program}</legend>
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{rows.map((batch) => <Checkbox key={batch.id} checked={form.batchIds.includes(batch.id)} onChange={() => toggle(batch.id)} label={<span>{batch.code} <span className="text-ink-500">· {batch.students} student(s)</span></span>} />)}</div>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{rows.map((batch) => <Checkbox key={batch.id} checked={form.batchIds.includes(batch.id)} onChange={() => toggle(batch.id)} label={<span>{batch.code} <span className="text-ink-500">· {plural(batch.students, 'student')}</span></span>} />)}</div>
               </fieldset>
             ))}
           </div>
@@ -167,7 +167,7 @@ function AdhocDialog({ open, onOpenChange }) {
           <div key={index} className="grid gap-2 sm:grid-cols-[1fr_1.4fr_9rem]">
             <Select aria-label={`Head ${index + 1}`} value={line.feeHeadId} onChange={(event) => setLine(index, 'feeHeadId', event.target.value)}><option value="">Fee head</option>{heads.map((head) => <option key={head.id} value={String(head.id)}>{head.name}</option>)}</Select>
             <Input aria-label={`Description ${index + 1}`} value={line.description} onChange={(event) => setLine(index, 'description', event.target.value)} placeholder="Description on the voucher" />
-            <Input aria-label={`Amount ${index + 1}`} type="number" min="1" className="text-right" value={line.amount} onChange={(event) => setLine(index, 'amount', event.target.value)} placeholder="Rs" />
+            <Input aria-label={`Amount ${index + 1}`} type="number" min="1" className="text-right" value={line.amount} onChange={(event) => setLine(index, 'amount', event.target.value)} placeholder="PKR" />
           </div>
         ))}
         <Button variant="secondary" size="sm" onClick={() => setForm({ ...form, lines: [...form.lines, { feeHeadId: '', description: '', amount: '' }] })}>Add line</Button>

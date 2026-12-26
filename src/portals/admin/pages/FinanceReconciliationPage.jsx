@@ -7,7 +7,7 @@ import { ActionDialog, Money, Tile, rupees } from '@/features/finance/components
 import { Button, EmptyState, Field, FileInput, Input, PageHeader, SegmentedControl, Select, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, plural } from '@/shared/lib/format';
 
 const SAMPLE = 'date,reference,amount,description\n2026-12-20,100126000031,114000,KUICKPAY FEE COLLECTION';
 
@@ -90,10 +90,10 @@ function ImportDialog({ open, onOpenChange }) {
   const parsed = text.trim() ? parseStatement(text) : { lines: [], errors: [] };
   const onFile = async (event) => { const file = event.target.files?.[0]; if (!file) return; setFileName(file.name); setText(await file.text()); };
   const submit = () => run.mutate({ fileName: fileName || `pasted-${new Date().toISOString().slice(0, 10)}.csv`, channel, bankAccountId: bankAccountId ? Number(bankAccountId) : undefined, lines: parsed.lines },
-    { onSuccess: (result) => { toast.success(`${result.lineCount} line(s): ${result.matched} matched, ${result.suggested} suggested, ${result.unmatched} unmatched, ${result.duplicate} duplicate`); setText(''); setFileName(''); onOpenChange(false); }, onError: (error) => toast.error(error.message) });
+    { onSuccess: (result) => { toast.success(`${plural(result.lineCount, 'line')}: ${result.matched} matched, ${result.suggested} suggested, ${result.unmatched} unmatched, ${result.duplicate} duplicate`); setText(''); setFileName(''); onOpenChange(false); }, onError: (error) => toast.error(error.message) });
   return (
     <ActionDialog open={open} onOpenChange={onOpenChange} title="Import settlement file" className="max-w-3xl" description="CSV with columns date, reference (consumer number or bank reference), amount and optionally description. Re-importing the same file is safe — repeats are marked duplicate."
-      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={run.isPending} disabled={!parsed.lines.length} onClick={submit}>Import {parsed.lines.length} line(s) · {rupees(parsed.lines.reduce((sum, line) => sum + line.amount, 0))}</Button></>}>
+      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={run.isPending} disabled={!parsed.lines.length} onClick={submit}>Import {plural(parsed.lines.length, 'line')} · {rupees(parsed.lines.reduce((sum, line) => sum + line.amount, 0))}</Button></>}>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Channel" required>{(field) => <Select id={field.id} value={channel} onChange={(event) => setChannel(event.target.value)}><option value="online_gateway">1Bill / Kuickpay settlement</option><option value="bank_challan">Bank branch collection statement</option></Select>}</Field>
@@ -102,7 +102,7 @@ function ImportDialog({ open, onOpenChange }) {
         <Field label="File">{(field) => <FileInput id={field.id} accept=".csv,.txt" onChange={onFile} fileName={fileName} hint="CSV or tab-separated text" />}</Field>
         <Field label="…or paste the lines" helper="One line per credit; the first row names the columns.">{(field) => <Textarea id={field.id} rows={6} className="font-mono text-[12.5px]" value={text} onChange={(event) => { setText(event.target.value); setFileName(''); }} placeholder={SAMPLE} />}</Field>
         {parsed.errors.length > 0 && <ul className="rounded-lg bg-warning-50 px-3 py-2 text-[12.5px] text-warning-700">{parsed.errors.slice(0, 5).map((error) => <li key={error}>{error}</li>)}</ul>}
-        {parsed.lines.length > 0 && <p className="text-[13px] text-ink-600">{parsed.lines.length} readable line(s), {formatDate(parsed.lines[0].date)} to {formatDate(parsed.lines.at(-1).date)}.</p>}
+        {parsed.lines.length > 0 && <p className="text-[13px] text-ink-600">{plural(parsed.lines.length, 'readable line')}, {formatDate(parsed.lines[0].date)} to {formatDate(parsed.lines.at(-1).date)}.</p>}
       </div>
     </ActionDialog>
   );

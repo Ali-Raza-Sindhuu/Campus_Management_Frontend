@@ -1,3 +1,4 @@
+import { plural } from '@/shared/lib/format';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '@/shared/api/httpClient';
@@ -76,7 +77,7 @@ function SlotForm({ sections, periods, onSave, initialSectionId }) {
           {(props) => <Select {...props} value={to} onChange={(event) => { setTo(event.target.value); setRoomId(''); }}>{ends.map((period) => <option key={period.id} value={hhmm(period.endTime)}>{period.code} · ends {hhmm(period.endTime)}</option>)}</Select>}
         </Field>
       </div>
-      <Field label="Room" required helper={!ready ? 'Choose the section and time first' : rooms.isFetching ? 'Finding free rooms…' : `${rooms.data?.length ?? 0} free room(s) that seat this section`}>
+      <Field label="Room" required helper={!ready ? 'Choose the section and time first' : rooms.isFetching ? 'Finding free rooms…' : `${plural(rooms.data?.length ?? 0, 'free room')} that seat this section`}>
         {(props) => (
           <Select {...props} disabled={!ready} value={roomId} onChange={(event) => setRoomId(event.target.value)}>
             <option value="">Choose a free room…</option>

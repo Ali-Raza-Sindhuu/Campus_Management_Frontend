@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import { Printer } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui';
 import { Button } from '@/shared/ui';
-import { formatNumber, humanize } from '@/shared/lib/format';
+import { humanize, formatMoney } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 /** Shared Finance building blocks (docs/13 §10.0). Generic tiles/sections come from the HR kit so both modules look the same. */
 export { ActionDialog, Section, Stepper, Tile, today } from '@/features/hr/components/HrUi';
 
-export const rupees = (value) => (value === null || value === undefined || value === '' ? '—' : `Rs ${formatNumber(Math.round(Number(value)))}`);
+export const rupees = (value) => (value === null || value === undefined || value === '' ? '—' : formatMoney(Math.round(Number(value))));
 export const methodLabel = (value) => ({ bank_challan: 'Bank challan', online_gateway: '1Bill / Kuickpay', cash: 'Cash', cheque: 'Cheque', bank_transfer: 'Bank transfer', waived: 'Waived', counter: 'Counter' }[value] ?? humanize(value));
 export const sourceLabel = (value) => ({ term_billing: 'Term fee', admission_processing: 'Processing fee', admission_offer: 'Admission fee', adhoc: 'Ad hoc', fine: 'Fine' }[value] ?? humanize(value));
 

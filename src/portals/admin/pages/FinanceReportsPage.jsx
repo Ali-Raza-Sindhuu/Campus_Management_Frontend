@@ -8,7 +8,7 @@ import { PayerCell, Section, methodLabel, rupees } from '@/features/finance/comp
 import { Badge, Button, Checkbox, ConfirmDialog, EmptyState, Input, PageHeader, QueryState, Skeleton } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, humanize } from '@/shared/lib/format';
+import { formatDate, humanize, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const REPORTS = [
@@ -118,8 +118,8 @@ function Defaulters() {
         <p className="text-[13px] text-ink-500">A Finance hold blocks course registration, result cards and transcripts. It lifts automatically when the overdue balance is paid.</p>
       </TableToolbar>
       <DataTable caption="Defaulters" columns={columns} rows={rows} rowKey="studentId" loading={defaulters.isLoading} error={defaulters.error} onRetry={defaulters.refetch} empty={<EmptyState title="No defaulters" description="No student has a past-due balance." />} />
-      <ConfirmDialog open={confirming} onOpenChange={setConfirming} intent="primary" title={`Place a Finance hold on ${picked.length} student(s)?`} description="They are blocked from registration, results and transcripts until the overdue balance is cleared. Students see the hold and the amount in their portal."
-        confirmLabel="Place holds" loading={hold.isPending} onConfirm={() => hold.mutate(picked, { onSuccess: (result) => { toast.success(`${result?.placed ?? picked.length} hold(s) placed`); setPicked([]); setConfirming(false); }, onError: (error) => { toast.error(error.message); setConfirming(false); } })} />
+      <ConfirmDialog open={confirming} onOpenChange={setConfirming} intent="primary" title={`Place a Finance hold on ${plural(picked.length, 'student')}?`} description="They are blocked from registration, results and transcripts until the overdue balance is cleared. Students see the hold and the amount in their portal."
+        confirmLabel="Place holds" loading={hold.isPending} onConfirm={() => hold.mutate(picked, { onSuccess: (result) => { toast.success(`${plural(result?.placed ?? picked.length, 'hold')} placed`); setPicked([]); setConfirming(false); }, onError: (error) => { toast.error(error.message); setConfirming(false); } })} />
     </TableCard>
   );
 }

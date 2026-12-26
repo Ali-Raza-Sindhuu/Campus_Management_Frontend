@@ -1,3 +1,4 @@
+import { plural } from '@/shared/lib/format';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { CalendarCheck2, UserX } from 'lucide-react';
@@ -21,7 +22,7 @@ export default function TermActivationPage() {
   const batches = (lookups.data?.batches ?? []).filter((batch) => !filters.programId || String(batch.programId) === filters.programId);
   const eligible = preview.data?.eligible ?? [];
   const skipped = preview.data?.skipped ?? [];
-  const run = () => activate.mutate(params, { onSuccess: (result) => toast.success(`${result.activated} student(s) activated for ${preview.data.term.code}`), onError: (error) => toast.error(error.message) });
+  const run = () => activate.mutate(params, { onSuccess: (result) => toast.success(`${plural(result.activated, 'student')} activated for ${preview.data.term.code}`), onError: (error) => toast.error(error.message) });
 
   return (
     <div>

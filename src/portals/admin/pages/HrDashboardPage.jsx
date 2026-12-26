@@ -4,7 +4,7 @@ import { useHrDashboard } from '@/features/hr/queries';
 import { Avatar, rupees } from '@/features/hr/components/HrUi';
 import { Button, ErrorState } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatNumber, plural } from '@/shared/lib/format';
 import { Ring } from '../components/Vivid';
 import { FocusCard, Masthead, MetricRow, MixBar, OverviewGrid, OverviewPage, OverviewPanel, OverviewSkeleton, Primary, RankedPanel, Support } from '../components/ModuleOverview';
 
@@ -94,7 +94,7 @@ export default function HrDashboardPage() {
                 <AlertRow key={contract.id} to={`/admin/hr/employees/${contract.employeeId}`} icon={AlertTriangle} title={`${contract.fullName} — contract ends in ${contract.daysLeft} days`} detail={`${contract.contractType.replace('_', ' ')} · ends ${formatDate(contract.endsOn)}`} />
               ))}
               {(alerts.onboarding ?? []).map((item) => (
-                <AlertRow key={item.id} to="/admin/hr/onboarding" icon={ClipboardCheck} title={`${item.fullName} — onboarding open ${item.days} days`} detail={`${item.openItems} checklist item(s) outstanding`} />
+                <AlertRow key={item.id} to="/admin/hr/onboarding" icon={ClipboardCheck} title={`${item.fullName} — onboarding open ${item.days} days`} detail={`${plural(item.openItems, 'checklist item')} outstanding`} />
               ))}
               {!alertCount && <li className="py-8 text-center text-sm text-ink-500">Nothing needs attention.</li>}
             </ul>

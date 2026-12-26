@@ -426,3 +426,8 @@ Known, not changed (data, not design): the hero banner text says applications cl
 
 ### Imagery (2026-12-18)
 Real photos now come from the database, not the frontend bundle: faculties, departments, programmes, buildings, home banners, news/events and CMS pages carry `/media/site/…` paths (backend content pack `src/db/content/siteContent.js`, applied by `npm run migrate`; backend doc 04 rule 9a). Every `<img>` that shows a database path must go through `resolveMediaUrl` (fixed on the Home hero, which used the raw path). Where a photo appears: Home hero + programme/news/campus cards · Faculties list + Faculty detail hero · Departments list cards (new framed 16:9 cover, same pattern as `ProgramCard`) + Department detail hero · Facilities cards · News/Event cover · CMS page heroes · About hero (uses the `history` page photo, falls back to `/images/campus-hero.png`). Programme detail keeps the light hero (its facts strip is styled for it). People pages (Leadership, testimonials) keep initials on purpose. Attribution: `/image-credits` (CMS page, footer link next to Privacy/Terms). Choice rules: generic, non-iconic scenes; few identifiable faces; open licences only.
+
+## 11. User manual styles
+
+`src/styles/manual.css` holds the manual's SVG diagram, example table and print styles. It uses colour tokens only and is loaded with the manual page. A4 portrait: diagrams switch to their tall drawing and the portal chrome is hidden.
+

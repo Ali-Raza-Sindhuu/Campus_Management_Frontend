@@ -1,3 +1,4 @@
+import { activityText } from '@/features/reports/activity';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -296,8 +297,6 @@ function EventsPanel({ events }) {
 
 /* ---------- Activity ---------- */
 
-const activityLabels = { login: 'signed in', logout: 'signed out', login_failed: 'failed to sign in', password_change: 'changed password', session_revoke: 'revoked a session', create: 'created' };
-
 function ActivityPanel({ entries }) {
   return (
     <Section title="Activity" description="Recent from the audit log">
@@ -313,9 +312,9 @@ function ActivityPanel({ entries }) {
               <span className="mt-1.5 size-2 shrink-0 rounded-full bg-ink-300" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-sm text-ink-700">
-                  <span className="font-medium text-ink-900">{entry.actor ?? 'System'}</span> {activityLabels[entry.action] ?? humanize(entry.action)}{entry.action === 'create' ? ` a ${String(entry.entityType).replaceAll('_', ' ')}` : ''}
+                  <span className="font-medium text-ink-900">{entry.actor ?? 'System'}</span> {activityText(entry)}
                 </p>
-                <p className="text-xs text-ink-400">{relative(entry.createdAt)}{entry.ip ? ` · ${entry.ip}` : ''}</p>
+                <p className="text-xs text-ink-400">{relative(entry.createdAt)}</p>
               </div>
             </li>
           ))}

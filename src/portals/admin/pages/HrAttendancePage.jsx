@@ -7,7 +7,7 @@ import { ActionDialog, Avatar, thisMonth, today } from '@/features/hr/components
 import { Button, Field, FilterSelect, Input, PageHeader, Select, Skeleton, Textarea } from '@/shared/ui';
 import { TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const CELL = {
@@ -31,7 +31,7 @@ export default function HrAttendancePage() {
   const data = register.data;
   const monthLabel = new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   const markAll = () => mark.mutate({ date: markDate, departmentId: departmentId ? Number(departmentId) : null }, {
-    onSuccess: (result) => toast.success(`${formatDate(markDate)} marked`, { description: result?.marked !== undefined ? `${result.marked} employee(s) marked present; existing entries kept.` : 'Unmarked employees set to present.' }),
+    onSuccess: (result) => toast.success(`${formatDate(markDate)} marked`, { description: result?.marked !== undefined ? `${plural(result.marked, 'employee')} marked present; existing entries kept.` : 'Unmarked employees set to present.' }),
     onError: (error) => toast.error(error.message),
   });
   return (

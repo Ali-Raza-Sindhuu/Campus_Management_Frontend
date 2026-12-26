@@ -129,6 +129,7 @@ const HrPayrollSetupPage = lazy(() => import('./pages/HrPayrollSetupPage'));
 const HrGrowthPage = lazy(() => import('./pages/HrGrowthPage'));
 const HrSeparationPage = lazy(() => import('./pages/HrSeparationPage'));
 const HrSetupPage = lazy(() => import('./pages/HrSetupPage'));
+const ManualPage = lazy(() => import('./pages/ManualPage'));
 
 const Loader = () => <BrandLoader className="min-h-screen bg-ink-50" label="Opening admin portal" />;
 
@@ -270,6 +271,10 @@ export default function AdminPortal() {
         { path: 'access/permissions', element: <AccessPermissionsPage /> },
         { path: 'access/sessions', element: <AccessSessionsPage /> },
         { path: 'access/audit-log', element: <AccessAuditPage /> },
+        { path: 'manual', element: <Navigate to="/admin/manual/software-features" replace /> },
+        { path: 'manual/software-features', element: <ManualPage key="software-features" slug="software-features" /> }, // A-981
+        { path: 'manual/system-flow', element: <ManualPage key="system-flow" slug="system-flow" /> }, // A-982
+        { path: 'manual/modules-flows', element: <ManualPage key="modules-flows" slug="modules-flows" /> }, // A-983
         { path: '*', element: <ModulePreviewPage /> },
       ],
     },

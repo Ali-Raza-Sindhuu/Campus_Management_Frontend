@@ -15,13 +15,13 @@ import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } f
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Select } from '@/shared/ui/Field';
-import { filterChipLabel } from '@/shared/lib/format';
+import { filterChipLabel, plural } from '@/shared/lib/format';
 
 function OfferingForm({ termId, onSave }) {
   const [courseId, setCourseId] = useState('');
   const [courseLabel, setCourseLabel] = useState('');
   const [batchId, setBatchId] = useState('');
-  const { data: batches = [] } = useAdminBatches({ page: 1, pageSize: 100, sort: 'code' });
+  const batches = useAdminBatches({ page: 1, pageSize: 100, sort: 'code' });
   return (
     <form
       id="offering-form"
@@ -118,7 +118,7 @@ function GeneratePanel({ termId, batches, onGenerate, loading }) {
           <p className="text-[13.5px] text-ink-800">
             {preview.batches.map((item) => `${item.batchCode}: ${item.semesterNumber ? `semester ${item.semesterNumber}` : 'no semester in this term'}`).join(' · ')}
           </p>
-          <p className="text-sm font-semibold text-ink-900">{preview.candidates.length} new offering{preview.candidates.length === 1 ? '' : 's'} · {preview.skipped.length} already exist{preview.inactive.length ? ` · ${preview.inactive.length} inactive course(s) left out` : ''}</p>
+          <p className="text-sm font-semibold text-ink-900">{preview.candidates.length} new offering{preview.candidates.length === 1 ? '' : 's'} · {preview.skipped.length} already exist{preview.inactive.length ? ` · ${plural(preview.inactive.length, 'inactive course')} left out` : ''}</p>
           <ul className="max-h-52 space-y-1 overflow-y-auto text-[13px] text-ink-700">
             {preview.candidates.map((item) => (
               <li key={`${item.batchId}-${item.courseId}`} className="flex items-center gap-2">

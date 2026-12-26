@@ -1,3 +1,4 @@
+import { plural } from '@/shared/lib/format';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -35,7 +36,7 @@ export default function StudentImportPage() {
   const check1 = () => {
     const next = csvToRecords(text);
     setParsed(next);
-    if (next.missing.length) { toast.error(`Missing column(s): ${next.missing.join(', ')}`); return; }
+    if (next.missing.length) { toast.error(`Missing ${next.missing.length === 1 ? 'column' : 'columns'}: ${next.missing.join(', ')}`); return; }
     if (!next.records.length) { toast.error('No student rows under the header.'); return; }
     if (next.records.length > 1000) { toast.error(`${next.records.length} rows — import at most 1,000 at a time.`); return; }
     validate.mutate(next.records, { onSuccess: (data) => { setCheck(data); setStep(2); }, onError: (error) => toast.error(error.message) });
@@ -74,7 +75,7 @@ export default function StudentImportPage() {
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-[13.5px] text-danger-700">
-              <span className="flex items-center gap-2"><TriangleAlert className="size-4" />{check.errors.length} problem(s) in {new Set(check.errors.map((error) => error.row)).size} row(s). Fix the file and check again — nothing has been saved.</span>
+              <span className="flex items-center gap-2"><TriangleAlert className="size-4" />{plural(check.errors.length, 'problem')} in {plural(new Set(check.errors.map((error) => error.row)).size, 'row')}. Fix the file and check again — nothing has been saved.</span>
               <Button variant="secondary" onClick={() => setStep(1)}>Edit the CSV</Button>
             </div>
           )}

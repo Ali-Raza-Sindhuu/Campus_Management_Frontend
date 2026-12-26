@@ -93,10 +93,10 @@ function DecideDialog({ row, onClose }) {
         <Field label="Committee members" helper="Names, separated by commas" className="sm:col-span-2">{(field) => <Input id={field.id} value={form.committee} onChange={(event) => set({ committee: event.target.value })} />}</Field>
         <Field label="Finding" required className="sm:col-span-2">{(field) => <Textarea id={field.id} rows={3} value={form.decision} onChange={(event) => set({ decision: event.target.value })} />}</Field>
         <Field label="Penalty" required>{(field) => <Select id={field.id} value={form.penaltyType} onChange={(event) => set({ penaltyType: event.target.value })}>{Object.keys(PENALTY_HELP).map((type) => <option key={type} value={type}>{humanize(type)}</option>)}</Select>}</Field>
-        {form.penaltyType === 'fine' && <Field label="Fine (Rs)" required>{(field) => <Input id={field.id} type="number" min="1" value={form.fineAmount} onChange={(event) => set({ fineAmount: event.target.value })} />}</Field>}
+        {form.penaltyType === 'fine' && <Field label="Fine (PKR)" required>{(field) => <Input id={field.id} type="number" min="1" value={form.fineAmount} onChange={(event) => set({ fineAmount: event.target.value })} />}</Field>}
         {form.penaltyType === 'suspension' && <Field label="Suspended until" required>{(field) => <Input id={field.id} type="date" min={today()} value={form.suspensionUntil} onChange={(event) => set({ suspensionUntil: event.target.value })} />}</Field>}
         <p className="text-[13px] text-ink-600 sm:col-span-2">{PENALTY_HELP[form.penaltyType]}</p>
-        <Field label="Penalty wording (for the letter)" required className="sm:col-span-2">{(field) => <Input id={field.id} value={form.penalty} onChange={(event) => set({ penalty: event.target.value })} placeholder="e.g. Fine of Rs 5,000 and written apology" />}</Field>
+        <Field label="Penalty wording (for the letter)" required className="sm:col-span-2">{(field) => <Input id={field.id} value={form.penalty} onChange={(event) => set({ penalty: event.target.value })} placeholder="e.g. Fine of PKR 5,000 and written apology" />}</Field>
       </div>
     </ActionDialog>
   );

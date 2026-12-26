@@ -166,7 +166,7 @@ function ProgramDialog({ onClose }) {
         <Field label="Starts" required>{(field) => <Input id={field.id} type="date" value={form.startsOn} onChange={set('startsOn')} />}</Field>
         <Field label="Ends" required>{(field) => <Input id={field.id} type="date" value={form.endsOn} onChange={set('endsOn')} />}</Field>
         <Field label="Seats" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.capacity} onChange={set('capacity')} />}</Field>
-        <Field label="Budget (Rs)">{(field) => <Input id={field.id} inputMode="numeric" value={form.budget} onChange={set('budget')} />}</Field>
+        <Field label="Budget (PKR)">{(field) => <Input id={field.id} inputMode="numeric" value={form.budget} onChange={set('budget')} />}</Field>
         <Field label="Description" className="sm:col-span-2">{(field) => <Textarea id={field.id} rows={3} value={form.description} onChange={set('description')} />}</Field>
       </div>
     </ActionDialog>

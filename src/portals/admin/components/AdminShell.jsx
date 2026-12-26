@@ -99,7 +99,7 @@ function ModuleTabs({ workspace }) {
   const { module, groups, group: activeGroup } = workspace;
   const Icon = module.icon;
   return (
-    <div className="sticky top-16 z-10 bg-ink-50/95 px-4 pb-3 pt-4 backdrop-blur sm:px-6 lg:px-8">
+    <div className="sticky top-16 z-10 bg-ink-50/95 px-4 pb-3 pt-4 backdrop-blur sm:px-6 lg:px-8 print:hidden">
       <div className="mx-auto max-w-[1400px] overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-ink-200">
         <div className="flex h-11 items-center gap-2.5 px-4">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600" aria-hidden="true">
@@ -274,7 +274,7 @@ export function AdminShell() {
     <Tooltip.Provider>
       <div className="min-h-screen bg-ink-50">
         <a href="#admin-main" className="sr-only z-50 rounded-md bg-brand-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block', collapsed ? 'w-[72px]' : 'w-[264px]')}>
+        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block print:!hidden', collapsed ? 'w-[72px]' : 'w-[264px]')}>
           <Sidebar sections={sections} collapsed={collapsed} />
         </aside>
         {mobileOpen && (
@@ -283,8 +283,8 @@ export function AdminShell() {
             <div className="absolute inset-y-0 left-0 w-[280px] animate-[slide-in-left_220ms_var(--ease-out-soft)] shadow-overlay"><Sidebar sections={sections} collapsed={false} mobile onNavigate={() => setMobileOpen(false)} /></div>
           </div>
         )}
-        <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[264px]')}>
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 bg-ink-50 px-4 sm:px-6">
+        <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200 print:!pl-0', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[264px]')}>
+          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 bg-ink-50 px-4 sm:px-6 print:hidden">
             <RouteProgress key={location.pathname} />
             <button type="button" onClick={() => setMobileOpen(true)} className="flex size-10 items-center justify-center rounded-lg text-ink-600 hover:bg-ink-100 lg:hidden" aria-label="Open menu"><Menu className="size-5" /></button>
             <button type="button" onClick={() => setCollapsed((value) => !value)} className={cn(iconButton, 'hidden lg:flex')} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>

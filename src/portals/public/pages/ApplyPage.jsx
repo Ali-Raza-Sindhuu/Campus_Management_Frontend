@@ -9,7 +9,7 @@ import { AcademicsSection, ApplicationSummary, FormSection, GuardianSection, Per
 import { Badge, Button, Checkbox, EmptyState, Field, Input, QueryState, Skeleton } from '@/shared/ui';
 import { PageHero, Section } from '@/shared/ui/public';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
-import { formatDate, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Honeypot } from '../components/Honeypot';
@@ -98,7 +98,7 @@ function ApplicationWizard({ options }) {
           <dl className="mt-3 space-y-2 text-[13px]">
             <div className="flex justify-between gap-3"><dt className="text-ink-500">Closes</dt><dd className="text-ink-800">{formatDate(options.cycle.closesAt)}</dd></div>
             {options.cycle.testDate && <div className="flex justify-between gap-3"><dt className="text-ink-500">Entry test</dt><dd className="text-ink-800">{formatDate(options.cycle.testDate)}</dd></div>}
-            <div className="flex justify-between gap-3"><dt className="text-ink-500">Processing fee</dt><dd className="text-ink-800">Rs {formatNumber(options.cycle.applicationFee)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-ink-500">Processing fee</dt><dd className="text-ink-800">{formatMoney(options.cycle.applicationFee)}</dd></div>
           </dl>
         </div>
       </aside>
@@ -182,13 +182,13 @@ function Submitted({ applicationNo, challan, email, cycle }) {
           <p className="text-[12px] font-medium text-ink-500">Fee challan</p>
           <div className="mt-1 flex items-baseline justify-between gap-3">
             <span className="font-mono text-[15px] font-semibold text-ink-900">{challan.challanNo}</span>
-            <span className="text-[15px] font-semibold tabular-nums text-ink-900">Rs {formatNumber(challan.amount)}</span>
+            <span className="text-[15px] font-semibold tabular-nums text-ink-900">{formatMoney(challan.amount)}</span>
           </div>
           <p className="mt-1 text-[13px] text-ink-500">Quote this challan number at the bank. Pay by {formatDate(challan.dueOn)}.</p>
         </div>
       )}
       <ol className="mx-auto mt-8 max-w-md space-y-3 text-left text-sm text-ink-700">
-        <li className="flex gap-3"><span className="font-semibold text-brand-700">1</span>Pay the processing fee of Rs {formatNumber(cycle.applicationFee)} at any partner bank branch.</li>
+        <li className="flex gap-3"><span className="font-semibold text-brand-700">1</span>Pay the processing fee of {formatMoney(cycle.applicationFee)} at any partner bank branch.</li>
         <li className="flex gap-3"><span className="font-semibold text-brand-700">2</span>The admissions office verifies your documents and eligibility.</li>
         <li className="flex gap-3"><span className="font-semibold text-brand-700">3</span>{cycle.testDate ? `Sit the entry test on ${formatDate(cycle.testDate)}; merit lists follow.` : 'Merit lists are published after scrutiny.'}</li>
       </ol>

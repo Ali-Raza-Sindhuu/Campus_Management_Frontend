@@ -8,7 +8,7 @@ import { ActionDialog, Facts, Section, rupees, today } from '@/features/finance/
 import { Badge, Button, Checkbox, Drawer, EmptyState, Field, Input, PageHeader, SegmentedControl, Select, StatusBadge, Tabs, Textarea } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, humanize } from '@/shared/lib/format';
+import { formatDate, humanize, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const SOURCE = { invoice: 'Invoice', invoice_cancel: 'Invoice cancelled', payment: 'Receipt', payment_reversal: 'Receipt reversed', payroll_run: 'HR payroll', separation: 'HR final settlement', refund: 'Refund', bill: 'Vendor bill', manual: 'Manual', reversal: 'Reversal' };
@@ -138,7 +138,7 @@ function Accounts() {
       <div className="flex justify-end"><Button onClick={() => setAdding(true)}><Plus className="size-4" />New account</Button></div>
       <div className="grid gap-4 xl:grid-cols-2">
         {groups.map(({ type, rows }) => (
-          <Section key={type} title={humanize(type)} description={`${rows.filter((row) => row.isPostable).length} posting account(s)`} bodyClassName="p-0">
+          <Section key={type} title={humanize(type)} description={`${plural(rows.filter((row) => row.isPostable).length, 'posting account')}`} bodyClassName="p-0">
             <table className="w-full text-[13px]"><tbody className="divide-y divide-ink-100">
               {rows.map((row) => <tr key={row.id} className={cn(!row.isPostable && 'bg-ink-50 font-semibold')}><td className={cn('py-2 pl-5 font-mono', row.parentId && 'pl-9')}>{row.code}</td><td className="py-2">{row.name}</td><td className="py-2 pr-5 text-right tabular-nums">{row.isPostable ? rupees(row.balance) : ''}</td></tr>)}
             </tbody></table>
@@ -180,7 +180,7 @@ function Periods() {
             {year.periods.map((row) => (
               <li key={row.id} className={cn('rounded-lg border p-3 text-[13px]', row.status === 'closed' ? 'border-ink-200 bg-ink-50' : 'border-ink-200')}>
                 <p className="flex items-center justify-between font-semibold text-ink-900">{new Date(`${row.startsOn}T00:00:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}{row.status === 'closed' ? <Lock className="size-3.5 text-ink-500" aria-label="Closed" /> : null}</p>
-                <p className="mt-0.5 text-ink-500">{row.journals} journal(s){row.drafts ? <span className="text-warning-700"> · {row.drafts} draft</span> : ''}</p>
+                <p className="mt-0.5 text-ink-500">{plural(row.journals, 'journal')}{row.drafts ? <span className="text-warning-700"> · {row.drafts} draft</span> : ''}</p>
                 <Button variant="ghost" size="sm" className="-ml-2 mt-1" disabled={period.isPending || (row.status === 'open' && row.drafts > 0)} onClick={() => period.mutate({ id: row.id, action: row.status === 'open' ? 'close' : 'open' }, { onSuccess: () => toast.success(row.status === 'open' ? 'Period closed' : 'Period reopened'), onError: (error) => toast.error(error.message) })}>
                   {row.status === 'open' ? <><Lock />Close</> : <><LockOpen />Reopen</>}</Button>
               </li>

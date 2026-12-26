@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import {
   AlertTriangle, CheckCircle2, Clock3, Globe, KeyRound, Lock, LogIn, LogOut, Monitor, ShieldCheck, ShieldAlert, Unlock, UserX, Users,
 } from 'lucide-react';
-import { useSecurityActions, useSecurityOverview } from '@/features/identity/queries';
+import { hasPermission, useMe, useSecurityActions, useSecurityOverview } from '@/features/identity/queries';
 import { Badge, Button, ConfirmDialog, PageHeader, QueryState } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatNumber, formatTime, humanize } from '@/shared/lib/format';
@@ -110,6 +110,7 @@ export default function SecurityCenterPage() {
   useDocumentTitle('Security centre — Admin');
   const query = useSecurityOverview();
   const { revoke, unlock } = useSecurityActions();
+  const { data: me } = useMe();
   const [ending, setEnding] = useState(null);
 
   const endSession = async () => {
@@ -209,7 +210,7 @@ export default function SecurityCenterPage() {
                             <p className="truncate text-sm font-semibold text-ink-900">{session.fullName} <span className="font-normal text-ink-500">· {humanize(session.portal)} portal</span></p>
                             <p className="truncate text-xs text-ink-500">{browserOf(session.userAgent)} · <span className="font-mono">{session.ip ?? '—'}</span> · last seen {when(session.lastSeenAt)}</p>
                           </div>
-                          <Button variant="ghost" size="sm" onClick={() => setEnding(session)}>End</Button>
+                          {hasPermission(me, 'access.sessions.delete') && <Button variant="ghost" size="sm" onClick={() => setEnding(session)}>End</Button>}
                         </li>
                       ))}
                     </ul>
@@ -229,7 +230,7 @@ export default function SecurityCenterPage() {
                               <p className="truncate text-xs text-ink-500">{user.email} · {user.failedLoginCount} failed</p>
                             </div>
                             {locked ? <Badge intent="danger" dot>Locked</Badge> : <Badge intent="warning" dot>Watch</Badge>}
-                            <Button variant="secondary" size="sm" onClick={() => unlockUser(user)} loading={unlock.isPending && unlock.variables === user.id}>Unlock</Button>
+                            {hasPermission(me, 'access.users.manage') && <Button variant="secondary" size="sm" onClick={() => unlockUser(user)} loading={unlock.isPending && unlock.variables === user.id}>Unlock</Button>}
                           </li>
                         );
                       })}

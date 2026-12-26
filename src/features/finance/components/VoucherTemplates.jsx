@@ -1,4 +1,4 @@
-import { formatNumber } from '@/shared/lib/format';
+import { formatNumber, formatMoney } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const METHOD = { bank_challan: 'Bank challan', online_gateway: '1Bill / Kuickpay', cash: 'Cash', cheque: 'Cheque', bank_transfer: 'Bank transfer' };
@@ -8,7 +8,7 @@ const METHOD = { bank_challan: 'Bank challan', online_gateway: '1Bill / Kuickpay
  * { institution, banks, voucher, lines, schedule, previousArrears, amounts, consumer, notes, lateFeeRule, admissionChallan }.
  * Researched against Pakistani university challans (NUST/COMSATS/UET/IIU 3-copy bank challans, 1Bill/Kuickpay vouchers).
  */
-const rs = (value) => `Rs ${formatNumber(Math.round(Number(value) || 0))}`;
+const rs = (value) => formatMoney(Math.round(Number(value) || 0));
 const day = (value) => (value ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 
 function payerRows(v, admission) {
@@ -37,7 +37,7 @@ const Lines = ({ d, small }) => {
   const total = d.lines.reduce((sum, line) => sum + Number(line.amount), 0);
   return (
     <table className={cn('w-full border-collapse', small ? 'text-[8px]' : 'text-[9.5px]')}>
-      <thead><tr className="border-y border-ink-300 text-left text-ink-600"><th className="py-0.5 font-semibold">Particulars</th><th className="py-0.5 text-right font-semibold">Rs</th></tr></thead>
+      <thead><tr className="border-y border-ink-300 text-left text-ink-600"><th className="py-0.5 font-semibold">Particulars</th><th className="py-0.5 text-right font-semibold">PKR</th></tr></thead>
       <tbody>{d.lines.map((line, index) => <tr key={index} className="border-b border-ink-100"><td className="py-[1.5px] pr-1">{line.description}</td><td className="py-[1.5px] text-right tabular-nums">{Number(line.amount) < 0 ? `(${formatNumber(-line.amount)})` : formatNumber(line.amount)}</td></tr>)}</tbody>
       <tfoot><tr className="border-t border-ink-400 font-semibold"><td className="py-0.5">Invoice total</td><td className="py-0.5 text-right tabular-nums">{formatNumber(total)}</td></tr></tfoot>
     </table>
@@ -151,7 +151,7 @@ export function Statement({ d }) {
         </div>
       )}
       {Number(d.previousArrears) > 0 && <p className="rounded-sm border border-ink-300 px-2 py-1 text-[10px]">Previous dues outstanding: <b>{rs(d.previousArrears)}</b> — payable on their own vouchers.</p>}
-      <div className="grid grid-cols-2 gap-6"><Amounts d={d} /><div className="text-[10px] text-ink-600"><p className="font-semibold text-ink-800">Late payment</p><p>Rs {d.lateFeeRule.perDay} per day after the due date{d.lateFeeRule.graceDays ? ` (after ${d.lateFeeRule.graceDays} grace days)` : ''}, up to Rs {formatNumber(d.lateFeeRule.cap)}. The bank refuses this voucher after {day(v.validUntil)}.</p><p className="mt-1">{d.notes}</p></div></div>
+      <div className="grid grid-cols-2 gap-6"><Amounts d={d} /><div className="text-[10px] text-ink-600"><p className="font-semibold text-ink-800">Late payment</p><p>PKR {d.lateFeeRule.perDay} per day after the due date{d.lateFeeRule.graceDays ? ` (after ${d.lateFeeRule.graceDays} grace days)` : ''}, up to PKR {formatNumber(d.lateFeeRule.cap)}. The bank refuses this voucher after {day(v.validUntil)}.</p><p className="mt-1">{d.notes}</p></div></div>
       <div className="tear mt-auto pt-3">
         <p className="mb-1.5 text-center text-[9px] uppercase tracking-[0.15em] text-ink-500">✂ Bank slip — cut along the line</p>
         <div className="grid grid-cols-[1.2fr_1fr] gap-4"><div className="space-y-1.5"><Consumer d={d} /><Kv rows={payerRows(v, d.admissionChallan).slice(0, 3)} /><Banks d={d} limit={2} /></div><div className="flex flex-col gap-1.5"><Amounts d={d} /><Stamp /></div></div>

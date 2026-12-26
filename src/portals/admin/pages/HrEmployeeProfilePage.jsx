@@ -7,7 +7,7 @@ import { activateEmployee, appointHead, applyPayPackage, setEmployeeStatus } fro
 import { ActionDialog, Avatar, Progress, Section, Tile, rupees, today, typeLabel } from '@/features/hr/components/HrUi';
 import { Badge, Button, ConfirmDialog, DescriptionList, EmptyState, Field, Input, QueryState, Select, Skeleton, StatusBadge, Tabs } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatDateTime, formatNumber, humanize } from '@/shared/lib/format';
+import { formatDate, formatDateTime, formatNumber, humanize, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const years = (days) => (days >= 365 ? `${Math.floor(days / 365)} yr ${Math.floor((days % 365) / 30)} mo` : `${days} days`);
@@ -68,7 +68,7 @@ function Profile({ record }) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Tile label="Service" value={years(record.daysInService ?? 0)} foot={`Joined ${formatDate(record.joiningDate)}`} icon={CalendarDays} />
         <Tile label="Leave available" value={`${formatNumber(leaveLeft)} days`} foot={`${new Date().getFullYear()} balances, all types`} icon={Plane} />
-        <Tile label={`Teaching load${record.teaching.term ? ` · ${record.teaching.term.code}` : ''}`} value={record.isFaculty && load ? `${load.creditHours} / ${load.maxCreditHours ?? '—'}` : '—'} foot={record.isFaculty ? `${load?.sections ?? 0} section(s) · credit hours` : 'Not a teaching post'} icon={BookOpen} tone={load?.maxCreditHours && load.creditHours > load.maxCreditHours ? 'warn' : 'default'} />
+        <Tile label={`Teaching load${record.teaching.term ? ` · ${record.teaching.term.code}` : ''}`} value={record.isFaculty && load ? `${load.creditHours} / ${load.maxCreditHours ?? '—'}` : '—'} foot={record.isFaculty ? `${plural(load?.sections ?? 0, 'section')} · credit hours` : 'Not a teaching post'} icon={BookOpen} tone={load?.maxCreditHours && load.creditHours > load.maxCreditHours ? 'warn' : 'default'} />
         <Tile label="Last net pay" value={lastSlip ? rupees(lastSlip.net) : '—'} foot={lastSlip ? `${lastSlip.month} · ${lastSlip.status}` : 'No payslip yet'} icon={Wallet} />
       </div>
 
@@ -176,7 +176,7 @@ function LeaveTab({ record }) {
       </Section>
       <Section title="Requests" action={<Link className="text-sm font-semibold text-brand-700 hover:underline" to="/admin/hr/leave">Leave desk</Link>}>
         {record.leaveRequests.length ? <ul className="divide-y divide-ink-100">{record.leaveRequests.map((row) => (
-          <li key={row.id} className="flex items-center justify-between gap-3 py-2.5"><span><span className="block text-sm font-medium text-ink-900">{row.leaveType} · {Number(row.days)} day(s)</span><span className="block text-[12.5px] text-ink-500">{formatDate(row.fromDate)} – {formatDate(row.toDate)} · {row.reason}</span></span><StatusBadge status={row.status} /></li>))}</ul> : <p className="text-sm text-ink-500">No leave requested.</p>}
+          <li key={row.id} className="flex items-center justify-between gap-3 py-2.5"><span><span className="block text-sm font-medium text-ink-900">{row.leaveType} · {plural(Number(row.days), 'day')}</span><span className="block text-[12.5px] text-ink-500">{formatDate(row.fromDate)} – {formatDate(row.toDate)} · {row.reason}</span></span><StatusBadge status={row.status} /></li>))}</ul> : <p className="text-sm text-ink-500">No leave requested.</p>}
       </Section>
     </div>
   );

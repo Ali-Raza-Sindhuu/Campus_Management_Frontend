@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Archive, ArrowLeft, Inbox, Mail, Phone } from 'lucide-react';
@@ -15,7 +16,9 @@ export default function WebsiteMessagesPage() {
   useDocumentTitle('Contact messages');
   const { data: me } = useMe(); const [params, setParams] = useListParams({ page: 1, pageSize: 20, q: '', status: '', message: '' });
   const { message, ...filters } = params; const query = useMessages(filters); const can = hasPermission(me, 'content.contact-messages.update');
-  const list = query.data?.rows ?? []; const selected = list.find((row) => String(row.id) === message); const counts = query.data?.summary ?? {};
+  const list = query.data?.rows ?? []; // Opening a message marks it read, which drops it from the "New" tab; keep showing it until another one is chosen.
+  const found = list.find((row) => String(row.id) === message); const kept = useRef(null); if (found) kept.current = found;
+  const selected = found ?? (String(kept.current?.id) === message ? kept.current : undefined); const counts = query.data?.summary ?? {};
   const update = useWebsiteMutation(updateMessage);
   const open = (row) => { setParams({ message: String(row.id), page: params.page }); if (row.status === 'new' && can) update.mutate({ id: row.id, status: 'read' }); };
   return (
@@ -27,7 +30,7 @@ export default function WebsiteMessagesPage() {
           <SearchInput value={params.q} onChange={(q) => setParams({ q })} placeholder="Name, email or words" />
         </div>
         <QueryState query={query}>
-          {list.length ? (
+          {list.length || selected ? (
             <div className="grid grid-cols-[minmax(0,1fr)] lg:min-h-[480px] lg:grid-cols-[360px_minmax(0,1fr)]">
               <ul className={cn('divide-y divide-ink-100 border-ink-200 lg:max-h-[640px] lg:overflow-y-auto lg:border-r', selected && 'max-lg:hidden')}>
                 {list.map((row) => <li key={row.id}><button type="button" aria-current={row.id === selected?.id || undefined} onClick={() => open(row)} className={cn('block w-full px-4 py-3.5 text-left transition hover:bg-ink-50 focus-visible:bg-ink-50 focus-visible:outline-none', row.id === selected?.id && 'bg-brand-50 hover:bg-brand-50')}><span className="flex items-baseline justify-between gap-3"><span className={cn('truncate text-[14px]', row.status === 'new' ? 'font-semibold text-ink-900' : 'text-ink-700')}>{row.status === 'new' && <span className="mr-2 inline-block size-2 rounded-full bg-brand-600" aria-label="New" />}{row.name}</span><span className="shrink-0 text-[12px] text-ink-500">{formatDate(row.createdAt)}</span></span><span className={cn('mt-0.5 block truncate text-[13.5px]', row.status === 'new' ? 'font-medium text-ink-900' : 'text-ink-700')}>{row.subject}</span><span className="block truncate text-[13px] text-ink-500">{row.message}</span></button></li>)}

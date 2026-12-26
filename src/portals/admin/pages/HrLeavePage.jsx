@@ -8,7 +8,7 @@ import { hasPermission, useMe } from '@/features/identity/queries';
 import { Button, Drawer, EmptyState, Field, FilterSelect, Input, PageHeader, Select, Skeleton, StatusBadge, Tabs, Textarea } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatNumber, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const iso = (date) => date.toISOString().slice(0, 10);
@@ -66,7 +66,7 @@ function ReviewDrawer({ id, onClose }) {
   const request = data?.request;
   return (
     <Drawer open={Boolean(id)} onOpenChange={(value) => !value && onClose()} title={request ? `${request.fullName} · ${request.leaveType}` : 'Leave request'} size="preview" formTitle="Review"
-      description={request ? `${formatDate(request.fromDate)} – ${formatDate(request.toDate)} · ${Number(request.days)} working day(s)` : undefined}
+      description={request ? `${formatDate(request.fromDate)} – ${formatDate(request.toDate)} · ${plural(Number(request.days), 'working day')}` : undefined}
       footer={({ requestClose }) => (
         <div className="flex gap-2">
           <Button variant="secondary" onClick={requestClose}>Close</Button>
@@ -111,7 +111,7 @@ function Timeline({ data }) {
   const covered = (employeeId, day) => data.overlaps.some((row) => row.employeeId === employeeId && day >= row.fromDate && day <= row.toDate);
   const statusOf = (employeeId, day) => data.overlaps.find((row) => row.employeeId === employeeId && day >= row.fromDate && day <= row.toDate)?.status;
   return (
-    <Section title="Department overlap" description={`${people.length - 1 > 0 ? `${people.length - 1} colleague(s) also away` : 'No colleague away'} around these dates`} bodyClassName="overflow-x-auto p-4">
+    <Section title="Department overlap" description={`${people.length - 1 > 0 ? `${plural(people.length - 1, 'colleague')} also away` : 'No colleague away'} around these dates`} bodyClassName="overflow-x-auto p-4">
       <table className="text-[11px]">
         <thead><tr><th className="w-40" />{days.map((day) => { const d = new Date(`${day}T00:00:00Z`); const weekend = [0, 6].includes(d.getUTCDay()); return <th key={day} className={cn('w-7 pb-1 text-center font-medium', working.has(day) ? 'text-brand-700' : weekend ? 'text-ink-300' : 'text-ink-500')}>{d.getUTCDate()}</th>; })}</tr></thead>
         <tbody>{people.map(([employeeId, name]) => (
@@ -152,7 +152,7 @@ function NewLeaveDialog({ open, onOpenChange }) {
   const create = useHrMutation(createLeaveRequest);
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
   const submit = () => create.mutate({ ...form, employeeId: Number(form.employeeId), leaveTypeId: Number(form.leaveTypeId), toDate: form.toDate || form.fromDate }, {
-    onSuccess: (row) => { toast.success(`Leave recorded · ${Number(row.days)} working day(s)`, { description: 'It waits in Requests for approval.' }); setForm({ employeeId: '', leaveTypeId: '', fromDate: '', toDate: '', reason: '' }); onOpenChange(false); },
+    onSuccess: (row) => { toast.success(`Leave recorded · ${plural(Number(row.days), 'working day')}`, { description: 'It waits in Requests for approval.' }); setForm({ employeeId: '', leaveTypeId: '', fromDate: '', toDate: '', reason: '' }); onOpenChange(false); },
     onError: (error) => toast.error(error.message),
   });
   return (

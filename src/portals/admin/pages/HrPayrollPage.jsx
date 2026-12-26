@@ -8,7 +8,7 @@ import { ActionDialog, EmployeeCell, Section, Stepper, Tile, rupees, thisMonth }
 import { Badge, Button, ConfirmDialog, Drawer, EmptyState, Field, Input, PageHeader, QueryState, SegmentedControl, Skeleton, StatusBadge } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDateTime } from '@/shared/lib/format';
+import { formatDateTime, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const STEPS = ['Draft', 'Calculated', 'Approved', 'Posted'];
@@ -104,7 +104,7 @@ function Run({ run }) {
         <Tile label="Employees paid" value={run.employeeCount} />
         <Tile label="Gross" value={rupees(run.grossTotal)} />
         <Tile label="Tax and deductions" value={rupees(Number(run.taxTotal) + Number(run.deductionsTotal))} foot={`Tax ${rupees(run.taxTotal)}`} />
-        <Tile label="Net pay" value={rupees(run.netTotal)} foot={run.flagged ? `${run.flagged} payslip(s) changed more than 10%` : 'No unusual changes'} tone={run.flagged ? 'warn' : 'default'} icon={run.flagged ? AlertTriangle : undefined} />
+        <Tile label="Net pay" value={rupees(run.netTotal)} foot={run.flagged ? `${plural(run.flagged, 'payslip')} changed more than 10%` : 'No unusual changes'} tone={run.flagged ? 'warn' : 'default'} icon={run.flagged ? AlertTriangle : undefined} />
       </div>
       {run.status === 'draft' ? <EmptyState icon={Calculator} title="Not calculated yet" description="Calculate to create a payslip for every active employee with a salary structure." /> : (
         <TableCard>
@@ -133,7 +133,7 @@ function PayslipDrawer({ slip, month, onClose }) {
           <Lines title="Earnings" lines={earnings} total={slip.gross} totalLabel="Gross" />
           <Lines title="Deductions" lines={deductions} total={Number(slip.deductions) + Number(slip.tax)} totalLabel="Total deducted" negative />
           <div className="flex items-center justify-between rounded-xl bg-brand-50 px-5 py-4 md:col-span-2">
-            <span className="text-sm font-medium text-brand-800">Net pay · {Number(slip.paidDays)} paid day(s){Number(slip.absentDays) ? `, ${Number(slip.absentDays)} absent` : ''}</span>
+            <span className="text-sm font-medium text-brand-800">Net pay · {plural(Number(slip.paidDays), 'paid day')}{Number(slip.absentDays) ? `, ${Number(slip.absentDays)} absent` : ''}</span>
             <span className="font-display text-2xl font-semibold text-brand-800">{rupees(slip.net)}</span>
           </div>
           {slip.previousNet !== null && <p className="text-[12.5px] text-ink-500 md:col-span-2">Last month net {rupees(slip.previousNet)} {slip.flagged && <Badge intent="warning">changed {(slip.variance * 100).toFixed(1)}%</Badge>}</p>}

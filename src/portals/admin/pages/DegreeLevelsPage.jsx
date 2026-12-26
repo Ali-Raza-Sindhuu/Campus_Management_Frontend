@@ -1,3 +1,4 @@
+import { plural } from '@/shared/lib/format';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -192,7 +193,7 @@ export default function DegreeLevelsPage() {
         open={Boolean(deleting)}
         onOpenChange={(open) => !open && setDeleting(null)}
         title={`Delete ${deleting?.code}?`}
-        description={deleting?.programCount ? `${deleting.programCount} programme(s) use this level, so it cannot be deleted. Move them to another level first.` : 'This degree level is not used by any programme.'}
+        description={deleting?.programCount ? `${plural(deleting.programCount, 'programme')} use this level, so it cannot be deleted. Move them to another level first.` : 'This degree level is not used by any programme.'}
         confirmLabel="Delete level"
         loading={mutations.remove.isPending}
         onConfirm={remove}

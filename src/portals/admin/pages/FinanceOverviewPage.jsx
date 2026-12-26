@@ -5,7 +5,7 @@ import { Section, Tile, rupees, methodLabel } from '@/features/finance/component
 import { Button, EmptyState, PageHeader, QueryState, Skeleton } from '@/shared/ui';
 import { FilterSelect } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 /** A-601 Finance overview — docs/13 §10.0: KPIs for the term, weekly collections, ageing, programmes, needs attention. */
@@ -37,7 +37,7 @@ function Overview({ data }) {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Tile label={`Billed · ${data.term?.code ?? 'term'}`} value={rupees(data.billed)} foot={`${data.invoices} invoice(s)`} icon={ReceiptText} />
+        <Tile label={`Billed · ${data.term?.code ?? 'term'}`} value={rupees(data.billed)} foot={`${plural(data.invoices, 'invoice')}`} icon={ReceiptText} />
         <Tile label="Collected" value={rupees(data.collected)} foot="Verified payments only" icon={Wallet} />
         <Tile label="Outstanding" value={rupees(data.outstanding)} foot={`${rupees(data.overdue)} past due`} icon={AlertTriangle} tone={Number(data.overdue) > 0 ? 'warn' : 'default'} />
         <Tile label="Collection rate" value={`${Number(data.collectionRate).toFixed(1)}%`} foot="Collected ÷ billed" icon={BadgeCheck} />
@@ -50,8 +50,8 @@ function Overview({ data }) {
             <ol className="flex h-48 items-end gap-3" aria-label="Collections by week">
               {data.weekly.map((row) => (
                 <li key={row.week} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                  <span className="text-[11.5px] font-medium tabular-nums text-ink-700">{rupees(row.amount).replace('Rs ', '')}</span>
-                  <span className="w-full max-w-14 rounded-t-md bg-brand-600" style={{ height: `${Math.max(4, (Number(row.amount) / maxWeek) * 100)}%` }} title={`${row.payments} payment(s)`} />
+                  <span className="text-[11.5px] font-medium tabular-nums text-ink-700">{rupees(row.amount).replace('PKR ', '')}</span>
+                  <span className="w-full max-w-14 rounded-t-md bg-brand-600" style={{ height: `${Math.max(4, (Number(row.amount) / maxWeek) * 100)}%` }} title={`${plural(row.payments, 'payment')}`} />
                   <span className="text-[11.5px] text-ink-500">{formatDate(row.weekStart).replace(/ \d{4}$/, '')}</span>
                 </li>
               ))}
@@ -88,13 +88,13 @@ function Overview({ data }) {
             </ul>
           )}
         </Section>
-        <Section title="Needs attention" description={attentionCount ? `${attentionCount} item(s) waiting` : 'All clear'}>
+        <Section title="Needs attention" description={attentionCount ? `${plural(attentionCount, 'item')} waiting` : 'All clear'}>
           {attentionCount === 0 ? <p className="text-sm text-ink-500">No payments, refunds or journals waiting.</p> : (
             <ul className="divide-y divide-ink-100 text-[13px]">
               {attention.payments.map((row) => <Item key={`p${row.id}`} icon={HandCoins} to="/admin/finance/payments?status=pending_verification" title={`Verify ${row.receiptNo} · ${rupees(row.amount)}`} hint={`${row.payerName ?? '—'} · ${methodLabel(row.method)} · recorded by ${row.recordedByName}`} />)}
               {attention.refunds.map((row) => <Item key={`r${row.id}`} icon={Wallet} to="/admin/finance/refunds" title={`Refund ${rupees(row.amount)} · ${row.status}`} hint={row.payerName} />)}
               {attention.drafts.map((row) => <Item key={`j${row.id}`} icon={Landmark} to={`/admin/finance/accounting?journal=${row.id}`} title={`Post journal · ${row.narration}`} hint={`Draft from ${row.sourceType === 'payroll_run' ? 'HR payroll' : row.sourceType === 'separation' ? 'HR final settlement' : row.sourceType} · ${formatDate(row.entryDate)}`} />)}
-              {data.expiringVouchers > 0 && <Item icon={CalendarClock} to="/admin/finance/invoices?status=unpaid" title={`${data.expiringVouchers} voucher(s) expire this week`} hint="Reissue with a new due date if the student needs more time." />}
+              {data.expiringVouchers > 0 && <Item icon={CalendarClock} to="/admin/finance/invoices?status=unpaid" title={`${plural(data.expiringVouchers, 'voucher')} ${data.expiringVouchers === 1 ? 'expires' : 'expire'} this week`} hint="Reissue with a new due date if the student needs more time." />}
             </ul>
           )}
         </Section>

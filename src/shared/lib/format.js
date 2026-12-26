@@ -13,6 +13,8 @@ export const formatTime = (value) => (value ? timeFormatter.format(toDate(value)
 export const formatDateTime = (value) => (value ? `${formatDate(value)}, ${formatTime(value)}` : '—');
 /** PKR 125,000 */
 export const formatMoney = (value) => (value === null || value === undefined ? '—' : `PKR ${moneyFormatter.format(value)}`);
+/** "1 invoice", "3 invoices" — never "invoice(s)". */
+export const plural = (count, one, many = `${one}s`) => `${formatNumber(Number(count) || 0)} ${Number(count) === 1 ? one : many}`;
 export const formatNumber = (value) => (value === null || value === undefined ? '—' : numberFormatter.format(value));
 
 /** { day: '19', month: 'DEC', weekday: 'Sat' } for event date blocks. */

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { Card, Dialog } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
-import { formatNumber, humanize } from '@/shared/lib/format';
+import { humanize, formatMoney } from '@/shared/lib/format';
 
 /** Shared HR building blocks (docs/13 §11.0). Tokens only; no page-specific colours. */
 
@@ -31,7 +31,7 @@ export function EmployeeCell({ id, name, no, hint }) {
   return id ? <Link to={`/admin/hr/employees/${id}`} className="block rounded-md hover:[&_span.font-medium]:text-brand-700 focus-visible:shadow-focus focus-visible:outline-none">{body}</Link> : body;
 }
 
-export const rupees = (value) => (value === null || value === undefined || value === '' ? '—' : `Rs ${formatNumber(Math.round(Number(value)))}`);
+export const rupees = (value) => (value === null || value === undefined || value === '' ? '—' : formatMoney(Math.round(Number(value))));
 export const typeLabel = (value) => ({ tenure_track: 'Tenure track', daily_wage: 'Daily wage', fixed_term: 'Fixed term', non_teaching: 'Non-teaching' }[value] ?? humanize(value));
 
 /** Summary tile: label, big value, small foot line. */

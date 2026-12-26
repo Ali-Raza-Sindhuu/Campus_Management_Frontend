@@ -118,7 +118,7 @@ function StructureDrawer({ structure, onClose }) {
             <p className="mb-2 text-[13px] font-medium text-ink-700">Fee lines</p>
             <div className="overflow-hidden rounded-lg border border-ink-200">
               <table className="w-full text-[13px]">
-                <thead className="bg-ink-50 text-left text-ink-500"><tr><th className="px-3 py-2 font-medium">Fee head</th><th className="w-44 px-3 py-2 text-right font-medium">{form.basis === 'per_credit_hour' ? 'Amount (tuition per credit)' : 'Amount (Rs)'}</th><th className="w-10" /></tr></thead>
+                <thead className="bg-ink-50 text-left text-ink-500"><tr><th className="px-3 py-2 font-medium">Fee head</th><th className="w-44 px-3 py-2 text-right font-medium">{form.basis === 'per_credit_hour' ? 'Amount (tuition per credit)' : 'Amount (PKR)'}</th><th className="w-10" /></tr></thead>
                 <tbody className="divide-y divide-ink-100">
                   {form.lines.map((line, index) => {
                     const head = headMap.get(line.feeHeadId);

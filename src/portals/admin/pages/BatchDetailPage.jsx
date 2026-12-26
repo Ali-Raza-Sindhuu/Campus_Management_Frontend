@@ -1,3 +1,4 @@
+import { plural } from '@/shared/lib/format';
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -200,7 +201,7 @@ export default function BatchDetailPage() {
         open={open}
         onOpenChange={setOpen}
         title={editingSection ? `Edit section ${editingSection.code}` : 'Add batch section'}
-        description={editingSection ? `${editingSection.studentCount} student(s) assigned — capacity cannot go below that.` : 'Sections split the intake for teaching, e.g. A and B, or morning and evening.'}
+        description={editingSection ? `${plural(editingSection.studentCount, 'student')} assigned — capacity cannot go below that.` : 'Sections split the intake for teaching, e.g. A and B, or morning and evening.'}
         formTitle="Section"
         footer={({ requestClose }) => (
           <div className="flex justify-end gap-2">

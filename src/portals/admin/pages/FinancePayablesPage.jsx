@@ -50,7 +50,7 @@ function Budgets() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Fiscal year" required>{(field) => <Select id={field.id} value={form.fiscalYearId} onChange={(event) => setForm({ ...form, fiscalYearId: event.target.value })}><option value="">Choose</option>{(years.data ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.code}</option>)}</Select>}</Field>
           <Field label="Name" required>{(field) => <Input id={field.id} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Utilities" />}</Field>
-          <Field label="Amount (Rs)" required>{(field) => <Input id={field.id} type="number" min="1" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />}</Field>
+          <Field label="Amount (PKR)" required>{(field) => <Input id={field.id} type="number" min="1" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />}</Field>
         </div>
       </ActionDialog>
     </TableCard>
@@ -140,13 +140,13 @@ function BillDialog({ open, onOpenChange }) {
           <div key={index} className="grid gap-2 sm:grid-cols-[1.5fr_1fr_8rem_2.25rem]">
             <Input aria-label={`Line ${index + 1}`} value={line.description} onChange={(event) => setLine(index, 'description', event.target.value)} placeholder="Line description" />
             <Select aria-label={`Expense account ${index + 1}`} value={line.expenseAccountId} onChange={(event) => setLine(index, 'expenseAccountId', event.target.value)}><option value="">5140 Operating (default)</option>{expense.map((row) => <option key={row.id} value={String(row.id)}>{row.code} · {row.name}</option>)}</Select>
-            <Input aria-label={`Amount ${index + 1}`} type="number" min="1" className="text-right" value={line.amount} onChange={(event) => setLine(index, 'amount', event.target.value)} placeholder="Rs" />
+            <Input aria-label={`Amount ${index + 1}`} type="number" min="1" className="text-right" value={line.amount} onChange={(event) => setLine(index, 'amount', event.target.value)} placeholder="PKR" />
             {form.lines.length > 1 ? <Button variant="ghost" size="icon-sm" aria-label="Remove line" onClick={() => setForm({ ...form, lines: form.lines.filter((_, i) => i !== index) })}><Trash2 /></Button> : <span />}
           </div>
         ))}
         <div className="flex items-center justify-between gap-3">
           <Button variant="secondary" size="sm" onClick={() => setForm({ ...form, lines: [...form.lines, blankLine] })}><Plus />Add line</Button>
-          <Field label="Tax (Rs)" className="w-40">{(field) => <Input id={field.id} type="number" min="0" className="text-right" value={form.tax} onChange={(event) => setForm({ ...form, tax: event.target.value })} />}</Field>
+          <Field label="Tax (PKR)" className="w-40">{(field) => <Input id={field.id} type="number" min="0" className="text-right" value={form.tax} onChange={(event) => setForm({ ...form, tax: event.target.value })} />}</Field>
         </div>
       </div>
     </ActionDialog>

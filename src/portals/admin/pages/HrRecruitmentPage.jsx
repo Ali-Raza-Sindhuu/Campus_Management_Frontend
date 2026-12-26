@@ -8,7 +8,7 @@ import { ActionDialog, Avatar, Section, rupees, typeLabel } from '@/features/hr/
 import { Badge, Button, Drawer, EmptyState, Field, Input, PageHeader, Select, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, TableCard } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatDateTime } from '@/shared/lib/format';
+import { formatDate, formatDateTime, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const STAGES = [
@@ -68,7 +68,7 @@ function Pipeline({ vacancyId }) {
   const rejected = applications.filter((row) => row.stage === 'rejected');
   const open = applications.find((row) => row.id === openId);
   return (
-    <Section title={`Pipeline · ${vacancy.title}`} description={`${vacancy.applicants} applicant(s) · ${vacancy.hired} of ${vacancy.positions} post(s) filled · closes ${formatDate(vacancy.closesOn)}`}
+    <Section title={`Pipeline · ${vacancy.title}`} description={`${plural(vacancy.applicants, 'applicant')} · ${vacancy.hired} of ${plural(vacancy.positions, 'post')} filled · closes ${formatDate(vacancy.closesOn)}`}
       action={rejected.length ? <Badge intent="danger">{rejected.length} rejected</Badge> : null} bodyClassName="p-4">
       <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
         {STAGES.map((stage) => {
@@ -117,7 +117,7 @@ function CandidateDrawer({ application, vacancy, onClose }) {
   });
   return (
     <Drawer open onOpenChange={(value) => !value && onClose()} title={application.fullName} size="preview" formTitle="Candidate" formHint={application.referenceNo}
-      description={`${vacancy.title} · in ${application.stage} for ${application.daysInStage} day(s)`}
+      description={`${vacancy.title} · in ${application.stage} for ${plural(application.daysInStage, 'day')}`}
       footer={({ requestClose }) => <Button variant="secondary" onClick={requestClose}>Close</Button>}>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center gap-4">
@@ -147,7 +147,7 @@ function CandidateDrawer({ application, vacancy, onClose }) {
                 <Field label="Board remarks">{(field) => <Input id={field.id} value={form.panelRemarks ?? ''} onChange={set('panelRemarks')} />}</Field>
               </>}
               {next === 'offered' && <>
-                <Field label="Offered monthly salary (Rs)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.offeredSalary ?? ''} onChange={set('offeredSalary')} />}</Field>
+                <Field label="Offered monthly salary (PKR)" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.offeredSalary ?? ''} onChange={set('offeredSalary')} />}</Field>
                 <Field label="Joining date" required>{(field) => <Input id={field.id} type="date" value={form.offeredJoiningDate ?? ''} onChange={set('offeredJoiningDate')} />}</Field>
               </>}
             </div>

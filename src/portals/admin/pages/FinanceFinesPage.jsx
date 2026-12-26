@@ -8,7 +8,7 @@ import { ActionDialog, Money, PayerCell, today } from '@/features/finance/compon
 import { Button, EmptyState, Field, Input, PageHeader, Select, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, TableCard } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, humanize } from '@/shared/lib/format';
+import { formatDate, humanize, formatMoney } from '@/shared/lib/format';
 
 /** A-607 Fines — docs/13 §10.0 F16: record → voucher (FINE head) or waive by another person. */
 export default function FinanceFinesPage() {
@@ -56,7 +56,7 @@ function AddFineDialog({ open, onOpenChange }) {
             {term.length >= 2 && <ul className="mt-1 rounded-lg border border-ink-200">{(payers.data ?? []).filter((row) => row.payerType === 'student').map((row) => <li key={row.id}><button type="button" className="w-full px-3 py-2 text-left text-[13px] hover:bg-ink-50" onClick={() => setStudent(row)}>{row.name} <span className="font-mono text-ink-500">{row.reference}</span></button></li>)}</ul>}</div>}</Field>
         )}
         <Field label="Type" required>{(field) => <Select id={field.id} value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>{['library', 'discipline', 'hostel', 'late_fee', 'other'].map((value) => <option key={value} value={value}>{humanize(value)}</option>)}</Select>}</Field>
-        <Field label="Amount (Rs)" required>{(field) => <Input id={field.id} type="number" min="1" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />}</Field>
+        <Field label="Amount (PKR)" required>{(field) => <Input id={field.id} type="number" min="1" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />}</Field>
         <Field label="Reason" required className="sm:col-span-2">{(field) => <Textarea id={field.id} rows={3} value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} />}</Field>
       </div>
     </ActionDialog>
@@ -73,7 +73,7 @@ function FineActionDialog({ acting, onClose }) {
   const row = acting?.row;
   const done = (message) => { toast.success(message); setReason(''); setDueDate(''); onClose(); };
   if (acting?.action === 'invoice') return (
-    <ActionDialog open onOpenChange={(value) => !value && onClose()} title="Issue fine voucher" description={`${row.fullName} · Rs ${row.amount} · ${humanize(row.fineType)}`}
+    <ActionDialog open onOpenChange={(value) => !value && onClose()} title="Issue fine voucher" description={`${row.fullName} · ${formatMoney(Number(row.amount))} · ${humanize(row.fineType)}`}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={invoice.isPending} disabled={!dueDate} onClick={() => invoice.mutate({ id: row.id, dueDate, termId: termId ? Number(termId) : undefined }, { onSuccess: () => done('Fine voucher issued'), onError: (error) => toast.error(error.message) })}>Issue voucher</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Due date" required>{(field) => <Input id={field.id} type="date" min={today()} value={dueDate} onChange={(event) => setDueDate(event.target.value)} />}</Field>
@@ -82,7 +82,7 @@ function FineActionDialog({ acting, onClose }) {
     </ActionDialog>
   );
   return (
-    <ActionDialog open={acting?.action === 'waive'} onOpenChange={(value) => !value && onClose()} title="Waive fine?" description={row ? `${row.fullName} · Rs ${row.amount}. Recorded by ${row.createdByName} — someone else must waive it.` : undefined}
+    <ActionDialog open={acting?.action === 'waive'} onOpenChange={(value) => !value && onClose()} title="Waive fine?" description={row ? `${row.fullName} · ${formatMoney(Number(row.amount))}. Recorded by ${row.createdByName} — someone else must waive it.` : undefined}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button variant="danger" loading={waive.isPending} disabled={reason.trim().length < 5} onClick={() => waive.mutate({ id: row.id, reason }, { onSuccess: () => done('Fine waived'), onError: (error) => toast.error(error.message) })}>Waive</Button></>}>
       <Field label="Reason" required>{(field) => <Textarea id={field.id} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} />}</Field>
     </ActionDialog>

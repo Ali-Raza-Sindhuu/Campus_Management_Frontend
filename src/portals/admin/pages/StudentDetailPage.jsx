@@ -11,7 +11,7 @@ import { hasPermission, useMe } from '@/features/identity/queries';
 import { Badge, Button, DescriptionList, EmptyState, ErrorState, Select, Skeleton, StatusBadge, Tabs } from '@/shared/ui';
 import { DataTable } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatDateTime, formatMoney, humanize } from '@/shared/lib/format';
+import { formatDate, formatDateTime, formatMoney, humanize, plural } from '@/shared/lib/format';
 
 /** A-402 Student 360 — docs/13 §8.0 ST17: reads every owning module, copies nothing. */
 export default function StudentDetailPage() {
@@ -70,7 +70,7 @@ export default function StudentDetailPage() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="CGPA" value={Number(s.cgpa).toFixed(2)} foot={`${s.earnedCredits} credits earned`} icon={BadgeCheck} />
         <Tile label="Semester" value={s.currentSemester || '—'} foot={`of ${s.totalSemesters} · ${s.frozenTerms} frozen`} />
-        <Tile label="Outstanding fees" value={s.finance ? formatMoney(s.finance.outstanding) : '—'} foot={s.finance ? `${s.finance.openVouchers} open voucher(s)` : 'No finance account yet'} tone={s.finance?.overdue > 0 ? 'warn' : 'default'} />
+        <Tile label="Outstanding fees" value={s.finance ? formatMoney(s.finance.outstanding) : '—'} foot={s.finance ? `${plural(s.finance.openVouchers, 'open voucher')}` : 'No finance account yet'} tone={s.finance?.overdue > 0 ? 'warn' : 'default'} />
         <Tile label="Active holds" value={activeHolds.length} foot={activeHolds.map((hold) => hold.holdType).join(', ') || 'None'} icon={Lock} tone={activeHolds.length ? 'warn' : 'default'} />
       </div>
 
@@ -125,7 +125,7 @@ function Overview({ s }) {
 function Academic({ s }) {
   return (
     <div className="space-y-5">
-      {s.legacySummary && <p className="rounded-lg bg-ink-50 px-4 py-3 text-[13px] text-ink-700">Imported record: {s.legacySummary.semestersCompleted} semester(s) completed in the previous system, CGPA {Number(s.legacySummary.cgpa).toFixed(2)}, {s.legacySummary.earnedCredits} credits.</p>}
+      {s.legacySummary && <p className="rounded-lg bg-ink-50 px-4 py-3 text-[13px] text-ink-700">Imported record: {plural(s.legacySummary.semestersCompleted, 'semester')} completed in the previous system, CGPA {Number(s.legacySummary.cgpa).toFixed(2)}, {s.legacySummary.earnedCredits} credits.</p>}
       {s.terms.length === 0 && <EmptyState title="No terms yet" description="Terms appear after term activation." />}
       {s.terms.map((term) => (
         <Section key={term.id} title={`${term.termCode} · ${term.termName}`} bodyClassName="p-0" description={term.status === 'frozen' ? 'Frozen — does not count as a semester' : `Semester ${term.semesterNo ?? '—'}`}

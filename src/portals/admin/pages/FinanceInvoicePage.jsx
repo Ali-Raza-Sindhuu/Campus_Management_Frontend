@@ -8,7 +8,7 @@ import { ActionDialog, Facts, Money, PrintVoucherMenu, Section, Tile, methodLabe
 import { Badge, Button, Field, Input, PageHeader, QueryState, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, RowActions, TableCard } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatDateTime, humanize } from '@/shared/lib/format';
+import { formatDate, formatDateTime, humanize, plural } from '@/shared/lib/format';
 import RecordPaymentDialog from './FinanceRecordPaymentDialog';
 import { RefundRequestDialog } from './FinanceRefundsPage';
 
@@ -60,7 +60,7 @@ function Invoice({ invoice }) {
         </>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Tile label="Total" value={rupees(invoice.total)} foot={concessions.length ? `after ${rupees(-concessions.reduce((sum, line) => sum + Number(line.amount), 0))} concession` : 'No concession'} />
-        <Tile label="Paid" value={rupees(invoice.paid)} foot={`${invoice.payments.filter((row) => row.status === 'verified').length} verified receipt(s)`} />
+        <Tile label="Paid" value={rupees(invoice.paid)} foot={`${plural(invoice.payments.filter((row) => row.status === 'verified').length, 'verified receipt')}`} />
         <Tile label="Balance" value={rupees(invoice.balance)} tone={invoice.status === 'overdue' ? 'warn' : 'default'} foot={invoice.status === 'overdue' ? 'Past due — late fee applies' : invoice.status === 'cancelled' ? invoice.cancelReason : `Due ${formatDate(invoice.dueDate)}`} />
         <Tile label="Vouchers" value={live.length} foot={live.length > 1 ? 'Instalment plan' : 'Single voucher'} />
       </div>

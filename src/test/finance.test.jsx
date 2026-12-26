@@ -38,7 +38,7 @@ describe('finance', () => {
     expect(screen.getAllByText('100126000031').length).toBeGreaterThanOrEqual(3);
     expect(screen.getAllByText('Instalment 1 of 2')).toHaveLength(3);
     expect(screen.getAllByText('(82,500)')).toHaveLength(3);
-    expect(screen.getAllByText('Rs 115,500')).toHaveLength(3);
+    expect(screen.getAllByText('PKR 115,500')).toHaveLength(3);
   });
 
   it('renders every template and the receipt without crashing', () => {
