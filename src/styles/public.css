@@ -39,3 +39,15 @@
   .site-public .pub-index-light > b { color: #fff; }
 
 }
+
+/* v4.0 depth (docs/10 §4.1): cards and figures tip towards the reader on hover; figures turn in once. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .site-public .public-tile, .site-public .public-card { transition: transform 260ms var(--ease-out-soft), box-shadow 260ms var(--ease-out-soft); }
+  .site-public .public-tile:hover, .site-public .public-card:hover { transform: perspective(900px) rotateX(4deg) translateY(-6px); }
+  .site-public .public-card:hover { box-shadow: var(--shadow-overlay); }
+  .site-public .public-tile { animation: tile-in 700ms var(--ease-out-soft) backwards; }
+  .site-public .public-tile:nth-child(2) { animation-delay: 80ms; }
+  .site-public .public-tile:nth-child(3) { animation-delay: 160ms; }
+  .site-public .public-tile:nth-child(4) { animation-delay: 240ms; }
+}
+@keyframes tile-in { from { opacity: 0; transform: perspective(900px) rotateX(-35deg) translateY(24px); } to { opacity: 1; transform: perspective(900px) rotateX(0) translateY(0); } }

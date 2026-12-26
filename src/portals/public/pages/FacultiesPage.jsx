@@ -11,7 +11,7 @@ export default function FacultiesPage() {
   const query = useFaculties();
   return (
     <>
-      <PageHero title="Faculties" description="Our five faculties bring together departments, research centres and programmes under one roof." breadcrumbs={[{ label: 'Academics', to: '/academics/programs' }, { label: 'Faculties' }]} />
+      <PageHero title="Faculties" breadcrumbs={[{ label: 'Academics', to: '/academics/programs' }, { label: 'Faculties' }]} />
       <Section>
         <QueryState query={query}>
           {(faculties) => (

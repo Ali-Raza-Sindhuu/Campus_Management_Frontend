@@ -14,7 +14,7 @@ export default function ScholarshipsPage() {
   const query = useScholarships();
   return (
     <>
-      <PageHero title="Scholarships & financial aid" description="More than a third of our students receive support. Talent should never be held back by cost." breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Scholarships' }]} />
+      <PageHero title="Scholarships & financial aid" breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Scholarships' }]} />
       <Section>
         <QueryState query={query}>
           {(schemes) => (

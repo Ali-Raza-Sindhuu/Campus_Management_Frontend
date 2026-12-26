@@ -34,7 +34,7 @@ export default function ProgramsPage() {
 
   return (
     <>
-      <PageHero title="Find your programme" description="Browse undergraduate, graduate and doctoral programmes across all faculties." breadcrumbs={[{ label: 'Academics' }, { label: 'Programmes' }]} />
+      <PageHero title="Find your programme" breadcrumbs={[{ label: 'Academics' }, { label: 'Programmes' }]} />
       <Section className="pt-10 md:pt-12">
         <div className="sticky top-16 z-20 -mx-2 mb-8 rounded-xl border border-ink-200 bg-white/95 p-3 shadow-card backdrop-blur">
           <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto]">

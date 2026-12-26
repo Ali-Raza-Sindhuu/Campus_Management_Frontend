@@ -16,7 +16,7 @@ export default function EventsPage() {
   const query = usePosts({ type: 'event', scope, page, pageSize: 10 });
   return (
     <>
-      <PageHero title="Events" description="Open days, conferences, sports and cultural events — everyone is welcome." breadcrumbs={[{ label: 'News', to: '/news' }, { label: 'Events' }]} />
+      <PageHero title="Events" breadcrumbs={[{ label: 'News', to: '/news' }, { label: 'Events' }]} />
       <Section>
         <div className="mb-8 inline-flex rounded-lg bg-ink-100 p-1" role="tablist" aria-label="When">
           {[['upcoming', 'Upcoming'], ['past', 'Past events']].map(([value, label]) => (

@@ -18,7 +18,7 @@ export default function NewsPage() {
   const query = usePosts({ type, page, pageSize: 9 });
   return (
     <>
-      <PageHero title="News & notices" description="Stories, achievements and official announcements from Northbridge." breadcrumbs={[{ label: 'News' }]} />
+      <PageHero title="News & notices" breadcrumbs={[{ label: 'News' }]} />
       <Section>
         <div className="mb-8 inline-flex rounded-lg bg-ink-100 p-1" role="tablist" aria-label="Post type">
           {tabs.map(([value, label]) => (

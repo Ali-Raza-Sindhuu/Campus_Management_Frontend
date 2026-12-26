@@ -95,3 +95,8 @@ Shell: public top nav (compact) + white content area; signed-in header shows app
 | `/apply/profile` | Account | Contact details, change password |
 
 Rules: never show reviewer names or internal notes; other applicants' ids return 404 → not-found state; closed cycle → read-only Banner; all money shown with challan number and due date.
+
+## v4.0 changes
+
+- **P-01 Home:** the About photo is a lazily loaded `PhotoStack` (the main photo and two campus building photos layered in depth, turning towards the pointer). Statistic tiles turn in once; public cards tip towards the reader on hover. Touch screens and reduced motion get the still version.
+- Page heroes and section headings carry a title only, without an explanation line. Empty states keep their text.

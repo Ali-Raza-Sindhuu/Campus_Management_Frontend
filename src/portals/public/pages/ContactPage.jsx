@@ -34,7 +34,7 @@ export default function ContactPage() {
   const mapsUrl = institution?.latitude ? `https://www.google.com/maps/search/?api=1&query=${institution.latitude},${institution.longitude}` : undefined;
   return (
     <>
-      <PageHero title="Contact us" description="Questions about admissions, academics or visiting campus? We’re here to help." breadcrumbs={[{ label: 'Contact' }]} />
+      <PageHero title="Contact us" breadcrumbs={[{ label: 'Contact' }]} />
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-4">

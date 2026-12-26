@@ -16,7 +16,7 @@ export default function DepartmentsPage() {
   const chip = (active) => cn('rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset transition', active ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:text-ink-950 hover:ring-ink-400');
   return (
     <>
-      <PageHero title="Departments" description="Teaching and research units across our five faculties." breadcrumbs={[{ label: 'Academics', to: '/academics/programs' }, { label: 'Departments' }]} />
+      <PageHero title="Departments" breadcrumbs={[{ label: 'Academics', to: '/academics/programs' }, { label: 'Departments' }]} />
       <Section>
         <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter by faculty">
           <button type="button" className={chip(!faculty)} onClick={() => setParams({})}>All faculties</button>

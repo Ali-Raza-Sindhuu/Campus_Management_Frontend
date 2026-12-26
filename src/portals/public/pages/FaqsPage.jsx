@@ -16,7 +16,7 @@ export default function FaqsPage() {
   const categories = useMemo(() => [...new Set((query.data ?? []).map((faq) => faq.category))], [query.data]);
   return (
     <>
-      <PageHero title="Frequently asked questions" description="Quick answers about admissions, fees, academics and life on campus." breadcrumbs={[{ label: 'FAQs' }]} />
+      <PageHero title="Frequently asked questions" breadcrumbs={[{ label: 'FAQs' }]} />
       <Section>
         <div className="mx-auto max-w-3xl">
           <label className="relative block">

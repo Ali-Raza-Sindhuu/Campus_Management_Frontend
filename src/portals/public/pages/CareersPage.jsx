@@ -23,7 +23,7 @@ export default function CareersPage() {
   const tab = (active) => cn('rounded-md px-5 py-2 text-sm font-semibold transition', active ? 'bg-white text-brand-700 shadow-xs' : 'text-ink-600 hover:text-ink-900');
   return (
     <>
-      <PageHero title="Work at Northbridge" description="Join a community of teachers, researchers and professionals shaping the next generation." breadcrumbs={[{ label: 'Careers' }]} image="/images/campus-hero.png" />
+      <PageHero title="Work at Northbridge" breadcrumbs={[{ label: 'Careers' }]} image="/images/campus-hero.png" />
       <Section tone="subtle" className="py-12 md:py-14">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {perks.map(([Icon, title, text]) => <div key={title} className="flex gap-3 rounded-xl bg-white p-5 ring-1 ring-ink-200"><Icon className="size-6 shrink-0 text-brand-600" aria-hidden="true" /><div><p className="font-display font-semibold">{title}</p><p className="text-sm text-ink-500">{text}</p></div></div>)}

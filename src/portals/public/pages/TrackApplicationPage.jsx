@@ -34,7 +34,7 @@ export default function TrackApplicationPage() {
 
   return (
     <>
-      <PageHero title="Track your application" description="Enter your application number and CNIC to see where your application stands." breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Track application' }]} />
+      <PageHero title="Track your application" breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Track application' }]} />
       <Section>
         <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[320px_1fr]">
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="h-fit space-y-4 rounded-2xl border border-ink-200 bg-white p-6 shadow-xs">

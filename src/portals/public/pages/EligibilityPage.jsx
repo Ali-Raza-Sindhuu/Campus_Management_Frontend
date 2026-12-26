@@ -10,7 +10,7 @@ export default function EligibilityPage() {
   const query = useEligibility();
   return (
     <>
-      <PageHero title="Eligibility criteria" description="Minimum qualifications for each group of programmes. Meeting the minimum makes you eligible to sit the admission test." breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Eligibility' }]} />
+      <PageHero title="Eligibility criteria" breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Eligibility' }]} />
       <Section>
         <QueryState query={query}>
           {(sets) => (

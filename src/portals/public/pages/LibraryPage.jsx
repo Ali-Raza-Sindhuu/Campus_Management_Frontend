@@ -28,7 +28,7 @@ export default function LibraryPage() {
 
   return (
     <>
-      <PageHero title="Northbridge Library" description="Search books, journals and theses held in the Central Library." breadcrumbs={[{ label: 'Library' }]}>
+      <PageHero title="Northbridge Library" breadcrumbs={[{ label: 'Library' }]}>
         <form className="flex max-w-2xl gap-2" role="search" onSubmit={(event) => { event.preventDefault(); update({ search: text.trim() }); }}>
           <label className="relative flex-1">
             <span className="sr-only">Search the catalogue</span>

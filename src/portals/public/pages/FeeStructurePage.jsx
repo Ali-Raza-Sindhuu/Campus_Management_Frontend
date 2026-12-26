@@ -16,7 +16,7 @@ export default function FeeStructurePage() {
   const visible = program ? structures.filter((structure) => structure.programCode === program) : structures;
   return (
     <>
-      <PageHero title="Fee structure" description="Transparent semester-wise fees for every programme. One-time charges are paid only at admission." breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Fee structure' }]} />
+      <PageHero title="Fee structure" breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Fee structure' }]} />
       <Section>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 print:hidden">
           <label className="w-full max-w-sm">

@@ -26,7 +26,7 @@ export default function AcademicCalendarPage() {
   const tab = (active) => cn('rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset transition', active ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:text-ink-950 hover:ring-ink-400');
   return (
     <>
-      <PageHero title="Academic calendar" description="Term dates, examinations, registration windows and public holidays." breadcrumbs={[{ label: 'Academics', to: '/academics/programs' }, { label: 'Calendar' }]} />
+      <PageHero title="Academic calendar" breadcrumbs={[{ label: 'Academics', to: '/academics/programs' }, { label: 'Calendar' }]} />
       <Section>
         <QueryState query={query} loading={<Skeleton className="h-96" />}>
           {({ terms, events }) => (

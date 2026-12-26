@@ -37,7 +37,7 @@ export default function DepartmentDetailPage() {
       </Section>
       {department.facilities.length > 0 && (
         <Section>
-          <SectionHeading title="Laboratories" description="Specialist spaces owned by the department." />
+          <SectionHeading title="Laboratories" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {department.facilities.map((room) => (
               <Card key={room.code} className="p-5">

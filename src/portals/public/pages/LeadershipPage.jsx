@@ -14,7 +14,7 @@ export default function LeadershipPage() {
   const [selected, setSelected] = useState(null);
   return (
     <>
-      <PageHero title="University leadership" description="The people who guide Northbridge’s academic and administrative direction." breadcrumbs={[{ label: 'About', to: '/about' }, { label: 'Leadership' }]} />
+      <PageHero title="University leadership" breadcrumbs={[{ label: 'About', to: '/about' }, { label: 'Leadership' }]} />
       <Section>
         <QueryState query={query}>
           {(leaders) => {

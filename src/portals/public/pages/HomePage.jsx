@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, BookOpenCheck, Building2, ChevronLeft, ChevronRight, GraduationCap, HandCoins, Quote, Receipt } from 'lucide-react';
@@ -11,6 +11,9 @@ import { resolveMediaUrl } from '@/shared/lib/media';
 import { EventRow, IconTile, PostCard, ProgramCard } from '../components/Cards';
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+// 3D only here, loaded after the page: the flat photo underneath is the still fallback.
+const PhotoStack = lazy(() => import('../components/PhotoStack'));
 
 /** P-01 Home — docs/12 (v3.0 "Swiss editorial" layout). */
 function Hero({ banners }) {
@@ -92,7 +95,7 @@ function Stats({ stats }) {
     <section className="bg-night-950 pb-14">
       <div className="container-page grid grid-cols-2 gap-2 md:grid-cols-4">
         {items.map(([label, value, suffix]) => (
-          <div key={label} className="rounded-xl bg-white/[0.05] p-5 md:p-6">
+          <div key={label} className="public-tile rounded-xl bg-white/[0.05] p-5 md:p-6">
             <p className="font-display text-[34px] font-medium leading-none tabular-nums text-white md:text-[44px]"><CountUp value={value} />{suffix}</p>
             <p className="mt-3 text-[13.5px] text-white/55">{label}</p>
           </div>
@@ -143,7 +146,9 @@ export default function HomePage() {
         <SectionHeading index="01" eyebrow="About Northbridge" title={institution.tagline} />
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
           <div className="relative">
-            <div className="overflow-hidden rounded-xl"><img src="/images/students.png" alt="Students on the Northbridge campus" className="aspect-[4/3] w-full object-cover" loading="lazy" /></div>
+            <Suspense fallback={<div className="aspect-[4/3] w-full rounded-xl bg-ink-100" />}>
+              <PhotoStack main={{ src: '/images/students.png', alt: 'Students on the Northbridge campus' }} others={buildings.filter((item) => item.photoUrl).slice(0, 2).map((item) => ({ src: resolveMediaUrl(item.photoUrl), alt: item.name }))} />
+            </Suspense>
             <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 px-4 py-3 backdrop-blur">
               {establishedYear
                 ? <><p className="font-display text-[22px] font-medium leading-none text-ink-950">Since {establishedYear}</p><p className="mt-1.5 text-[12.5px] text-ink-500">Educating leaders for {new Date().getFullYear() - establishedYear} years</p></>
@@ -171,7 +176,7 @@ export default function HomePage() {
 
       {/* Faculties — numbered list on night (Paxton pattern) */}
       <Section tone="dark">
-        <SectionHeading light index="02" eyebrow="Academics" title={`${facultyWord} faculties, one connected campus`} description="Undergraduate, graduate and doctoral programmes taught by experienced faculty."
+        <SectionHeading light index="02" eyebrow="Academics" title={`${facultyWord} faculties, one connected campus`}
           action={<Button asChild variant="public-outline-light"><Link to="/academics/faculties">All faculties</Link></Button>} />
         <ol className="border-b border-white/10">
           {faculties.map((faculty, index) => (
@@ -218,7 +223,7 @@ export default function HomePage() {
 
       {/* Campus mosaic */}
       <Section tone="subtle">
-        <SectionHeading index="04" eyebrow="Campus" title="Spaces built for learning and living" description="Every lab, lecture hall and hostel room is part of one campus — and it keeps growing." action={<Button asChild variant="public-outline"><Link to="/campus/facilities">Explore facilities</Link></Button>} />
+        <SectionHeading index="04" eyebrow="Campus" title="Spaces built for learning and living" action={<Button asChild variant="public-outline"><Link to="/campus/facilities">Explore facilities</Link></Button>} />
         <div className="grid auto-rows-[210px] gap-3 md:grid-cols-4">
           {buildings.map((building, index) => (
             <Link key={building.code} to="/campus/facilities" className={`group relative overflow-hidden rounded-xl ${index === 0 ? 'md:col-span-2 md:row-span-2' : ''} ${index >= 3 ? 'md:col-span-2' : ''}`}>

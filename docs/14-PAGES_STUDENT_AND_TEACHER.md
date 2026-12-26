@@ -130,3 +130,9 @@ SELF-SERVICE Leave · My attendance · Payslips · Appraisal · Room booking
 - Every list has empty, loading, error states (doc 10 §5.3).
 - Closed term → read-only Banner and all editing disabled.
 - Hold / window / lock states are explained in a Banner, never by a silently disabled button.
+
+## v4.0 changes
+
+- Both portals use the shared sidebar (docs/10 §7.1b). The top bar shows the page title; "Welcome back" appears only on the dashboard, and pages no longer repeat their title below it (detail pages with breadcrumbs keep theirs).
+- Sign-in and password pages use the shared `AuthShell` (docs/10 §7.3).
+- Page headings have no explanation text.

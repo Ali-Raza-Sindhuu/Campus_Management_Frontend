@@ -11,7 +11,7 @@ import { dateParts, formatDate, formatTime, humanize } from '@/shared/lib/format
 
 export function ProgramCard({ program }) {
   return (
-    <article className="group relative flex h-full flex-col rounded-xl border border-ink-200 bg-white p-2 transition duration-200 hover:border-ink-300 hover:shadow-raised">
+    <article className="public-card group relative flex h-full flex-col rounded-xl border border-ink-200 bg-white p-2 transition duration-200 hover:border-ink-300 hover:shadow-raised">
       <div className="relative aspect-[16/9] overflow-hidden rounded-lg">
         <CoverArt src={program.heroImageUrl} seed={program.code} label={program.shortName ?? program.code} className="transition duration-500 group-hover:scale-[1.03]" />
         <div className="absolute left-3 top-3 flex gap-1.5">
@@ -41,7 +41,7 @@ export function ProgramCard({ program }) {
 export function PostCard({ post }) {
   const notice = post.postType === 'notice';
   return (
-    <article className="group relative flex h-full flex-col rounded-xl border border-ink-200 bg-white p-2 transition duration-200 hover:border-ink-300 hover:shadow-raised">
+    <article className="public-card group relative flex h-full flex-col rounded-xl border border-ink-200 bg-white p-2 transition duration-200 hover:border-ink-300 hover:shadow-raised">
       <div className="aspect-[16/10] overflow-hidden rounded-lg">
         <CoverArt src={post.coverImageUrl} seed={post.slug} icon={notice ? CalendarDays : BookOpen} className="transition duration-500 group-hover:scale-[1.03]" />
       </div>
@@ -64,7 +64,7 @@ export function PostCard({ post }) {
 export function EventRow({ event }) {
   const { day, month, weekday } = dateParts(event.eventStartsAt);
   return (
-    <article className="group relative flex items-center gap-5 rounded-xl border border-ink-200 bg-white p-4 transition duration-200 hover:border-ink-300 hover:shadow-raised">
+    <article className="public-card group relative flex items-center gap-5 rounded-xl border border-ink-200 bg-white p-4 transition duration-200 hover:border-ink-300 hover:shadow-raised">
       <div className="flex w-14 shrink-0 flex-col items-center border-r border-ink-100 pr-5">
         <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-brand-600">{month}</span>
         <span className="font-display text-[30px] font-medium leading-none tabular-nums text-ink-950">{day}</span>

@@ -20,7 +20,7 @@ export default function CampusFacilitiesPage() {
   const chip = (active) => cn('rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset transition', active ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:text-ink-950 hover:ring-ink-400');
   return (
     <>
-      <PageHero title="Campus & facilities" description="One connected campus of lecture halls, laboratories, hostels and green spaces — and it keeps growing." breadcrumbs={[{ label: 'Campus' }, { label: 'Facilities' }]} image="/images/campus-hero.png">
+      <PageHero title="Campus & facilities" breadcrumbs={[{ label: 'Campus' }, { label: 'Facilities' }]} image="/images/campus-hero.png">
         {all.data && (
           <div className="flex flex-wrap gap-12 text-white">
             {[['Buildings', all.data.length], ['Rooms', totals.rooms], ['Teaching seats', totals.seats]].map(([label, value]) => <div key={label}><p className="font-display text-[32px] font-medium leading-none tabular-nums">{formatNumber(value)}</p><p className="mt-2 text-[13px] text-white/60">{label}</p></div>)}

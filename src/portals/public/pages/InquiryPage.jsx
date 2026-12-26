@@ -39,7 +39,7 @@ export default function InquiryPage() {
 
   return (
     <>
-      <PageHero title="Ask admissions" description="Tell us a little about yourself and an admissions officer will call or email you." breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Inquiry' }]} />
+      <PageHero title="Ask admissions" breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Inquiry' }]} />
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
           <Card className="p-6 md:p-8">
