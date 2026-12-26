@@ -7,10 +7,10 @@ const W = 210;
 const H = 96;
 
 /** Path and label position between two boxes: sideways between columns, straight down within one, bowed when it must pass a box. */
-function route(a, b) {
+function route(a, b, nodes) {
   if (a.x === b.x) {
     const down = b.y > a.y;
-    if (Math.abs(b.y - a.y) > 250) {
+    if (nodes.some((node) => node.x === a.x && node.y > Math.min(a.y, b.y) && node.y < Math.max(a.y, b.y))) {
       const x = a.x + W; const y1 = a.y + H / 2; const y2 = b.y + H / 2;
       return { d: `M${x} ${y1} C${x + 70} ${y1} ${x + 70} ${y2} ${x + 4} ${y2}`, x: x + 46, y: (y1 + y2) / 2 };
     }
@@ -31,7 +31,7 @@ export function SystemMap({ map, canNavigate }) {
       <svg viewBox={`0 0 ${map.width} ${map.height}`} className="system-map" role="img" aria-label="How the modules connect">
         <defs><marker id={marker} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" className="flow-arrowhead" /></marker></defs>
         {map.edges.map((edge) => {
-          const line = route(at[edge.from], at[edge.to]);
+          const line = route(at[edge.from], at[edge.to], map.nodes);
           return (
             <g key={`${edge.from}-${edge.to}`}>
               <path d={line.d} className={edge.dashed ? 'map-edge map-edge-dashed' : 'map-edge'} markerEnd={`url(#${marker})`} />

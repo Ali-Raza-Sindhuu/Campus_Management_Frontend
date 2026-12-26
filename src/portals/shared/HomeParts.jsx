@@ -25,9 +25,9 @@ export const CardTable = ({ children }) => <div className="overflow-x-auto [&_:i
 export function FigureCard({ icon: Icon, label, to, value, total, badge, change, note }) {
   const [tone, Way] = CHIP[change?.way ?? 0];
   return (
-    <Link to={to} className="group flex flex-col rounded-2xl bg-white p-5 shadow-xs ring-1 ring-ink-200 transition hover:shadow-raised focus-visible:shadow-focus focus-visible:outline-none">
+    <Link to={to} className="stat-card group flex flex-col p-5 focus-visible:shadow-focus focus-visible:outline-none">
       <span className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><Icon className="size-[18px]" aria-hidden="true" /></span>
+        <span className="stat-icon flex size-9 shrink-0 items-center justify-center rounded-lg"><Icon className="size-[18px]" aria-hidden="true" /></span>
         <span className="text-[14.5px] font-medium text-ink-700">{label}</span>{badge}
         <ArrowUpRight className="ml-auto size-[18px] text-ink-400 transition group-hover:text-brand-700" aria-hidden="true" />
       </span>

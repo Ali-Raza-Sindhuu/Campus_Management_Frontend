@@ -52,7 +52,7 @@ export function FlowDiagram({ flow, onOpen, hrefFor }) {
       for (const stage of stages) { positions.push({ x: 120, y }); y += stage.height + 52; }
     } else {
       const middle = Math.max(setupHeight, ...stages.map((stage) => stage.height + 40)) / 2 + 16;
-      stages.forEach((stage, i) => positions.push({ x: 378 + i * 298, y: middle - stage.height / 2, middle }));
+      stages.forEach((stage, i) => positions.push({ x: 372 + i * 292, y: middle - stage.height / 2, middle }));
     }
     const lowest = Math.max(16 + setupHeight, ...positions.map((pos, i) => pos.y + stages[i].height));
     const height = lowest + (portrait ? 24 : 64);
@@ -89,7 +89,7 @@ export function FlowDiagram({ flow, onOpen, hrefFor }) {
                 ? arrow(`M340 ${positions[i - 1].y + stages[i - 1].height} V${y - 4}`, 'in')
                 : arrow(`M${positions[i - 1].x + boxWidth} ${positions[i].middle} H${x - 4}`, 'in'))}
               {i > 0 && (
-                <text x={portrait ? 354 : x - (298 - boxWidth) / 2} y={portrait ? y - 22 : positions[i].middle - 10} textAnchor={portrait ? 'start' : 'middle'} className="flow-arrow-label">{flow.arrows[i - 1]}</text>
+                <text x={portrait ? 354 : x - (292 - boxWidth) / 2} y={portrait ? y - 22 : positions[i].middle - 10} textAnchor={portrait ? 'start' : 'middle'} className="flow-arrow-label">{flow.arrows[i - 1]}</text>
               )}
               <g className={i === 2 ? 'flow-stage flow-stage-goal' : 'flow-stage'}>
                 <Open form={stage.form} label={stage.title}>
