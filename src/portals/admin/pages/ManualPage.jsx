@@ -25,6 +25,7 @@ function Features({ data, canFlows }) {
   const rows = data.features.filter((feature) => (!module || feature.group === module)
     && `${feature.name} ${feature.group} ${feature.description} ${feature.steps.join(' ')} ${feature.note}`.toLowerCase().includes(needle));
   const groups = data.modules.filter((group) => rows.some((feature) => feature.group === group));
+  const modules = groups.filter((group) => group !== 'Overview').length;
   const excel = () => downloadXlsx('northbridge-software-features.xlsx', 'Software Features', ['Module', 'Feature', 'What it does', 'Steps', 'Note'],
     rows.map((feature) => [feature.group, feature.name, feature.description, feature.steps.map((step, i) => `${i + 1}. ${step}`).join('\n'), feature.note]), [20, 26, 60, 90, 60]);
 
@@ -37,7 +38,7 @@ function Features({ data, canFlows }) {
         <Button variant="ghost" size="sm" onClick={() => setClosed(data.modules)}>Collapse all</Button>
         <Button variant="secondary" onClick={excel} disabled={!rows.length}><FileSpreadsheet aria-hidden="true" />Excel</Button>
       </div>
-      <p className="mb-3 text-[13px] text-ink-500">{rows.length} {rows.length === 1 ? 'feature' : 'features'} in {groups.length} {groups.length === 1 ? 'module' : 'modules'}</p>
+      <p className="mb-3 text-[13px] text-ink-500">{rows.length} {rows.length === 1 ? 'feature' : 'features'} in {modules} {modules === 1 ? 'module' : 'modules'}</p>
       {!rows.length && <EmptyState title="No features match" description="Try another word or module." />}
       <div className="space-y-4">
         {groups.map((group) => {

@@ -47,6 +47,7 @@ a:hover .map-node rect:first-child, a:focus-visible .map-node rect:first-child {
 
 @media print {
   html:has(.user-manual), body:has(.user-manual) { background: var(--color-white); }
+  body:has(.user-manual) #root > div, body:has(.user-manual) #root > div > div, body:has(.user-manual) main { min-height: 0 !important; background: var(--color-white) !important; padding: 0 !important; }
   .user-manual { page: manual; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .user-manual .manual-screen-only { display: none !important; }
   .user-manual .manual-print-only, .user-manual .flow-return-print { display: block; }
@@ -64,7 +65,7 @@ a:hover .map-node rect:first-child, a:focus-visible .map-node rect:first-child {
 
   /* An open form example prints on its own. */
   body:has(.manual-dialog) #root, body:has(.manual-dialog) .fixed.inset-0 { display: none !important; }
-  .manual-dialog { position: static !important; transform: none !important; max-height: none !important; width: 100% !important; max-width: none !important; overflow: visible !important; box-shadow: none !important; page: manual; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .manual-dialog { position: static !important; transform: none !important; translate: none !important; animation: none !important; margin: 0 !important; padding: 0 !important; max-height: none !important; width: 100% !important; max-width: none !important; overflow: visible !important; box-shadow: none !important; page: manual; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .manual-dialog button { display: none !important; }
   .manual-dialog .manual-scroll { overflow: visible; }
 }
