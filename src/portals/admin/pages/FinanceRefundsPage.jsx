@@ -34,7 +34,7 @@ export default function FinanceRefundsPage() {
           rowActions={(row) => [
             row.status === 'requested' && { label: 'Approve', icon: CheckCheck, onSelect: () => setActing({ row, action: 'approve' }) },
             row.status === 'approved' && { label: 'Mark paid', icon: Banknote, onSelect: () => setActing({ row, action: 'pay' }) },
-            ['requested', 'approved'].includes(row.status) && { label: 'Reject', icon: X, danger: true, onSelect: () => setActing({ row, action: 'reject' }) },
+            row.status === 'requested' && { label: 'Reject', icon: X, danger: true, onSelect: () => setActing({ row, action: 'reject' }) },
           ].filter(Boolean)}
           empty={<EmptyState icon={Undo2} title="No refunds" description="Request one from a paid invoice when a student withdraws." />} />
       </TableCard>

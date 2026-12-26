@@ -10,7 +10,7 @@ import {
   useInterviews,
 } from '@/features/admissions/queries';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { Button, DateTimePicker, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
+import { Button, Checkbox, DateTimePicker, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input, Textarea } from '@/shared/ui/Field';
 import { formatDate, formatTime } from '@/shared/lib/format';
@@ -148,23 +148,12 @@ function ScheduleForm({ cycles, lookups, onSave, busy }) {
       )}
       <Field label="Panel members" helper="Active HR employees with a portal account." required>
         {(props) => (
-          <Select
-            multiple
-            value={form.panel}
-            onChange={(e) =>
-              set(
-                'panel',
-                [...e.target.selectedOptions].map((item) => item.value),
-              )
-            }
-            {...props}
-          >
+          <div id={props.id} role="group" aria-label="Panel members" className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-ink-300 p-2">
             {lookups.staff.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.fullName}
-              </option>
+              <Checkbox key={person.id} label={person.fullName} checked={form.panel.map(String).includes(String(person.id))}
+                onChange={(event) => set('panel', event.target.checked ? [...form.panel, String(person.id)] : form.panel.filter((id) => String(id) !== String(person.id)))} />
             ))}
-          </Select>
+          </div>
         )}
       </Field>
       <Button type="submit" className="sr-only" loading={busy}>
@@ -177,6 +166,7 @@ function ScheduleForm({ cycles, lookups, onSave, busy }) {
 function ScoreEditor({ interview, operations }) {
   const [criteria, setCriteria] = useState(criteriaDefaults.map((criterion) => ({ criterion, score: '', remarks: '' })));
   const save = async () => {
+    if (criteria.some((item) => String(item.score).trim() === '')) return toast.error('Enter a score for every criterion');
     try {
       await operations.interviewScores.mutateAsync({
         id: interview.id,

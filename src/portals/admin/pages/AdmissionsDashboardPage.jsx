@@ -73,7 +73,7 @@ export default function AdmissionsDashboardPage() {
   if (!data?.cycle) {
     return (
       <OverviewPage>
-        <Masthead icon={ClipboardCheck} title="Admissions" lede="Track each intake from application through enrollment." actions={controls} />
+        <Masthead icon={ClipboardCheck} title="Admissions" actions={controls} />
         <OverviewPanel title="No open cycle" description="Admissions reporting starts with a cycle">
           <p className="py-6 text-center text-sm text-ink-500">Create an admission cycle to start tracking applications.</p>
         </OverviewPanel>
@@ -87,7 +87,6 @@ export default function AdmissionsDashboardPage() {
       <Masthead
         icon={ClipboardCheck}
         title="Admissions"
-        lede="Track each intake from application through enrollment."
         actions={controls}
         facts={[
           { label: 'Programmes open', value: data.byProgram.length },

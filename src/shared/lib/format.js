@@ -30,6 +30,8 @@ export function daysUntil(value) {
 }
 
 /** pending_verification → Pending verification */
+/** "open" → "opened", "close" → "closed": for messages after an action. */
+export const pastTense = (verb) => (verb.endsWith('e') ? `${verb}d` : verb === 'cancel' ? 'cancelled' : `${verb}ed`);
 export const humanize = (value) => (value ? value.replaceAll('_', ' ').replace(/^\w/, (letter) => letter.toUpperCase()) : '');
 
 /**

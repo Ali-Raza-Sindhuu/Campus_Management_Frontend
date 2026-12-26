@@ -16,7 +16,7 @@ import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } f
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Select } from '@/shared/ui/Field';
-import { filterChipLabel, plural } from '@/shared/lib/format';
+import { filterChipLabel, plural, pastTense } from '@/shared/lib/format';
 
 function OfferingForm({ termId, onSave }) {
   const [courseId, setCourseId] = useState('');
@@ -169,7 +169,7 @@ export default function OfferingsPage() {
   const transition = async (row, action) => {
     try {
       await mutations.transition.mutateAsync({ id: row.id, action });
-      toast.success(`Offering ${action}d`);
+      toast.success(`Offering ${pastTense(action)}`);
     } catch (error) {
       toast.error(error.message);
     }

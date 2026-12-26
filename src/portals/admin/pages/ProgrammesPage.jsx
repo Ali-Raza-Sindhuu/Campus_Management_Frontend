@@ -1,3 +1,4 @@
+import { pastTense } from '@/shared/lib/format';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -63,7 +64,7 @@ export default function ProgrammesPage() {
     try {
       const fn = action === 'activate' ? mutations.activate : action === 'suspend' ? mutations.suspend : mutations.discontinue;
       await fn.mutateAsync(row.id);
-      toast.success(`${row.code} ${action}d`);
+      toast.success(`${row.code} ${pastTense(action)}`);
     } catch (err) { toast.error(err.message); }
   };
   // Activate runs at once (the API checks readiness); suspend and discontinue stop admissions, so they ask first.

@@ -72,11 +72,11 @@ function WalkInForm({ options }) {
         <div className="mx-auto grid max-w-[1180px] gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
           <StepRail fee={options.cycle.applicationFee} />
           <div className="rounded-xl border border-ink-200 bg-white px-6 py-7 shadow-xs sm:px-8">
-            <div id="walkin-applicant" className="scroll-mt-48"><PersonalSection /></div>
-            <div id="walkin-guardian" className="scroll-mt-48"><GuardianSection /></div>
-            <div id="walkin-academics" className="scroll-mt-48"><AcademicsSection /></div>
-            <div id="walkin-programmes" className="scroll-mt-48"><PreferencesSection options={options} /></div>
-            <div id="walkin-counter" className="scroll-mt-48"><CounterSection fee={options.cycle.applicationFee} documents={options.documents} /></div>
+            <div id="walkin-applicant" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><PersonalSection /></div>
+            <div id="walkin-guardian" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><GuardianSection /></div>
+            <div id="walkin-academics" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><AcademicsSection /></div>
+            <div id="walkin-programmes" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><PreferencesSection options={options} /></div>
+            <div id="walkin-counter" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><CounterSection fee={options.cycle.applicationFee} documents={options.documents} /></div>
           </div>
         </div>
       </form>
@@ -92,14 +92,14 @@ function StepRail({ fee }) {
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
       if (visible) setActive(visible.target.id);
-    }, { rootMargin: '-200px 0px -55% 0px' });
+    }, { rootMargin: '-100px 0px -55% 0px' });
     STEPS.forEach((step) => { const node = document.getElementById(step.id); if (node) observer.observe(node); });
     return () => observer.disconnect();
   }, []);
   const doneCount = STEPS.filter((step) => step.done(values)).length;
   return (
     <aside className="hidden lg:block">
-      <div className="sticky top-48 space-y-3">
+      <div className="sticky top-24 space-y-3">
         <nav aria-label="Form sections" className="rounded-xl border border-ink-200 bg-white p-2 shadow-xs">
           <p className="px-3 pb-2 pt-2 text-[12px] font-medium text-ink-500">{doneCount} of {STEPS.length} sections complete</p>
           <ol className="space-y-0.5">

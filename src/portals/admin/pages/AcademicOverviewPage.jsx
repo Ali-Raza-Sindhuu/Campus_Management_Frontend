@@ -89,7 +89,6 @@ export default function AcademicOverviewPage() {
       <Masthead
         icon={GraduationCap}
         title="Academics"
-        lede="Plan and run the academic year the way the registrar does: structure, curriculum, term planning and scheduling, in that order."
         facts={[
           { label: 'Faculties', value: totals.faculties },
           { label: 'Departments', value: totals.departments },
@@ -109,7 +108,7 @@ export default function AcademicOverviewPage() {
         <Primary>
           <RankedPanel
             title="Faculties"
-            description="Ranked by the measure you pick"
+            
             empty="No faculties yet."
             measures={[
               { value: 'courses', label: 'Courses', valueLabel: 'courses', rows: () => data.faculties.map((row) => ({ label: row.name, value: row.courses, hint: `${count(row.departments, 'department')} · ${count(row.programs, 'programme')}${row.deanName ? ` · Dean: ${row.deanName}` : ''}` })) },
@@ -119,7 +118,7 @@ export default function AcademicOverviewPage() {
           />
         </Primary>
         <Support>
-          <OverviewPanel title="Readiness" description="What must be true before classes start">
+          <OverviewPanel title="Readiness">
             <div className="flex items-center gap-4 rounded-xl bg-ink-50 p-3.5">
               <Ring value={ready / checks.length} size={60} stroke={6} className="text-success-700" trackClassName="text-ink-200" label={`${ready} of ${checks.length} readiness checks done`}>
                 <span className="text-sm font-semibold text-ink-900">{ready}/{checks.length}</span>
@@ -135,15 +134,15 @@ export default function AcademicOverviewPage() {
       </OverviewGrid>
 
       <OverviewGrid split>
-        <OverviewPanel title="Programme mix" description="Programmes by award level">
+        <OverviewPanel title="Programme mix">
           <MixBar parts={data.programsByLevel.map((row) => ({ label: row.name, value: row.programs }))} unit="programmes" />
         </OverviewPanel>
-        <OverviewPanel title="Course mix" description="The catalogue by course type">
+        <OverviewPanel title="Course mix">
           <MixBar parts={data.coursesByType.map((row) => ({ label: humanize(row.courseType), value: row.total }))} unit="courses" />
         </OverviewPanel>
       </OverviewGrid>
 
-      <OverviewPanel title="Key dates" description="Next on the academic calendar">
+      <OverviewPanel title="Key dates">
         {data.upcomingDates.length === 0 ? <p className="py-8 text-center text-sm text-ink-500">No upcoming dates on the calendar.</p> : (
           <ul className="grid gap-2.5 sm:grid-cols-2">
             {data.upcomingDates.map((row) => {

@@ -44,7 +44,7 @@ const STEPS = [
   { id: 'emp-personal', label: 'Personal', fields: ['fullName', 'fatherName', 'cnic', 'dob', 'gender', 'phone', 'personalEmail'] },
   { id: 'emp-job', label: 'Job', fields: ['departmentId', 'designationId', 'employmentType', 'joiningDate'] },
   { id: 'emp-qualifications', label: 'Qualifications', create: true, done: (v) => (v.qualifications ?? []).length > 0 && v.qualifications.every((q) => q.degree && q.institution) },
-  { id: 'emp-experience', label: 'Experience', create: true, done: () => true },
+  { id: 'emp-experience', label: 'Experience', create: true, done: (v) => (v.experiences ?? []).length > 0 && v.experiences.every((row) => row.employer && row.title) },
   { id: 'emp-pay', label: 'Bank & pay', done: (v) => Boolean(v.payScaleId) },
 ];
 
@@ -108,11 +108,11 @@ function EmployeeForm({ lookups, record }) {
         <div className="mx-auto grid max-w-[1180px] gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
           <StepRail steps={steps} />
           <div className="rounded-xl border border-ink-200 bg-white px-6 py-7 shadow-xs sm:px-8">
-            <div id="emp-personal" className="scroll-mt-48"><PersonalSection editing={editing} /></div>
-            <div id="emp-job" className="scroll-mt-48"><JobSection lookups={lookups} editing={editing} record={record} /></div>
-            {!editing && <div id="emp-qualifications" className="scroll-mt-48"><QualificationsSection /></div>}
-            {!editing && <div id="emp-experience" className="scroll-mt-48"><ExperienceSection /></div>}
-            <div id="emp-pay" className="scroll-mt-48"><PaySection lookups={lookups} /></div>
+            <div id="emp-personal" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><PersonalSection editing={editing} /></div>
+            <div id="emp-job" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><JobSection lookups={lookups} editing={editing} record={record} /></div>
+            {!editing && <div id="emp-qualifications" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><QualificationsSection /></div>}
+            {!editing && <div id="emp-experience" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><ExperienceSection /></div>}
+            <div id="emp-pay" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><PaySection lookups={lookups} /></div>
           </div>
         </div>
       </form>
@@ -128,7 +128,7 @@ function StepRail({ steps }) {
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
       if (visible) setActive(visible.target.id);
-    }, { rootMargin: '-200px 0px -55% 0px' });
+    }, { rootMargin: '-100px 0px -55% 0px' });
     steps.forEach((step) => { const node = document.getElementById(step.id); if (node) observer.observe(node); });
     return () => observer.disconnect();
   }, [steps]);
@@ -136,7 +136,7 @@ function StepRail({ steps }) {
   const doneCount = steps.filter(isDone).length;
   return (
     <aside className="hidden lg:block">
-      <div className="sticky top-48 space-y-3">
+      <div className="sticky top-24 space-y-3">
         <nav aria-label="Form sections" className="rounded-xl border border-ink-200 bg-white p-2 shadow-xs">
           <p className="px-3 pb-2 pt-2 text-[12px] font-medium text-ink-500">{doneCount} of {steps.length} sections complete</p>
           <ol className="space-y-0.5">

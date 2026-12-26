@@ -56,7 +56,7 @@ function Editor({ post }) {
             </div>
           </section>
         </fieldset>
-        <div className="xl:sticky xl:top-48 xl:self-start"><Preview form={form} /></div>
+        <div className="xl:sticky xl:top-20 xl:self-start"><Preview form={form} /></div>
       </div>
       <ConfirmDialog open={removing} onOpenChange={setRemoving} title="Delete this post?" description={post.state === 'live' ? 'It is online now. Links people have shared will stop working.' : 'The post is removed for good.'} confirmLabel="Delete post" loading={remove.isPending} onConfirm={() => remove.mutate(post.id, { onSuccess: () => { toast.success('Post deleted'); navigate('/admin/website/posts', { replace: true }); }, onError: (error) => { setRemoving(false); toast.error(error.message); } })} />
     </div>

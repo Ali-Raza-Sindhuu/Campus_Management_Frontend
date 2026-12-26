@@ -106,6 +106,7 @@ export default function AdmissionsOffersPage() {
       cell: (o) =>
         ['issued', 'accepted', 'fee_paid'].includes(o.status) ? (
           <div className="flex justify-end gap-1">
+            {o.status !== 'fee_paid' && (
             <Button
               size="sm"
               variant="secondary"
@@ -120,6 +121,7 @@ export default function AdmissionsOffersPage() {
             >
               <Clock3 className="size-4" />
             </Button>
+            )}
             {o.status === 'issued' && (
               <Button
                 size="sm"

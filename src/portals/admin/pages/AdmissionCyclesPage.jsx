@@ -9,7 +9,7 @@ import { Button, DateTimePicker, EmptyState, PageHeader, Select, StatusBadge } f
 import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input } from '@/shared/ui/Field';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, pastTense } from '@/shared/lib/format';
 
 function CycleForm({ lookups, onSave, busy }) {
   const [form, setForm] = useState({ code: '', name: '', intakeTermId: '', opensAt: '', closesAt: '', applicationFee: '0', admissionFee: '0' });
@@ -115,7 +115,7 @@ export default function AdmissionCyclesPage() {
   const setStatus = async (row, action) => {
     try {
       await mutations.transition.mutateAsync({ id: row.id, action });
-      toast.success(`Cycle ${action}d`);
+      toast.success(`Cycle ${pastTense(action)}`);
     } catch (error) {
       toast.error(error.message);
     }

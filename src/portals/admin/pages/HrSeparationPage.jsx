@@ -85,16 +85,16 @@ function SeparationDetail({ data }) {
     ...impact.sections.map((row) => `Teaches ${row.courseCode ?? row.code ?? 'a section'} — reassign it in Academics → Sections`),
     ...(impact.advising ?? []).map((row) => `Advises ${row.batchCode ?? ''} section ${row.code} — name a new advisor`),
     ...(impact.headOf ?? []).map((row) => `Holds the post of ${row.name ?? row.code} — appoint a successor`),
-    ...impact.loans.map((row) => `Loan ${row.loanNo} has ${rupees(row.remainingBalance)} outstanding — recovered from the settlement`),
+    ...impact.loans.map((row) => `Loan ${row.loanNo} has ${rupees(row.remainingBalance)} outstanding — settle it in Payroll setup before completing`),
   ];
-  const hardBlocked = impact.sections.length + (impact.advising?.length ?? 0) + (impact.headOf?.length ?? 0) > 0;
+  const hardBlocked = impact.sections.length + (impact.advising?.length ?? 0) + (impact.headOf?.length ?? 0) + impact.loans.length > 0;
   const allCleared = data.clearances.every((row) => row.status === 'cleared');
   return (
     <div className="space-y-5">
       <PageHeader title={data.fullName} description={`${data.employeeNo} · ${data.departmentName} · ${humanize(data.separationType)}, last working day ${formatDate(data.lastWorkingDay)}`} breadcrumbs={[{ label: 'Separations', to: '/admin/hr/separations' }]}
         actions={<>
           {data.status === 'requested' && <><Button variant="ghost" loading={review.isPending} onClick={() => review.mutate('reject', { onSuccess: () => toast.success('Request rejected'), onError: fail })}>Reject</Button><Button loading={review.isPending} onClick={() => review.mutate('approve', { onSuccess: () => toast.success('Approved — clearance started'), onError: fail })}>Approve</Button></>}
-          {['clearing', 'cleared'].includes(data.status) && <Button disabled={!allCleared || hardBlocked} onClick={() => setConfirm(true)} title={!allCleared ? 'Every office must clear first' : hardBlocked ? 'Resolve the academic handover first' : undefined}>Complete separation</Button>}
+          {['clearing', 'cleared'].includes(data.status) && <Button disabled={!allCleared || hardBlocked} onClick={() => setConfirm(true)} title={!allCleared ? 'Every office must clear first' : hardBlocked ? 'Resolve the open items first' : undefined}>Complete separation</Button>}
         </>} />
       <Section><Stepper steps={STEPS} current={STEP[data.status] ?? 0} label="Separation progress" />{data.status === 'rejected' && <p className="mt-3 text-sm text-danger-700">This request was rejected.</p>}</Section>
       <p className="rounded-xl bg-ink-50 px-4 py-3 text-[13.5px] text-ink-700">“{data.reason}”</p>

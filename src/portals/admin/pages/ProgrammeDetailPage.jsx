@@ -9,7 +9,7 @@ import { useAdminProgram, useProgramActivity, useProgramMutations } from '@/feat
 import { PageHeader, Button, StatusBadge, Skeleton, ErrorState } from '@/shared/ui';
 import { Tabs } from '@/shared/ui/Tabs';
 import { DescriptionList } from '@/shared/ui/DescriptionList';
-import { formatNumber, humanize, formatDateTime } from '@/shared/lib/format';
+import { formatNumber, humanize, formatDateTime, pastTense } from '@/shared/lib/format';
 
 function OverviewTab({ program }) {
   const items = [
@@ -183,7 +183,7 @@ export default function ProgrammeDetailPage() {
     try {
       const fn = action === 'activate' ? mutations.activate : action === 'suspend' ? mutations.suspend : mutations.discontinue;
       await fn.mutateAsync(program.id);
-      toast.success(`${program.code} ${action}d`);
+      toast.success(`${program.code} ${pastTense(action)}`);
     } catch (err) { toast.error(err.message); }
   };
   const handleStatus = (status) => (status === 'active' ? runStatus(status) : setPending(status));

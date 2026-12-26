@@ -52,7 +52,6 @@ export default function HrDashboardPage() {
       <Masthead
         icon={UserCog}
         title="Human resources"
-        lede="Faculty and staff records, time, recruitment and payroll for the whole university."
         actions={<>
           <Button asChild variant="secondary"><Link to="/admin/hr/leave">Leave requests</Link></Button>
           <Button asChild><Link to="/admin/hr/employees/new"><Plus className="size-4" />New employee</Link></Button>

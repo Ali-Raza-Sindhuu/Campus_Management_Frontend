@@ -67,7 +67,7 @@ function Editor({ page }) {
             { value: 'versions', label: 'Earlier versions', content: page.versions.length ? <ol className="divide-y divide-ink-100 rounded-2xl border border-ink-200 bg-white">{page.versions.map((version, index) => <li key={version.id} className="flex items-center justify-between gap-3 px-4 py-3"><div><p className="text-[14px] font-medium text-ink-900">{formatDateTime(version.publishedAt)}</p><p className="text-[12.5px] text-ink-500">{version.publishedByName ?? 'Before this editor'}{index === 0 && online ? ', online now' : ''}</p></div>{canEdit && <Button size="sm" variant="secondary" disabled={busy || changed} title={changed ? 'Save or leave your changes first' : undefined} onClick={() => run('restore', 'That version is in the draft. Publish it to put it online.', { versionId: version.id })}>Use again</Button>}</li>)}</ol> : <p className="rounded-2xl border border-ink-200 bg-white p-5 text-[13.5px] text-ink-600">Each time you publish, the version is kept here so you can go back.</p> },
           ]} />
         </fieldset>
-        <div className="xl:sticky xl:top-48 xl:self-start">
+        <div className="xl:sticky xl:top-20 xl:self-start">
           <PreviewFrame title="How it looks" height={600}>
             <PageHero title={content.title} description={content.subtitle} image={content.heroImageUrl} breadcrumbs={[{ label: content.title }]} />
             <Section>{content.sections.length ? <CmsSections sections={content.sections} /> : <p className="py-16 text-center text-ink-500">Add the first block.</p>}</Section>
