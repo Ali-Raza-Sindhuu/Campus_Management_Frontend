@@ -162,7 +162,6 @@ export default function ExamAdminPage() {
     <div className="mx-auto max-w-7xl">
       <PageHeader
         title={titles[mode]}
-        description="Examinations, grade entry, approvals and student completion records linked to Academic sections."
         actions={['schedule', 'seating', 'results'].includes(mode) ? termSelector : null}
       />
       {mode === 'schedule' && (

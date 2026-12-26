@@ -65,7 +65,7 @@ export function SelectField({ name, label, required, className, placeholder = 'S
 export function PersonalSection() {
   const { register } = useFormContext();
   return (
-    <FormSection title="Applicant" description="As written on the CNIC or B-form. We use the email and mobile number for every update.">
+    <FormSection title="Applicant">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="personal.fullName" label="Full name" required autoComplete="name" className="sm:col-span-2" />
         <TextField name="personal.cnic" label="CNIC / B-form" required inputMode="numeric" placeholder="00000-0000000-0" transform={formatCnic} />
@@ -92,7 +92,7 @@ function AddressField() {
 
 export function GuardianSection() {
   return (
-    <FormSection title="Guardian" description="The parent or guardian we contact about fees, offers and emergencies.">
+    <FormSection title="Guardian">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="guardian.name" label="Guardian name" required />
         <SelectField name="guardian.relation" label="Relation" required options={RELATIONS.map((relation) => ({ value: relation, label: relation }))} placeholder="Choose" />
@@ -117,7 +117,7 @@ export function AcademicsSection() {
   const { control, formState: { errors } } = useFormContext();
   const { fields, append, remove } = useFieldArray({ control, name: 'qualifications' });
   return (
-    <FormSection title="Academic record" description="Matric and intermediate are needed for undergraduate programmes; add your bachelor’s for graduate programmes.">
+    <FormSection title="Academic record">
       <div className="space-y-4">
         {fields.map((row, index) => (
           <div key={row.id} className="rounded-xl border border-ink-200 p-4">
@@ -153,7 +153,7 @@ export function PreferencesSection({ options }) {
   const programs = options?.programs ?? [];
   const quotas = (options?.quotas ?? []).map((quota) => ({ value: quota.id, label: quota.name }));
   return (
-    <FormSection title="Programme preferences" description="Rank up to three programmes. Merit is computed for each one, in this order.">
+    <FormSection title="Programme preferences">
       <ol className="space-y-3">
         {fields.map((row, index) => {
           const selected = programs.find((program) => String(program.cycleProgramId) === String(chosen[index]?.cycleProgramId));

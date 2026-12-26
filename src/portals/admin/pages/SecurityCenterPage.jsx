@@ -132,7 +132,6 @@ export default function SecurityCenterPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Access control' }, { label: 'Security center' }]}
         title="Security center"
-        description="Every safeguard protecting the university's data, live sign-in activity and the accounts and sessions that need attention."
         actions={<Button variant="secondary" onClick={() => query.refetch()} loading={query.isFetching}>Refresh</Button>}
       />
       <QueryState query={query}>
@@ -173,10 +172,10 @@ export default function SecurityCenterPage() {
               </Reveal>
 
               <Reveal index={1} className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[2fr_1fr]">
-                <Panel title="Sign-in activity" description="Successful and failed sign-ins, last 14 days">
+                <Panel title="Sign-in activity">
                   <ActivityChart activity={data.activity} />
                 </Panel>
-                <Panel title="Top failing sources" description="IP addresses with failed sign-ins today">
+                <Panel title="Top failing sources">
                   {data.failedByIp.length === 0 ? (
                     <p className="flex items-center gap-2 text-sm text-ink-500"><CheckCircle2 className="size-4 text-success-700" />No failed sign-ins today.</p>
                   ) : (
@@ -194,13 +193,13 @@ export default function SecurityCenterPage() {
               </Reveal>
 
               <Reveal index={2}>
-                <Panel title="Security controls" description="Safeguards in force right now — read from the live server configuration">
+                <Panel title="Security controls">
                   <Controls controls={data.controls} />
                 </Panel>
               </Reveal>
 
               <Reveal index={3} className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[3fr_2fr]">
-                <Panel title="Active sessions" description="Everyone signed in now. End a session to sign that device out immediately." bodyClassName="p-0">
+                <Panel title="Active sessions" bodyClassName="p-0">
                   {data.sessions.length === 0 ? <p className="p-5 text-sm text-ink-500">No active sessions.</p> : (
                     <ul className="divide-y divide-ink-100">
                       {data.sessions.map((session) => (
@@ -216,7 +215,7 @@ export default function SecurityCenterPage() {
                     </ul>
                   )}
                 </Panel>
-                <Panel title="Accounts at risk" description="Locked, or with 3+ failed sign-ins in a row" bodyClassName="p-0">
+                <Panel title="Accounts at risk" bodyClassName="p-0">
                   {data.atRiskAccounts.length === 0 ? (
                     <p className="flex items-center gap-2 p-5 text-sm text-ink-500"><ShieldCheck className="size-4 text-success-700" />No accounts at risk.</p>
                   ) : (
@@ -240,7 +239,7 @@ export default function SecurityCenterPage() {
               </Reveal>
 
               <Reveal index={4}>
-                <Panel title="Recent security events" description="From the append-only audit trail">
+                <Panel title="Recent security events">
                   {data.events.length === 0 ? <p className="text-sm text-ink-500">No security events yet.</p> : (
                     <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[15px] before:top-2 before:w-px before:bg-ink-200">
                       {data.events.map((event) => {

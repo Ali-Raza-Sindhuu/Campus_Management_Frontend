@@ -19,7 +19,7 @@ export default function WebsitePostsPage() {
   const posts = usePosts(params); const counts = posts.data?.summary; const total = counts && Object.values(counts).reduce((sum, value) => sum + value, 0);
   return (
     <div>
-      <PageHeader title="News and events" description="What visitors read on the website: news, notices and events." actions={hasPermission(me, 'content.posts.create') && <Button onClick={() => navigate(`/admin/website/posts/new${params.type ? `?type=${params.type}` : ''}`)}><Plus className="size-4" />Write</Button>} />
+      <PageHeader title="News and events" actions={hasPermission(me, 'content.posts.create') && <Button onClick={() => navigate(`/admin/website/posts/new${params.type ? `?type=${params.type}` : ''}`)}><Plus className="size-4" />Write</Button>} />
       <TableCard>
         <div className="flex gap-1 overflow-x-auto border-b border-ink-200 px-3 pt-2" role="group" aria-label="Type">{TABS.map(([value, label]) => <button key={label} type="button" aria-pressed={params.type === value} onClick={() => setParams({ type: value })} className={cn('flex shrink-0 items-baseline gap-2 border-b-2 px-3 pb-3 pt-2 text-sm transition', params.type === value ? 'border-brand-600 font-semibold text-brand-700' : 'border-transparent text-ink-600 hover:text-ink-900')}>{label}<span className="text-[12.5px] tabular-nums text-ink-500">{counts ? (value ? counts[value] ?? 0 : total) : ''}</span></button>)}</div>
         <TableToolbar><SearchInput value={params.q} onChange={(q) => setParams({ q })} placeholder="Title or summary" /><FilterSelect label="State" value={params.state} onChange={(state) => setParams({ state })} options={Object.entries(POST_STATE).map(([value, [label]]) => ({ value, label }))} /></TableToolbar>

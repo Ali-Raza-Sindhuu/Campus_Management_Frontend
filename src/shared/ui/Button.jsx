@@ -5,7 +5,7 @@ import { cn } from '@/shared/lib/cn';
 
 /** Button variants and sizes — docs/10-DESIGN_SYSTEM.md §5.1. */
 const variants = {
-  primary: 'bg-brand-600 text-white shadow-xs hover:bg-brand-700 active:bg-brand-800 active:translate-y-px',
+  primary: 'bg-[image:var(--gradient-primary)] bg-brand-600 text-white shadow-card hover:brightness-110 hover:shadow-raised active:translate-y-px',
   secondary: 'bg-white text-ink-800 border border-ink-300 shadow-xs hover:bg-ink-50 hover:border-ink-400 active:bg-ink-100',
   soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200',
   ghost: 'bg-transparent text-ink-700 hover:bg-ink-100 active:bg-ink-200',

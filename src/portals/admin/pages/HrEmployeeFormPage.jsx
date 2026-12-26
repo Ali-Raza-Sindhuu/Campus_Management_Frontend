@@ -169,7 +169,7 @@ function StepRail({ steps }) {
 
 function PersonalSection({ editing }) {
   return (
-    <FormSection title="Personal" description="As on the CNIC. The CNIC cannot be changed after the record is created.">
+    <FormSection title="Personal" description="The CNIC cannot be changed later.">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="fullName" label="Full name" required autoComplete="off" helper="With title, e.g. Dr. Hina Javed" />
         <TextField name="fatherName" label="Father’s name" required />
@@ -189,7 +189,7 @@ function JobSection({ lookups, editing, record }) {
   const designationId = useWatch({ name: 'designationId' });
   const designation = lookups.designations.find((row) => String(row.id) === String(designationId));
   return (
-    <FormSection title="Job" description="Department, cadre and terms of appointment. Teaching designations make the employee faculty.">
+    <FormSection title="Job">
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField name="departmentId" label="Department / office" required options={lookups.departments.map((row) => ({ value: row.id, label: `${row.code} · ${row.name}` }))} placeholder="Choose" />
         <SelectField name="designationId" label="Designation" required options={lookups.designations.filter((row) => row.status === 'active').map((row) => ({ value: row.id, label: `${row.title}${row.bpsGrade ? ` (${row.bpsGrade})` : ''}` }))} placeholder="Choose"
@@ -207,7 +207,7 @@ function QualificationsSection() {
   const { control, register } = useFormContext();
   const { fields, append, remove } = useFieldArray({ control, name: 'qualifications' });
   return (
-    <FormSection title="Qualifications" description="Highest first. Tick HEC attested once the degree attestation has been seen.">
+    <FormSection title="Qualifications">
       <div className="space-y-4">
         {fields.map((row, index) => (
           <div key={row.id} className="rounded-xl border border-ink-200 p-4">
@@ -233,7 +233,7 @@ function ExperienceSection() {
   const { control } = useFormContext();
   const { fields, append, remove } = useFieldArray({ control, name: 'experiences' });
   return (
-    <FormSection title="Experience" description="Previous employment, most recent first. Optional for fresh graduates.">
+    <FormSection title="Experience">
       <div className="space-y-4">
         {fields.map((row, index) => (
           <div key={row.id} className="rounded-xl border border-ink-200 p-4">
@@ -258,7 +258,7 @@ function PaySection({ lookups }) {
   const scale = lookups.payScales.find((row) => String(row.id) === String(payScaleId));
   const basic = scale ? Math.min(Number(scale.maxSalary), Number(scale.minSalary) + Number(scale.annualIncrement) * (Number(payStage) || 0)) : null;
   return (
-    <FormSection title="Bank & pay" description="Salary is paid to this IBAN. The pay scale and stage give the basic pay; apply the full package from the Pay tab.">
+    <FormSection title="Bank & pay">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="bankName" label="Bank" placeholder="HBL" />
         <TextField name="bankIban" label="IBAN" placeholder="PK36SCBL0000001123456702" transform={(value) => value.toUpperCase().replace(/\s/g, '')} />

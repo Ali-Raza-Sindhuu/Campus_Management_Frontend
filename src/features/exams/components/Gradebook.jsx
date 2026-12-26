@@ -151,7 +151,7 @@ export function SchemeEditor({ components, onSave, onLock }) {
     try { await onSave(list.map((row) => ({ ...row, totalMarks: Number(row.totalMarks), weightPercent: Number(row.weightPercent) }))); await onLock(); setRows(null); toast.success('Assessment scheme locked. Marks can be entered.'); } catch (error) { fail(error); } finally { setBusy(false); }
   };
   return (
-    <Section title="Assessment scheme" description="Decide how the course is marked. Start from the usual pattern, adjust it, then lock it at 100%." action={<Badge intent={Math.abs(weight - 100) < 0.01 ? 'success' : 'warning'}>{weight}% of 100%</Badge>}>
+    <Section title="Assessment scheme" action={<Badge intent={Math.abs(weight - 100) < 0.01 ? 'success' : 'warning'}>{weight}% of 100%</Badge>}>
       <div className="overflow-x-auto"><div className="min-w-[560px]">
         <div className="mb-1.5 grid grid-cols-[1fr_140px_96px_96px_36px] gap-2 text-[12px] font-medium text-ink-500"><span>Component</span><span>Type</span><span>Total marks</span><span>Weight %</span><span /></div>
         <ul className="space-y-2">

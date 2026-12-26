@@ -150,7 +150,6 @@ export default function StructureMapPage() {
     <div>
       <PageHeader
         title="Hierarchy"
-        description="Faculty → department → programme. Click any node to open it."
         actions={<Button variant="secondary" onClick={() => setCollapsed(allOpen ? new Set((data?.faculties ?? []).map((faculty) => faculty.id)) : new Set())}>{allOpen ? 'Collapse all' : 'Expand all'}</Button>}
       />
 

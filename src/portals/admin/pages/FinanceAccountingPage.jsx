@@ -20,7 +20,7 @@ export default function FinanceAccountingPage() {
   const set = (patch) => { const next = new URLSearchParams(params); Object.entries(patch).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key))); setParams(next, { replace: true }); };
   return (
     <div>
-      <PageHeader title="Accounting" description="Double-entry ledger, accrual basis. Fee vouchers, receipts and refunds post automatically; HR payroll and final settlements arrive as drafts for Finance to check and post." />
+      <PageHeader title="Accounting" />
       <Tabs className="mt-4" label="Accounting sections" value={params.get('tab') ?? 'journals'} onValueChange={(tab) => set({ tab, journal: '' })}
         tabs={[{ value: 'journals', label: 'Journals', content: <Journals openId={params.get('journal')} setOpen={(id) => set({ journal: id })} /> }, { value: 'accounts', label: 'Chart of accounts', content: <Accounts /> }, { value: 'periods', label: 'Fiscal years', content: <Periods /> }]} />
     </div>

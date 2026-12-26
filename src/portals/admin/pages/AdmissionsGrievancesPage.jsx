@@ -37,7 +37,6 @@ export default function AdmissionsGrievancesPage() {
     <div>
       <PageHeader
         title="Applicant grievances"
-        description="Review applicant concerns, record internal notes, respond, and resolve with an auditable status."
       />
       <div className="mt-5 flex items-center gap-3">
         <label htmlFor="grievance-status" className="text-sm font-semibold">

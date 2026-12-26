@@ -136,3 +136,5 @@ src/
 | F7 | Migrate modules in phase order (backend doc 01 §8): Access & Settings → Campus → Academic → Public site → Admissions/Applicant → Students → Registration → Student portal → Teacher portal → Finance → HR → Exams → Library/Hostel/Transport → Content/Comms/Reports | Each module's pages match doc 13/14 |
 | F8 | Delete `apps/`, `admin/`, `modules/`, `pages/`, `components/`, `layouts/`, `store/`, `data/`, `services/`, old CSS | `src/` matches §2 exactly |
 | F9 | Lint rules: import boundaries, no raw colours (stylelint/ESLint rule banning hex outside tokens.css) | CI guards the structure |
+
+`features/manual/` holds the User Manual: API hooks, the system map, flow diagram and example form components, and a small `.xlsx` writer (no spreadsheet dependency).

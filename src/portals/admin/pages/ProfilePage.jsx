@@ -80,7 +80,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="My profile" description="Your account details, security and access." breadcrumbs={[{ label: 'Dashboard', to: '/admin' }, { label: 'My profile' }]} />
+      <PageHeader title="My profile" breadcrumbs={[{ label: 'Dashboard', to: '/admin' }, { label: 'My profile' }]} />
       <div className="mb-6 flex items-center gap-5 rounded-xl border border-ink-200 bg-white p-6 shadow-xs">
         <Avatar name={me.user.fullName} size="lg" />
         <div>

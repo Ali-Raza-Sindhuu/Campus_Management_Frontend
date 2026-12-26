@@ -22,7 +22,7 @@ export default function FinanceStudentAccountsPage() {
   const students = (payers.data ?? []).filter((row) => row.payerType === 'student');
   return (
     <div className="space-y-5">
-      <PageHeader title="Student accounts" description="Everything a student owes and has paid — term fees, Admissions challans, fines, refunds — as one statement with a running balance." />
+      <PageHeader title="Student accounts" />
       <div className="relative max-w-xl">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
         <Input aria-label="Find a student" className="h-11 pl-9" value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Find a student by name or registration number" autoComplete="off" />
@@ -77,7 +77,7 @@ function AccountBody({ data }) {
         <Tile label="Open vouchers" value={data.vouchers.length} foot={data.vouchers[0] ? `next due ${formatDate(data.vouchers[0].dueDate)}` : 'All paid'} />
       </div>
       {data.vouchers.length > 0 && (
-        <Section title="Open vouchers" description="Print for the student, or record the stamped bank copy.">
+        <Section title="Open vouchers">
           <ul className="divide-y divide-ink-100 text-[13px]">
             {data.vouchers.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
@@ -114,7 +114,7 @@ function ProfileSection({ student }) {
   const [form, setForm] = useState({ guardianAtl: student.guardianAtl, guardianNtn: student.guardianNtn ?? '', notes: student.financeNotes ?? '' });
   useEffect(() => setForm({ guardianAtl: student.guardianAtl, guardianNtn: student.guardianNtn ?? '', notes: student.financeNotes ?? '' }), [student]);
   return (
-    <Section title="Tax and notes" description="236I advance tax is skipped for guardians on FBR’s Active Taxpayers List. Applies to vouchers issued after saving."
+    <Section title="Tax and notes"
       action={<Button size="sm" loading={save.isPending} onClick={() => save.mutate({ id: student.id, guardianAtl: form.guardianAtl, guardianNtn: form.guardianNtn || undefined, notes: form.notes || undefined }, { onSuccess: () => toast.success('Account details saved'), onError: (error) => toast.error(error.message) })}>Save</Button>}>
       <div className="grid gap-4 md:grid-cols-[auto_14rem_1fr] md:items-start">
         <Checkbox className="md:mt-7" label="Guardian is on the ATL" checked={form.guardianAtl} onChange={(event) => setForm({ ...form, guardianAtl: event.target.checked })} />

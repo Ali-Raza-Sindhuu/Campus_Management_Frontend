@@ -42,7 +42,7 @@ export function BuildingForm({ building, onClose, onSaved }) {
             {form.buildingType === 'hostel' && <Field label="For" error={errors.genderRestriction}>{(field) => <Select {...field} {...bind('genderRestriction')}><option value="none">Everyone</option><option value="male">Men</option><option value="female">Women</option></Select>}</Field>}
           </div>
         </FormSection>
-        <FormSection title="Floors and size" description="Floors are made for you. A floor with rooms cannot be removed.">
+        <FormSection title="Floors and size">
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Floors above ground" required error={errors.totalFloors} helper="Counts the ground floor">{(field) => <Input {...field} type="number" min={1} max={50} {...bind('totalFloors')} required />}</Field>
             <Field label="Basement floors" error={errors.basementFloors}>{(field) => <Input {...field} type="number" min={0} max={5} {...bind('basementFloors')} />}</Field>
@@ -50,7 +50,7 @@ export function BuildingForm({ building, onClose, onSaved }) {
             <Field label="Year built" error={errors.yearBuilt}>{(field) => <Input {...field} type="number" min={1850} max={2100} {...bind('yearBuilt')} />}</Field>
           </div>
         </FormSection>
-        <FormSection title="Website" description="A public building appears on the campus page with its photo and text.">
+        <FormSection title="Website">
           <Checkbox label="Show on the public website" {...check('isPublic')} />
           <Field label="Photo link" error={errors.photoUrl} helper="A real photo of the building">{(field) => <Input {...field} {...bind('photoUrl')} maxLength={400} />}</Field>
           {form.photoUrl && <div className="aspect-[16/9] max-w-sm overflow-hidden rounded-xl border border-ink-200"><BuildingPhoto key={form.photoUrl} src={form.photoUrl} name={form.name} /></div>}
@@ -100,7 +100,7 @@ export function RoomForm({ room, buildingId, floorId, onClose, onSaved }) {
           <Field label="Name" error={errors.name} helper="Only if people call it by a name, such as Seminar Hall A">{(field) => <Input {...field} {...bind('name')} maxLength={120} />}</Field>
         </FormSection>
         <FormSection title="Use and seats"><SeatFields {...{ form, bind, check, errors, lookups }} /></FormSection>
-        <FormSection title="Equipment" description="People can search for a room by what it has.">
+        <FormSection title="Equipment">
           <ul className="grid gap-2 sm:grid-cols-2">
             {lookups?.features.map((feature) => { const on = features[feature.id] !== undefined; return (
               <li key={feature.id} className={cn('flex h-12 items-center justify-between gap-3 rounded-lg border px-3', on ? 'border-brand-300 bg-brand-50' : 'border-ink-200')}>
@@ -193,7 +193,7 @@ export function TicketForm({ start, onClose }) {
   return (
     <Page id="ticket-form" title="New maintenance request" label="Add request" saving={save.isPending} onClose={onClose} formTitle="Request">
       <form id="ticket-form" onSubmit={submit(() => ({ buildingId: form.buildingId, roomId: form.roomId, assetId: form.assetId, category: form.category, priority: form.priority, title: form.title, description: form.description, blocksRoom: Boolean(form.blocksRoom), assignedEmployeeId: form.assignedEmployeeId }), ({ data }) => { toast.success(`${data.ticketNo} added`); onClose(); })}>
-        <FormSection title="Where" description="Choose a room, or only the building for stairs, roof and outside.">
+        <FormSection title="Where">
           {start?.placeLabel ? <p className="text-[14px] font-medium text-ink-900">{start.placeLabel}</p> : <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Room" error={errors.roomId}>{(field) => <RoomPicker {...field} value={form.roomId || null} onChange={(id) => patch({ roomId: id ?? '', ...(id ? { buildingId: '' } : { blocksRoom: false }) })} />}</Field>
             <Field label="Or building" error={errors.buildingId}>{(field) => <Select {...field} value={String(form.buildingId)} onChange={bind('buildingId').onChange} disabled={Boolean(form.roomId)}><Options list={lookups?.buildings} empty="Choose" /></Select>}</Field>

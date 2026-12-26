@@ -9,7 +9,7 @@ export default function SettingsNumbersPage() {
   const query = useNumbers();
   return (
     <div>
-      <PageHeader title="Numbers" description="How each number is built and the last one given. The formats are fixed, because banks, printed documents and labels already carry them." />
+      <PageHeader title="Numbers" />
       <QueryState query={query}>
         {(items) => (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-2">

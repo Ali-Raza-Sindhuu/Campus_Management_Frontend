@@ -12,7 +12,7 @@ export default function HostelsPage() {
   useDocumentTitle('Hostels'); const query = useHostels(); const waiting = query.data?.waiting;
   return (
     <div>
-      <PageHeader title="Hostels" description="Who lives where, and which beds are free." actions={waiting > 0 && <Button asChild><Link to="/admin/hostel/applications">{waiting} {waiting === 1 ? 'application waits' : 'applications wait'}<ArrowRight className="size-4" /></Link></Button>} />
+      <PageHeader title="Hostels" actions={waiting > 0 && <Button asChild><Link to="/admin/hostel/applications">{waiting} {waiting === 1 ? 'application waits' : 'applications wait'}<ArrowRight className="size-4" /></Link></Button>} />
       <QueryState query={query}>{({ hostels }) => (hostels.length ? <ul className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">{hostels.map((hostel) => (
         <li key={hostel.id} className="group relative overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs transition hover:shadow-raised focus-within:shadow-focus">
           <div className="h-44 overflow-hidden bg-ink-100">{hostel.photoUrl ? <img src={resolveMediaUrl(hostel.photoUrl)} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-[1.02] motion-reduce:transform-none" /> : <span className="flex h-full items-center justify-center text-ink-400"><BedDouble className="size-10" aria-hidden="true" /></span>}</div>

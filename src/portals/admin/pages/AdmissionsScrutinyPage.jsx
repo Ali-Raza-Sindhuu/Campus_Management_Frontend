@@ -42,7 +42,7 @@ export default function AdmissionsScrutinyPage() {
 
   return (
     <div>
-      <PageHeader title="Scrutiny queue" description="Review submitted applications in order. Keyboard shortcuts: J/K move · V mark eligible · R request correction." breadcrumbs={[{ label: 'Admissions', to: '/admin/admissions' }, { label: 'Scrutiny queue' }]} actions={<span className="rounded-full bg-ink-100 px-3 py-1.5 text-sm font-semibold text-ink-600">{rows.length ? `${index + 1} of ${rows.length}` : '0 waiting'}</span>} />
+      <PageHeader title="Scrutiny queue" description="Keys: J and K move, V marks eligible, R asks for a correction." breadcrumbs={[{ label: 'Admissions', to: '/admin/admissions' }, { label: 'Scrutiny queue' }]} actions={<span className="rounded-full bg-ink-100 px-3 py-1.5 text-sm font-semibold text-ink-600">{rows.length ? `${index + 1} of ${rows.length}` : '0 waiting'}</span>} />
       {query.error ? (
         <div className="mt-6 rounded-xl border border-danger-200 bg-danger-50 p-5 text-danger-700">{query.error.message}</div>
       ) : query.isLoading ? (

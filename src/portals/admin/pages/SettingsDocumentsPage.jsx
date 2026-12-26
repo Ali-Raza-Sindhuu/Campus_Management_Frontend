@@ -26,7 +26,7 @@ const DOCS = [
 export default function SettingsDocumentsPage() {
   useDocumentTitle('Documents');
   const query = useDocumentTexts();
-  return <div><PageHeader title="Documents" description="The notes and signatures printed on transcripts, exam slips and ID cards. Copies already printed do not change." /><QueryState query={query}>{(data) => <Editor key={data.version} data={data} />}</QueryState></div>;
+  return <div><PageHeader title="Documents" /><QueryState query={query}>{(data) => <Editor key={data.version} data={data} />}</QueryState></div>;
 }
 
 function Editor({ data }) {

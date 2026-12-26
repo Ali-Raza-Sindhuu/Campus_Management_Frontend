@@ -19,7 +19,7 @@ export default function StudentIdCardsPage() {
   const canIssue = hasPermission(me, 'students.id-cards.create');
   return (
     <div>
-      <PageHeader title="ID cards" description="Issue cards to active students and print them. A lost or damaged card is reissued with a new number; the duplicate fee goes to Finance as a fine."
+      <PageHeader title="ID cards"
         actions={canIssue && <Button onClick={() => setDialog({ mode: 'issue' })}><CreditCard className="size-4" />Issue card</Button>} />
       <TableCard className="mt-6">
         <DataTable caption="ID cards" rows={cards.data ?? []} loading={cards.isLoading} error={cards.error} onRetry={cards.refetch} paginate defaultPageSize={15}

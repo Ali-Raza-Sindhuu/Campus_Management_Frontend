@@ -1,8 +1,8 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { DropdownMenu, Tooltip } from 'radix-ui';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Bell, ChevronDown, KeyRound, LogOut, Menu, Moon, PanelLeft, Search, Sun, UserRound, X } from 'lucide-react';
+import { Bell, KeyRound, LogOut, Menu, Moon, PanelLeft, Search, Sun, UserRound } from 'lucide-react';
 import { hasPermission, useLogout, useMe } from '@/features/identity/queries';
 import { useFeed } from '@/features/comms/api';
 import { formatDateTime } from '@/shared/lib/format';
@@ -11,65 +11,11 @@ import { useTheme } from '@/shared/lib/theme';
 import { findNavItem, groupsOf, isModule, navFor } from '../nav';
 import { PageGroupHeader, PageGroupProvider } from '@/shared/ui/PageGroup';
 import { PageSkeleton, RouteProgress } from '@/shared/ui/Loader';
+import { SidebarNav } from '@/shared/ui/SidebarNav';
 import { Avatar, BrandMark } from './Brand';
 import { CommandPalette } from './CommandPalette';
 
 const COLLAPSE_KEY = 'nbu.admin.sidebarCollapsed';
-
-const linkBase = 'group relative flex items-center gap-3 rounded-lg transition-colors';
-/** Active sidebar item — docs/10 §7.1: a white pill lifted off the grey sidebar (reference layout). */
-const activeItem = 'bg-white text-ink-900 shadow-xs ring-1 ring-ink-200';
-
-function SidebarLink({ item, collapsed, onNavigate }) {
-  const Icon = item.icon;
-  const link = (
-    <NavLink to={item.to} end={item.end} onClick={onNavigate}
-    className={({ isActive }) => cn(linkBase, 'h-10 px-3 text-[14px] font-medium', collapsed && 'w-full justify-center px-0',
-        isActive ? activeItem : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900')}>
-      {({ isActive }) => (
-        <>
-          <Icon className={cn('size-[18px] shrink-0', collapsed && 'absolute left-1/2 -translate-x-1/2', isActive ? 'text-brand-600' : 'text-ink-500 group-hover:text-ink-700')} aria-hidden="true" />
-          {collapsed ? <span className="sr-only">{item.label}</span> : <span className="truncate">{item.label}</span>}
-        </>
-      )}
-    </NavLink>
-  );
-  if (!collapsed) return link;
-  return (
-    <Tooltip.Root delayDuration={200}>
-      <Tooltip.Trigger asChild>{link}</Tooltip.Trigger>
-      <Tooltip.Portal><Tooltip.Content side="right" sideOffset={10} className="z-50 rounded-md bg-ink-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-raised">{item.label}</Tooltip.Content></Tooltip.Portal>
-    </Tooltip.Root>
-  );
-}
-
-/**
- * A module in the sidebar — v2.0: ONE entry per module (no dropdown). It opens the module's first page;
- * the module's sub-pages are tabs at the top of the content area (ModuleTabs), so every module reads as one page.
- */
-function SidebarModule({ module, active, collapsed, onNavigate }) {
-  const Icon = module.icon;
-  const first = module.children[0];
-  const link = (
-    <Link to={first.to} onClick={onNavigate} aria-current={active ? 'page' : undefined}
-      className={cn(linkBase, 'h-10 px-3 text-[14px] font-medium outline-none focus-visible:shadow-focus', collapsed && 'w-full justify-center px-0',
-        active ? activeItem : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900')}>
-      <Icon className={cn('size-[18px] shrink-0', collapsed && 'absolute left-1/2 -translate-x-1/2', active ? 'text-brand-600' : 'text-ink-500 group-hover:text-ink-700')} aria-hidden="true" />
-      {collapsed ? <span className="sr-only">{module.label}</span> : (
-        <>
-          <span className="flex-1 truncate">{module.label}</span>
-        </>
-      )}
-    </Link>
-  );
-  if (!collapsed) return link;
-  return (
-    <Tooltip.Root delayDuration={200}>
-      <Tooltip.Trigger asChild>{link}</Tooltip.Trigger>
-      <Tooltip.Portal><Tooltip.Content side="right" sideOffset={10} className="z-50 rounded-md bg-ink-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-raised">{module.label}</Tooltip.Content></Tooltip.Portal>
-    </Tooltip.Root>
-  );
-}
 
 /** Where the current path sits: its module, the module's groups, the active group and page (`exact` = a list page, not a detail page). */
 function useWorkspace(sections) {
@@ -88,69 +34,24 @@ function useWorkspace(sections) {
 const groupLabel = (group, index) => (index === 0 && group.items.length === 1 && group.items[0].template === 'Dashboard' ? 'Overview' : group.label);
 
 /**
- * Module header — docs/13 §1 (v2.3). One card on the grey shell carrying the two things a module page
- * needs for wayfinding: which module you are in (quiet identity row) and its sections (the tabs, which
- * take the weight). The active tab's crimson underline is the only accent: it ties the tab to the
- * content below it. A group with several pages is one page whose own tabs sit in its PageGroupHeader,
- * so this stays one short row: Academics → Overview · Structure · Curriculum · Term planning · Scheduling.
+ * The shared sidebar with the admin modules: the open module lists its page groups underneath, so a page needs
+ * only one title and one row of tabs (docs/10 §7.1b).
  */
-function ModuleTabs({ workspace }) {
-  if (!workspace || workspace.groups.length < 2) return null;
-  const { module, groups, group: activeGroup } = workspace;
-  const Icon = module.icon;
-  return (
-    <div className="sticky top-16 z-10 bg-ink-50/95 px-4 pb-3 pt-4 backdrop-blur sm:px-6 lg:px-8 print:hidden">
-      <div className="mx-auto max-w-[1400px] overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-ink-200">
-        <div className="flex h-11 items-center gap-2.5 px-4">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600" aria-hidden="true">
-            <Icon className="size-4" />
-          </span>
-          <span className="truncate text-[15px] font-semibold tracking-tight text-ink-900">{module.label}</span>
-        </div>
-        <div className="h-px bg-ink-100" aria-hidden="true" />
-        <nav aria-label={`${module.label} sections`} className="flex items-center gap-0.5 overflow-x-auto px-2 [scrollbar-width:none]">
-          {groups.map((group, index) => {
-            const active = group.key === activeGroup?.key;
-            return (
-              <Link key={group.key} to={group.to} aria-current={active ? 'page' : undefined}
-                className={cn('relative flex h-12 shrink-0 items-center whitespace-nowrap rounded-md px-3 text-[15.5px] font-medium transition-colors focus-visible:shadow-focus focus-visible:outline-none',
-                  active ? 'text-brand-700' : 'text-ink-500 hover:text-ink-900')}>
-                {groupLabel(group, index)}
-                {active && <span className="absolute inset-x-3 bottom-0 h-[2px] rounded-t-full bg-brand-600" aria-hidden="true" />}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-    </div>
-  );
-}
-
-function Sidebar({ sections, collapsed, onNavigate, mobile = false }) {
+function Sidebar({ sections, collapsed, onClose }) {
   const { pathname } = useLocation();
-  const activeKey = findNavItem(pathname)?.moduleKey;
-
-  return (
-    <div className="flex h-full flex-col bg-ink-100">
-      <div className={cn('flex min-h-16 shrink-0 items-center gap-3', collapsed ? 'flex-col justify-center px-0 py-3' : 'px-5')}>
-        <BrandMark />
-        {!collapsed && <span className="leading-tight"><span className="block font-display text-[15px] font-semibold text-ink-900">Northbridge</span><span className="block text-[11px] font-medium uppercase tracking-[0.16em] text-ink-500">Admin portal</span></span>}
-        {mobile && <button type="button" onClick={onNavigate} className="ml-auto flex size-9 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100 hover:text-ink-900" aria-label="Close menu"><X className="size-5" /></button>}
-      </div>
-      <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-color:transparent_transparent] [scrollbar-width:thin] hover:[scrollbar-color:var(--color-ink-300)_transparent]">
-        {sections.map((section) => (
-          <div key={section.title} className="mb-5">
-            {!collapsed && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">{section.title}</p>}
-            <div className="space-y-0.5">
-              {section.items.map((entry) => (isModule(entry)
-                ? <SidebarModule key={entry.key} module={entry} active={entry.key === activeKey} collapsed={collapsed} onNavigate={onNavigate} />
-                : <SidebarLink key={entry.id} item={entry} collapsed={collapsed} onNavigate={onNavigate} />))}
-            </div>
-          </div>
-        ))}
-      </nav>
-    </div>
-  );
+  const item = findNavItem(pathname);
+  const groups = sections.map((section, index) => ({
+    title: index === 0 ? undefined : section.title,
+    items: section.items.map((entry) => {
+      if (!isModule(entry)) return { key: entry.id, label: entry.label, to: entry.to, icon: entry.icon, active: item?.id === entry.id };
+      const pages = groupsOf(entry);
+      return {
+        key: entry.key, label: entry.label, icon: entry.icon, to: entry.children[0].to, active: item?.moduleKey === entry.key,
+        children: pages.map((group, at) => ({ key: group.key, label: groupLabel(group, at), to: group.to, active: group.items.some((child) => child.id === item?.id) })),
+      };
+    }),
+  }));
+  return <SidebarNav brand={<BrandMark />} label="Admin portal" home="/admin" groups={groups} collapsed={collapsed} onClose={onClose} />;
 }
 
 function UserMenu({ me }) {
@@ -220,7 +121,7 @@ function NotificationsMenu() {
 
 const PageLoader = () => <PageSkeleton />;
 
-/** Admin portal shell — docs/10 §7.1 (dark sidebar 264/72 px, top bar 64 px, Ctrl+K palette). */
+/** Admin portal shell — docs/10 §7.1 (shared sidebar 264/72 px, top bar 64 px, Ctrl+K palette). */
 export function AdminShell() {
   const { data: me } = useMe();
   const location = useLocation();
@@ -242,13 +143,11 @@ export function AdminShell() {
     document.documentElement.style.setProperty('--app-sidebar-w', collapsed ? '72px' : '264px');
     return () => document.documentElement.style.removeProperty('--app-sidebar-w');
   }, [collapsed]);
-  // Height of the fixed chrome: top bar (64px) plus the module tab bar (48px + its border) when that bar is shown.
-  // Full-page forms start below it, so the top bar and module tabs stay visible while a form is open.
-  const showsModuleTabs = Boolean(workspace && workspace.groups.length > 1);
+  // Full-page forms start below the top bar, so it stays visible while a form is open.
   useEffect(() => {
-    document.documentElement.style.setProperty('--app-chrome-h', showsModuleTabs ? '185px' : '64px');
+    document.documentElement.style.setProperty('--app-chrome-h', '64px');
     return () => document.documentElement.style.removeProperty('--app-chrome-h');
-  }, [showsModuleTabs]);
+  }, []);
   useEffect(() => { setMobileOpen(false); window.scrollTo({ top: 0, behavior: 'instant' }); }, [location.pathname]);
   // The dark theme belongs to the portals; leaving the shell (e.g. to the public website) drops it.
   useEffect(() => () => document.documentElement.classList.remove('dark'), []);
@@ -280,7 +179,7 @@ export function AdminShell() {
         {mobileOpen && (
           <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <button type="button" className="absolute inset-0 bg-ink-900/60" onClick={() => setMobileOpen(false)} aria-label="Close menu" />
-            <div className="absolute inset-y-0 left-0 w-[280px] animate-[slide-in-left_220ms_var(--ease-out-soft)] shadow-overlay"><Sidebar sections={sections} collapsed={false} mobile onNavigate={() => setMobileOpen(false)} /></div>
+            <div className="absolute inset-y-0 left-0 w-[280px] animate-[slide-in-left_220ms_var(--ease-out-soft)] shadow-overlay"><Sidebar sections={sections} collapsed={false} onClose={() => setMobileOpen(false)} /></div>
           </div>
         )}
         <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200 print:!pl-0', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[264px]')}>
@@ -300,10 +199,8 @@ export function AdminShell() {
               {me && <UserMenu me={me} />}
             </div>
           </header>
-          {/* Sidebar, top bar and content area share one grey surface; only cards and panels inside pages are white. */}
           <div className="flex flex-1 flex-col">
-            <ModuleTabs workspace={workspace} />
-            <main id="admin-main" className={cn('portal-main flex-1 px-4 pb-7 text-sm sm:px-6 lg:px-8', showsModuleTabs ? 'pt-1' : 'pt-7')}>
+            <main id="admin-main" className="portal-main flex-1 px-4 pb-10 pt-3 text-sm sm:px-6 lg:px-8">
               <div className="mx-auto max-w-[1400px]">
                 {grouped && <PageGroupHeader title={workspace.group.label} items={workspace.tabs} />}
                 <PageGroupProvider value={grouped ? workspace.group : null}>

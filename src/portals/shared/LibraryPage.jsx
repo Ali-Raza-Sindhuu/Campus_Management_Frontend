@@ -12,7 +12,7 @@ const fail = (error) => toast.error(error.message);
 export default function LibraryPage({ portal }) {
   useDocumentTitle('Library');
   const query = useMyLibrary(portal);
-  return <div><PageHeader title="Library" description="Books you have, books you are waiting for, and what is on the shelf." /><QueryState query={query}>{(mine) => <Tabs label="Library" defaultValue={mine.loans.length || mine.reservations.length ? 'mine' : 'search'} tabs={[{ value: 'mine', label: 'My books', count: mine.loans.length || undefined, content: <Mine portal={portal} mine={mine} /> }, { value: 'search', label: 'Find a book', content: <Find portal={portal} /> }, { value: 'history', label: 'Returned', content: <History list={mine.history} /> }]} />}</QueryState></div>;
+  return <div><PageHeader title="Library" /><QueryState query={query}>{(mine) => <Tabs label="Library" defaultValue={mine.loans.length || mine.reservations.length ? 'mine' : 'search'} tabs={[{ value: 'mine', label: 'My books', count: mine.loans.length || undefined, content: <Mine portal={portal} mine={mine} /> }, { value: 'search', label: 'Find a book', content: <Find portal={portal} /> }, { value: 'history', label: 'Returned', content: <History list={mine.history} /> }]} />}</QueryState></div>;
 }
 
 function Mine({ portal, mine }) {

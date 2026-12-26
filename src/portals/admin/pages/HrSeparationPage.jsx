@@ -37,7 +37,7 @@ function List() {
   ];
   return (
     <div>
-      <PageHeader title="Separations" description="Resignation, retirement or termination: approval, no-demand clearance from each office, final settlement, then access is revoked."
+      <PageHeader title="Separations"
         actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />Start separation</Button>} />
       <TableCard className="mt-6">
         <DataTable caption="Separations" columns={columns} rows={separations.data ?? []} loading={separations.isLoading} error={separations.error} onRetry={separations.refetch} onRowClick={(row) => navigate(`/admin/hr/separations/${row.id}`)}
@@ -99,7 +99,7 @@ function SeparationDetail({ data }) {
       <Section><Stepper steps={STEPS} current={STEP[data.status] ?? 0} label="Separation progress" />{data.status === 'rejected' && <p className="mt-3 text-sm text-danger-700">This request was rejected.</p>}</Section>
       <p className="rounded-xl bg-ink-50 px-4 py-3 text-[13.5px] text-ink-700">“{data.reason}”</p>
       <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr]">
-        <Section title="Office clearances" description="No-demand from each office (handing/taking-over, library, accounts, IT, HR)">
+        <Section title="Office clearances">
           <ul className="divide-y divide-ink-100">{data.clearances.map((row) => {
             const Icon = row.status === 'cleared' ? CheckCircle2 : row.status === 'blocked' ? XCircle : CircleDashed;
             return (
@@ -112,11 +112,11 @@ function SeparationDetail({ data }) {
           })}</ul>
         </Section>
         <div className="space-y-5">
-          <Section title="Impact" description="Links in Academics and Payroll">
+          <Section title="Impact">
             {blockers.length ? <ul className="space-y-2">{blockers.map((text) => <li key={text} className="flex gap-2 text-[13px] text-ink-700"><AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-700" aria-hidden="true" />{text}</li>)}</ul>
               : <p className="flex items-center gap-2 text-sm text-success-700"><CheckCircle2 className="size-4" aria-hidden="true" />No sections, advisees, head posts or loans outstanding.</p>}
           </Section>
-          <Section title="Final settlement" description="Estimate; Finance pays the final amount">
+          <Section title="Final settlement">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-ink-600">Salary for {plural(settlement.salaryDays, 'day')} of the final month</dt><dd className="tabular-nums">{rupees(settlement.salaryAmount)}</dd></div>
               <div className="flex justify-between"><dt className="text-ink-600">Earned leave encashment ({settlement.earnedLeaveDays} days)</dt><dd className="tabular-nums">{rupees(settlement.leaveEncashment)}</dd></div>

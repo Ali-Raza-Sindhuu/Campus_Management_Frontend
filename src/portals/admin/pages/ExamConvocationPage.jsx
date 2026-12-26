@@ -30,7 +30,7 @@ export default function ExamConvocationPage() {
   const waiting = graduates.data ?? [];
   return (
     <div>
-      <PageHeader title="Convocation" description="Degrees are conferred on students with an eligible degree audit and a completed graduation clearance. The degree number is generated."
+      <PageHeader title="Convocation"
         actions={<>
           {list.length > 0 && <label className="inline-flex items-center gap-2 text-[13px] text-ink-600">Convocation<Select aria-label="Convocation" className="h-9 w-auto min-w-52" value={current ? String(current.id) : ''} onChange={(event) => setPicked(event.target.value)}>{list.map((row) => <option key={row.id} value={String(row.id)}>{row.title}</option>)}</Select></label>}
           {hasPermission(me, 'exams.convocation.create') && <Button onClick={() => setCreating(true)}><CalendarPlus className="size-4" />New convocation</Button>}

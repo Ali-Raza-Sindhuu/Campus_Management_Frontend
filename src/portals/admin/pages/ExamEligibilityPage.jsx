@@ -30,7 +30,7 @@ export default function ExamEligibilityPage() {
   const clear = () => setFilters({ search: '', batch: '', status: '' });
   return (
     <div>
-      <PageHeader title="Exam eligibility" description="Every registered course is checked for attendance and holds. A barred student gets no seat and sees the reason on the roll-number slip."
+      <PageHeader title="Exam eligibility"
         actions={<>
           <ExamTermSelect terms={terms.data ?? []} value={termId} onChange={setTermId} />
           <Button asChild={Boolean(filters.batch)} disabled={!filters.batch} title={filters.batch ? undefined : 'Choose a batch first'}>

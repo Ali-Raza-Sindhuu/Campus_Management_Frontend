@@ -35,7 +35,7 @@ export default function ExamResultsPage() {
   const clear = () => setFilters({ search: '', status: '' });
   return (
     <div>
-      <PageHeader title="Results" description="Section results move from the teacher to the HOD, then the Controller, then the students. Nobody approves a result they submitted."
+      <PageHeader title="Results"
         actions={<ExamTermSelect terms={terms.data ?? []} value={termId} onChange={setTermId} />} />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="With the teacher" value={count('draft')} foot="Marks not submitted yet" icon={FileCheck2} />

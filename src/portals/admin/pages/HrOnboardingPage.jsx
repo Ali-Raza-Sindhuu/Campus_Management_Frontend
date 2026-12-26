@@ -19,7 +19,7 @@ export default function HrOnboardingPage() {
   const rows = (board.data ?? []).filter((row) => (view === 'open' ? row.status !== 'completed' || row.employeeStatus === 'onboarding' : true));
   return (
     <div className="space-y-6">
-      <PageHeader title="Onboarding" description="Joining checklists for new hires. The portal account opens once the joining report, appointment letter and medical certificate are in."
+      <PageHeader title="Onboarding"
         actions={<><SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'open', label: 'In progress' }, { value: 'all', label: 'All' }]} /><Button asChild><Link to="/admin/hr/employees/new"><UserPlus className="size-4" />New employee</Link></Button></>} />
       {board.isLoading ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((key) => <Skeleton key={key} className="h-52 rounded-2xl" />)}</div>
         : rows.length ? (

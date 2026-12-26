@@ -32,7 +32,7 @@ function Policies({ data }) {
   const example = Math.min(Number(form.lateFee.cap) || Infinity, Math.max(0, exampleDays - Number(form.lateFee.graceDays)) * Number(form.lateFee.perDay));
   return (
     <div className="space-y-5">
-      <Section title="Default voucher template" description="Staff, students and applicants can still pick another template when printing.">
+      <Section title="Default voucher template">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" role="radiogroup" aria-label="Default voucher template">
           {VOUCHER_TEMPLATES.map((template) => (
             <button key={template.value} type="button" role="radio" aria-checked={form.voucherTemplate === template.value} onClick={() => set('voucherTemplate', template.value)}
@@ -46,14 +46,14 @@ function Policies({ data }) {
       </Section>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <Section title="Voucher and collection" description="1Bill / Kuickpay consumer number = biller prefix + year + serial.">
+        <Section title="Voucher and collection">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Biller prefix" required helper="4 digits given by the collection aggregator.">{(field) => <Input id={field.id} inputMode="numeric" maxLength={4} value={form.billerPrefix} onChange={(event) => set('billerPrefix', event.target.value.replace(/\D/g, ''))} />}</Field>
             <Field label="Valid after due date (days)" required helper="Banks refuse the voucher after this; reissue it.">{(field) => <Input id={field.id} type="number" min="0" max="90" value={form.validityDays} onChange={(event) => set('validityDays', event.target.value)} />}</Field>
             <Field label="Note printed on every voucher" className="sm:col-span-2">{(field) => <Textarea id={field.id} rows={3} value={form.voucherNotes} onChange={(event) => set('voucherNotes', event.target.value)} />}</Field>
           </div>
         </Section>
-        <Section title="Late payment" description="Added when a payment dated after the due date is verified (F10). Applicants are never charged.">
+        <Section title="Late payment">
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Grace days">{(field) => <Input id={field.id} type="number" min="0" value={form.lateFee.graceDays} onChange={(event) => set('lateFee.graceDays', event.target.value)} />}</Field>
             <Field label="Per day (PKR)">{(field) => <Input id={field.id} type="number" min="0" value={form.lateFee.perDay} onChange={(event) => set('lateFee.perDay', event.target.value)} />}</Field>
@@ -62,7 +62,7 @@ function Policies({ data }) {
           <p className="mt-3 rounded-lg bg-ink-50 px-3 py-2 text-[12.5px] text-ink-600">Example: paid {exampleDays} days late → late fee <span className="font-semibold text-ink-900">{rupees(example)}</span>.</p>
           <Field label="Place holds after (days overdue)" className="mt-4 max-w-56" helper="Defaulters list suggests a Finance hold after this many days.">{(field) => <Input id={field.id} type="number" min="0" value={form.holdGraceDays} onChange={(event) => set('holdGraceDays', event.target.value)} />}</Field>
         </Section>
-        <Section title="Refund schedule" description="HEC 2024 policy by default — percentage of tuition refunded by days after classes start (F17). Security deposit is always refunded in full.">
+        <Section title="Refund schedule">
           <table className="w-full text-[13px]">
             <thead className="text-left text-ink-500"><tr><th className="pb-2 font-medium">Up to day</th><th className="pb-2 font-medium">Refund %</th><th /></tr></thead>
             <tbody>
@@ -78,7 +78,7 @@ function Policies({ data }) {
           <p className="mt-2 text-[12.5px] text-ink-500">After the last row: no tuition refund.</p>
           {form.refundSchedule.length < 8 && <Button variant="secondary" size="sm" className="mt-2" onClick={() => set('refundSchedule', [...form.refundSchedule, { uptoDay: '', percent: '' }])}><Plus />Add row</Button>}
         </Section>
-        <Section title="Advance tax u/s 236I" description="Collected on the voucher when the annual fee exceeds the threshold and the guardian is not on the Active Taxpayers List (set per student in Student accounts).">
+        <Section title="Advance tax u/s 236I">
           <Checkbox label="Collect 236I advance tax" checked={form.tax236i.enabled} onChange={(event) => set('tax236i.enabled', event.target.checked)} />
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label="Rate (%)">{(field) => <Input id={field.id} type="number" min="0" max="50" step="0.5" disabled={!form.tax236i.enabled} value={form.tax236i.rate} onChange={(event) => set('tax236i.rate', event.target.value)} />}</Field>
@@ -91,7 +91,7 @@ function Policies({ data }) {
         <Button loading={save.isPending} disabled={!dirty} onClick={submit}>Save policies</Button>
       </div>
 
-      <Section title="Collection bank accounts" description="Printed on vouchers in this order. Receipts post to the account’s ledger code." action={<Button size="sm" onClick={() => setBank({})}><Plus />Add bank</Button>}>
+      <Section title="Collection bank accounts" action={<Button size="sm" onClick={() => setBank({})}><Plus />Add bank</Button>}>
         {data.bankAccounts.length === 0 ? <p className="text-sm text-ink-500">No bank accounts yet — vouchers need at least one.</p> : (
           <ul className="grid gap-3 md:grid-cols-2">
             {data.bankAccounts.map((row) => (

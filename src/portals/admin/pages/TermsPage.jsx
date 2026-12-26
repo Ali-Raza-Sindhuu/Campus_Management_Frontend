@@ -116,7 +116,6 @@ export default function TermsPage() {
     <div>
       <PageHeader
         title="Years & terms"
-        description="Each year's terms and their teaching, midterm and final windows. Open a term to move it through its lifecycle."
         actions={(
           <>
             <Button variant="secondary" onClick={() => setForm({ kind: 'year' })}><Plus className="size-4" aria-hidden="true" />Add year</Button>

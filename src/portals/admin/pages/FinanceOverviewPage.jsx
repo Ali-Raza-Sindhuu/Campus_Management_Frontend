@@ -17,7 +17,7 @@ export default function FinanceOverviewPage() {
   const overview = useFinanceOverview(termId);
   return (
     <div className="space-y-5">
-      <PageHeader title="Finance overview" description="Fee billed, collected and outstanding for the term, what needs a second pair of eyes, and where the receivables sit."
+      <PageHeader title="Finance overview"
         actions={<>
           <FilterSelect label="Term" value={termId ?? String(overview.data?.term?.id ?? '')} onChange={(value) => setParams(value ? { term: value } : {})} allLabel="Current term"
             options={(lookups.data?.terms ?? []).map((term) => ({ value: String(term.id), label: `${term.code} · ${term.name}` }))} />
@@ -45,7 +45,7 @@ function Overview({ data }) {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <Section title="Collections by week" description="All verified receipts — term fees, admission challans, fines.">
+        <Section title="Collections by week">
           {data.weekly.length === 0 ? <p className="text-sm text-ink-500">No payments in the last eight weeks.</p> : (
             <ol className="flex h-48 items-end gap-3" aria-label="Collections by week">
               {data.weekly.map((row) => (
@@ -58,7 +58,7 @@ function Overview({ data }) {
             </ol>
           )}
         </Section>
-        <Section title="Receivables ageing" description="Open balances by days past the due date.">
+        <Section title="Receivables ageing">
           <div className="flex h-3 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
             {data.aging.map((row, index) => <span key={row.bucket} className={cn(['bg-success-700', 'bg-warning-200', 'bg-warning-700', 'bg-danger-200', 'bg-danger-700'][index] ?? 'bg-ink-400')} style={{ width: `${(Number(row.amount) / agingTotal) * 100}%` }} />)}
           </div>

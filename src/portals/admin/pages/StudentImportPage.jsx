@@ -46,7 +46,7 @@ export default function StudentImportPage() {
 
   return (
     <div>
-      <PageHeader title="Import students" description="Bring existing students from the previous records system — for example seniors in semester 3 or 5. Every row is checked first; nothing is saved unless every row passes." />
+      <PageHeader title="Import students" />
       <div className="mt-5"><Stepper steps={STEPS} current={step} label="Import progress" /></div>
 
       {step === 0 && (

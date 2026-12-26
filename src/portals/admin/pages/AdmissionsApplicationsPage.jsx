@@ -55,7 +55,7 @@ export default function AdmissionsApplicationsPage() {
   const activeFilterCount=['filter[cycleId]','filter[program]','filter[status]','filter[feeStatus]','filter[international]','filter[channel]'].filter((key)=>Boolean(params[key])).length;
   const clearSelectFilters=()=>update({'filter[cycleId]':'','filter[program]':'','filter[status]':'','filter[feeStatus]':'','filter[international]':'','filter[channel]':''});
 
-  return <div><PageHeader title="Applications" description="Review applicant records, fee status, documents and decisions." actions={<><Button variant="secondary" onClick={download}><Download className="size-4"/>Export CSV</Button><Button asChild><Link to="/admin/admissions/applications/walk-in"><Plus/>Walk-in application</Link></Button></>}/>
+  return <div><PageHeader title="Applications" actions={<><Button variant="secondary" onClick={download}><Download className="size-4"/>Export CSV</Button><Button asChild><Link to="/admin/admissions/applications/walk-in"><Plus/>Walk-in application</Link></Button></>}/>
     <TableCard className="mt-6">
       <TableToolbar
         chips={filterChips}

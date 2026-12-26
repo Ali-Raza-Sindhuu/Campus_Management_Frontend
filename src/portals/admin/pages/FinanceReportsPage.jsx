@@ -33,7 +33,7 @@ export default function FinanceReportsPage() {
   const meta = REPORTS.find((row) => row.value === report) ?? REPORTS[0];
   return (
     <div className="space-y-5">
-      <PageHeader title="Finance reports" description="Live from the ledger and the fee records. Print or download any report." />
+      <PageHeader title="Finance reports" />
       <div className="grid gap-5 lg:grid-cols-[15rem_1fr]">
         <nav aria-label="Reports" className="print:hidden">
           <ul className="space-y-1">{REPORTS.map((row) => <li key={row.value}><button type="button" onClick={() => setParams({ report: row.value })} aria-current={row.value === report ? 'page' : undefined}

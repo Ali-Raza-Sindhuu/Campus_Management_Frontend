@@ -31,7 +31,7 @@ export default function StudentRequestsPage() {
 
   return (
     <div>
-      <PageHeader title="Student requests" description="Semester freeze, withdrawal and readmission requests, and programme transfers. The student cannot review their own request; every decision is recorded on the student’s history."
+      <PageHeader title="Student requests"
         actions={<SegmentedControl label="Show" size="sm" value={filter} onChange={setFilter} items={[{ value: 'pending', label: 'Pending' }, { value: '', label: 'All' }]} />} />
       <Tabs className="mt-6" label="Request type" value={tab} onValueChange={(value) => navigate(value === 'transfers' ? '/admin/students/transfers' : '/admin/students/status-requests')} tabs={[
         { value: 'status', label: 'Status requests', count: pendingCount(requests.data), content: <StatusTable query={requests} onAct={(row, decision) => setActing({ kind: 'status', row, decision })} /> },

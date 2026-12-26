@@ -37,7 +37,7 @@ function RunList() {
   ];
   return (
     <div>
-      <PageHeader title="Payroll" description="One run per month: calculate from salary structures and the attendance register, review variances, approve by a second person, then post to Finance."
+      <PageHeader title="Payroll"
         actions={<><Button asChild variant="secondary"><Link to="/admin/hr/payroll/setup"><Settings2 className="size-4" />Pay setup</Link></Button><Button onClick={() => setCreating(true)}><Plus className="size-4" />New run</Button></>} />
       <TableCard className="mt-6">
         <DataTable caption="Payroll runs" columns={columns} rows={runs.data ?? []} loading={runs.isLoading} error={runs.error} onRetry={runs.refetch} onRowClick={(row) => navigate(`/admin/hr/payroll/runs/${row.id}`)}

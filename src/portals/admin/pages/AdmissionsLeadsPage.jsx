@@ -149,7 +149,6 @@ export default function AdmissionsLeadsPage() {
     <div>
       <PageHeader
         title="Admissions leads"
-        description="Track public inquiries and staff follow-up through the admissions pipeline."
         actions={
           <Button onClick={() => setOpen(true)}>
             <Plus className="size-4" />

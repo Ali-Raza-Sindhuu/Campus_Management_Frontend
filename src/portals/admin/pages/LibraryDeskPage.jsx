@@ -25,7 +25,7 @@ export default function LibraryDeskPage() {
     ...(hasPermission(me, 'library.reservations.view') ? [{ value: 'reservations', label: 'Reservations', content: <Reservations me={me} /> }] : []),
     { value: 'limits', label: 'Limits', content: <Limits me={me} /> },
   ];
-  return <div><PageHeader title="Library desk" description="Lend and take back books, and see what is due." />{me && <Tabs label="Desk" value={params.tab} onValueChange={(tab) => setParams({ tab, q: '', page: 1 })} tabs={tabs} />}{closing && <CloseLoan loan={closing} onClose={() => setClosing(null)} />}</div>;
+  return <div><PageHeader title="Library desk" />{me && <Tabs label="Desk" value={params.tab} onValueChange={(tab) => setParams({ tab, q: '', page: 1 })} tabs={tabs} />}{closing && <CloseLoan loan={closing} onClose={() => setClosing(null)} />}</div>;
 }
 
 /* ── Desk ────────────────────────────────────────────────────────────────── */

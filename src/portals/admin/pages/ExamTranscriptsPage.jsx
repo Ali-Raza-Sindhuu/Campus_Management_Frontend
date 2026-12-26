@@ -25,7 +25,7 @@ export default function ExamTranscriptsPage() {
   const [open, setOpen] = useState(false);
   return (
     <div>
-      <PageHeader title="Transcripts" description="Each issued transcript gets a number and keeps a copy of what was printed, so a reprint always matches the original."
+      <PageHeader title="Transcripts"
         actions={<Button onClick={() => setOpen(true)}><FileText className="size-4" />{hasPermission(me, 'exams.transcripts.create') ? 'Issue transcript' : 'Preview transcript'}</Button>} />
       <TableCard className="mt-6">
         <TableToolbar><SearchInput value={search} onChange={setSearch} placeholder="Student, reg no or transcript no…" /></TableToolbar>

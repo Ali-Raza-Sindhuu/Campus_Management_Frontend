@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CalendarCheck2, FileUp, GraduationCap, Lock, Search, ShieldAlert, UserPlus, Users } from 'lucide-react';
+import { GraduationCap, Lock, Search, ShieldAlert, UserPlus, Users } from 'lucide-react';
 import { useStudentLookups, useStudents, useStudentSummary } from '@/features/students/queries';
 import { AddStudentDrawer } from '@/features/students/components/AddStudentDrawer';
 import { STANDINGS, STATUSES, StandingBadge, Tile } from '@/features/students/components/StudentUi';
@@ -54,10 +54,8 @@ export default function StudentsPage() {
 
   return (
     <div>
-      <PageHeader title="Students" description="Every student record — from Admissions, imported from the previous system, or added by the Registrar. Open a row for the full 360° record."
+      <PageHeader title="Students"
         actions={<>
-          {hasPermission(me, 'students.term-activation.view') && <Button variant="secondary" asChild><Link to="/admin/students/term-activation"><CalendarCheck2 className="size-4" />Term activation</Link></Button>}
-          {hasPermission(me, 'students.imports.create') && <Button variant="secondary" asChild><Link to="/admin/students/import"><FileUp className="size-4" />Import</Link></Button>}
           {hasPermission(me, 'students.students.create') && <Button onClick={() => setAdding(true)}><UserPlus className="size-4" />Add student</Button>}
         </>} />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

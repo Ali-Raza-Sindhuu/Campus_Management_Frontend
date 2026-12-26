@@ -31,7 +31,7 @@ export default function StudentDisciplinePage() {
   const canClose = hasPermission(me, 'students.discipline-cases.update');
   return (
     <div>
-      <PageHeader title="Discipline cases" description="The person who opens a case cannot record its decision. Fines go to Finance; suspensions block registration until the student is reinstated."
+      <PageHeader title="Discipline cases"
         actions={hasPermission(me, 'students.discipline-cases.create') && <Button onClick={() => setOpening(true)}><Gavel className="size-4" />Open case</Button>} />
       <TableCard className="mt-6">
         <DataTable caption="Discipline cases" rows={cases.data ?? []} loading={cases.isLoading} error={cases.error} onRetry={cases.refetch} paginate defaultPageSize={15}

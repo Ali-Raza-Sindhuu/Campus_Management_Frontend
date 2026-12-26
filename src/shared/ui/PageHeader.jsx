@@ -11,11 +11,12 @@ import { useInPageGroup } from './PageGroup';
 export function PageHeader({ title, description, breadcrumbs = [], actions, badge, className }) {
   const grouped = useInPageGroup();
 
-  if (grouped) {
-    if (!description && !actions && !badge) return null;
+  if (grouped && !breadcrumbs.length) {
+    if (!description && !actions && !badge) return <h2 className="sr-only">{title}</h2>;
     return (
       <header className={cn('mb-5 flex min-h-9 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between', className)}>
         <div className="flex min-w-0 items-center gap-2.5">
+          <h2 className="sr-only">{title}</h2>
           {badge}
           {description && <p className="max-w-3xl text-sm text-ink-500">{description}</p>}
         </div>

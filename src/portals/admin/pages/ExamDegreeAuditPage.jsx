@@ -29,7 +29,7 @@ export default function ExamDegreeAuditPage() {
   const eligible = all.filter(isEligible).length;
   return (
     <div>
-      <PageHeader title="Degree audit" description="Checks a student against the curriculum of their batch. Run it again after new results are published; only the latest audit counts for convocation."
+      <PageHeader title="Degree audit"
         actions={hasPermission(me, 'exams.degree-audits.create') && <Button onClick={() => setRunning(true)}><ListChecks className="size-4" />Run audit</Button>} />
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <Tile label="Students audited" value={all.length} foot="Latest audit of each student" icon={ClipboardCheck} />

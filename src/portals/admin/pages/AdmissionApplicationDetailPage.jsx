@@ -137,7 +137,7 @@ export default function AdmissionApplicationDetailPage() {
     {
       value: 'academics', label: 'Academics',
       content: (
-        <Panel title="Academic record" description="Percentages are calculated from the marks on the result cards.">
+        <Panel title="Academic record">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-ink-50 text-left text-[12px] text-ink-500">

@@ -22,7 +22,7 @@ export function AttendancePage() {
   const pending = (leave.data ?? []).filter((row) => row.status === 'pending').length;
   return (
     <>
-      <PageHeader title="Attendance" description="Classes on your timetable that have no attendance yet, and leave requests from your students."
+      <PageHeader title="Attendance"
         actions={<SegmentedControl label="View" value={view} onChange={(value) => setParams(value === 'leave' ? { view: 'leave' } : {}, { replace: true })} items={[{ value: 'mark', label: `To mark${unmarked.data ? ` (${unmarked.data.length})` : ''}` }, { value: 'leave', label: `Student leave${pending ? ` (${pending})` : ''}` }]} />} />
       {view === 'mark' ? <ToMark query={unmarked} /> : <LeaveQueue query={leave} />}
     </>

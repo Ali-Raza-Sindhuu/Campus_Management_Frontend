@@ -24,7 +24,7 @@ const build = (form) => { const value = { creditLoad: {}, repeatGrades: form.rep
 export default function SettingsRulesPage() {
   useDocumentTitle('Academic rules');
   const query = useAcademicRules();
-  return <div><PageHeader title="Academic rules" description="The limits used in registration, exams and student records. A change applies from now on; results already published stay as they are." /><QueryState query={query}>{(data) => <Editor key={data.version} data={data} />}</QueryState></div>;
+  return <div><PageHeader title="Academic rules" /><QueryState query={query}>{(data) => <Editor key={data.version} data={data} />}</QueryState></div>;
 }
 
 function Editor({ data }) {

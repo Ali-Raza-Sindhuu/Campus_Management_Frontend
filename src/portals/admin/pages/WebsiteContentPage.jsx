@@ -23,7 +23,7 @@ export default function WebsiteContentPage() {
   useDocumentTitle('Banners and photos');
   const { data: me } = useMe(); const [params, setParams] = useListParams({ tab: 'banners' });
   const tabs = [...Object.entries(KINDS).filter(([, kind]) => hasPermission(me, `content.${kind.code}.view`)).map(([value, kind]) => ({ value, label: kind.tab, content: <ItemList key={value} kind={value} me={me} /> })), ...(hasPermission(me, 'content.media.view') ? [{ value: 'photos', label: 'Photos', content: <PhotoLibrary me={me} /> }] : [])];
-  return <div><PageHeader title="Banners, questions and people" description="Small parts of the website that appear in more than one place. Changes are online at once." />{me && <Tabs label="Kind" value={params.tab} onValueChange={(tab) => setParams({ tab })} tabs={tabs} />}</div>;
+  return <div><PageHeader title="Banners, questions and people" />{me && <Tabs label="Kind" value={params.tab} onValueChange={(tab) => setParams({ tab })} tabs={tabs} />}</div>;
 }
 
 function ItemList({ kind, me }) {

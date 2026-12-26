@@ -174,7 +174,6 @@ export default function DepartmentsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Departments' }]}
         title="Departments"
-        description="Manage departments within faculties — their programmes, courses and rooms."
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add department</Button>}
       />
 

@@ -30,7 +30,7 @@ export default function AccessUsersPage() {
 
   return (
     <div>
-      <PageHeader title="Users" description="Every account that can sign in. Open one to change its roles, reset the password or stop its access."
+      <PageHeader title="Users"
         actions={hasPermission(me, 'access.users.create') && <Button onClick={() => setAdding(true)}><Plus className="size-4" />New user</Button>} />
       <TableCard>
         <div className="flex gap-1 overflow-x-auto border-b border-ink-200 px-3 pt-2" role="group" aria-label="Account type">

@@ -94,7 +94,6 @@ export default function AdmissionsMeritPage() {
     <div>
       <PageHeader
         title="Merit lists"
-        description="Calculate ranked merit per programme and quota, review the breakdown, then publish the applicant-visible list."
       />
 
       <section className="mt-5 rounded-lg border border-ink-200 bg-white p-4 shadow-xs">

@@ -82,6 +82,17 @@
   --color-night-800: #1a1b20;
   --color-night-700: #26272d;
 
+  /* Sidebar — one deep wine surface for all three portals; the same in light and dark (docs/10 §7.1b). */
+  --color-side-900: #14070c;
+  --color-side-800: #250b14;
+  --color-side-line: rgb(255 255 255 / 0.09);
+  --color-side-hover: rgb(255 255 255 / 0.07);
+  --color-side-muted: #bfa5ae;
+  --color-side-text: #eadde1;
+  --color-side-strong: #ffffff;
+  --color-side-active: #a3183a;
+  --color-side-accent: #f2cf6b;
+
   /* Typography — portals (admin, teacher, student) use Geist; the public site overrides in .site-public (public.css) */
   --font-display: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
@@ -116,6 +127,10 @@
   --gradient-ocean: linear-gradient(135deg, #343a48 0%, #4b5263 100%);
   --gradient-gold: linear-gradient(135deg, #b01030 0%, #930d28 100%);
   --gradient-violet: linear-gradient(135deg, #760b21 0%, #4f0716 100%);
+  --gradient-side: radial-gradient(120% 55% at 0% 0%, rgb(163 24 58 / 0.55) 0%, transparent 60%), linear-gradient(180deg, #250b14 0%, #14070c 100%);
+  --gradient-primary: linear-gradient(180deg, #a3173a 0%, #8d1230 100%);
+  /* Photo scrim of the sign-in pages: clear at the top, dark only behind the words. */
+  --gradient-photo: linear-gradient(to top, rgb(11 12 15 / 0.82) 0%, rgb(11 12 15 / 0.28) 42%, rgb(11 12 15 / 0.04) 100%);
 }
 
 /* Public website tokens (fonts, night surface) live in public.css, scoped to .site-public — docs/10 §3.1. */

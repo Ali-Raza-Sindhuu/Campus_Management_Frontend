@@ -56,6 +56,15 @@
 }
 
 @layer components {
+  /* Figure tiles (docs/10 §5.3): a crimson edge that draws in on hover, and a filled icon tile. */
+  .stat-card { position: relative; overflow: hidden; border-radius: var(--radius-2xl); border: 1px solid var(--color-ink-200); background: linear-gradient(160deg, var(--color-white) 55%, var(--color-brand-50)); box-shadow: var(--shadow-card); transition: transform 200ms var(--ease-out-soft), box-shadow 200ms var(--ease-out-soft), border-color 200ms; }
+  .stat-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--gradient-primary); transform: scaleY(0.35); transform-origin: top; transition: transform 250ms var(--ease-out-soft); }
+  .stat-card:hover { transform: translateY(-2px); border-color: var(--color-brand-200); box-shadow: var(--shadow-raised); }
+  .stat-card:hover::before { transform: scaleY(1); }
+  .stat-icon { background: var(--gradient-primary); color: var(--color-side-strong); box-shadow: var(--shadow-card); }
+  .title-mark { position: relative; padding-left: 0.75rem; }
+  .title-mark::before { content: ''; position: absolute; left: 0; top: 0.2rem; height: 1rem; width: 3px; border-radius: 3px; background: var(--color-brand-600); }
+
   /* Rich text coming from the CMS (posts, pages). */
   .prose-cms p { @apply mb-5 text-lg leading-8 text-ink-700; }
   .prose-cms h2 { @apply mt-10 mb-4 text-2xl font-bold; }
@@ -82,6 +91,14 @@
 
 @utility text-balance {
   text-wrap: balance;
+}
+
+/* Cards of a page arrive one after another; skipped when the person asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .portal-main .stat-card { animation: form-in 420ms var(--ease-out-soft) backwards; }
+  .portal-main .stat-card:nth-child(2) { animation-delay: 60ms; }
+  .portal-main .stat-card:nth-child(3) { animation-delay: 120ms; }
+  .portal-main .stat-card:nth-child(4) { animation-delay: 180ms; }
 }
 
 @keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }

@@ -392,7 +392,6 @@ export default function AdmissionsTestsPage() {
     <div>
       <PageHeader
         title="Admission tests"
-        description="Schedule test sessions, allocate venues and candidates, then verify and publish results."
         actions={
           <Button onClick={() => setOpen(true)}>
             <Plus className="size-4" />

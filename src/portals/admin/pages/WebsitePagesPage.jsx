@@ -17,7 +17,7 @@ export default function WebsitePagesPage() {
   const [adding, setAdding] = useState(false);
   return (
     <div>
-      <PageHeader title="Pages" description="The text pages of the public website. Changes stay in a draft until you publish them." actions={hasPermission(me, 'content.pages.create') && <Button onClick={() => setAdding(true)}><Plus className="size-4" />New page</Button>} />
+      <PageHeader title="Pages" actions={hasPermission(me, 'content.pages.create') && <Button onClick={() => setAdding(true)}><Plus className="size-4" />New page</Button>} />
       <QueryState query={query}>
         {(pages) => (pages.length ? (
           <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs">

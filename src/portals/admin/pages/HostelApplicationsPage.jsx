@@ -16,7 +16,7 @@ const Student = ({ row }) => <span><Link to={`/admin/students/${row.studentId}`}
 /** A-812 Applications and residents — docs/13 §12.2, HS1–HS6. */
 export default function HostelApplicationsPage() {
   useDocumentTitle('Hostel residents'); const { data: me } = useMe(); const [params, setParams] = useListParams({ tab: 'applications', status: 'submitted', q: '', buildingId: '', termId: '', page: 1, pageSize: 20 });
-  return <div><PageHeader title="Applications and residents" description="Give beds, move students and bill a term." />{me && <Tabs label="Hostel" value={params.tab} onValueChange={(tab) => setParams({ tab, q: '', page: 1 })} tabs={[{ value: 'applications', label: 'Applications', content: <Applications me={me} params={params} setParams={setParams} /> }, ...(hasPermission(me, 'hostel.allocations.view') ? [{ value: 'residents', label: 'Residents', content: <Residents me={me} params={params} setParams={setParams} /> }] : [])]} />}</div>;
+  return <div><PageHeader title="Applications and residents" />{me && <Tabs label="Hostel" value={params.tab} onValueChange={(tab) => setParams({ tab, q: '', page: 1 })} tabs={[{ value: 'applications', label: 'Applications', content: <Applications me={me} params={params} setParams={setParams} /> }, ...(hasPermission(me, 'hostel.allocations.view') ? [{ value: 'residents', label: 'Residents', content: <Residents me={me} params={params} setParams={setParams} /> }] : [])]} />}</div>;
 }
 
 function Applications({ me, params, setParams }) {

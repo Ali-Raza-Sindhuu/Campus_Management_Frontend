@@ -79,7 +79,7 @@ export function ResultsPage() {
   const STEPS = ['draft', 'submitted', 'hod_approved', 'controller_approved', 'published'];
   return (
     <>
-      <PageHeader title="Results" description="Publish every component, then submit the section. The HOD and the Controller approve it before students see grades." actions={control} />
+      <PageHeader title="Results" actions={control} />
       {error && <ErrorState error={error} onRetry={refetch} />}
       {isLoading && <Skeleton className="h-64 rounded-2xl" />}
       {data && !rows.length && <EmptyState title="No results to enter" description="Sections with registered students appear here." />}

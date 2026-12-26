@@ -13,7 +13,7 @@ export default function StudentFinancePage() {
   const account = useMyAccount();
   return (
     <div className="space-y-5">
-      <PageHeader title="Fees & challans" description="Print your fee voucher, pay at any listed bank or through 1Bill / Kuickpay, and see your receipts once Finance confirms the payment (usually the next working day)." />
+      <PageHeader title="Fees & challans" />
       <QueryState query={account} loading={<Skeleton className="h-[520px] rounded-xl" />}>{(data) => <Account data={data} />}</QueryState>
       <Scholarships />
     </div>
@@ -35,7 +35,7 @@ function Account({ data }) {
         <Tile label="Balance" value={formatMoney(data.outstanding)} tone={Number(data.overdue) > 0 ? 'warn' : 'default'} foot={Number(data.overdue) ? `${formatMoney(data.overdue)} is past due — late fee applies` : 'Nothing past due'} />
         <Tile label="Scholarships" value={data.awards.filter((row) => row.status === 'active').length} foot={data.awards.filter((row) => row.status === 'active').map((row) => row.schemeName).join(', ') || 'None active'} />
       </div>
-      <Section title="Vouchers to pay" description="Choose a layout when printing — bank challan with copies, a 1Bill / Kuickpay page, or a full fee statement.">
+      <Section title="Vouchers to pay">
         {data.vouchers.length === 0 ? <p className="text-sm text-ink-500">Nothing to pay right now.</p> : (
           <ul className="divide-y divide-ink-100 text-[13.5px]">
             {data.vouchers.map((row) => (
@@ -59,7 +59,7 @@ function Account({ data }) {
           )}
         </Section>
       </div>
-      <Section title="Statement of account" description="Charges and payments in date order with your running balance." bodyClassName={data.statement.length ? 'p-0' : undefined}>
+      <Section title="Statement of account" bodyClassName={data.statement.length ? 'p-0' : undefined}>
         {!data.statement.length ? <p className="text-sm text-ink-500">No charges or payments yet.</p> : <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-[13px]">
             <thead className="border-b border-ink-200 bg-ink-50 text-left text-ink-500"><tr><th className="px-5 py-2 font-medium">Date</th><th className="py-2 font-medium">Description</th><th className="py-2 text-right font-medium">Charged</th><th className="py-2 text-right font-medium">Paid</th><th className="px-5 py-2 text-right font-medium">Balance</th></tr></thead>
@@ -77,7 +77,7 @@ function Scholarships() {
   const [form, setForm] = useState({ schemeId: '', statement: '' });
   const applyable = (query.data?.schemes ?? []).filter((row) => !/automatic/i.test(row.howToApply ?? ''));
   return (
-    <Section title="Scholarships" description="Apply for need-based, sports, Hafiz-e-Quran or employee-ward schemes. Merit scholarships are awarded automatically at admission.">
+    <Section title="Scholarships">
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <div className="space-y-3">
           <Field label="Scheme" required>{(field) => <Select id={field.id} value={form.schemeId} onChange={(event) => setForm({ ...form, schemeId: event.target.value })}><option value="">Choose a scheme</option>{applyable.map((row) => <option key={row.id} value={String(row.id)}>{row.name}</option>)}</Select>}</Field>

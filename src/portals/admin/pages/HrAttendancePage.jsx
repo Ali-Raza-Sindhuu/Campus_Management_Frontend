@@ -36,7 +36,7 @@ export default function HrAttendancePage() {
   });
   return (
     <div>
-      <PageHeader title="Attendance" description="Monthly register from biometric check-ins and manual entries. Arrival after 09:15 counts as late; approved leave fills in automatically."
+      <PageHeader title="Attendance"
         actions={<div className="flex items-center gap-2"><Input type="date" aria-label="Day to mark" value={markDate} max={today()} onChange={(event) => setMarkDate(event.target.value)} className="w-40" /><Button onClick={markAll} loading={mark.isPending}><CalendarCheck className="size-4" />Mark unmarked present</Button></div>} />
       <TableCard className="mt-6">
         <TableToolbar actions={<FilterSelect label="Department" value={departmentId} onChange={setDepartmentId} options={(lookups.data?.departments ?? []).map((row) => ({ value: String(row.id), label: row.code }))} allLabel="All" />}>

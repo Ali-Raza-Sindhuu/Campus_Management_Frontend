@@ -23,7 +23,7 @@ export default function AnnouncementsPage() {
   const takeBack = async (row) => { const values = await ask({ title: 'Withdraw this announcement', description: 'It disappears for everyone at once and cannot be published again.', submitLabel: 'Withdraw', fields: [{ name: 'reason', label: 'Reason', required: true }] }); if (values) withdraw.mutate({ id: row.id, ...values }, { onSuccess: () => toast.success('Announcement withdrawn'), onError: fail }); };
   return (
     <div>
-      <PageHeader title="Announcements" description="News for students and employees, shown in their portals." actions={can('create') && <Button onClick={() => setEditing({})}><Plus className="size-4" />Write announcement</Button>} />
+      <PageHeader title="Announcements" actions={can('create') && <Button onClick={() => setEditing({})}><Plus className="size-4" />Write announcement</Button>} />
       <TableCard>
         <TableToolbar><SearchInput value={params.q} onChange={(q) => setParams({ q })} placeholder="Words in the title or text" /><SegmentedControl size="sm" label="State" value={params.state} onChange={(state) => setParams({ state })} items={[{ value: '', label: 'All' }, ...Object.entries(STATE).map(([value, [label]]) => ({ value, label }))]} /></TableToolbar>
         <DataTable caption="Announcements" rows={list.data?.items ?? list.data?.rows} meta={list.data?.meta} loading={list.isLoading} error={list.error} onRetry={list.refetch} filtered={Boolean(params.q || params.state)} onClearFilters={() => setParams({ q: '', state: '' })} columns={[

@@ -34,7 +34,7 @@ function SlipPage() {
   const next = (d?.courses ?? []).flatMap((course) => [course.midterm, course.final]).filter((paper) => paper && new Date(paper.startsAt) > new Date()).sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))[0];
   return (
     <div>
-      <PageHeader title="Exam slip" description="Your papers, rooms and seats. Print the slip and bring it with your student ID card to every paper." actions={d?.published && <PrintLink to="/print/slip">Print slip</PrintLink>} />
+      <PageHeader title="Exam slip" actions={d?.published && <PrintLink to="/print/slip">Print slip</PrintLink>} />
       {slip.isLoading && <Skeleton className="mt-6 h-72" />}
       {slip.error && <div className="mt-6"><Blocked error={slip.error} onRetry={slip.refetch} /></div>}
       {d && !d.courses.length && <div className="mt-6"><EmptyState icon={CalendarDays} title="No registered courses" description="Your papers appear here once you are registered in a term." /></div>}
@@ -70,7 +70,7 @@ function AssessmentsPage() {
   const course = courses.find((row) => row.classSectionId === picked) ?? courses[0];
   return (
     <>
-      <PageHeader title="Assessments" description="Your marks in each course, as soon as they are published." />
+      <PageHeader title="Assessments" />
       {(terms.isLoading || enrollments.isLoading) && <Skeleton className="h-64 rounded-2xl" />}
       {enrollments.data && !courses.length && <EmptyState icon={BookOpen} title="No registered courses" description="Marks appear here for the courses you are registered in." />}
       {course && (
@@ -125,7 +125,7 @@ function ResultsPage() {
   const history = [...terms].reverse();
   return (
     <div>
-      <PageHeader title="Results & transcript" description="Published results by term. A repeated course counts once, with the best attempt." actions={terms.length > 0 && transcript.data && <PrintLink to="/print/my-transcript">Unofficial transcript</PrintLink>} />
+      <PageHeader title="Results & transcript" actions={terms.length > 0 && transcript.data && <PrintLink to="/print/my-transcript">Unofficial transcript</PrintLink>} />
       {results.isLoading && <Skeleton className="mt-6 h-72" />}
       {results.error && <div className="mt-6"><Blocked error={results.error} onRetry={results.refetch} /></div>}
       {results.data && !terms.length && <div className="mt-6"><EmptyState icon={GraduationCap} title="No published results" description="Your grades appear here after the Controller of Examinations publishes them." /></div>}

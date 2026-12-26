@@ -4,6 +4,7 @@ import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useLogin, useMe } from '@/features/identity/queries';
 import { Button, ErrorState, Field, Input } from '@/shared/ui';
 import { BrandLoader } from '@/shared/ui/Loader';
+import { AuthShell } from '@/shared/ui/AuthShell';
 import { BrandMark } from '@/portals/admin/components/Brand';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
@@ -24,20 +25,14 @@ export function RequirePortal({ portal, children }) {
 /** Only same-portal relative paths are accepted as a return URL. */
 const safeNext = (value, portal) => (value && (value === `/${portal}` || value.startsWith(`/${portal}/`)) ? value : `/${portal}`);
 
-/** Sign-in and password pages of the portals: the form beside a campus photograph. */
-export function PortalAuthLayout({ image, points, children }) {
+/** Sign-in and password pages of the portals — the shared AuthShell. */
+export function PortalAuthLayout({ portal, image, points, children }) {
+  const student = portal === 'student';
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="flex flex-col px-6 py-8 sm:px-12">
-        <Link to="/" className="flex items-center gap-3"><BrandMark /><span className="font-display text-[15px] font-semibold text-ink-900">Northbridge University</span></Link>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">{children}</div>
-      </div>
-      <div className="relative hidden overflow-hidden lg:block">
-        <img src={image} alt="" className="absolute inset-0 size-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-night-950/90 via-night-950/25 to-transparent" />
-        <ul className="absolute inset-x-0 bottom-0 space-y-2 p-12 text-[17px] leading-snug text-white">{points.map((line) => <li key={line}>{line}</li>)}</ul>
-      </div>
-    </div>
+    <AuthShell brand={<BrandMark />} portal={student ? 'Student portal' : 'Teacher portal'} image={image} points={points}
+      headline={student ? 'Your whole semester, in one place.' : 'Teaching work, without the paperwork.'}>
+      {children}
+    </AuthShell>
   );
 }
 
@@ -58,8 +53,8 @@ export function PortalLogin({ portal, title, hint, identifierLabel, image, point
   };
   const message = login.error?.message ?? (params.get('denied') ? 'This account does not have access to this portal.' : null);
   return (
-    <PortalAuthLayout image={image} points={points}>
-      <h1 className="text-[30px] font-semibold tracking-tight">{title}</h1>
+    <PortalAuthLayout portal={portal} image={image} points={points}>
+      <h1 className="text-[32px] font-semibold tracking-tight">{title}</h1>
       <p className="mt-2 text-[15px] text-ink-500">{hint}</p>
       {message && <div role="alert" className="mt-6 flex gap-3 rounded-lg bg-danger-50 p-3.5 text-sm text-danger-700"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{message}</div>}
       <form className="mt-7 space-y-5" onSubmit={submit}>
@@ -68,7 +63,7 @@ export function PortalLogin({ portal, title, hint, identifierLabel, image, point
           <div className="relative"><Input id={field.id} className="pr-11" type={show ? 'text' : 'password'} autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
             <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-ink-500 hover:text-ink-900">{show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</button></div>
         )}</Field>
-        <Button type="submit" className="w-full" loading={login.isPending}>Sign in</Button>
+        <Button type="submit" size="lg" className="h-12 w-full" loading={login.isPending}>Sign in</Button>
       </form>
       <p className="mt-6 text-[13px] text-ink-500">Forgot your password? Ask the IT help desk to reset it. <Link to={other.to} className="font-medium text-brand-700 hover:underline">{other.label}</Link></p>
     </PortalAuthLayout>

@@ -6,6 +6,7 @@ import { MoreHorizontal } from 'lucide-react';
 import { useMe } from '@/features/identity/queries';
 import { cn } from '@/shared/lib/cn';
 import { PageSkeleton, RouteProgress } from '@/shared/ui/Loader';
+import { PageGroupProvider } from '@/shared/ui/PageGroup';
 import { CommandPalette } from '@/portals/admin/components/CommandPalette';
 import { PortalSidebar, isOpenPage } from './PortalSidebar';
 import { PortalTopBar } from './PortalTopBar';
@@ -15,7 +16,7 @@ const FOLD_KEY = 'nbu.portal.foldedGroups';
 const readFolded = () => { try { const list = JSON.parse(localStorage.getItem(FOLD_KEY)); return Array.isArray(list) ? list : []; } catch { return []; } };
 
 /**
- * Shell of the student and teacher portals — docs/14 "Shared rules", docs/10 §7.1a: a white sidebar that folds, a top bar,
+ * Shell of the student and teacher portals — docs/14 "Shared rules", docs/10 §7.1a: the shared sidebar that folds, a top bar,
  * and on a phone the four most used pages in a bottom bar with the rest behind "More".
  *
  * `sections`: [{ title, items: [{ label, to, icon, end?, badge? }] }] · `primary`: the `to` values of the bottom bar ·
@@ -70,7 +71,7 @@ export function PortalShell({ portal, label, home, sections, primary, identity, 
     <Tooltip.Provider>
       <div className="min-h-screen bg-ink-50 print:bg-white">
         <a href="#portal-main" className="sr-only z-50 rounded-md bg-brand-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden border-r border-ink-200 transition-[width] duration-200 lg:block print:hidden', collapsed ? 'w-[72px]' : 'w-64')}><PortalSidebar {...side} collapsed={collapsed} onCollapse={() => setCollapsed((value) => !value)} /></aside>
+        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block print:hidden', collapsed ? 'w-[72px]' : 'w-64')}><PortalSidebar {...side} collapsed={collapsed} /></aside>
         {menuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <button type="button" className="absolute inset-0 bg-ink-900/60" onClick={() => setMenuOpen(false)} aria-label="Close menu" />
@@ -78,10 +79,10 @@ export function PortalShell({ portal, label, home, sections, primary, identity, 
           </div>
         )}
         <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200 print:pl-0', collapsed ? 'lg:pl-[72px]' : 'lg:pl-64')}>
-          <PortalTopBar me={me} portal={portal} home={home} identity={identity} photo={photo} noticesTo={noticesTo} pageName={items.find((item) => isOpenPage(item, pathname))?.label ?? label} onMenu={() => setMenuOpen(true)} onSearch={() => setSearchOpen(true)} />
+          <PortalTopBar me={me} portal={portal} home={home} identity={identity} photo={photo} noticesTo={noticesTo} pageName={items.find((item) => isOpenPage(item, pathname))?.label ?? (pathname.endsWith('/profile') ? 'My profile' : label)} atHome={pathname === home} collapsed={collapsed} onCollapse={() => setCollapsed((value) => !value)} onMenu={() => setMenuOpen(true)} onSearch={() => setSearchOpen(true)} />
           <RouteProgress key={pathname} />
           <main id="portal-main" className="portal-main flex-1 px-4 pb-24 pt-5 text-sm sm:px-6 lg:px-8 lg:pb-12 lg:pt-7">
-            <div className="mx-auto max-w-[1320px]"><Suspense fallback={<PageSkeleton variant="dashboard" />}><Outlet /></Suspense></div>
+            <div className="mx-auto max-w-[1320px]"><PageGroupProvider value={portal}><div key={pathname} className="animate-[page-in_240ms_var(--ease-out-soft)]"><Suspense fallback={<PageSkeleton variant="dashboard" />}><Outlet /></Suspense></div></PageGroupProvider></div>
           </main>
         </div>
         <nav aria-label="Main pages" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-ink-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">

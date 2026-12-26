@@ -45,7 +45,6 @@ export default function WorkloadPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Scheduling' }, { label: 'Faculty workload' }]}
         title="Faculty workload"
-        description="Review instructor assignments and identify sections without an assigned instructor."
       />
       <section className="mt-5 rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
         <div className="grid gap-4 md:grid-cols-3">

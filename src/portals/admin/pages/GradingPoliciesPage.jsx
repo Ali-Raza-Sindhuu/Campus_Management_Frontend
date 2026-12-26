@@ -71,7 +71,7 @@ function SchemeForm({ scheme, setScheme }) {
   const setBand = (index, patch) => setScheme((value) => ({ ...value, bands: value.bands.map((item, i) => (i === index ? { ...item, ...patch } : item)) }));
   return (
     <div>
-      <FormSection title="Scheme" description="The default scheme is used for every class section that does not name another.">
+      <FormSection title="Scheme">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Code" required helper="Permanent, e.g. UG-HEC">{(props) => <Input {...props} value={scheme.code} disabled={Boolean(scheme.id)} className="uppercase" onChange={(event) => setScheme((value) => ({ ...value, code: event.target.value.toUpperCase() }))} />}</Field>
           <Field label="Name" required>{(props) => <Input {...props} value={scheme.name} onChange={(event) => setScheme((value) => ({ ...value, name: event.target.value }))} />}</Field>
@@ -81,7 +81,7 @@ function SchemeForm({ scheme, setScheme }) {
           Default scheme {scheme.wasDefault && <span className="text-ink-500">— make another scheme the default to change this</span>}
         </label>
       </FormSection>
-      <FormSection title="Bands" description="From the top band down. A mark gets the highest band whose minimum it reaches.">
+      <FormSection title="Bands">
         {!scheme.id && !scheme.bands.length && <Button variant="secondary" size="sm" onClick={() => setScheme((value) => ({ ...value, bands: HEC_PRESET.map((band) => ({ ...band })) }))}><Wand2 className="size-3.5" aria-hidden="true" />Start from the HEC 4.00 table</Button>}
         {scheme.bands.length > 0 && (
           <div className="overflow-x-auto">
@@ -104,7 +104,7 @@ function SchemeForm({ scheme, setScheme }) {
         )}
         <Button variant="secondary" size="sm" onClick={() => setScheme((value) => ({ ...value, bands: [...value.bands, { letter: '', minPercent: 0, maxPercent: 0, gradePoint: 0, isPassing: true }] }))}><Plus className="size-3.5" aria-hidden="true" />Add band</Button>
       </FormSection>
-      <FormSection title="Check" description="The scale as students will meet it, and what a mark would earn.">
+      <FormSection title="Check">
         {scheme.bands.length > 0 && <ScaleBar bands={scheme.bands} />}
         <div className="flex flex-wrap items-end gap-4">
           <Field label="Test a mark (%)">{(props) => <Input {...props} type="number" step="0.01" className="w-32" value={mark} onChange={(event) => setMark(event.target.value)} />}</Field>
@@ -155,28 +155,28 @@ function PolicyPanel({ policies, letters, onSave, saving }) {
   };
   return (
     <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs sm:p-7">
-      <FormSection title="Academic standing" description="Applied when results are published each term.">
+      <FormSection title="Academic standing">
         <div className="grid gap-5 sm:grid-cols-2">
           {POLICY_FIELDS.slice(0, 2).map((field) => (
             <Field key={field.code} label={field.label} helper={field.helper} error={fieldError(field.code)}>{(props) => <Input {...props} type="number" step={field.step} value={values[field.code] ?? ''} onChange={(event) => setValues((current) => ({ ...current, [field.code]: event.target.value === '' ? undefined : Number(event.target.value) }))} />}</Field>
           ))}
         </div>
       </FormSection>
-      <FormSection title="Load and attendance" description="Registration and exam eligibility read these.">
+      <FormSection title="Load and attendance">
         <div className="grid gap-5 sm:grid-cols-3">
           {POLICY_FIELDS.slice(2).map((field) => (
             <Field key={field.code} label={field.label} helper={field.helper} error={fieldError(field.code)}>{(props) => <Input {...props} type="number" step={field.step} value={values[field.code] ?? ''} onChange={(event) => setValues((current) => ({ ...current, [field.code]: event.target.value === '' ? undefined : Number(event.target.value) }))} />}</Field>
           ))}
         </div>
       </FormSection>
-      <FormSection title="Repeating a course" description="How often a course may be taken and which grade counts in the CGPA.">
+      <FormSection title="Repeating a course">
         <div className="grid gap-5 sm:grid-cols-3">
           <Field label="Attempts allowed" error={errors.REPEAT_RULES}>{(props) => <Input {...props} type="number" min="1" max="5" value={repeat.maxAttempts ?? ''} onChange={(event) => setRepeat({ maxAttempts: Number(event.target.value) })} />}</Field>
           <Field label="May repeat below grade">{(props) => <Select {...props} value={repeat.repeatBelowGrade ?? ''} onChange={(event) => setRepeat({ repeatBelowGrade: event.target.value })}>{letters.map((letter) => <option key={letter} value={letter}>{letter}</option>)}</Select>}</Field>
           <Field label="Grade that counts">{(props) => <Select {...props} value={repeat.gradeCounted ?? 'best'} onChange={(event) => setRepeat({ gradeCounted: event.target.value })}><option value="best">Best attempt</option><option value="latest">Latest attempt</option></Select>}</Field>
         </div>
       </FormSection>
-      <FormSection title="Effective from" description="The date these values start to apply.">
+      <FormSection title="Effective from">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <Field label="Effective from" required>{(props) => <Input {...props} type="date" className="w-48" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} />}</Field>
           <Button onClick={save} loading={saving} disabled={live.length > 0}><Save className="size-4" aria-hidden="true" />Save policies</Button>
@@ -235,7 +235,6 @@ export default function GradingPoliciesPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Grading & policies' }]}
         title="Grading & policies"
-        description="Grade scales and the academic rules every programme follows."
       />
       <div className="mt-6">
         <Tabs label="Grading and policies" tabs={[

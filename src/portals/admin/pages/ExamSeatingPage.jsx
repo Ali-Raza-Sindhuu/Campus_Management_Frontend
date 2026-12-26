@@ -34,7 +34,7 @@ export default function ExamSeatingPage() {
 
   return (
     <div>
-      <PageHeader title="Seating & invigilation" description="Book rooms for each paper, seat the students who are allowed to sit, and assign invigilators. Barred students get no seat in a final."
+      <PageHeader title="Seating & invigilation"
         actions={<><ExamTermSelect terms={terms.data ?? []} value={termId} onChange={setTermId} />{hasPermission(me, 'exams.seating.create') && <Button onClick={seatAll} loading={auto.isPending} disabled={papers.length === seated} title={papers.length === seated ? 'Every paper is seated' : undefined}><Sparkles className="size-4" />Seat all papers</Button>}</>} />
       <div className="mt-4"><SegmentedControl value={examType} onChange={setExamType} items={TYPES} label="Exam type" /></div>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">

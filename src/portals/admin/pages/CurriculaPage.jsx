@@ -111,7 +111,7 @@ export default function CurriculaPage() {
     ...(row.status === 'draft' ? [{ label: 'Delete draft', icon: Trash2, danger: true, onSelect: () => setDeleting(row) }] : []),
   ];
   return <div>
-    <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Curricula' }]} title="Curricula" description="Manage versioned schemes of study and track their planned credit totals." actions={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />
+    <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Curricula' }]} title="Curricula" actions={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />
     <TableCard className="mt-5">
       <TableToolbar chips={activeFilters.map((key) => ({ key, label: key === 'search' ? `“${params.search}”` : `${key.match(/\[(.+)\]/)?.[1]}: ${params[key]}`, onRemove: () => update({ [key]: '' }) }))} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[program]': '' })}>
         <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search curriculum, programme…" />

@@ -41,12 +41,12 @@ function useNow() {
 
 function Stat({ label, value, icon: Icon, sub, to }) {
   const body = (
-    <div className="flex h-full flex-col rounded-xl border border-ink-200 bg-white px-5 py-4 transition hover:border-ink-300 hover:shadow-card">
+    <div className="stat-card group flex h-full flex-col px-5 py-4">
       <div className="flex items-center justify-between gap-3">
         <p className="truncate text-[13px] font-medium text-ink-500">{label}</p>
-        {Icon && <Icon className="size-4 shrink-0 text-ink-400" aria-hidden="true" />}
+        {Icon && <span className="stat-icon flex size-9 shrink-0 items-center justify-center rounded-lg"><Icon className="size-[18px]" aria-hidden="true" /></span>}
       </div>
-      <p className="mt-2 text-[26px] font-semibold leading-none tracking-tight tabular-nums text-ink-900">{typeof value === 'number' ? formatNumber(value) : (value ?? '—')}</p>
+      <p className="mt-1 text-[30px] font-semibold leading-none tracking-tight tabular-nums text-ink-900">{typeof value === 'number' ? formatNumber(value) : (value ?? '—')}</p>
       {sub && <p className="mt-2 truncate text-xs text-ink-500">{sub}</p>}
     </div>
   );
@@ -69,15 +69,15 @@ function ChartTooltip({ active, payload, label, unit }) {
 
 function Section({ title, description, action, className, children }) {
   return (
-    <section className={cn('rounded-xl border border-ink-200 bg-white', className)}>
+    <section className={cn('flex h-full flex-col rounded-2xl border border-ink-200 bg-white shadow-card', className)}>
       <header className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-4">
-        <div>
-          <h2 className="text-sm font-semibold text-ink-900">{title}</h2>
+        <div className="title-mark">
+          <h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>
           {description && <p className="mt-0.5 text-xs text-ink-500">{description}</p>}
         </div>
         {action}
       </header>
-      <div className="p-5">{children}</div>
+      <div className="flex-1 p-5">{children}</div>
     </section>
   );
 }
@@ -176,7 +176,7 @@ const neutralPalette = ['#b01030', '#e4637f', '#f29bb0', '#4b5263', '#9aa3b2', '
 function FacultyDonut({ rows }) {
   const total = rows.reduce((sum, row) => sum + row.programs, 0);
   return (
-    <Section title="Programmes by faculty" description="Active degree programmes">
+    <Section title="Programmes by faculty" >
       <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col 2xl:flex-row">
         <div className="relative size-44 shrink-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -220,7 +220,7 @@ function InboxPanel({ widgets }) {
   const tab = tabs.find((item) => item.key === active) ?? tabs[0];
   if (!tab) return null;
   return (
-    <Section title="Inbox" description="Newest from the website">
+    <Section title="Inbox" >
       <div role="tablist" aria-label="Inbox" className="mb-4 flex gap-1 rounded-lg bg-ink-50 p-1">
         {tabs.map((item) => (
           <button key={item.key} type="button" role="tab" aria-selected={item.key === tab.key} onClick={() => setActive(item.key)}
@@ -266,7 +266,7 @@ function InboxPanel({ widgets }) {
 
 function EventsPanel({ events }) {
   return (
-    <Section title="Upcoming events" description="From the public calendar">
+    <Section title="Upcoming events" >
       {events.length === 0 ? (
         <div className="flex flex-col items-center py-8 text-center">
           <CalendarClock className="size-8 text-ink-300" aria-hidden="true" />
@@ -299,7 +299,7 @@ function EventsPanel({ events }) {
 
 function ActivityPanel({ entries }) {
   return (
-    <Section title="Activity" description="Recent from the audit log">
+    <Section title="Activity" >
       {entries.length === 0 ? (
         <div className="flex flex-col items-center py-8 text-center">
           <Activity className="size-8 text-ink-300" aria-hidden="true" />
@@ -330,7 +330,7 @@ function PulseStack({ widgets }) {
   const { library, access } = widgets;
   if (!library && !access) return null;
   return (
-    <div className="grid h-full content-start gap-6">
+    <div className="grid h-full auto-rows-fr gap-6">
       {library && (
         <Section title="Library">
           <div className="flex items-center gap-5">
@@ -403,18 +403,19 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Header: the one banner of the page */}
+      <div className="relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl bg-[image:var(--gradient-side)] px-6 py-6 shadow-raised sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <span className="absolute inset-0 -z-10 bg-[radial-gradient(var(--color-side-line)_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:linear-gradient(to_right,transparent,black)]" aria-hidden="true" />
         <div>
-          <h1 className="font-display text-[22px] font-semibold text-ink-900">
+          <h1 className="font-display text-[28px] font-semibold text-side-strong">
             {greeting(now.getHours())}{name ? `, ${name}` : ''}
           </h1>
-          <p className="mt-1 text-sm text-ink-500">
+          <p className="mt-1 text-sm text-side-muted">
             {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-ink-400">Updated {formatTime(new Date(dataUpdatedAt))}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-side-muted">Updated {formatTime(new Date(dataUpdatedAt))}</span>
           <Button variant="secondary" size="sm" loading={isFetching} onClick={() => refetch()}>Refresh</Button>
         </div>
       </div>
@@ -431,7 +432,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
         {w.leadsTrend && (
           <div className="xl:col-span-2">
-            <Section title="Admission inquiries" description="Last 14 days"
+            <Section title="Admission inquiries"
               action={<span className="text-xs font-medium tabular-nums text-ink-500">{formatNumber(w.leads.total)} all time</span>}>
               <InquiriesChart data={trend} />
             </Section>

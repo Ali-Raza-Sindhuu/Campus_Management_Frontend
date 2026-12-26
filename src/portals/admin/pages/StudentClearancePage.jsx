@@ -17,7 +17,7 @@ export default function StudentClearancePage() {
   const [openId, setOpenId] = useState(null);
   return (
     <div>
-      <PageHeader title="Clearance" description="Graduation and withdrawal clearance. Each office marks its item; the request completes when every item is cleared or not applicable. Finance can clear only when nothing is outstanding." />
+      <PageHeader title="Clearance" />
       <TableCard className="mt-6">
         <DataTable caption="Clearance requests" rows={list.data ?? []} loading={list.isLoading} error={list.error} onRetry={list.refetch} paginate onRowClick={(row) => setOpenId(row.id)}
           columns={[

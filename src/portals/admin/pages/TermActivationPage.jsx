@@ -26,7 +26,7 @@ export default function TermActivationPage() {
 
   return (
     <div>
-      <PageHeader title="Term activation" description="Activate continuing students for a term before registration opens. Each activation sets the semester number; frozen terms do not count. Students on leave, suspended, with a dismissal recommendation or past the maximum duration are skipped."
+      <PageHeader title="Term activation"
         actions={hasPermission(me, 'students.term-activation.create') && <Button loading={activate.isPending} disabled={!eligible.length} onClick={run}><CalendarCheck2 className="size-4" />Activate {eligible.length || ''} student{eligible.length === 1 ? '' : 's'}</Button>} />
       <div className="mt-6 flex flex-wrap gap-2">
         <FilterSelect label="Term" value={filters.termId} onChange={(termId) => setFilters({ ...filters, termId })} options={(lookups.data?.terms ?? []).map((term) => ({ value: String(term.id), label: `${term.code} · ${term.name}` }))} allLabel="Choose…" />
@@ -35,14 +35,14 @@ export default function TermActivationPage() {
       </div>
       {!filters.termId ? <EmptyState className="mt-8" icon={CalendarCheck2} title="Choose a term" description="Then narrow by programme or batch to preview who will be activated." /> : (
         <div className="mt-6 grid gap-5 xl:grid-cols-2">
-          <Section title={`Will be activated (${eligible.length})`} description="Semester number shown is the one they will be in" bodyClassName="p-0">
+          <Section title={`Will be activated (${eligible.length})`} bodyClassName="p-0">
             <DataTable caption="Eligible" rows={eligible.map((row) => ({ ...row, id: row.studentId }))} loading={preview.isLoading} paginate columns={[
               { key: 'fullName', header: 'Student', cell: (row) => <StudentCell id={row.studentId} name={row.fullName} registrationNo={row.registrationNo} hint={row.batchCode} /> },
               { key: 'programCode', header: 'Programme' },
               { key: 'semesterNo', header: 'Semester', align: 'right', cell: (row) => <span className="font-semibold tabular-nums">{row.semesterNo}</span> },
             ]} empty={<EmptyState icon={CalendarCheck2} title="Nobody to activate" description="Everyone matching is already activated or skipped." />} />
           </Section>
-          <Section title={`Skipped (${skipped.length})`} description="Fix the reason, then preview again" bodyClassName="p-0">
+          <Section title={`Skipped (${skipped.length})`} bodyClassName="p-0">
             <DataTable caption="Skipped" rows={skipped.map((row) => ({ ...row, id: row.studentId }))} loading={preview.isLoading} paginate columns={[
               { key: 'fullName', header: 'Student', cell: (row) => <StudentCell id={row.studentId} name={row.fullName} registrationNo={row.registrationNo} hint={row.batchCode} /> },
               { key: 'skip', header: 'Reason', cell: (row) => <span className="text-[12.5px] text-ink-600">{row.skip}</span> },

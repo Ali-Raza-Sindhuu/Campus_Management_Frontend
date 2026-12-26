@@ -431,3 +431,11 @@ Real photos now come from the database, not the frontend bundle: faculties, depa
 
 `src/styles/manual.css` holds the manual's SVG diagram, example table and print styles. It uses colour tokens only and is loaded with the manual page. A4 portrait: diagrams switch to their tall drawing and the portal chrome is hidden.
 
+
+## v4.0 — one sidebar, one title, one sign-in (supersedes the older rules above where they differ)
+
+- **§4.1 Motion.** Figure tiles rise in one after another; the sidebar's active pill slides; `useTilt` gives a gentle 3D turn to the sign-in card. All of it stops under `prefers-reduced-motion`. No 3D on tables, forms or daily work screens.
+- **§5.3 Figure tiles** use `.stat-card` and `.stat-icon`; card titles may carry the `.title-mark` crimson rule. Primary buttons use `--gradient-primary`.
+- **§5.3 Page headings.** A page has one visible title and at most one row of tabs. Headings carry no explanation text; keep a description only when it states a live fact or prevents a mistake. Never repeat a sibling tab as a header button.
+- **§7.1b Sidebar.** `shared/ui/SidebarNav` is the only sidebar, used by admin, student and teacher portals: deep wine surface (`--color-side-*`, `--gradient-side`, the same in both themes). The open admin module lists its page groups underneath it (a flyout when collapsed). The module tab bar above the content is removed. Student and teacher top bars show the page title; the greeting is only on the dashboard.
+- **§7.3 Sign-in.** All three portals use `shared/ui/AuthShell`: a clear photograph with a light scrim and floating card, the form beside it, 48 px fields.

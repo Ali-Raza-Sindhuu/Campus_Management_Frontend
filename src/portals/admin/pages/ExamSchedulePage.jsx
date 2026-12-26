@@ -41,7 +41,7 @@ export default function ExamSchedulePage() {
 
   return (
     <div>
-      <PageHeader title="Date sheet" description="One paper per section. No student may sit two papers at once; more than two papers on one day is flagged. Students see a paper once it is published."
+      <PageHeader title="Date sheet"
         actions={<div className="flex flex-wrap items-center gap-2">
           <ExamTermSelect terms={terms.data ?? []} value={termId} onChange={setTermId} />
           {canEdit && <Button variant="secondary" onClick={() => setAdding(true)}><CalendarPlus className="size-4" />Add paper</Button>}

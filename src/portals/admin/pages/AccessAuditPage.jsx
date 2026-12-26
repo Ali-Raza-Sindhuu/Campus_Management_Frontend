@@ -34,7 +34,7 @@ export default function AccessAuditPage() {
 
   return (
     <div>
-      <PageHeader title="Audit log" description="Who did what, and when. Entries cannot be edited or deleted." actions={hasPermission(me, 'access.audit-logs.export') && <Button variant="secondary" loading={exporting} onClick={save}><Download className="size-4" />Save as CSV</Button>} />
+      <PageHeader title="Audit log" actions={hasPermission(me, 'access.audit-logs.export') && <Button variant="secondary" loading={exporting} onClick={save}><Download className="size-4" />Save as CSV</Button>} />
       {filters.data?.days.length > 0 && <Activity days={filters.data.days} from={params.from} to={params.to} onPick={(day) => setParams(params.from === day && params.to === day ? { from: '', to: '' } : { from: day, to: day })} />}
       <div className={cn('grid grid-cols-[minmax(0,1fr)] items-start gap-6', entry && 'xl:grid-cols-[minmax(0,1fr)_420px]')}>
         <TableCard className={entry ? 'hidden xl:block' : undefined}>

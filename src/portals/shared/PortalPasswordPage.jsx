@@ -29,7 +29,7 @@ export function PortalPasswordPage({ portal, image }) {
     onError: (error) => { if (!applyServerErrors(error, setError)) toast.error(error.message); },
   });
   return (
-    <PortalAuthLayout image={image} points={['Use a password you do not use anywhere else.', 'Your other devices are signed out when you change it.']}>
+    <PortalAuthLayout portal={portal} image={image} points={['Other devices are signed out']}>
       <h1 className="text-[30px] font-semibold tracking-tight">{forced ? 'Choose your own password' : 'Change password'}</h1>
       <p className="mt-2 text-[15px] text-ink-500">{forced ? 'You signed in with a temporary password. Replace it to open your portal.' : 'You stay signed in on this device.'}</p>
       <form className="mt-7 space-y-5" onSubmit={handleSubmit(submit)} noValidate>

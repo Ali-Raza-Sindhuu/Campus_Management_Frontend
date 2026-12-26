@@ -1,3 +1,4 @@
+import { defaultTerm } from '@/features/registration/components/RegistrationUi';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Plus, WandSparkles } from 'lucide-react';
@@ -146,14 +147,15 @@ export default function OfferingsPage() {
     'filter[status]': '',
     'filter[department]': '',
   });
-  const offerings = useAdminOfferings(params);
   const { data: terms = [] } = useTermLookup();
+  // Opens on the current term; picking another one is kept in the URL.
+  const termId = params['filter[termId]'] || defaultTerm(terms);
+  const offerings = useAdminOfferings({ ...params, 'filter[termId]': termId });
   const chipDisplays = { 'filter[termId]': terms.find((term) => String(term.id) === String(params['filter[termId]']))?.code };
   const { data: batchesData } = useAdminBatches({ page: 1, pageSize: 100, sort: 'code' });
   const mutations = useOfferingMutations();
   const [drawer, setDrawer] = useState(null);
   const [confirmCancel, setConfirmCancel] = useState(null);
-  const termId = params['filter[termId]'];
   const save = async (body) => {
     await mutations.create.mutateAsync(body);
     toast.success('Offering created');
@@ -203,7 +205,6 @@ export default function OfferingsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Scheduling' }, { label: 'Course offerings' }]}
         title="Course offerings"
-        description="Choose courses to run in a term, or generate offerings from each batch’s curriculum."
         actions={
           <>
             <Button variant="secondary" disabled={!termId} onClick={() => setDrawer({ kind: 'generate' })}>

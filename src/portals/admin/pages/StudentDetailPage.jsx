@@ -158,7 +158,7 @@ function Academic({ s }) {
 function Attendance({ s }) {
   const rows = s.terms.flatMap((term) => term.courses.map((course) => ({ ...course, termCode: term.termCode })));
   return (
-    <Section title="Attendance by course" description="75% is required to sit the final examination." bodyClassName="p-0">
+    <Section title="Attendance by course" bodyClassName="p-0">
       {rows.length === 0 ? <p className="px-5 py-4 text-[13px] text-ink-500">No courses yet.</p> : (
         <DataTable caption="Attendance" rows={rows} columns={[
           { key: 'termCode', header: 'Term' }, { key: 'courseCode', header: 'Course', cell: (row) => <span className="font-mono text-[12.5px]">{row.courseCode}</span> },

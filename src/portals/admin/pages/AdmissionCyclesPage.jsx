@@ -179,7 +179,6 @@ export default function AdmissionCyclesPage() {
     <div>
       <PageHeader
         title="Cycles & seats"
-        description="Plan admission windows and the programmes, seats and eligibility rules available for each intake."
         actions={
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />

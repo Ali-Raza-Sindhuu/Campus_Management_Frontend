@@ -21,7 +21,7 @@ export default function StudentHoldsPage() {
   const [placing, setPlacing] = useState(false);
   return (
     <div>
-      <PageHeader title="Holds" description="A hold blocks registration, results, transcripts or the degree until released. Finance places and lifts fee holds automatically when vouchers go overdue or are paid."
+      <PageHeader title="Holds"
         actions={<>
           <SegmentedControl label="Show" size="sm" value={active} onChange={setActive} items={[{ value: '1', label: 'Active' }, { value: '', label: 'All' }]} />
           {hasPermission(me, 'students.holds.create') && <Button onClick={() => setPlacing(true)}><Lock className="size-4" />Place hold</Button>}

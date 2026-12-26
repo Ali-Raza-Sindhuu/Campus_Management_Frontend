@@ -47,7 +47,7 @@ export default function HrEmployeesPage() {
 
   return (
     <div>
-      <PageHeader title="Employees" description="Faculty and staff records. Open a row for the service record, teaching load, leave and pay."
+      <PageHeader title="Employees"
         actions={<><Button variant="secondary" onClick={download} disabled={!rows.length}><Download className="size-4" />Export CSV</Button><Button asChild><Link to="/admin/hr/employees/new"><Plus className="size-4" />New employee</Link></Button></>} />
       <TableCard className="mt-6">
         <TableToolbar chips={chips} onClearAll={() => set({ departmentId: '', designationId: '', employmentType: '', status: '' })}

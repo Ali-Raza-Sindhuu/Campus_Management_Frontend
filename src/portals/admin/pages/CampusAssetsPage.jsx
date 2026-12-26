@@ -29,7 +29,7 @@ export default function CampusAssetsPage() {
   const tiles = [['Items', formatNumber(summary?.total), null], ['Bought for', formatMoney(summary?.value), null], ['Under repair', formatNumber(summary?.underRepair), { status: 'under_repair' }], ['Warranty ends within 60 days', formatNumber(summary?.warrantyEnding), { warranty: 'ending' }]];
   return (
     <div>
-      <PageHeader title="Assets" description="Furniture and equipment, where each item is, and where it has been." actions={hasPermission(me, 'campus.assets.create') && <Button onClick={() => setForm({})}><Plus className="size-4" />Add items</Button>} />
+      <PageHeader title="Assets" actions={hasPermission(me, 'campus.assets.create') && <Button onClick={() => setForm({})}><Plus className="size-4" />Add items</Button>} />
       <dl className="mb-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs lg:grid-cols-4">
         {tiles.map(([label, value, filter]) => { const on = filter && Object.entries(filter).every(([key, item]) => params[key] === item); const Tag = filter ? 'button' : 'div'; return (
           <Tag key={label} {...(filter ? { type: 'button', 'aria-pressed': on, onClick: () => setParams(on ? Object.fromEntries(Object.keys(filter).map((key) => [key, ''])) : filter) } : {})} className={cn('border-b border-r border-ink-100 px-5 py-4 text-left', filter && 'transition hover:bg-ink-50', on && 'bg-brand-50')}><dt className="text-[13px] text-ink-600">{label}</dt><dd className="mt-1 text-[21px] font-semibold tabular-nums text-ink-900">{summary ? value : <Skeleton className="h-7 w-16" />}</dd></Tag>

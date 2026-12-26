@@ -37,14 +37,14 @@ export const typeLabel = (value) => ({ tenure_track: 'Tenure track', daily_wage:
 /** Summary tile: label, big value, small foot line. */
 export function Tile({ label, value, foot, icon: Icon, tone = 'default' }) {
   return (
-    <Card className="p-4">
+    <div className="stat-card p-4">
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] text-ink-500">{label}</p>
         {Icon && <Icon className={cn('size-4 shrink-0', tone === 'warn' ? 'text-warning-700' : 'text-brand-600')} aria-hidden="true" />}
       </div>
       <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-ink-900">{value}</p>
       {foot && <p className="mt-1 text-[12.5px] text-ink-500">{foot}</p>}
-    </Card>
+    </div>
   );
 }
 

@@ -30,7 +30,7 @@ export default function CampusBookingsPage() {
   const canBook = hasPermission(me, 'campus.room-bookings.create');
   return (
     <div>
-      <PageHeader title="Room bookings" description="Classes, exams and bookings share the same rooms. A room is never given twice." actions={canBook && <Button onClick={() => setBooking({ date: params.date < today ? today : params.date })}><CalendarPlus className="size-4" />Book a room</Button>} />
+      <PageHeader title="Room bookings" actions={canBook && <Button onClick={() => setBooking({ date: params.date < today ? today : params.date })}><CalendarPlus className="size-4" />Book a room</Button>} />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl label="View" value={params.view} onChange={(view) => setParams({ view, page: 1 })} items={[{ value: 'day', label: 'Day' }, { value: 'list', label: 'List' }, { value: 'conflicts', label: waiting ? `Needs a room (${waiting})` : 'Needs a room' }]} />
         {params.view !== 'conflicts' && waiting > 0 && <button type="button" onClick={() => setParams({ view: 'conflicts' })} className="flex items-center gap-2 text-[13.5px] font-medium text-warning-700 hover:underline"><AlertTriangle className="size-4" aria-hidden="true" />{plural(waiting, 'item')} in a closed room</button>}

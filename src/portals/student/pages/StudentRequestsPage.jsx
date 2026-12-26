@@ -27,7 +27,7 @@ export default function StudentRequestsPage() {
   ].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   return (
     <div>
-      <PageHeader title="My requests" description="The Registrar reviews every request; you will see the decision and any note here." />
+      <PageHeader title="My requests" />
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <StatusRequestCard status={student.status} terms={terms} />
         <TransferCard status={student.status} programs={programs} programCode={student.programCode} />

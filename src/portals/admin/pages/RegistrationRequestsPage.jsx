@@ -42,7 +42,7 @@ export default function RegistrationRequestsPage() {
 
   return (
     <div>
-      <PageHeader title="Change requests" description="Add, drop and section swaps during the add/drop window, and withdrawals (W) until week 10. Approval runs the registration rules again."
+      <PageHeader title="Change requests"
         actions={<SegmentedControl label="Show" size="sm" value={status} onChange={setStatus} items={[{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Rejected' }, { value: '', label: 'All' }]} />} />
       <TableCard className="mt-6">
         <DataTable caption="Change requests" rows={requests.data ?? []} loading={requests.isLoading} error={requests.error} onRetry={requests.refetch} paginate defaultPageSize={15}

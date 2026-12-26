@@ -1,3 +1,4 @@
+import { defaultTerm } from '@/features/registration/components/RegistrationUi';
 import { plural } from '@/shared/lib/format';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -91,11 +92,12 @@ function SlotForm({ sections, periods, onSave, initialSectionId }) {
 }
 export default function TimetablePage() {
   useDocumentTitle('Timetable — Admin');
-  const [termId, setTermId] = useState('');
+  const [picked, setTermId] = useState('');
   const [view, setView] = useState('department');
   const [viewId, setViewId] = useState('');
   const [drawer, setDrawer] = useState(null);
   const { data: terms = [] } = useTermLookup();
+  const termId = picked || defaultTerm(terms);
   const { data: departments = [] } = useLookupDepartments();
   const timetable = useTimetable({ termId, view, viewId: viewId || undefined });
   const validation = useTimetableValidation(termId);
@@ -170,7 +172,6 @@ export default function TimetablePage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Scheduling' }, { label: 'Timetable' }]}
         title="Timetable"
-        description="Place class sections into rooms and periods, detect conflicts and publish the term schedule."
         actions={
           <>
             <Button variant="secondary" disabled={!termId} onClick={() => validation.refetch()}>

@@ -25,7 +25,7 @@ export default function AccessPermissionsPage() {
   const groups = MODULES.map(([code, name]) => ({ code, name, rows: found.filter((row) => row.module === code) })).filter((group) => group.rows.length);
   return (
     <div>
-      <PageHeader title="Permissions" description="Find out who can do what. The list comes from the software; to change who holds a permission, edit the role." />
+      <PageHeader title="Permissions" />
       <div className="mb-5 flex flex-wrap items-center gap-2.5">
         <SearchInput value={search} onChange={setSearch} placeholder="For example: approve refunds" />
         <FilterSelect label="Module" value={module} onChange={setModule} options={MODULES.map(([value, label]) => ({ value, label }))} />

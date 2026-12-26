@@ -153,7 +153,6 @@ export default function DegreeLevelsPage() {
     <div>
       <PageHeader
         title="Degree levels"
-        description="Award levels, their HEC level, duration and minimum credit hours, with the programmes offered at each."
         actions={<Button onClick={() => setForm({ open: true, level: null })}><Plus aria-hidden="true" />Add degree level</Button>}
       />
       <QueryState query={query} loading={<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((key) => <Skeleton key={key} className="h-64 rounded-xl" />)}</div>}>

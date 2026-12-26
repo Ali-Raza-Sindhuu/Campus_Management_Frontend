@@ -634,7 +634,6 @@ export default function AdmissionsSetupPage() {
     <div>
       <PageHeader
         title="Admissions setup"
-        description="Configure quota types, qualification rules, merit scoring and required documents."
       />
       <div className="mt-6">
         <Tabs value={activeTab} onValueChange={setTab} tabs={tabs} label="Admissions setup" />

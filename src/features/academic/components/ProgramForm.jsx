@@ -106,7 +106,7 @@ export function ProgramForm({ program, onSubmit, formId = 'program-form' }) {
 
   return (
     <form id={formId} onSubmit={submit} noValidate>
-      <FormSection title="Identity" description="The code is permanent once saved — it appears on transcripts, fee challans and student IDs.">
+      <FormSection title="Identity" description="The code cannot be changed after saving.">
         <div className="grid gap-5 sm:grid-cols-[1fr_1fr]">
           <Field label="Programme code" required error={errors.code?.message} helper={editing ? 'Codes cannot change after creation' : 'e.g. BSCS'}>
             {(props) => <Input {...register('code')} disabled={editing} className="uppercase" {...props} />}
@@ -120,7 +120,7 @@ export function ProgramForm({ program, onSubmit, formId = 'program-form' }) {
         </Field>
       </FormSection>
 
-      <FormSection title="Placement" description="Which department owns it and what award it leads to. Only active departments can take new programmes.">
+      <FormSection title="Placement">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Owning department" required error={errors.departmentId?.message}>
             {(props) => (
@@ -154,7 +154,7 @@ export function ProgramForm({ program, onSubmit, formId = 'program-form' }) {
         </div>
       </FormSection>
 
-      <FormSection title="Study plan" description="Length and load. The panel checks them against the degree level as you type.">
+      <FormSection title="Study plan">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Duration (years)" required error={errors.durationYears?.message}>
             {(props) => <Input type="number" step="0.5" min="0.5" {...register('durationYears')} {...props} />}
@@ -187,7 +187,7 @@ export function ProgramForm({ program, onSubmit, formId = 'program-form' }) {
         </div>
       </FormSection>
 
-      <FormSection title="Learning outcomes" description="Programme learning outcomes (PLOs) — what every graduate can do. At least one is needed before the programme can go live. Course outcomes (CLOs) map to these.">
+      <FormSection title="Learning outcomes">
         {errors.plos?.message && <p className="text-[13px] text-danger-700" role="alert">{errors.plos.message}</p>}
         {fields.length === 0 && <p className="rounded-xl border border-dashed border-ink-300 px-4 py-6 text-center text-[13px] text-ink-500">No PLOs yet. HEC outcome-based education expects 8–12.</p>}
         <ol className="space-y-3">
@@ -211,7 +211,7 @@ export function ProgramForm({ program, onSubmit, formId = 'program-form' }) {
         </Button>
       </FormSection>
 
-      <FormSection title="Website" description="What visitors see on the public programmes page. Only active programmes are listed.">
+      <FormSection title="Website">
         <Field label="Summary" helper="One or two sentences, max 300 characters" error={errors.summary?.message}>
           {(props) => <Textarea {...register('summary')} rows={2} maxLength={300} {...props} />}
         </Field>

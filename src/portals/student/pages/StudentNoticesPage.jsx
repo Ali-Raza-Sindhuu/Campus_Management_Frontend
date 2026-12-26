@@ -14,7 +14,7 @@ export default function StudentNoticesPage() {
   const [params, setParams] = useSearchParams(); const { data: feed } = useFeed('student');
   return (
     <>
-      <PageHeader title="Notices" description="News from the university, and what your teachers shared." />
+      <PageHeader title="Notices" />
       <Tabs label="Notices" value={params.get('from') ?? 'university'} onValueChange={(from) => setParams({ from }, { replace: true })} tabs={[{ value: 'university', label: 'University', count: feed?.unread || undefined, content: <div className="max-w-3xl"><AnnouncementList portal="student" openId={params.get('open')} /></div> }, { value: 'courses', label: 'My courses', content: <CourseNotices /> }]} />
     </>
   );

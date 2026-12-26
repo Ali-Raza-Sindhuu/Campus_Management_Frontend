@@ -140,7 +140,7 @@ function CounterSection({ fee, documents = [] }) {
   ];
   const toggle = (id) => setValue('documentsSeen', seen.includes(id) ? seen.filter((value) => value !== id) : [...seen, id], { shouldDirty: true });
   return (
-    <FormSection title="Admissions counter" description="Processing fee, originals seen at the desk and any note for the applicant’s timeline.">
+    <FormSection title="Admissions counter">
       <div role="radiogroup" aria-label="Processing fee" className="grid gap-3 sm:grid-cols-2">
         {choices.map((choice) => (
           <button key={choice.value} type="button" role="radio" aria-checked={feeStatus === choice.value} onClick={() => setValue('feeStatus', choice.value, { shouldValidate: true })}

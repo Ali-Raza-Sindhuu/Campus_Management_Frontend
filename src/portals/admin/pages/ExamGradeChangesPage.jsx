@@ -40,7 +40,7 @@ export default function ExamGradeChangesPage() {
   };
   return (
     <div>
-      <PageHeader title="Grade changes" description="Corrections to a published grade. The HOD of the course's department approves, then the Controller; the person who asked cannot approve."
+      <PageHeader title="Grade changes"
         actions={hasPermission(me, 'exams.grade-changes.create') && <Button onClick={() => setCreating(true)}><Plus className="size-4" />New request</Button>} />
       <div className="mt-4"><SegmentedControl items={VIEWS} value={view} onChange={setView} label="Show" /></div>
       <TableCard className="mt-4">

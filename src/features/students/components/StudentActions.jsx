@@ -59,7 +59,7 @@ export function EditStudentDrawer({ student, open, onOpenChange }) {
             <Field label="Section" helper={student.batchCode ? `Sections of ${student.batchCode}` : 'Assign a batch through a transfer first'}>{(field) => <Select id={field.id} value={form.batchSectionId} disabled={!sections.length} onChange={(event) => set({ batchSectionId: event.target.value })}><option value="">None</option>{sections.map((section) => <option key={section.id} value={String(section.id)}>{section.code}</option>)}</Select>}</Field>
           </div>
         </FormSection>
-        <FormSection title="Guardians" description="The primary guardian receives notices; the emergency contact is printed on the ID card.">
+        <FormSection title="Guardians">
           {form.guardians.map((guardian, index) => (
             <div key={guardian.id ?? `new-${index}`} className="grid gap-3 rounded-lg border border-ink-200 p-3 sm:grid-cols-2">
               <Field label="Name" required>{(field) => <Input id={field.id} value={guardian.fullName} onChange={(event) => setGuardian(index, { fullName: event.target.value })} />}</Field>

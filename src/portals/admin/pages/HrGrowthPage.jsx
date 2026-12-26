@@ -39,7 +39,7 @@ function Appraisals({ data }) {
   const cycle = data.cycles.find((row) => String(row.id) === cycleId);
   return (
     <div>
-      <PageHeader title="Appraisals" description="Yearly performance evaluation: each criterion rated 1–5 by the head or reporting officer, then approved."
+      <PageHeader title="Appraisals"
         actions={<><Button variant="secondary" onClick={() => setDialog('cycle')}>New cycle</Button><Button onClick={() => setDialog('review')} disabled={!cycle || cycle.status !== 'open'}><Plus className="size-4" />New review</Button></>} />
       <TableCard className="mt-6">
         <TableToolbar actions={<FilterSelect label="Cycle" value={cycleId} onChange={setCycleId} options={data.cycles.map((row) => ({ value: String(row.id), label: `${row.code} · ${row.status}` }))} allLabel="All cycles" />}>
@@ -126,7 +126,7 @@ function Training({ data }) {
   ];
   return (
     <div className="space-y-6">
-      <PageHeader title="Training" description="Faculty and staff development programmes (HEC/NAHE and in-house), seats and nominations."
+      <PageHeader title="Training"
         actions={<><Button variant="secondary" onClick={() => setDialog('nominate')} disabled={!data.programs.some((row) => row.status === 'open')}>Nominate</Button><Button onClick={() => setDialog('program')}><Plus className="size-4" />New programme</Button></>} />
       {data.programs.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

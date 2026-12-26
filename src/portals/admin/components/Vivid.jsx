@@ -51,10 +51,10 @@ export function Reveal({ index = 0, className, children }) {
 export function GradientTile({ gradient, label, value, icon: Icon, footer, delta, deltaLabel, visual, to }) {
   const up = typeof delta === 'number' && delta >= 0;
   const body = (
-    <div className="group relative flex h-full flex-col rounded-2xl border border-ink-200 bg-white p-5 shadow-xs transition duration-200 hover:border-ink-300 hover:shadow-card">
+    <div className="stat-card group flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-medium text-ink-500">{label}</p>
-        {Icon && <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Icon className="size-[18px]" aria-hidden="true" /></span>}
+        {Icon && <span className="stat-icon flex size-10 shrink-0 items-center justify-center rounded-xl"><Icon className="size-[18px]" aria-hidden="true" /></span>}
       </div>
       <div className="mt-2 flex items-end justify-between gap-3">
         <p className="font-display text-[30px] font-semibold leading-none tracking-tight text-ink-900">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
@@ -126,7 +126,7 @@ export function Panel({ title, description, accent, action, children, className,
   return (
     <section className={cn('flex h-full flex-col rounded-2xl border border-ink-200 bg-white shadow-xs', className)}>
       <header className="flex items-start justify-between gap-4 border-b border-ink-100 px-5 py-4">
-        <div><h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>{description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}</div>
+        <div className="title-mark"><h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>{description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}</div>
         {action}
       </header>
       <div className={cn('flex-1 p-5', bodyClassName)}>{children}</div>

@@ -51,7 +51,7 @@ export default function RegistrationEnrollmentsPage() {
 
   return (
     <div>
-      <PageHeader title="Enrollments" description="Course registrations per term. Every registration — student, Registrar or bulk — passes the same rules: activation, holds, prerequisites, credit load, clashes and seats."
+      <PageHeader title="Enrollments"
         actions={<>
           <TermSelect terms={terms} value={termId} onChange={(value) => update({ termId: value, page: 1 })} />
           {hasPermission(me, 'registration.enrollments.create') && <>

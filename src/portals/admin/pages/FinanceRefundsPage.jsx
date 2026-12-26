@@ -27,7 +27,7 @@ export default function FinanceRefundsPage() {
   ];
   return (
     <div>
-      <PageHeader title="Refunds" description="Refunds follow the HEC schedule set in Fee setup. Three different people request, approve and pay; paying posts the journal (security deposit from the liability, tuition as a refund expense)."
+      <PageHeader title="Refunds"
         actions={<Button onClick={() => setRequesting(true)}><Undo2 className="size-4" />Request refund</Button>} />
       <TableCard className="mt-6">
         <DataTable caption="Refunds" columns={columns} rows={refunds.data ?? []} loading={refunds.isLoading} error={refunds.error} onRetry={refunds.refetch} paginate

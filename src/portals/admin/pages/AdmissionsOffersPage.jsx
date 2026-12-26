@@ -172,7 +172,6 @@ export default function AdmissionsOffersPage() {
       {payDialog}
       <PageHeader
         title="Offers & enrollment"
-        description="Issue offers from published merit lists, track applicant responses, and hand confirmed seats to Academic."
       />
 
       <section className="mt-5 rounded-lg border border-ink-200 bg-white p-4 shadow-xs">

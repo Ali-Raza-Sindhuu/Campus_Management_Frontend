@@ -179,7 +179,7 @@ export default function CoursesPage() {
     { label: 'Delete', icon: Trash2, danger: true, onSelect: () => setDeleting(row) },
   ];
   return <div>
-    <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Course catalogue' }]} title="Course catalogue" description="Manage courses, credit values, learning outcomes and prerequisite relationships."
+    <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Course catalogue' }]} title="Course catalogue"
       actions={<>
         <div role="tablist" aria-label="Catalogue view" className="inline-flex h-9 items-center gap-0.5 rounded-lg bg-ink-100 p-0.5">
           {[['list', 'List', List], ['map', 'Prerequisite map', GitBranch]].map(([value, label, Icon]) => (

@@ -30,7 +30,7 @@ export default function RegistrationWindowsPage() {
   };
   return (
     <div>
-      <PageHeader title="Registration windows" description="When students may register (regular), change courses (add / drop, first two teaching weeks) or register late with a fee. A window can be limited to programmes or batches."
+      <PageHeader title="Registration windows"
         actions={hasPermission(me, 'registration.windows.create') && <Button onClick={() => setEditing({})}><Plus className="size-4" />New window</Button>} />
       <TableCard className="mt-6">
         <DataTable caption="Registration windows" rows={windows.data ?? []} loading={windows.isLoading} error={windows.error} onRetry={windows.refetch}

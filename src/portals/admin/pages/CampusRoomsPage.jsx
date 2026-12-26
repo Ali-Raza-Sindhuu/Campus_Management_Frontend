@@ -28,7 +28,7 @@ export default function CampusRoomsPage() {
   const options = (list) => (list ?? []).map((row) => ({ value: String(row.id), label: row.name }));
   return (
     <div>
-      <PageHeader title="Rooms" description="Find a room by place, size or equipment, and see how much it is used." actions={hasPermission(me, 'campus.rooms.create') && <Button onClick={() => setAdding(true)}><Plus className="size-4" />New room</Button>} />
+      <PageHeader title="Rooms" actions={hasPermission(me, 'campus.rooms.create') && <Button onClick={() => setAdding(true)}><Plus className="size-4" />New room</Button>} />
       <TableCard>
         <div className="flex gap-1 overflow-x-auto border-b border-ink-200 px-3 pt-2" role="group" aria-label="Rooms shown">
           {[...views, ['closed', 'Not available', summary?.closed]].map(([value, label, count]) => {

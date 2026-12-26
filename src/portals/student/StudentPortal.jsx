@@ -57,7 +57,7 @@ function Shell() {
 
 export default function StudentPortal() {
   return useRoutes([
-    { path: 'login', element: <PortalLogin portal="student" title="Student sign in" hint="Use your registration number or university email." identifierLabel="Registration number or email" image="/images/login-student.jpg" points={['Your classes, attendance, marks and fees in one place.', 'Print your exam slip and vouchers whenever you need them.']} other={{ to: '/teacher/login', label: 'Teacher sign in' }} /> },
+    { path: 'login', element: <PortalLogin portal="student" title="Student sign in" hint="Use your registration number or university email." identifierLabel="Registration number or email" image="/images/login-student.jpg" points={['Classes', 'Attendance', 'Results', 'Fees']} other={{ to: '/teacher/login', label: 'Teacher sign in' }} /> },
     { path: 'change-password', element: <PortalPasswordPage portal="student" image="/images/login-student.jpg" /> },
     {
       element: <RequirePortal portal="student"><Shell /></RequirePortal>,

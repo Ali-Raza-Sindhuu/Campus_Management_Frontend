@@ -18,7 +18,7 @@ export default function AccessRolesPage() {
   const custom = (roles.data ?? []).filter((role) => !role.isSystem); const system = (roles.data ?? []).filter((role) => role.isSystem);
   return (
     <div>
-      <PageHeader title="Roles" description="A role is a set of permissions you give to people. System roles come with the software; make a custom role when none of them fits."
+      <PageHeader title="Roles"
         actions={hasPermission(me, 'access.roles.create') && <Button asChild><Link to="/admin/access/roles/new"><Plus className="size-4" />New role</Link></Button>} />
       <QueryState query={roles} loading={roles.isLoading || permissions.isLoading}>
         <RoleTable title="Custom roles" roles={custom} totals={totals} empty="No custom roles yet. Start from a system role: open it and choose Copy." />

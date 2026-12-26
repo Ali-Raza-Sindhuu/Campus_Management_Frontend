@@ -155,7 +155,6 @@ export default function ProgrammesPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Programmes' }]}
         title="Programmes"
-        description="Degree programmes with level, duration, credit hours, mode and learning outcomes."
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>}
       />
 

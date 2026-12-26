@@ -61,7 +61,7 @@ export default function FinanceReconciliationPage() {
   ];
   return (
     <div className="space-y-5">
-      <PageHeader title="Reconciliation" description="Import the daily settlement file from the collection bank or the 1Bill / Kuickpay aggregator. Lines with a known consumer number and the right amount are paid automatically."
+      <PageHeader title="Reconciliation"
         actions={<Button onClick={() => setImporting(true)}><FileUp className="size-4" />Import settlement file</Button>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Tile label="Matched" value={count('matched')} foot="Paid and posted" />

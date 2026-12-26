@@ -26,7 +26,7 @@ export default function FinanceFinesPage() {
   ];
   return (
     <div>
-      <PageHeader title="Fines" description="Library, discipline, hostel and other fines. Issue a voucher to collect, or waive with a reason — the person who recorded a fine cannot waive it."
+      <PageHeader title="Fines"
         actions={<Button onClick={() => setAdding(true)}><Gavel className="size-4" />Record fine</Button>} />
       <TableCard className="mt-6">
         <DataTable caption="Fines" columns={columns} rows={fines.data ?? []} loading={fines.isLoading} error={fines.error} onRetry={fines.refetch} paginate

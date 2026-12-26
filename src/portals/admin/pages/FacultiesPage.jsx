@@ -180,7 +180,6 @@ export default function FacultiesPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Faculties' }]}
         title="Faculties"
-        description="Manage faculties and their departments, programmes and courses."
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>}
       />
 

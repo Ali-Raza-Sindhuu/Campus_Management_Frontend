@@ -257,7 +257,6 @@ export default function AdmissionsInterviewsPage() {
     <div>
       <PageHeader
         title="Interviews"
-        description="Schedule interview slots with programme panels and record scores by criterion."
         actions={
           <Button onClick={() => setOpen(true)}>
             <Plus className="size-4" />

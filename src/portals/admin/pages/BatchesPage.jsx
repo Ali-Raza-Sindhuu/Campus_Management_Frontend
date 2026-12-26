@@ -64,7 +64,7 @@ function BatchForm({ programs, terms, onSave }) {
   const graduation = program && term ? graduationLabel(term.termType, intakeYear, program.totalSemesters) : null;
   return (
     <form id="batch-form" onSubmit={submit} noValidate>
-      <FormSection title="Intake" description="One batch per programme per intake term. Morning and evening groups are sections of the same batch.">
+      <FormSection title="Intake">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Programme" required error={errors.programId} helper="Active programmes only">
             {(props) => <Select {...props} value={values.programId} onChange={(event) => set({ programId: event.target.value, curriculumId: '' })}><option value="">Select programme…</option>{programs.filter((item) => item.status === 'active').map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</Select>}
@@ -74,13 +74,13 @@ function BatchForm({ programs, terms, onSave }) {
           </Field>
         </div>
       </FormSection>
-      <FormSection title="Scheme of studies" description="Approved or active schemes whose first intake year is not after this intake. The newest is chosen for you.">
+      <FormSection title="Scheme of studies">
         <Field label="Scheme" required error={errors.curriculumId}>
           {(props) => <Select {...props} disabled={!program || !term} value={values.curriculumId} onChange={(event) => set({ curriculumId: event.target.value })}><option value="">{!program || !term ? 'Choose programme and term first' : isFetching ? 'Loading…' : schemes.length ? 'Select scheme…' : 'No approved scheme applies'}</option>{schemes.map((item) => <option key={item.id} value={item.id}>{item.code} · from {item.effectiveFromBatchYear} intakes · {item.status} · {item.totalCreditHours} cr</option>)}</Select>}
         </Field>
         {program && term && !isFetching && !schemes.length && <p className="text-[13px] text-danger-700">{program.code} has no approved scheme for {intakeYear} intakes. Approve one under Curricula first.</p>}
       </FormSection>
-      <FormSection title="Name" description="Filled from the programme and term; change if your office uses another convention.">
+      <FormSection title="Name">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Batch code" required error={errors.code} helper="Permanent, e.g. BSCS-F27">{(props) => <Input {...props} className="uppercase" value={values.code} onChange={(event) => set({ code: event.target.value })} />}</Field>
           <Field label="Batch name" required error={errors.name}>{(props) => <Input {...props} value={values.name} onChange={(event) => set({ name: event.target.value })} />}</Field>
@@ -144,7 +144,6 @@ export default function BatchesPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Term planning' }, { label: 'Batches' }]}
         title="Batches"
-        description="Create intake cohorts linked to an approved curriculum and term."
         actions={
           <Button onClick={() => setOpen(true)}>
             <Plus className="size-4" />

@@ -33,7 +33,7 @@ export default function FinanceVouchersPage() {
   const chips = [filters.termId && 'term', filters.payerType && 'payer', filters.programId && 'program', filters.status && 'status', filters.search && 'q'].filter(Boolean);
   return (
     <div>
-      <PageHeader title="Vouchers & invoices" description="Every fee voucher issued — term fees, Admissions processing and admission fees, fines. Click a row for the invoice, its instalments, payments and journal."
+      <PageHeader title="Vouchers & invoices"
         actions={<><Button variant="secondary" onClick={() => setAdhoc(true)}><FilePlus2 className="size-4" />New invoice</Button><Button onClick={() => setFilter('bill')('1')}><FileStack className="size-4" />Bill a term</Button></>} />
       <TableCard className="mt-6">
         <TableToolbar chips={chips.map((key) => ({ key, label: {

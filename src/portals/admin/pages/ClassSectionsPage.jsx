@@ -1,3 +1,4 @@
+import { defaultTerm } from '@/features/registration/components/RegistrationUi';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -89,8 +90,10 @@ export default function ClassSectionsPage() {
     'filter[instructorId]': '',
     'filter[unassignedOnly]': '',
   });
-  const sections = useAdminClassSections(params);
   const { data: terms = [] } = useTermLookup();
+  // Opens on the current term; picking another one is kept in the URL.
+  const termId = params['filter[termId]'] || defaultTerm(terms);
+  const sections = useAdminClassSections({ ...params, 'filter[termId]': termId });
   const chipDisplays = { 'filter[termId]': terms.find((term) => String(term.id) === String(params['filter[termId]']))?.code };
   const { data: departments = [] } = useLookupDepartments();
   const mutations = useSchedulingMutations();
@@ -101,7 +104,6 @@ export default function ClassSectionsPage() {
     queryKey: ['admin', 'academic', 'faculty-instructors'],
     queryFn: ({ signal }) => get('admin/academic/class-sections/lookups/instructors', undefined, signal).then((r) => r.data),
   });
-  const termId = params['filter[termId]'];
   const save = async (body) => {
     await mutations.createSection.mutateAsync(body);
     toast.success('Class section created');
@@ -188,7 +190,6 @@ export default function ClassSectionsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Scheduling' }, { label: 'Class sections' }]}
         title="Class sections"
-        description="Create sections for term offerings, set seat limits and track staffing and schedule status."
         actions={
           <Button disabled={!termId} onClick={() => setOpen(true)}>
             <Plus className="size-4" />

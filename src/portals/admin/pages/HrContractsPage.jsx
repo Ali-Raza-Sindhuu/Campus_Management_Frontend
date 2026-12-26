@@ -41,7 +41,7 @@ export default function HrContractsPage() {
   ];
   return (
     <div>
-      <PageHeader title="Contracts" description="Appointment and contract register. Fixed-term contracts warn 60 days before they end; visiting faculty are engaged for one semester."
+      <PageHeader title="Contracts"
         actions={<Button onClick={() => setDraft({ employeeId: '', contractType: 'fixed_term', startsOn: '', endsOn: '' })}><Plus className="size-4" />New contract</Button>} />
       <TableCard className="mt-6">
         <TableToolbar actions={<SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'active', label: 'Active' }, { value: 'expiring', label: 'Ending ≤ 60 days' }, { value: 'all', label: 'All' }]} />}><span /></TableToolbar>

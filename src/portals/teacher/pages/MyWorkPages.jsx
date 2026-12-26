@@ -26,7 +26,7 @@ export function LeavePage() {
   const picked = balances.data?.find((row) => String(row.leaveTypeId) === String(form?.leaveTypeId));
   return (
     <>
-      <PageHeader title="Leave" description="Your balance for this year and the requests you have made." actions={<Button onClick={() => setForm({ leaveTypeId: balances.data?.[0]?.leaveTypeId ?? '', fromDate: '', toDate: '', days: '', reason: '' })}><Plus />Request leave</Button>} />
+      <PageHeader title="Leave" actions={<Button onClick={() => setForm({ leaveTypeId: balances.data?.[0]?.leaveTypeId ?? '', fromDate: '', toDate: '', days: '', reason: '' })}><Plus />Request leave</Button>} />
       {balances.error && <ErrorState error={balances.error} onRetry={balances.refetch} />}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {balances.data?.map((row) => <div key={row.leaveTypeId} className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-ink-200"><Ring value={row.available} max={Number(row.entitledDays)} size={64} stroke={6} label={`${Number(row.available)} days left`}><span className="text-[16px] font-semibold tabular-nums">{Number(row.available)}</span></Ring><span><span className="block font-medium text-ink-900">{row.name}</span><span className="text-[12.5px] text-ink-500">{Number(row.usedDays)} of {Number(row.entitledDays)} days used</span></span></div>)}
@@ -64,7 +64,7 @@ export function AttendanceRecordPage() {
   const byDay = new Map((data?.days ?? []).map((row) => [Number(String(row.attendanceDate).slice(8, 10)), row]));
   return (
     <>
-      <PageHeader title="My attendance" description="As recorded by HR. Report a mistake to the HR office." actions={<div className="flex items-center gap-1"><Button variant="secondary" size="icon-md" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft /></Button><span className="w-40 text-center text-[14px] font-semibold text-ink-900">{monthName(month)}</span><Button variant="secondary" size="icon-md" aria-label="Next month" disabled={month >= now.date.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight /></Button></div>} />
+      <PageHeader title="My attendance" actions={<div className="flex items-center gap-1"><Button variant="secondary" size="icon-md" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft /></Button><span className="w-40 text-center text-[14px] font-semibold text-ink-900">{monthName(month)}</span><Button variant="secondary" size="icon-md" aria-label="Next month" disabled={month >= now.date.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight /></Button></div>} />
       {error && <ErrorState error={error} onRetry={refetch} />}
       {isLoading ? <Skeleton className="h-96 rounded-2xl" /> : data && (
         <>
@@ -95,7 +95,7 @@ export function PayslipsPage() {
   if (isLoading) return <Skeleton className="h-96 rounded-2xl" />;
   return (
     <>
-      <div className="print:hidden"><PageHeader title="Payslips" description="Salary slips after payroll is posted." actions={openId && <Button variant="secondary" onClick={() => window.print()}><Printer />Print or save PDF</Button>} /></div>
+      <div className="print:hidden"><PageHeader title="Payslips" actions={openId && <Button variant="secondary" onClick={() => window.print()}><Printer />Print or save PDF</Button>} /></div>
       {!data.length ? <EmptyState title="No payslip yet" description="A payslip appears here when Finance posts the payroll of the month." /> : (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
           <ul className="grid gap-1 rounded-2xl bg-white p-2 shadow-xs ring-1 ring-ink-200 print:hidden">{data.map((row) => <li key={row.id}><button type="button" aria-pressed={openId === row.id} onClick={() => setPicked(row.id)} className={cn('flex w-full items-baseline justify-between gap-3 rounded-lg px-3 py-2.5 text-left', openId === row.id ? 'bg-brand-50 text-brand-800' : 'text-ink-800 hover:bg-ink-50')}><span className="font-medium">{monthName(row.payrollMonth)}</span><span className="text-[12.5px] tabular-nums">{Math.round(row.net).toLocaleString('en-PK')}</span></button></li>)}</ul>
@@ -137,7 +137,7 @@ export function RoomBookingPage() {
   const submit = (event) => { event.preventDefault(); const { date, startTime, endTime } = query; book.mutate({ date, startTime, endTime, roomId: Number(room.id), ...details, title: details.title.trim() }, { onSuccess: () => { setRoom(null); setDetails({ purpose: 'makeup', title: '' }); toast.success(`Room ${room.code} is booked`); }, onError: fail }); };
   return (
     <>
-      <PageHeader title="Room booking" description="Find a room that is free of classes, exams and other bookings, up to 60 days ahead." />
+      <PageHeader title="Room booking" />
       <form onSubmit={(event) => { event.preventDefault(); setQuery({ ...form }); }} className="grid items-end gap-3 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-ink-200 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_auto]">
         {field('date', 'Date', 'date', { min: today })}{field('startTime', 'From', 'time', { min: '08:00', max: '20:00' })}{field('endTime', 'To', 'time', { min: '08:00', max: '20:00' })}{field('capacity', 'Seats needed', 'number', { min: 1, max: 1000 })}
         <Button type="submit" loading={free.isFetching}>Find rooms</Button>
@@ -172,7 +172,7 @@ export function ProfilePage() {
     <>
       <PageHeader title={d.fullName} description={`${d.designationTitle ?? 'Teacher'}, ${d.departmentName}`} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-2">
-        <Section title="Employment" description="HR keeps this record. Ask the HR office for a change." bodyClassName="px-5 py-2"><dl className="divide-y divide-ink-100"><Fact label="Employee number">{d.employeeNo}</Fact><Fact label="Type">{humanize(d.employmentType)}</Fact><Fact label="Joined">{formatDate(d.joiningDate)}</Fact><Fact label="Reports to">{d.reportsTo}</Fact><Fact label="Office room">{d.officeRoom}</Fact></dl></Section>
+        <Section title="Employment" bodyClassName="px-5 py-2"><dl className="divide-y divide-ink-100"><Fact label="Employee number">{d.employeeNo}</Fact><Fact label="Type">{humanize(d.employmentType)}</Fact><Fact label="Joined">{formatDate(d.joiningDate)}</Fact><Fact label="Reports to">{d.reportsTo}</Fact><Fact label="Office room">{d.officeRoom}</Fact></dl></Section>
         <div className="space-y-6">
           <Section title="Contact" bodyClassName="px-5 py-2"><dl className="divide-y divide-ink-100"><Fact label="Official email"><span className="break-all">{d.email}</span></Fact><Fact label="Personal email">{d.personalEmail}</Fact><Fact label="Phone">{d.phone}</Fact></dl></Section>
           <Section title="Qualifications" bodyClassName="px-5 py-2">{d.qualifications.length ? <ul className="divide-y divide-ink-100">{d.qualifications.map((row) => <li key={row.id} className="py-3"><p className="font-medium text-ink-900">{row.degree}</p><p className="text-[13px] text-ink-500">{[row.institution, row.year, row.result].filter(Boolean).join(', ')}</p></li>)}</ul> : <p className="py-3 text-ink-500">None recorded.</p>}</Section>

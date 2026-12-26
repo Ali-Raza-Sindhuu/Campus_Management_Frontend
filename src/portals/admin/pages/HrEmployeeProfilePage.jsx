@@ -149,7 +149,7 @@ function TeachingTab({ record }) {
   return (
     <div className="space-y-5">
       {terms.map(({ term, sections, load }) => (
-        <Section key={term.id} title={`${term.name} (${term.code})`} description="Sections from Academics → Sections; the load limit comes from the designation (HR14)"
+        <Section key={term.id} title={`${term.name} (${term.code})`}
           action={<span className="text-sm font-semibold tabular-nums text-ink-900">{load.creditHours} / {load.maxCreditHours ?? '—'} cr</span>}>
           {load.maxCreditHours ? <div className="mb-4"><Progress value={(load.creditHours / load.maxCreditHours) * 100} label="Teaching load" /></div> : null}
           {sections.length ? (
@@ -159,7 +159,7 @@ function TeachingTab({ record }) {
           ) : <p className="text-sm text-ink-500">No sections assigned this term. Assign them in Academics → Sections.</p>}
         </Section>
       ))}
-      <Section title="Batch advising" description="Batch sections this employee advises">
+      <Section title="Batch advising">
         {advising.length ? <div className="flex flex-wrap gap-2">{advising.map((row) => <Badge key={row.id} intent="brand">{row.batchCode} · section {row.code}</Badge>)}</div> : <p className="text-sm text-ink-500">Not an advisor.</p>}
       </Section>
     </div>
@@ -185,7 +185,7 @@ function LeaveTab({ record }) {
 function AttendanceTab({ record }) {
   const counts = record.attendance.reduce((acc, row) => ({ ...acc, [row.status]: (acc[row.status] ?? 0) + 1 }), {});
   return (
-    <Section title="This month" description="From the attendance register (biometric or manual)" action={<Link className="text-sm font-semibold text-brand-700 hover:underline" to="/admin/hr/attendance">Register</Link>}>
+    <Section title="This month" action={<Link className="text-sm font-semibold text-brand-700 hover:underline" to="/admin/hr/attendance">Register</Link>}>
       {record.attendance.length ? (
         <>
           <div className="flex flex-wrap gap-1.5">{record.attendance.map((row) => (
@@ -221,7 +221,7 @@ function PayTab({ record, onApply }) {
 
 function ActivityTab({ record }) {
   return (
-    <Section title="Activity" description="Audit trail of changes to this record">
+    <Section title="Activity">
       {record.activity.length ? <ol className="space-y-3">{record.activity.map((row, index) => (
         <li key={index} className="flex gap-3 text-sm"><span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-600" aria-hidden="true" /><span><span className="font-medium text-ink-900">{humanize(row.action)}</span><span className="block text-[12.5px] text-ink-500">{row.actorName ?? 'System'} · {formatDateTime(row.createdAt)}</span></span></li>))}</ol>
         : <p className="text-sm text-ink-500">No activity yet.</p>}

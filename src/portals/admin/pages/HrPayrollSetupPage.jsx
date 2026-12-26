@@ -18,7 +18,7 @@ export default function HrPayrollSetupPage() {
   const [dialog, setDialog] = useState(null);
   return (
     <div>
-      <PageHeader title="Pay setup" description="Basic Pay Scales 2026, the allowance package, income-tax slabs and staff loans used by every payroll run." breadcrumbs={[{ label: 'Payroll', to: '/admin/hr/payroll' }, { label: 'Pay setup' }]} />
+      <PageHeader title="Pay setup" breadcrumbs={[{ label: 'Payroll', to: '/admin/hr/payroll' }, { label: 'Pay setup' }]} />
       <QueryState query={setup} loading={<Skeleton className="h-96 rounded-xl" />}>{(data) => (
         <Tabs label="Pay setup" tabs={[
           { value: 'scales', label: 'Pay scales', count: data.scales.length, content: <Scales data={data} onEdit={(scale) => setDialog({ kind: 'scale', scale })} /> },
@@ -70,7 +70,7 @@ function Structures({ data, onApply }) {
 
 function Components({ data }) {
   return (
-    <Section title="Salary components" description="The BPS package: basic, house rent 45 % of basic, medical 10 % (tax-exempt), conveyance; provident fund 8.33 % for permanent and tenure-track staff; EOBI 1 % of the minimum wage.">
+    <Section title="Salary components">
       <ul className="divide-y divide-ink-100">{data.components.map((row) => (
         <li key={row.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm"><span className="w-28 font-mono text-[13px] font-semibold text-ink-900">{row.code}</span><span className="flex-1 text-ink-700">{row.name}</span>
           <Badge intent={row.componentType === 'deduction' ? 'danger' : 'success'}>{row.componentType}</Badge><span className="w-36 text-right text-[12.5px] text-ink-500">{row.calculation === 'percent' ? `% of ${row.baseCode ?? 'basic'}` : 'fixed amount'}</span><span className="w-20 text-right text-[12.5px] text-ink-500">{row.taxable ? 'taxable' : 'exempt'}</span></li>))}</ul>
@@ -83,7 +83,7 @@ function TaxSlabs({ data, onAdd }) {
   return (
     <div className="space-y-5">
       {years.map((year) => (
-        <Section key={year} title={`Salaried income tax · ${year}`} description="Annual taxable income → fixed amount + rate on the part above the slab start. Payroll divides the annual tax by 12." action={<Button size="sm" variant="secondary" onClick={onAdd}><Plus className="size-4" />Add slab</Button>} bodyClassName="p-0">
+        <Section key={year} title={`Salaried income tax · ${year}`} action={<Button size="sm" variant="secondary" onClick={onAdd}><Plus className="size-4" />Add slab</Button>} bodyClassName="p-0">
           <table className="w-full text-sm"><thead className="bg-ink-25 text-left text-[12.5px] text-ink-500"><tr><th className="px-5 py-2.5 font-medium">Annual income from</th><th className="px-5 py-2.5 font-medium">to</th><th className="px-5 py-2.5 text-right font-medium">Fixed</th><th className="px-5 py-2.5 text-right font-medium">Rate above start</th></tr></thead>
             <tbody className="divide-y divide-ink-100">{data.taxSlabs.filter((row) => row.fiscalYear === year).map((row) => <tr key={row.id}><td className="px-5 py-2.5 tabular-nums">{rupees(row.minAmount)}</td><td className="px-5 py-2.5 tabular-nums">{row.maxAmount ? rupees(row.maxAmount) : 'and above'}</td><td className="px-5 py-2.5 text-right tabular-nums">{rupees(row.fixedAmount)}</td><td className="px-5 py-2.5 text-right tabular-nums">{pct(row.rate)}</td></tr>)}</tbody></table>
         </Section>

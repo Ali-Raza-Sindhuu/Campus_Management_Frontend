@@ -26,7 +26,7 @@ export function AdviseesPage() {
   const waiting = (requests.data ?? []).filter((row) => row.status === 'pending' && row.advisorStatus === 'pending').length;
   return (
     <>
-      <PageHeader title="Advisees" description="Students you advise. You recommend their course changes; the Registrar decides."
+      <PageHeader title="Advisees"
         actions={<SegmentedControl label="View" value={view} onChange={(value) => setParams(value === 'students' ? {} : { view: value }, { replace: true })} items={[{ value: 'students', label: 'Students' }, { value: 'requests', label: `Course requests${waiting ? ` (${waiting})` : ''}` }, { value: 'theses', label: 'Theses' }]} />} />
       {view === 'students' && <Students />}{view === 'requests' && <Requests query={requests} />}{view === 'theses' && <Theses />}
     </>

@@ -22,7 +22,7 @@ export default function StudentProfilePage() {
   const s = query.data;
   return (
     <div>
-      <PageHeader title="My profile" description="Your record is kept by the Registrar. You can update your phone, email, address and emergency contact; ask the Registrar to correct anything else."
+      <PageHeader title="My profile"
         actions={<Button onClick={() => setEditing(true)}><Pencil className="size-4" />Update contact details</Button>} />
       <Card className="mt-5 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -34,7 +34,7 @@ export default function FinancePaymentsPage() {
   ];
   return (
     <div>
-      <PageHeader title="Payments" description="Receipts against vouchers. Whoever records a payment cannot verify it; verification posts it to the ledger, settles the vouchers and releases Finance holds."
+      <PageHeader title="Payments"
         actions={<Button onClick={() => setRecording(true)}><HandCoins className="size-4" />Record payment</Button>} />
       <TableCard className="mt-6">
         <TableToolbar actions={<SegmentedControl label="Payment status" size="sm" items={STATUSES} value={status} onChange={(value) => set('status', value)} />}>

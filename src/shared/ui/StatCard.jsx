@@ -40,10 +40,10 @@ export function StatCard({ label, value, icon: Icon, tone = 'brand', delta, delt
   }
 
   return (
-    <div className={cn('rounded-2xl border border-ink-200 bg-white p-5 shadow-xs', className)}>
+    <div className={cn('stat-card group p-5', className)}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-medium text-ink-500">{label}</p>
-        {Icon && <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', tones[tone])}><Icon className="size-5" aria-hidden="true" /></span>}
+        {Icon && <span className={cn('stat-icon flex size-10 shrink-0 items-center justify-center rounded-xl', tones[tone])}><Icon className="size-5" aria-hidden="true" /></span>}
       </div>
       <p className="-mt-2 font-display text-[28px] font-semibold tabular-nums leading-tight text-ink-900">{formattedValue}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink-500">

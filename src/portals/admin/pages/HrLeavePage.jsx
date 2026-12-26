@@ -35,7 +35,7 @@ export default function HrLeavePage() {
   ];
   return (
     <div>
-      <PageHeader title="Leave" description="Requests are counted in working days (weekends and Academic holidays excluded). Check balance and class cover before approving."
+      <PageHeader title="Leave"
         actions={hasPermission(me, 'hr.leave-requests.create') && <Button onClick={() => setCreating(true)}><Plus className="size-4" />Record leave</Button>} />
       <Tabs className="mt-6" label="Leave" tabs={[
         { value: 'requests', label: 'Requests', content: (
@@ -83,7 +83,7 @@ function ReviewDrawer({ id, onClose }) {
           </div>
           <p className="rounded-xl bg-ink-50 px-4 py-3 text-[13.5px] text-ink-700">“{request.reason}”</p>
           <Timeline data={data} />
-          <Section title="Classes affected" description="Sections this employee teaches on those weekdays — arrange cover before approving">
+          <Section title="Classes affected">
             {data.sections.length ? <ul className="space-y-2">{data.sections.map((row) => <li key={row.id} className="flex items-center gap-3 text-sm"><BookOpen className="size-4 text-brand-600" aria-hidden="true" /><span className="font-mono text-[13px] font-semibold">{row.courseCode}-{row.code}</span><span className="text-ink-700">{row.courseTitle}</span><span className="ml-auto text-[12.5px] text-ink-500">{row.meets}</span></li>)}</ul>
               : <p className="text-sm text-ink-500">No classes fall on these days.</p>}
           </Section>

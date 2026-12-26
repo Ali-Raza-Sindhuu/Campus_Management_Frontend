@@ -18,7 +18,7 @@ export default function FinanceFeeSetupPage() {
   const tab = params.get('tab') ?? 'structures';
   return (
     <div>
-      <PageHeader title="Fee setup" description="What each programme pays per term, which ledger account each fee head posts to, and the rules printed on every voucher." />
+      <PageHeader title="Fee setup" />
       <Tabs className="mt-4" label="Fee setup sections" value={tab} onValueChange={(value) => setParams({ tab: value })}
         tabs={[
           { value: 'structures', label: 'Fee structures', content: <Structures /> },

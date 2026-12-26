@@ -21,7 +21,7 @@ export default function FinanceScholarshipsPage() {
   const waiting = (applications.data ?? []).filter((row) => row.status === 'submitted').length;
   return (
     <div>
-      <PageHeader title="Scholarships" description="Awards become a concession line on the student's next term voucher, capped at tuition. Employee-ward awards end automatically when the employee leaves (HR)." />
+      <PageHeader title="Scholarships" />
       <Tabs className="mt-4" label="Scholarship sections" value={params.get('tab') ?? 'awards'} onValueChange={(tab) => setParams({ tab })}
         tabs={[{ value: 'awards', label: 'Awards', content: <Awards /> }, { value: 'applications', label: 'Applications', count: waiting || undefined, content: <Applications query={applications} /> }, { value: 'schemes', label: 'Schemes', content: <Schemes /> }]} />
     </div>

@@ -179,7 +179,6 @@ export default function AcademicCalendarAdminPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Term planning' }, { label: 'Academic calendar' }]}
         title="Academic calendar"
-        description="Plan and publish term dates, registration windows, exams, holidays and events."
         actions={
           <Button onClick={() => setDrawer({})}>
             <Plus className="size-4" />

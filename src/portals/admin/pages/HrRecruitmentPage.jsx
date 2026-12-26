@@ -47,7 +47,7 @@ export default function HrRecruitmentPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Recruitment" description="Advertise posts on the careers page, move candidates through the selection board and hire into onboarding."
+      <PageHeader title="Recruitment"
         actions={<><Button asChild variant="secondary"><Link to="/careers" target="_blank"><ExternalLink className="size-4" />Careers page</Link></Button><Button onClick={() => setEditing({})}><Plus className="size-4" />New vacancy</Button></>} />
       <TableCard>
         <DataTable caption="Vacancies" columns={columns} rows={rows} loading={vacancies.isLoading} error={vacancies.error} onRetry={vacancies.refetch} onRowClick={(row) => select(row.id)}
