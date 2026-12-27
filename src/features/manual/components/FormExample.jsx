@@ -60,7 +60,7 @@ export function FormExample({ id, onClose }) {
           <div className="mt-4 rounded-2xl border border-ink-200 bg-ink-25 p-4" aria-label="Example form">
             {form.sections.map((section) => (
               <section key={section.title} className="mb-4 last:mb-0">
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">{section.title}</h4>
+                <h4 className="mb-2 text-xs font-semibold text-ink-500">{section.title}</h4>
                 <div className="grid gap-3 sm:grid-cols-2">{section.fields.map((item, n) => <Specimen key={n} item={item} />)}</div>
               </section>
             ))}

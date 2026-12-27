@@ -2,12 +2,9 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
 
-/* v2.0: every KPI icon uses the same crimson tile — tone names are kept so callers don't break. */
-const brandTile = 'bg-brand-50 text-brand-600';
-const tones = { brand: brandTile, teal: brandTile, indigo: brandTile, gold: brandTile, sky: brandTile };
 
 /** StatCard (KPI) — docs/10 §5.3: label · value (tabular) · delta chip · icon tile. */
-export function StatCard({ label, value, icon: Icon, tone = 'brand', delta, deltaLabel, hint, compact = false, className }) {
+export function StatCard({ label, value, icon: Icon, delta, deltaLabel, hint, compact = false, className }) {
   const up = typeof delta === 'number' && delta >= 0;
   const formattedValue = typeof value === 'number' ? formatNumber(value) : value;
 
@@ -15,12 +12,12 @@ export function StatCard({ label, value, icon: Icon, tone = 'brand', delta, delt
     return (
       <div
         className={cn(
-          'flex min-h-[88px] items-center gap-4 rounded-2xl border border-ink-200/90 bg-white px-5 py-4 shadow-xs transition-shadow hover:shadow-card',
+          'flex min-h-[88px] items-center gap-4 rounded-2xl border border-ink-200 bg-white px-5 py-4',
           className,
         )}
       >
         {Icon && (
-          <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-full', tones[tone])}>
+          <span className={"flex size-11 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-600"}>
             <Icon className="size-5" aria-hidden="true" />
           </span>
         )}
@@ -40,12 +37,12 @@ export function StatCard({ label, value, icon: Icon, tone = 'brand', delta, delt
   }
 
   return (
-    <div className={cn('stat-card group p-5', className)}>
+    <div className={cn('stat-card group p-5 short:p-4', className)}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-medium text-ink-500">{label}</p>
-        {Icon && <span className={cn('stat-icon flex size-10 shrink-0 items-center justify-center rounded-xl', tones[tone])}><Icon className="size-5" aria-hidden="true" /></span>}
+        {Icon && <span className={"stat-icon shrink-0"}><Icon className="size-5" aria-hidden="true" /></span>}
       </div>
-      <p className="-mt-2 font-display text-[28px] font-semibold tabular-nums leading-tight text-ink-900">{formattedValue}</p>
+      <p className="mt-1.5 font-display text-[28px] font-semibold tabular-nums leading-tight text-ink-900">{formattedValue}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink-500">
         {typeof delta === 'number' && (
           <span className={cn('inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-semibold', up ? 'bg-success-50 text-success-700' : 'bg-danger-50 text-danger-700')}>

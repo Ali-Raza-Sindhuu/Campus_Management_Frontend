@@ -12,11 +12,13 @@ import { StandingBadge } from '@/features/students/components/StudentUi';
 import { useStudentDashboard } from '@/features/students/queries';
 import { roomText } from '@/features/teaching/studentApi';
 import { CardTable, DaySchedule, FigureCard, MoreLink, changeFrom } from '@/portals/shared/HomeParts';
-import { nowInPakistan } from '@/portals/shared/kit';
+import { dayLong, nowInPakistan } from '@/portals/shared/kit';
 import { ErrorState, SegmentedControl, Skeleton, StatusBadge } from '@/shared/ui';
 import { PageSkeleton } from '@/shared/ui/Loader';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { daysUntil, formatDate, formatMoney } from '@/shared/lib/format';
+import { daysUntil, formatDate, formatMoney, humanize } from '@/shared/lib/format';
+import { firstName } from '@/shared/lib/names';
+import { StudentCard } from '../StudentCard';
 import { HoldNotice, useCurrentTerm } from '../components';
 
 const TrendChart = lazy(() => import('@/portals/shared/TrendChart'));
@@ -45,21 +47,37 @@ export default function StudentDashboardPage() {
   const care = marked.filter((row) => Number(row.attendancePercent) < min + 5);
   const held = kpis.resultsHeld; // TR16: a results hold hides the CGPA too.
   const noResult = held || (trend.isSuccess && !finished.length);
-  const compare = 'Compared with last semester';
+  const compare = 'since last semester';
+  const standing = held || !student.academicStanding ? null : student.academicStanding === 'deans_list' ? 'Dean’s list' : humanize(student.academicStanding);
   return (
-    <div className="space-y-6">
-      <h1 className="sr-only">Student dashboard</h1>
+    <div className="relative">
+      {/* The campus runs edge to edge behind the greeting and the upper half of the card. */}
+      <div className="absolute -top-5 left-1/2 h-[204px] w-screen -translate-x-1/2 overflow-hidden bg-night-900 short:lg:-top-4 short:lg:h-[180px]" aria-hidden="true">
+        <img src="/images/portal/student.jpg" alt="" className="size-full object-cover" />
+        <span className="absolute inset-0 bg-night-950/50" />
+      </div>
+      <div className="relative grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <header className="flex min-h-[128px] flex-col justify-center text-night-0 short:lg:min-h-[112px] lg:col-start-1">
+        <h1 className="font-display text-[30px] font-semibold leading-tight tracking-tight text-night-0">Welcome back, {firstName(student.fullName)}</h1>
+        <p className="mt-1.5 text-[14.5px]">{dayLong(nowInPakistan().date)}</p>
+      </header>
+      <aside className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-4">
+        <StudentCard student={student} standing={standing} />
+        <Section title="Class schedule" action={<MoreLink to="/student/timetable">Full week</MoreLink>}>
+          {timetable.isLoading ? <Skeleton className="h-40 rounded-xl" /> : <DaySchedule todayNote={classesNote(term)} slots={(timetable.data ?? []).map((slot) => ({ ...slot, detail: [slot.instructorName, slot.credits && `${slot.credits} credits`].filter(Boolean).join(', '), to: `/student/courses/${slot.classSectionId}` }))} />}
+        </Section>
+        <NextPaper />
+      </aside>
+      <div className="min-w-0 space-y-4 lg:col-start-1 lg:pt-6">
       <HoldNotice holds={student.holds} />
       {student.status !== 'active' && <p className="flex items-center gap-3 rounded-2xl bg-white p-5 text-[14px] text-ink-700 ring-1 ring-ink-200">Your student status is <StatusBadge status={student.status} /></p>}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <FigureCard icon={Award} label="Credits earned" to="/student/results" value={kpis.earnedCredits} total={kpis.requiredCredits} change={last && changeFrom(last.earnedCredits, 0)} note={last ? compare : kpis.earnedCredits ? 'From your published results' : 'Added after your first results'} />
         <FigureCard icon={GraduationCap} label="CGPA" to="/student/results" value={noResult ? '—' : gpa(kpis.cgpa)} total={noResult ? null : '4.00'} badge={!noResult && student.academicStanding !== 'good' && <StandingBadge standing={student.academicStanding} />}
           change={before && changeFrom(last.cgpa, before.cgpa, { digits: 2 })} note={held ? 'Hidden while your results are on hold' : noResult ? 'Shown after your first results' : before ? compare : 'From your published results'} />
         <FigureCard icon={CalendarCheck} label="Attendance" to="/student/attendance" value={average === null ? '—' : `${average}%`} change={changeFrom(average, earlier, { unit: '%' })}
-          note={average === null ? 'No class recorded yet' : earlier !== null ? compare : `${marked.length} courses this semester, minimum ${min}%`} />
+          note={average === null ? 'No class recorded yet' : earlier !== null ? compare : `Minimum ${min}%`} />
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-6">
           <GpaPanel trend={trend} />
           <FeePanel outstanding={kpis.outstanding} />
           {care.length > 0 && (
@@ -68,14 +86,7 @@ export default function StudentDashboardPage() {
             ))}</ul></Section>
           )}
           <Section title="University news" action={<MoreLink to="/student/notices">All news</MoreLink>}><NewsLines portal="student" to="/student/notices" /></Section>
-        </div>
-        {/* Below the wide layout the day comes first: today's classes are what a phone is opened for. */}
-        <div className="space-y-6 max-xl:order-first">
-          <Section title="Class schedule" action={<MoreLink to="/student/timetable">Full week</MoreLink>}>
-            {timetable.isLoading ? <Skeleton className="h-40 rounded-xl" /> : <DaySchedule todayNote={classesNote(term)} slots={(timetable.data ?? []).map((slot) => ({ ...slot, detail: [slot.instructorName, slot.credits && `${slot.credits} credits`].filter(Boolean).join(', '), to: `/student/courses/${slot.classSectionId}` }))} />}
-          </Section>
-          <NextPaper />
-        </div>
+      </div>
       </div>
     </div>
   );

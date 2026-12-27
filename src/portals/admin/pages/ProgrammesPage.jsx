@@ -86,7 +86,7 @@ export default function ProgrammesPage() {
       priority: 1,
       className: 'whitespace-nowrap',
       cell: (row) => (
-        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-ink-800">
+        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold text-ink-800">
           {row.code}
         </span>
       ),

@@ -32,7 +32,7 @@ function ProgramChip({ program }) {
         program.status === 'active' ? 'border-ink-200' : 'border-dashed border-ink-300',
       )}>
       <Dot status={program.status} />
-      <span className="font-semibold tracking-wide text-ink-900 group-hover:text-brand-700">{program.code}</span>
+      <span className="font-semibold text-ink-900 group-hover:text-brand-700">{program.code}</span>
       <span className="rounded bg-ink-100 px-1.5 text-[11px] font-medium text-ink-600">{program.levelCode}</span>
       {program.studentCount > 0 && <span className="tabular-nums text-ink-500">{formatNumber(program.studentCount)}</span>}
     </Link>
@@ -71,7 +71,7 @@ function FacultyCard({ faculty, open, onToggle }) {
     <section className="rounded-2xl border border-ink-200 bg-white shadow-xs">
       <button type="button" onClick={onToggle} aria-expanded={open}
         className="flex w-full items-center gap-4 rounded-2xl px-5 py-4 text-left transition hover:bg-ink-50/60 focus-visible:shadow-focus focus-visible:outline-none">
-        <span className="flex h-9 min-w-12 items-center justify-center rounded-lg bg-brand-50 px-2 text-[12px] font-bold tracking-wide text-brand-700">{faculty.code}</span>
+        <span className="flex h-9 min-w-12 items-center justify-center rounded-lg bg-brand-50 px-2 text-[12px] font-bold text-brand-700">{faculty.code}</span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h2 className="truncate text-[15px] font-semibold text-ink-900">{faculty.name}</h2>

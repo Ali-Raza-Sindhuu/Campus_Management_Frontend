@@ -10,7 +10,7 @@ export function Logo({ compact = false, light = false }) {
       {!compact && (
         <span className="leading-none">
           <span className={cn('block font-display text-[17px] font-semibold tracking-[-0.02em]', light ? 'text-white' : 'text-ink-950')}>Northbridge</span>
-          <span className={cn('mt-1 block text-[10px] font-medium uppercase tracking-[0.22em]', light ? 'text-white/55' : 'text-ink-500')}>University</span>
+          <span className={cn('mt-1 block text-[10px] font-medium', light ? 'text-white/55' : 'text-ink-500')}>University</span>
         </span>
       )}
     </Link>

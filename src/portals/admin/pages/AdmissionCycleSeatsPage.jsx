@@ -224,7 +224,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
 
                   {lookups.quotas.length > 0 ? (
                     <div className="border-t border-ink-100 pt-3">
-                      <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-ink-500">
+                      <p className="mb-2.5 text-xs font-semibold text-ink-500">
                         Quota seat allocations
                       </p>
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

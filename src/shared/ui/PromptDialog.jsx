@@ -39,7 +39,7 @@ function PromptDialog({ config, onClose }) {
       <form onSubmit={submit} noValidate className="space-y-4">
         {fields.map((field) => (field.type === 'info' ? (
           <div key={field.name} className="rounded-lg bg-ink-25 px-4 py-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-ink-500">{field.label}</p>
+            <p className="text-xs font-medium text-ink-500">{field.label}</p>
             <p className="mt-1 select-all break-all font-mono text-sm text-ink-900">{field.defaultValue}</p>
           </div>
         ) : (

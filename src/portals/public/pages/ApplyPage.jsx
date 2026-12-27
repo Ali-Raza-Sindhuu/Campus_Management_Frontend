@@ -174,7 +174,7 @@ function Submitted({ applicationNo, challan, email, cycle }) {
       <CheckCircle2 className="mx-auto size-14 text-success-700" aria-hidden="true" />
       <h2 className="mt-5 font-display text-3xl text-ink-900">Application submitted</h2>
       <p className="mt-2 text-ink-600">Keep this number safe — with your CNIC it lets you track the application. Updates go to <span className="font-medium text-ink-900">{email}</span>.</p>
-      <button type="button" onClick={copy} className="mx-auto mt-6 flex items-center gap-3 rounded-xl border border-dashed border-brand-300 bg-brand-50 px-6 py-4 font-mono text-xl font-semibold tracking-wide text-brand-800 hover:border-brand-500">
+      <button type="button" onClick={copy} className="mx-auto mt-6 flex items-center gap-3 rounded-xl border border-dashed border-brand-300 bg-brand-50 px-6 py-4 font-mono text-xl font-semibold text-brand-800 hover:border-brand-500">
         {applicationNo}<Copy className="size-4 text-brand-600" aria-label="Copy" />
       </button>
       {challan && challan.status !== 'paid' && (

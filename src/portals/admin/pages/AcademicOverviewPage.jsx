@@ -41,7 +41,7 @@ function TermFocus({ term }) {
         <Ring value={elapsed} size={88} stroke={8} className="text-brand-600" trackClassName="text-ink-200"
           label={`${Math.round(elapsed * 100)}% of ${term.name} elapsed`}>
           <span className="font-display text-xl font-semibold text-ink-900">{Math.round(elapsed * 100)}%</span>
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">elapsed</span>
+          <span className="text-[10px] font-semiboldr text-ink-500">elapsed</span>
         </Ring>
         <div className="min-w-0">
           <p className="text-lg font-semibold text-ink-900">{term.name}</p>
@@ -87,7 +87,7 @@ export default function AcademicOverviewPage() {
   return (
     <OverviewPage>
       <Masthead
-        icon={GraduationCap}
+        photo="academics"
         title="Academics"
         facts={[
           { label: 'Faculties', value: totals.faculties },
@@ -150,7 +150,7 @@ export default function AcademicOverviewPage() {
               return (
                 <li key={`${row.title}-${row.startsOn}`} className="flex items-center gap-3.5 rounded-xl p-1.5 transition hover:bg-ink-50">
                   <span className="flex w-12 shrink-0 flex-col overflow-hidden rounded-xl border border-ink-200 text-center">
-                    <span className="bg-brand-50 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-700">{date.toLocaleDateString('en-GB', { month: 'short' })}</span>
+                    <span className="bg-brand-50 py-0.5 text-[10px] font-semiboldr text-brand-700">{date.toLocaleDateString('en-GB', { month: 'short' })}</span>
                     <span className="py-1 font-display text-lg font-semibold leading-none text-ink-900">{date.getDate()}</span>
                   </span>
                   <span className="min-w-0 flex-1">

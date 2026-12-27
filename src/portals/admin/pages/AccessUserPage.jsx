@@ -63,7 +63,7 @@ function Account({ user }) {
               </li>))}</ul> : <Empty>Not signed in anywhere.</Empty>}
           </Section>
           <Section title="Recent activity" action={hasPermission(me, 'access.audit-logs.view') && user.activity.length > 0 && <Link to={`/admin/access/audit-log?actorId=${user.id}`} className="text-[13px] font-semibold text-brand-700">Full log</Link>}>
-            {user.activity.length ? <ul className="divide-y divide-ink-100">{user.activity.map((row) => <li key={row.id} className="flex items-baseline justify-between gap-4 px-5 py-2.5"><Link to={`/admin/access/audit-log?entry=${row.id}`} className="text-[13.5px] text-ink-800 first-letter:uppercase hover:text-brand-700">{auditSentence(row)}</Link><time className="shrink-0 text-[12.5px] text-ink-500" title={formatDateTime(row.createdAt)}>{ago(row.createdAt)}</time></li>)}</ul> : <Empty>Nothing recorded yet.</Empty>}
+            {user.activity.length ? <ul className="divide-y divide-ink-100">{user.activity.map((row) => <li key={row.id} className="flex items-baseline justify-between gap-4 px-5 py-2.5"><Link to={`/admin/access/audit-log?entry=${row.id}`} className="text-[13.5px] text-ink-800 first-letter: hover:text-brand-700">{auditSentence(row)}</Link><time className="shrink-0 text-[12.5px] text-ink-500" title={formatDateTime(row.createdAt)}>{ago(row.createdAt)}</time></li>)}</ul> : <Empty>Nothing recorded yet.</Empty>}
           </Section>
         </div>
 

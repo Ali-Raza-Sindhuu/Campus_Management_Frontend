@@ -21,7 +21,7 @@ export default function DepartmentDetailPage() {
       <Section>
         <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-600">{department.facultyName}</p>
+            <p className="text-sm font-semibold text-brand-600">{department.facultyName}</p>
             <p className="mt-4 text-lg leading-8 text-ink-600">{department.description}</p>
           </div>
           <Card className="space-y-4 self-start p-6">

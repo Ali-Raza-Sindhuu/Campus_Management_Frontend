@@ -73,7 +73,7 @@ function SchemeForm({ scheme, setScheme }) {
     <div>
       <FormSection title="Scheme">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Code" required helper="Permanent, e.g. UG-HEC">{(props) => <Input {...props} value={scheme.code} disabled={Boolean(scheme.id)} className="uppercase" onChange={(event) => setScheme((value) => ({ ...value, code: event.target.value.toUpperCase() }))} />}</Field>
+          <Field label="Code" required helper="Permanent, e.g. UG-HEC">{(props) => <Input {...props} value={scheme.code} disabled={Boolean(scheme.id)} className="" onChange={(event) => setScheme((value) => ({ ...value, code: event.target.value.toUpperCase() }))} />}</Field>
           <Field label="Name" required>{(props) => <Input {...props} value={scheme.name} onChange={(event) => setScheme((value) => ({ ...value, name: event.target.value }))} />}</Field>
         </div>
         <label className="flex items-center gap-2 text-[13.5px] text-ink-800">
@@ -90,7 +90,7 @@ function SchemeForm({ scheme, setScheme }) {
               <tbody>
                 {scheme.bands.map((band, index) => (
                   <tr key={index}>
-                    <td className="py-1 pr-2"><Input aria-label={`Band ${index + 1} letter`} value={band.letter} className="w-20 uppercase" onChange={(event) => setBand(index, { letter: event.target.value.toUpperCase() })} /></td>
+                    <td className="py-1 pr-2"><Input aria-label={`Band ${index + 1} letter`} value={band.letter} className="w-20" onChange={(event) => setBand(index, { letter: event.target.value.toUpperCase() })} /></td>
                     {['minPercent', 'maxPercent', 'gradePoint'].map((key) => (
                       <td key={key} className="py-1 pr-2"><Input aria-label={`Band ${index + 1} ${key}`} type="number" step="0.01" value={band[key]} onChange={(event) => setBand(index, { [key]: Number(event.target.value) })} /></td>
                     ))}

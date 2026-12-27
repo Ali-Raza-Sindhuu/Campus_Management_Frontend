@@ -33,7 +33,7 @@ function Hero({ banners }) {
       {banners.map((item, itemIndex) => (
         <img key={item.title} src={resolveMediaUrl(item.imageUrl)} alt="" className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-1000 ${itemIndex === index ? 'opacity-100' : 'opacity-0'}`} />
       ))}
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(11_12_15/0.95)_0%,rgb(11_12_15/0.55)_45%,rgb(11_12_15/0.2)_100%)]" aria-hidden="true" />
+      <div className="absolute inset-0 -z-10 bg-night-950/55" aria-hidden="true" />
       <div className="container-page flex min-h-[600px] flex-col justify-end pb-12 pt-28 md:min-h-[680px]">
         <motion.div key={banner.title} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
@@ -228,7 +228,7 @@ export default function HomePage() {
           {buildings.map((building, index) => (
             <Link key={building.code} to="/campus/facilities" className={`group relative overflow-hidden rounded-xl ${index === 0 ? 'md:col-span-2 md:row-span-2' : ''} ${index >= 3 ? 'md:col-span-2' : ''}`}>
               <CoverArt src={building.photoUrl} seed={building.code} icon={Building2} className="transition duration-500 group-hover:scale-[1.03]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-night-950/85 via-night-950/10 to-transparent" />
+              <div className="absolute inset-0 bg-night-950/45" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
                 <div>
                   <p className="text-[12px] text-white/60">{humanize(building.buildingType)}</p>

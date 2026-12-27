@@ -121,7 +121,7 @@ function NotificationsMenu() {
 
 const PageLoader = () => <PageSkeleton />;
 
-/** Admin portal shell — docs/10 §7.1 (shared sidebar 264/72 px, top bar 64 px, Ctrl+K palette). */
+/** Admin portal shell — docs/10 §7.1 (shared sidebar 232/72 px, top bar 56 px, Ctrl+K palette). */
 export function AdminShell() {
   const { data: me } = useMe();
   const location = useLocation();
@@ -140,12 +140,12 @@ export function AdminShell() {
   useEffect(() => {
     localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0');
     // Full-page forms (shared/ui/Drawer) sit beside the sidebar: they read this width from :root.
-    document.documentElement.style.setProperty('--app-sidebar-w', collapsed ? '72px' : '264px');
+    document.documentElement.style.setProperty('--app-sidebar-w', collapsed ? '72px' : '232px');
     return () => document.documentElement.style.removeProperty('--app-sidebar-w');
   }, [collapsed]);
   // Full-page forms start below the top bar, so it stays visible while a form is open.
   useEffect(() => {
-    document.documentElement.style.setProperty('--app-chrome-h', '64px');
+    document.documentElement.style.setProperty('--app-chrome-h', '56px');
     return () => document.documentElement.style.removeProperty('--app-chrome-h');
   }, []);
   useEffect(() => { setMobileOpen(false); window.scrollTo({ top: 0, behavior: 'instant' }); }, [location.pathname]);
@@ -173,7 +173,7 @@ export function AdminShell() {
     <Tooltip.Provider>
       <div className="min-h-screen bg-ink-50">
         <a href="#admin-main" className="sr-only z-50 rounded-md bg-brand-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block print:!hidden', collapsed ? 'w-[72px]' : 'w-[264px]')}>
+        <aside className={cn('fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block print:!hidden', collapsed ? 'w-[72px]' : 'w-[232px]')}>
           <Sidebar sections={sections} collapsed={collapsed} />
         </aside>
         {mobileOpen && (
@@ -182,16 +182,16 @@ export function AdminShell() {
             <div className="absolute inset-y-0 left-0 w-[280px] animate-[slide-in-left_220ms_var(--ease-out-soft)] shadow-overlay"><Sidebar sections={sections} collapsed={false} onClose={() => setMobileOpen(false)} /></div>
           </div>
         )}
-        <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200 print:!pl-0', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[264px]')}>
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 bg-ink-50 px-4 sm:px-6 print:hidden">
+        <div className={cn('flex min-h-screen flex-col transition-[padding] duration-200 print:!pl-0', collapsed ? 'lg:pl-[72px]' : 'lg:pl-[232px]')}>
+          <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-ink-200 bg-white px-4 sm:px-6 print:hidden">
             <RouteProgress key={location.pathname} />
             <button type="button" onClick={() => setMobileOpen(true)} className="flex size-10 items-center justify-center rounded-lg text-ink-600 hover:bg-ink-100 lg:hidden" aria-label="Open menu"><Menu className="size-5" /></button>
             <button type="button" onClick={() => setCollapsed((value) => !value)} className={cn(iconButton, 'hidden lg:flex')} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
               <PanelLeft className="size-[18px]" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => setPaletteOpen(true)} className="flex h-9 w-full max-w-sm items-center gap-2.5 rounded-lg border border-ink-200 bg-white px-3 text-sm text-ink-500 transition hover:border-ink-300 focus-visible:shadow-focus focus-visible:outline-none">
+            <button type="button" onClick={() => setPaletteOpen(true)} className="flex h-9 w-full max-w-sm items-center gap-2.5 rounded-lg border border-ink-200 bg-ink-50 px-3 text-sm text-ink-500 transition hover:border-ink-300 focus-visible:shadow-focus focus-visible:outline-none">
               <Search className="size-4" aria-hidden="true" /><span className="flex-1 text-left">Search</span>
-              <kbd className="hidden rounded border border-ink-200 bg-ink-50 px-1.5 py-0.5 text-[11px] font-medium text-ink-500 sm:inline">Ctrl K</kbd>
+              <kbd className="hidden rounded border border-ink-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink-500 sm:inline">Ctrl K</kbd>
             </button>
             <div className="ml-auto flex items-center gap-1">
               <ThemeToggle />
@@ -200,7 +200,7 @@ export function AdminShell() {
             </div>
           </header>
           <div className="flex flex-1 flex-col">
-            <main id="admin-main" className="portal-main flex-1 px-4 pb-10 pt-3 text-sm sm:px-6 lg:px-8">
+            <main id="admin-main" className="portal-main flex-1 px-4 pb-10 pt-5 text-sm short:pt-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-[1400px]">
                 {grouped && <PageGroupHeader title={workspace.group.label} items={workspace.tabs} />}
                 <PageGroupProvider value={grouped ? workspace.group : null}>

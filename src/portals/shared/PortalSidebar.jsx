@@ -4,7 +4,7 @@ import { BrandMark } from '@/portals/admin/components/Brand';
 
 export const isOpenPage = (item, pathname) => (item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`));
 
-/** Sidebar of the student and teacher portals — the shared SidebarNav; titled groups fold (docs/10 §7.1b). */
+/** A portal menu as a sidebar (the phone menu of the teacher portal) — the shared SidebarNav; titled groups fold. */
 export function PortalSidebar({ label, home, sections, collapsed = false, onClose, folded, onFold }) {
   const { pathname } = useLocation();
   const groups = sections.map((section) => ({

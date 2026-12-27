@@ -102,7 +102,7 @@ export function TermForm({ term, years, onSubmit, formId = 'term-form' }) {
             {(props) => <Select {...props} disabled={!editable('termType')} value={values.termType} onChange={(event) => set('termType', event.target.value)}><option value="fall">Fall</option><option value="spring">Spring</option><option value="summer">Summer</option></Select>}
           </Field>
           <Field label="Code" required error={errorOf('code')} helper="e.g. FA27 — permanent">
-            {(props) => <Input {...props} disabled={editing} className="uppercase" value={values.code} onChange={(event) => set('code', event.target.value)} />}
+            {(props) => <Input {...props} disabled={editing} className="" value={values.code} onChange={(event) => set('code', event.target.value)} />}
           </Field>
           <Field label="Name" required error={errorOf('name')}>
             {(props) => <Input {...props} disabled={!editable('name')} value={values.name} placeholder="Fall 2027" onChange={(event) => set('name', event.target.value)} />}

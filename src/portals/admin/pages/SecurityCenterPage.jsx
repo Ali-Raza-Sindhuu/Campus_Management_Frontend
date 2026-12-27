@@ -7,7 +7,7 @@ import { hasPermission, useMe, useSecurityActions, useSecurityOverview } from '@
 import { Badge, Button, ConfirmDialog, PageHeader, QueryState } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatNumber, formatTime, humanize } from '@/shared/lib/format';
-import { Panel, Reveal, Ring } from '../components/Vivid';
+import { Panel, Ring } from '../components/Vivid';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 /** A-960 Security center — every security concern of the system on one page (docs/13 A-960). */
@@ -83,7 +83,7 @@ function Controls({ controls }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 md:grid-cols-2">
       {areas.map((area) => (
         <div key={area}>
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-500">{area}</p>
+          <p className="mb-2 text-[11px] font-semibold text-ink-500">{area}</p>
           <ul className="divide-y divide-ink-100 rounded-xl border border-ink-200">
             {controls.filter((control) => control.area === area).map((control) => {
               const state = CONTROL_STATE[control.status] ?? CONTROL_STATE.planned;
@@ -138,27 +138,26 @@ export default function SecurityCenterPage() {
         {(data) => {
           const inForce = data.controls.filter((control) => control.status === 'on').length;
           return (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {/* Posture */}
-              <Reveal className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1.25fr_2fr]">
-                <section className="relative isolate overflow-hidden rounded-2xl bg-ink-900 p-6 text-white shadow-raised">
-                  <span className="absolute -right-16 -top-20 -z-10 size-64 rounded-full bg-brand-600/35 blur-3xl" aria-hidden="true" />
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[1.25fr_2fr]">
+                <section className="flex flex-col justify-between rounded-2xl bg-side-900 p-6 text-side-strong">
                   <div className="flex items-center gap-5">
-                    <Ring value={data.score / 100} size={112} stroke={10} className="text-brand-400" trackClassName="text-white/10" label={`Security score ${data.score} of 100`}>
+                    <Ring value={data.score / 100} size={112} stroke={10} className="text-side-strong" trackClassName="text-side-800" label={`Security score ${data.score} of 100`}>
                       <span className="font-display text-[26px] font-semibold tabular-nums">{data.score}</span>
-                      <span className="text-[11px] text-white/60">of 100</span>
+                      <span className="text-[12px] text-side-muted">of 100</span>
                     </Ring>
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">Security posture</p>
+                      <p className="text-[13px] text-side-muted">Security posture</p>
                       <p className="mt-1 font-display text-[22px] font-semibold">{data.grade}</p>
-                      <p className="mt-1.5 text-sm text-white/70">{inForce} of {data.controls.length} controls in force</p>
+                      <p className="mt-1.5 text-sm text-side-muted">{inForce} of {data.controls.length} controls in force</p>
                     </div>
                   </div>
-                  <div className="mt-6 grid grid-cols-3 gap-2 text-center">
+                  <div className="mt-6 grid grid-cols-3 divide-x divide-side-line border-t border-side-line pt-4">
                     {[['Users', data.stats.totalUsers], ['With admin roles', data.stats.adminUsers], ['Sign-ins today', data.stats.success24h]].map(([label, value]) => (
-                      <div key={label} className="rounded-xl bg-white/5 px-2 py-3 ring-1 ring-white/10">
+                      <div key={label} className="px-3 first:pl-0">
                         <p className="font-display text-lg font-semibold tabular-nums">{formatNumber(value)}</p>
-                        <p className="text-[11px] text-white/60">{label}</p>
+                        <p className="text-[12.5px] text-side-muted">{label}</p>
                       </div>
                     ))}
                   </div>
@@ -169,9 +168,9 @@ export default function SecurityCenterPage() {
                   <Stat icon={Lock} label="Locked accounts" value={data.stats.lockedAccounts} hint="Locked for 15 min after 5 failures" alert={data.stats.lockedAccounts > 0} />
                   <Stat icon={KeyRound} label="Must change password" value={data.stats.mustChange} hint="New or reset accounts" />
                 </div>
-              </Reveal>
+              </div>
 
-              <Reveal index={1} className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[2fr_1fr]">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[2fr_1fr]">
                 <Panel title="Sign-in activity">
                   <ActivityChart activity={data.activity} />
                 </Panel>
@@ -190,15 +189,15 @@ export default function SecurityCenterPage() {
                     </ul>
                   )}
                 </Panel>
-              </Reveal>
+              </div>
 
-              <Reveal index={2}>
+              <div>
                 <Panel title="Security controls">
                   <Controls controls={data.controls} />
                 </Panel>
-              </Reveal>
+              </div>
 
-              <Reveal index={3} className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[3fr_2fr]">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[3fr_2fr]">
                 <Panel title="Active sessions" bodyClassName="p-0">
                   {data.sessions.length === 0 ? <p className="p-5 text-sm text-ink-500">No active sessions.</p> : (
                     <ul className="divide-y divide-ink-100">
@@ -236,9 +235,9 @@ export default function SecurityCenterPage() {
                     </ul>
                   )}
                 </Panel>
-              </Reveal>
+              </div>
 
-              <Reveal index={4}>
+              <div>
                 <Panel title="Recent security events">
                   {data.events.length === 0 ? <p className="text-sm text-ink-500">No security events yet.</p> : (
                     <ol className="relative space-y-4 before:absolute before:bottom-2 before:left-[15px] before:top-2 before:w-px before:bg-ink-200">
@@ -258,7 +257,7 @@ export default function SecurityCenterPage() {
                     </ol>
                   )}
                 </Panel>
-              </Reveal>
+              </div>
             </div>
           );
         }}

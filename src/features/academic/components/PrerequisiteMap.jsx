@@ -106,15 +106,15 @@ function CoursePanel({ course, byId, graph, onSelect, onEdit, onClose }) {
         <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close course panel"><X aria-hidden="true" /></Button>
       </header>
       <section>
-        <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-500"><ArrowLeft className="size-3.5" aria-hidden="true" />Requires</h4>
+        <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink-500"><ArrowLeft className="size-3.5" aria-hidden="true" />Requires</h4>
         {requires.length ? (
           <ol className="space-y-2">
             {requires.map(({ group, items }, index) => (
               <li key={group} className="space-y-1.5">
-                {index > 0 && <p className="text-[11px] font-semibold uppercase text-ink-400">and</p>}
+                {index > 0 && <p className="text-[11px] font-semibold text-ink-400">and</p>}
                 {items.map((item, position) => (
                   <div key={item.fromId} className="space-y-1.5">
-                    {position > 0 && <p className="text-[11px] font-semibold uppercase text-ink-400">or</p>}
+                    {position > 0 && <p className="text-[11px] font-semibold text-ink-400">or</p>}
                     {item.course && chip(item.course, item.minGrade ? <Badge className="ml-auto shrink-0">min {item.minGrade}</Badge> : null)}
                   </div>
                 ))}
@@ -126,7 +126,7 @@ function CoursePanel({ course, byId, graph, onSelect, onEdit, onClose }) {
         )}
       </section>
       <section>
-        <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-500"><ArrowRight className="size-3.5" aria-hidden="true" />Unlocks</h4>
+        <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink-500"><ArrowRight className="size-3.5" aria-hidden="true" />Unlocks</h4>
         {unlocks.length ? <div className="flex flex-col gap-1.5">{unlocks.map((item) => <div key={item.id}>{chip(item)}</div>)}</div> : <p className="text-[13px] text-ink-500">Nothing depends on this course.</p>}
       </section>
       {!course.external && (
@@ -208,7 +208,7 @@ export function PrerequisiteMap({ onEdit }) {
           <div className={cn('relative min-w-0 flex-1 overflow-auto rounded-xl border border-ink-200 bg-ink-25 transition-opacity', query.isFetching && 'opacity-60')} style={{ maxHeight: 'min(72vh, 760px)' }}>
             <div className="relative" style={{ width: graph.width, height: graph.height }}>
               {graph.columns.map((column, index) => (
-                <p key={index} className="absolute text-[11px] font-semibold uppercase tracking-wide text-ink-500" style={{ left: PAD + index * (CARD_W + COL_GAP), top: PAD }}>
+                <p key={index} className="absolute text-[11px] font-semibold text-ink-500" style={{ left: PAD + index * (CARD_W + COL_GAP), top: PAD }}>
                   {index === 0 ? 'Entry courses' : `Step ${index + 1}`} <span className="font-normal text-ink-400">· {column.length}</span>
                 </p>
               ))}

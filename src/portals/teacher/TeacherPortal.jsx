@@ -1,10 +1,10 @@
 import { lazy } from 'react';
 import { useRoutes } from 'react-router-dom';
-import { Banknote, BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, DoorOpen, GraduationCap, LayoutDashboard, Library as LibraryIcon, Megaphone, Palmtree, UsersRound } from 'lucide-react';
+import { Banknote, BookOpen, BriefcaseBusiness, CalendarCheck, CalendarDays, ClipboardCheck, DoorOpen, GraduationCap, LayoutDashboard, Library as LibraryIcon, Megaphone, Palmtree, UsersRound } from 'lucide-react';
 import { PortalLogin, RequirePortal } from '@/portals/shared/PortalAuth';
 import { PortalNotFound } from '@/portals/shared/NotFound';
 import { PortalPasswordPage } from '@/portals/shared/PortalPasswordPage';
-import { PortalShell } from '@/portals/shared/PortalShell';
+import { TeacherShell } from './TeacherShell';
 import { useFeed } from '@/features/comms/api';
 import { useTeacherDashboard } from '@/features/teaching/api';
 
@@ -19,27 +19,30 @@ const own = () => import('./pages/MyWorkPages');
 function Shell() {
   const { data } = useTeacherDashboard(); const { data: feed } = useFeed('teacher');
   const count = (...keys) => (data?.tasks ?? []).filter((task) => keys.includes(task.key)).reduce((sum, task) => sum + task.count, 0);
+  // The untitled pages are the rail; a titled group is a flyout at its end.
   const sections = [
-    { items: [{ label: 'Dashboard', short: 'Home', to: '/teacher', end: true, icon: LayoutDashboard }, { label: 'Timetable', to: '/teacher/timetable', icon: CalendarDays }, { label: 'Announcements', to: '/teacher/announcements', icon: Megaphone, badge: feed?.unread ?? 0 }] },
-    { title: 'Teaching', items: [
+    { items: [
+      { label: 'Today', to: '/teacher', end: true, icon: LayoutDashboard },
       { label: 'My sections', short: 'Sections', to: '/teacher/sections', icon: BookOpen },
       { label: 'Attendance', to: '/teacher/attendance', icon: ClipboardCheck, badge: count('attendance', 'leave') },
       { label: 'Results', to: '/teacher/results', icon: GraduationCap, badge: count('results') },
+      { label: 'Timetable', to: '/teacher/timetable', icon: CalendarDays },
       { label: 'Advisees', to: '/teacher/advisees', icon: UsersRound, badge: count('advising') },
+      { label: 'Announcements', short: 'News', to: '/teacher/announcements', icon: Megaphone, badge: feed?.unread ?? 0 },
     ] },
-    { title: 'My work', items: [
+    { title: 'My work', icon: BriefcaseBusiness, items: [
       { label: 'Leave', to: '/teacher/leave', icon: Palmtree }, { label: 'My attendance', to: '/teacher/attendance-record', icon: CalendarCheck },
       { label: 'Payslips', to: '/teacher/payslips', icon: Banknote }, { label: 'Room booking', to: '/teacher/room-booking', icon: DoorOpen },
       { label: 'Library', to: '/teacher/library', icon: LibraryIcon },
     ] },
   ];
   const courses = (data?.sections ?? []).map((row) => ({ id: `section-${row.id}`, label: row.courseTitle, group: `${row.courseCode}, ${row.batchCode ?? `section ${row.sectionCode}`}`, to: `/teacher/sections/${row.id}`, icon: BookOpen }));
-  return <PortalShell portal="teacher" label="Teacher portal" home="/teacher" noticesTo="/teacher/announcements" sections={sections} courses={courses} primary={['/teacher', '/teacher/sections', '/teacher/attendance', '/teacher/timetable']} identity={data?.employee?.designationTitle} />;
+  return <TeacherShell sections={sections} courses={courses} primary={['/teacher', '/teacher/sections', '/teacher/attendance', '/teacher/timetable']} identity={data?.employee?.designationTitle} />;
 }
 
 export default function TeacherPortal() {
   return useRoutes([
-    { path: 'login', element: <PortalLogin portal="teacher" title="Teacher sign in" hint="Use your employee number or official email." identifierLabel="Employee number or email" image="/images/login-teacher.jpg" points={['Attendance', 'Marks', 'Leave', 'Payslips']} other={{ to: '/student/login', label: 'Student sign in' }} /> },
+    { path: 'login', element: <PortalLogin portal="teacher" title="Teacher sign in" hint="Use your employee number or official email." identifierLabel="Employee number or email" image="/images/login-teacher.jpg" other={{ to: '/student/login', label: 'Student sign in' }} /> },
     { path: 'change-password', element: <PortalPasswordPage portal="teacher" image="/images/login-teacher.jpg" /> },
     {
       element: <RequirePortal portal="teacher"><Shell /></RequirePortal>,

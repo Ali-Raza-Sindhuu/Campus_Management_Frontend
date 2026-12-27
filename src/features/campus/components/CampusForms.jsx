@@ -33,7 +33,7 @@ export function BuildingForm({ building, onClose, onSaved }) {
       <form id="building-form" onSubmit={submit(body, ({ data, message }) => { toast.success(message); onSaved(data); })}>
         <FormSection title="Name and use">
           <div className="grid gap-5 sm:grid-cols-[140px_minmax(0,1fr)]">
-            <Field label="Code" required error={errors.code} helper={locked ? 'Used in the room codes.' : 'For example CSB'}>{(field) => <Input {...field} {...bind('code')} disabled={locked} maxLength={10} className="font-mono uppercase" required />}</Field>
+            <Field label="Code" required error={errors.code} helper={locked ? 'Used in the room codes.' : 'For example CSB'}>{(field) => <Input {...field} {...bind('code')} disabled={locked} maxLength={10} className="font-mono" required />}</Field>
             <Field label="Name" required error={errors.name}>{(field) => <Input {...field} {...bind('name')} maxLength={150} required />}</Field>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">

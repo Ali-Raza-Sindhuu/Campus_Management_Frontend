@@ -70,7 +70,7 @@ export default function ProgramDetailPage() {
                   content: (
                     <table className="w-full text-left text-[15px]">
                       <caption className="sr-only">Semester {semester.number} courses</caption>
-                      <thead className="text-xs uppercase tracking-[0.08em] text-ink-500"><tr><th scope="col" className="py-2 pr-3 font-semibold">Code</th><th scope="col" className="py-2 pr-3 font-semibold">Course</th><th scope="col" className="py-2 text-right font-semibold">Cr. hrs</th></tr></thead>
+                      <thead className="text-xs text-ink-500"><tr><th scope="col" className="py-2 pr-3 font-semibold">Code</th><th scope="col" className="py-2 pr-3 font-semibold">Course</th><th scope="col" className="py-2 text-right font-semibold">Cr. hrs</th></tr></thead>
                       <tbody className="divide-y divide-ink-100">
                         {semester.courses.map((course) => (
                           <tr key={course.code}>

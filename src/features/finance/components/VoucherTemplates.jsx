@@ -23,7 +23,7 @@ const Header = ({ d, label, small }) => (
       <p className={cn('font-display font-bold leading-tight text-brand-800', small ? 'text-[11px]' : 'text-[13px]')}>{d.institution.name}</p>
       <p className="leading-tight text-ink-600">{d.institution.address}, {d.institution.city}</p>
     </div>
-    {label && <span className="shrink-0 rounded-sm bg-brand-700 px-1.5 py-0.5 font-semibold uppercase tracking-wide text-white">{label}</span>}
+    {label && <span className="shrink-0 rounded-sm bg-brand-700 px-1.5 py-0.5 font-semibold text-white">{label}</span>}
   </div>
 );
 
@@ -73,7 +73,7 @@ const Stamp = ({ small }) => (
 
 const Consumer = ({ d, small }) => (
   <div className={cn('flex items-center justify-between rounded-sm bg-ink-100 px-1.5 py-1', small ? 'text-[8px]' : 'text-[9.5px]')}>
-    <span className="text-ink-600">Voucher / consumer no.</span><b className={cn('font-mono tracking-wider', small ? 'text-[10px]' : 'text-[12px]')}>{d.voucher.challanNo}</b>
+    <span className="text-ink-600">Voucher / consumer no.</span><b className={cn('font-monor', small ? 'text-[10px]' : 'text-[12px]')}>{d.voucher.challanNo}</b>
   </div>
 );
 
@@ -117,8 +117,8 @@ export function Digital({ d }) {
     <div className="sheet sheet-a4-portrait flex flex-col gap-5 text-[11px]">
       <Header d={d} label="Fee voucher" />
       <div className="rounded-lg border-2 border-brand-700 p-4 text-center">
-        <p className="text-[11px] uppercase tracking-[0.12em] text-ink-500">1Bill / Kuickpay consumer number</p>
-        <p className="mt-1 font-mono text-[30px] font-bold tracking-[0.18em] text-brand-800">{d.consumer.oneBill}</p>
+        <p className="text-[11px] text-ink-500">1Bill / Kuickpay consumer number</p>
+        <p className="mt-1 font-mono text-[30px] font-bold text-brand-800">{d.consumer.oneBill}</p>
         <p className="mt-2 text-[13px]">Pay <b>{rs(d.amounts.payable)}</b> by <b>{day(v.dueDate)}</b>{Number(d.amounts.surcharge) > 0 && <> · {rs(d.amounts.payableAfterDue)} until {day(v.validUntil)}</>}</p>
         <p className="mt-0.5 italic text-ink-600">{d.amounts.inWords}</p>
       </div>
@@ -153,7 +153,7 @@ export function Statement({ d }) {
       {Number(d.previousArrears) > 0 && <p className="rounded-sm border border-ink-300 px-2 py-1 text-[10px]">Previous dues outstanding: <b>{rs(d.previousArrears)}</b> — payable on their own vouchers.</p>}
       <div className="grid grid-cols-2 gap-6"><Amounts d={d} /><div className="text-[10px] text-ink-600"><p className="font-semibold text-ink-800">Late payment</p><p>PKR {d.lateFeeRule.perDay} per day after the due date{d.lateFeeRule.graceDays ? ` (after ${d.lateFeeRule.graceDays} grace days)` : ''}, up to PKR {formatNumber(d.lateFeeRule.cap)}. The bank refuses this voucher after {day(v.validUntil)}.</p><p className="mt-1">{d.notes}</p></div></div>
       <div className="tear mt-auto pt-3">
-        <p className="mb-1.5 text-center text-[9px] uppercase tracking-[0.15em] text-ink-500">✂ Bank slip — cut along the line</p>
+        <p className="mb-1.5 text-center text-[9px] text-ink-500">✂ Bank slip — cut along the line</p>
         <div className="grid grid-cols-[1.2fr_1fr] gap-4"><div className="space-y-1.5"><Consumer d={d} /><Kv rows={payerRows(v, d.admissionChallan).slice(0, 3)} /><Banks d={d} limit={2} /></div><div className="flex flex-col gap-1.5"><Amounts d={d} /><Stamp /></div></div>
       </div>
     </div>
@@ -166,7 +166,7 @@ export function Compact({ d }) {
   return (
     <div className="sheet sheet-a5-landscape flex flex-col gap-2 text-[10px]">
       <Header d={d} label={v.installments > 1 ? `Instalment ${v.sequence}/${v.installments}` : 'Fee voucher'} />
-      <div className="grid grid-cols-[1fr_auto] items-start gap-4"><Kv rows={payerRows(v, d.admissionChallan).slice(0, 4)} /><div className="text-right"><p className="text-[9px] text-ink-500">Consumer no.</p><p className="font-mono text-[15px] font-bold tracking-wider">{v.challanNo}</p></div></div>
+      <div className="grid grid-cols-[1fr_auto] items-start gap-4"><Kv rows={payerRows(v, d.admissionChallan).slice(0, 4)} /><div className="text-right"><p className="text-[9px] text-ink-500">Consumer no.</p><p className="font-mono text-[15px] font-boldr">{v.challanNo}</p></div></div>
       <div className="grid grid-cols-2 gap-4"><Lines d={d} small /><div className="flex flex-col gap-2"><Amounts d={d} small /><Banks d={d} small limit={2} /></div></div>
       <Stamp small />
     </div>

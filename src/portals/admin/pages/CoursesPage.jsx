@@ -80,7 +80,7 @@ function CourseForm({ course, onSubmit }) {
       <AsyncSelect id="course-prerequisite" value={null} onChange={(_id, option) => addCourse(prerequisites, option)} load={useCourseLookup} queryKey={['admin','lookups','courses']} placeholder="Add prerequisite…" />
       {prerequisites.fields.length > 0 && (
         <div className="overflow-hidden rounded-lg border border-ink-200">
-          <div className="grid grid-cols-[1fr_120px_96px_36px] gap-2 border-b border-ink-100 bg-ink-25 px-3 py-2 text-xs font-medium uppercase tracking-wide text-ink-500"><span>Course</span><span>Min. grade</span><span>Group</span><span className="sr-only">Remove</span></div>
+          <div className="grid grid-cols-[1fr_120px_96px_36px] gap-2 border-b border-ink-100 bg-ink-25 px-3 py-2 text-xs font-medium text-ink-500"><span>Course</span><span>Min. grade</span><span>Group</span><span className="sr-only">Remove</span></div>
           {prerequisites.fields.map((field, index) => (
             <div key={field.id} className="grid grid-cols-[1fr_120px_96px_36px] items-center gap-2 border-b border-ink-100 px-3 py-2 last:border-b-0">
               <span className="min-w-0 truncate text-sm"><span className="font-semibold text-ink-900">{field.code}</span>{field.title ? <span className="text-ink-500"> {String(field.title).replace(`${field.code} · `, '· ')}</span> : null}</span>
@@ -136,7 +136,7 @@ export default function CoursesPage() {
       priority: 1,
       className: 'whitespace-nowrap',
       cell: (row) => (
-        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-ink-800">
+        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold text-ink-800">
           {row.code}
         </span>
       ),

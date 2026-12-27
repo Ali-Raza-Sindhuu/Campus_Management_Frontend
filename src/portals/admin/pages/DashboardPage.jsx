@@ -1,29 +1,31 @@
-import { activityText } from '@/features/reports/activity';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import {
-  Activity, ArrowRight, BookOpen, Briefcase, Building2, CalendarClock, CheckCircle2, DoorOpen,
-  GraduationCap, Inbox, Library, Mail, MapPin, ShieldCheck, UserPlus, Users,
-} from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
+import { Briefcase, CalendarClock, CheckCircle2, ChevronRight, DoorOpen, GraduationCap, Inbox, Mail, RefreshCw, UserPlus } from 'lucide-react';
 import { useMe } from '@/features/identity/queries';
+import { activityText } from '@/features/reports/activity';
 import { useAdminDashboard } from '@/features/reports/queries';
-import { Button, ErrorState, Skeleton, StatusBadge } from '@/shared/ui';
+import { ErrorState, Masthead, SegmentedControl, StatusBadge } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatNumber, formatTime, humanize } from '@/shared/lib/format';
-import { token } from '@/shared/lib/tokens';
+import { resolveMediaUrl } from '@/shared/lib/media';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import {
+  BAR_RADIUS, ChartPanel, MetricRow, OverviewGrid, OverviewPage, OverviewPanel, OverviewSkeleton, OverviewTooltip,
+  Primary, RankedList, SERIES, Support, chartAxis, chartCursor, chartGrid,
+} from '../components/ModuleOverview';
 
 const greeting = (hour) => (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
 
-export const relative = (value) => {
+const relative = (value) => {
   const minutes = Math.round((Date.now() - new Date(value).getTime()) / 60000);
   if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `${hours} h ago`;
   const days = Math.round(hours / 24);
-  return days < 7 ? `${days}d ago` : formatDate(value);
+  if (days === 1) return 'yesterday';
+  return days < 7 ? `${days} days ago` : formatDate(value);
 };
 
 const dayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -37,352 +39,167 @@ function useNow() {
   return now;
 }
 
-/* ---------- Stat card (clean, flat) ---------- */
+const PanelLink = ({ to, children }) => <Link to={to} className="shrink-0 rounded text-[13px] font-medium text-brand-700 hover:underline">{children}</Link>;
 
-function Stat({ label, value, icon: Icon, sub, to }) {
-  const body = (
-    <div className="stat-card group flex h-full flex-col px-5 py-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="truncate text-[13px] font-medium text-ink-500">{label}</p>
-        {Icon && <span className="stat-icon flex size-9 shrink-0 items-center justify-center rounded-lg"><Icon className="size-[18px]" aria-hidden="true" /></span>}
-      </div>
-      <p className="mt-1 text-[30px] font-semibold leading-none tracking-tight tabular-nums text-ink-900">{typeof value === 'number' ? formatNumber(value) : (value ?? '—')}</p>
-      {sub && <p className="mt-2 truncate text-xs text-ink-500">{sub}</p>}
-    </div>
-  );
-  return to ? <Link to={to} className="block h-full rounded-xl focus-visible:shadow-focus focus-visible:outline-none">{body}</Link> : body;
+function Empty({ icon: Icon, children }) {
+  return <div className="flex h-full flex-col items-center justify-center gap-2 py-8 text-center text-sm text-ink-500"><Icon className="size-6 text-ink-300" strokeWidth={1.5} aria-hidden="true" />{children}</div>;
 }
 
-/* ---------- Chart tooltip ---------- */
+/* ---------- What waits for this person ---------- */
 
-function ChartTooltip({ active, payload, label, unit }) {
-  if (!active || !payload?.length) return null;
+/** Each reminder opens the list where the work is done. */
+const REMINDERS = {
+  leads: [UserPlus, '/admin/admissions/leads'], messages: [Mail, '/admin/website/messages'],
+  applications: [Briefcase, '/admin/hr/recruitment'], vacancies: [CalendarClock, '/admin/hr/recruitment'],
+};
+
+function AttentionPanel({ items, cycle }) {
   return (
-    <div className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-xs shadow-card">
-      {label && <p className="font-semibold text-ink-900">{label}</p>}
-      {payload.map((entry) => <p key={entry.name} className="text-ink-600">{formatNumber(entry.value)} {unit ?? entry.name}</p>)}
-    </div>
-  );
-}
-
-/* ---------- Section card ---------- */
-
-function Section({ title, description, action, className, children }) {
-  return (
-    <section className={cn('flex h-full flex-col rounded-2xl border border-ink-200 bg-white shadow-card', className)}>
-      <header className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-4">
-        <div className="title-mark">
-          <h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>
-          {description && <p className="mt-0.5 text-xs text-ink-500">{description}</p>}
-        </div>
-        {action}
-      </header>
-      <div className="flex-1 p-5">{children}</div>
-    </section>
-  );
-}
-
-/* ---------- Inquiries chart ---------- */
-
-function InquiriesChart({ data }) {
-  const total = data.reduce((sum, row) => sum + row.total, 0);
-  const brand = token('--color-brand-600');
-  return (
-    <div className="relative h-56">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
-          <defs>
-            <linearGradient id="inqFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={brand} stopOpacity={0.08} />
-              <stop offset="100%" stopColor={brand} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid vertical={false} stroke={token('--color-ink-100')} />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: token('--color-ink-400') }} interval={1} />
-          <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: token('--color-ink-400') }} />
-          <Tooltip content={<ChartTooltip unit="inquiries" />} cursor={{ stroke: token('--color-ink-300'), strokeWidth: 1 }} />
-          <Area type="monotone" dataKey="total" name="inquiries" stroke={brand} strokeWidth={2} fill="url(#inqFill)" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff', fill: brand }} />
-        </AreaChart>
-      </ResponsiveContainer>
-      {total === 0 && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <p className="rounded-lg bg-ink-50 px-4 py-2 text-sm text-ink-500">No inquiries in the last 14 days</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ---------- Attention panel ---------- */
-
-function AttentionPanel({ items }) {
-  const open = items.reduce((sum, item) => sum + item.count, 0);
-  const icons = { content: Mail, hr: Briefcase, admissions: UserPlus };
-  return (
-    <Section title="Needs attention" action={open > 0 && <span className="rounded-full bg-danger-50 px-2 py-0.5 text-xs font-semibold text-danger-700">{open} open</span>}>
-      {items.length === 0 ? (
-        <div className="flex flex-col items-center py-8 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-success-50 text-success-700"><CheckCircle2 className="size-6" aria-hidden="true" /></span>
-          <p className="mt-3 text-sm font-semibold text-ink-900">All clear</p>
-          <p className="text-xs text-ink-500">Nothing is waiting for you.</p>
-        </div>
-      ) : (
-        <ul className="space-y-2">
+    <OverviewPanel title="Needs attention" bodyClassName="flex flex-col p-0 pt-2">
+      {items.length === 0 ? <Empty icon={CheckCircle2}>Nothing is waiting for you.</Empty> : (
+        <ul className="divide-y divide-ink-100">
           {items.map((item) => {
-            const Icon = icons[item.module] ?? Inbox;
+            const [Icon, to] = REMINDERS[item.key] ?? [Inbox, '/admin'];
             return (
-              <li key={item.key} className="flex items-center gap-3 rounded-lg bg-ink-25 px-4 py-3 transition hover:bg-ink-50">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-ink-500 shadow-xs"><Icon className="size-4" aria-hidden="true" /></span>
-                <span className="flex-1 text-sm text-ink-700">{item.label}</span>
-                <span className="font-display text-lg font-semibold tabular-nums text-ink-900">{item.count}</span>
+              <li key={item.key}>
+                <Link to={to} className="flex items-center gap-3 px-5 py-2.5 transition hover:bg-ink-25 focus-visible:shadow-focus focus-visible:outline-none">
+                  <Icon className="size-[17px] shrink-0 text-ink-400" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="min-w-0 flex-1 text-[13.5px] text-ink-700">{item.label}</span>
+                  <span className="font-display text-base font-semibold tabular-nums text-ink-900">{item.count}</span>
+                  <ChevronRight className="size-4 shrink-0 text-ink-300" aria-hidden="true" />
+                </Link>
               </li>
             );
           })}
         </ul>
       )}
-    </Section>
+      {cycle && (
+        <Link to="/admin/admissions/cycles" className="mt-auto flex items-center gap-4 rounded-b-2xl bg-side-900 px-5 py-3.5 text-side-strong transition hover:bg-side-800 focus-visible:shadow-focus focus-visible:outline-none">
+          <span className="font-display text-[28px] font-semibold leading-none tabular-nums">{Math.max(0, cycle.daysLeft)}</span>
+          <span className="min-w-0 flex-1 text-[13px] leading-tight"><span className="block truncate font-medium">days left to apply</span><span className="block truncate text-side-muted">{cycle.name}, {formatNumber(cycle.seats)} seats</span></span>
+          <ChevronRight className="size-4 shrink-0 text-side-muted" aria-hidden="true" />
+        </Link>
+      )}
+    </OverviewPanel>
   );
 }
 
-/* ---------- Room mix ---------- */
-
-function RoomMix({ rows, campus }) {
-  const data = rows.filter((row) => row.total > 0).slice(0, 7);
-  const max = Math.max(1, ...data.map((row) => row.total));
-  return (
-    <Section title="Campus room mix" description={`${formatNumber(campus.rooms)} rooms · ${formatNumber(campus.teachingSeats)} teaching seats`}
-      action={campus.plannedBuildings > 0 ? <span className="rounded-full bg-warning-50 px-2 py-0.5 text-xs font-semibold text-warning-700">+{campus.plannedBuildings} planned</span> : null}>
-      <ul className="space-y-3">
-        {data.map((row) => (
-          <li key={row.roomType}>
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="text-ink-700">{humanize(row.roomType)}</span>
-              <span className="tabular-nums text-ink-500"><strong className="text-ink-900">{row.total}</strong> · {formatNumber(row.seats)} seats</span>
-            </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink-100">
-              <div className="h-full rounded-full bg-brand-600" style={{ width: `${(row.total / max) * 100}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-/* ---------- Faculty donut ---------- */
-
-const neutralPalette = ['#b01030', '#e4637f', '#f29bb0', '#4b5263', '#9aa3b2', '#cdd2da', '#e3e6eb'];
-
-function FacultyDonut({ rows }) {
-  const total = rows.reduce((sum, row) => sum + row.programs, 0);
-  return (
-    <Section title="Programmes by faculty" >
-      <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col 2xl:flex-row">
-        <div className="relative size-44 shrink-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={rows} dataKey="programs" nameKey="name" innerRadius={52} outerRadius={82} paddingAngle={3} cornerRadius={6} stroke="none">
-                {rows.map((_, index) => <Cell key={index} fill={neutralPalette[index % neutralPalette.length]} />)}
-              </Pie>
-              <Tooltip content={<ChartTooltip unit="programmes" />} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-display text-[26px] font-semibold text-ink-900">{formatNumber(total)}</span>
-            <span className="text-[11px] text-ink-500">total</span>
-          </div>
-        </div>
-        <ul className="w-full space-y-1">
-          {rows.map((row, index) => (
-            <li key={row.code} className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-ink-25">
-              <span className="size-2.5 shrink-0 rounded-sm" style={{ background: neutralPalette[index % neutralPalette.length] }} aria-hidden="true" />
-              <span className="flex-1 truncate text-ink-600">{row.name.replace('Faculty of ', '')}</span>
-              <span className="font-semibold tabular-nums text-ink-900">{row.programs}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Section>
-  );
-}
-
-/* ---------- Inbox panel ---------- */
+/* ---------- Inbox ---------- */
 
 const initialsOf = (name) => name.split(' ').filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
 
 function InboxPanel({ widgets }) {
   const tabs = [
-    widgets.latestLeads && { key: 'leads', label: 'Inquiries', count: widgets.leads?.newCount ?? 0, rows: widgets.latestLeads },
-    widgets.latestApplications && { key: 'jobs', label: 'Jobs', count: widgets.recruitment?.applications ?? 0, rows: widgets.latestApplications },
-    widgets.latestMessages && { key: 'messages', label: 'Messages', count: widgets.messages?.newCount ?? 0, rows: widgets.latestMessages },
+    widgets.latestLeads && { value: 'leads', label: 'Inquiries', to: '/admin/admissions/leads', rows: widgets.latestLeads },
+    widgets.latestApplications && { value: 'jobs', label: 'Jobs', to: '/admin/hr/recruitment', rows: widgets.latestApplications },
+    widgets.latestMessages && { value: 'messages', label: 'Messages', to: '/admin/website/messages', rows: widgets.latestMessages },
   ].filter(Boolean);
-  const [active, setActive] = useState(tabs[0]?.key);
-  const tab = tabs.find((item) => item.key === active) ?? tabs[0];
+  const [active, setActive] = useState(tabs[0]?.value);
+  const tab = tabs.find((item) => item.value === active) ?? tabs[0];
   if (!tab) return null;
   return (
-    <Section title="Inbox" >
-      <div role="tablist" aria-label="Inbox" className="mb-4 flex gap-1 rounded-lg bg-ink-50 p-1">
-        {tabs.map((item) => (
-          <button key={item.key} type="button" role="tab" aria-selected={item.key === tab.key} onClick={() => setActive(item.key)}
-            className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition', item.key === tab.key ? 'bg-white text-ink-900 shadow-xs' : 'text-ink-500 hover:text-ink-700')}>
-            {item.label}{item.count > 0 && <span className="rounded-full bg-brand-600 px-1.5 py-px text-[10px] font-semibold text-white">{item.count}</span>}
-          </button>
-        ))}
-      </div>
-      {tab.rows.length === 0 ? (
-        <div className="flex flex-col items-center py-8 text-center">
-          <Inbox className="size-8 text-ink-300" aria-hidden="true" />
-          <p className="mt-2 text-sm text-ink-500">No {tab.label.toLowerCase()} yet</p>
-        </div>
-      ) : (
-        <ul className="-mx-5 divide-y divide-ink-100" role="tabpanel">
+    <OverviewPanel title="Inbox" bodyClassName="p-0 pt-3" action={tabs.length > 1 && <SegmentedControl label="Inbox" size="sm" items={tabs} value={tab.value} onChange={setActive} className="-my-1" />}>
+      {tab.rows.length === 0 ? <Empty icon={Inbox}>No {tab.label.toLowerCase()} yet</Empty> : (
+        <ul className="divide-y divide-ink-100 pb-1">
           {tab.rows.map((row) => {
             const title = row.name ?? row.fullName ?? '—';
-            const sub = tab.key === 'leads' ? [row.program ?? 'Undecided', row.city].filter(Boolean).join(' · ') : tab.key === 'jobs' ? row.vacancy : row.subject;
-            const unread = tab.key === 'messages' && row.status === 'new';
+            const sub = tab.value === 'leads' ? [row.program ?? 'Undecided', row.city].filter(Boolean).join(', ') : tab.value === 'jobs' ? row.vacancy : row.subject;
+            const unread = tab.value === 'messages' && row.status === 'new';
             return (
-              <li key={row.id ?? row.referenceNo} className="flex items-center gap-3 px-5 py-3 transition hover:bg-ink-25">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-100 text-xs font-semibold text-ink-600" aria-hidden="true">{initialsOf(title)}</span>
-                <span className="min-w-0 flex-1">
-                  <span className={cn('block truncate text-sm', unread ? 'font-semibold text-ink-900' : 'text-ink-800')}>{title}</span>
-                  <span className="block truncate text-xs text-ink-500">{sub}</span>
-                </span>
-                <span className="shrink-0 text-right">
-                  {tab.key === 'leads' && <StatusBadge status={row.status} />}
-                  {tab.key === 'jobs' && <span className="font-mono text-[11px] text-ink-500">{row.referenceNo}</span>}
-                  {unread && <span className="inline-block size-2 rounded-full bg-brand-600" aria-label="Unread" />}
-                  <span className="mt-0.5 block text-[11px] text-ink-400">{relative(row.createdAt)}</span>
-                </span>
+              <li key={row.id ?? row.referenceNo}>
+                <Link to={tab.to} className="flex items-center gap-3 px-5 py-2.5 transition hover:bg-ink-25 focus-visible:shadow-focus focus-visible:outline-none">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-100 text-[11.5px] font-semibold text-ink-600" aria-hidden="true">{initialsOf(title)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block truncate text-[13.5px] text-ink-900', unread ? 'font-semibold' : 'font-medium')}>{title}</span>
+                    <span className="block truncate text-[12.5px] text-ink-500">{sub}</span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end gap-0.5">
+                    {tab.value === 'leads' && <StatusBadge status={row.status} />}
+                    {unread && <span className="size-2 rounded-full bg-brand-600" role="img" aria-label="Unread" />}
+                    <span className="text-[12px] text-ink-500">{relative(row.createdAt)}</span>
+                  </span>
+                </Link>
               </li>
             );
           })}
         </ul>
       )}
-    </Section>
+    </OverviewPanel>
   );
 }
 
-/* ---------- Events ---------- */
+/* ---------- Events and activity ---------- */
 
 function EventsPanel({ events }) {
   return (
-    <Section title="Upcoming events" >
-      {events.length === 0 ? (
-        <div className="flex flex-col items-center py-8 text-center">
-          <CalendarClock className="size-8 text-ink-300" aria-hidden="true" />
-          <p className="mt-2 text-sm text-ink-500">No upcoming events</p>
-        </div>
-      ) : (
-        <ul className="space-y-2">
+    <OverviewPanel title="Coming up" action={<PanelLink to="/admin/website/posts">All events</PanelLink>}>
+      {events.length === 0 ? <Empty icon={CalendarClock}>No events planned</Empty> : (
+        <ul className="space-y-3.5">
           {events.map((event) => {
             const date = new Date(event.eventStartsAt);
             return (
-              <li key={event.slug} className="flex items-center gap-3 rounded-lg p-2 transition hover:bg-ink-25">
-                <span className="flex w-12 shrink-0 flex-col items-center rounded-lg border border-ink-200 bg-ink-25 py-1.5">
-                  <span className="text-[10px] font-semibold uppercase text-ink-500">{date.toLocaleDateString('en-GB', { month: 'short' })}</span>
-                  <span className="font-display text-lg font-semibold leading-none text-ink-900">{date.getDate()}</span>
+              <li key={event.slug} className="flex items-center gap-3.5">
+                <span className="relative h-14 w-[74px] shrink-0 overflow-hidden rounded-lg bg-side-900">
+                  {event.coverImageUrl && <img src={resolveMediaUrl(event.coverImageUrl)} alt="" loading="lazy" className="size-full object-cover" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-ink-900">{event.title}</span>
-                  <span className="mt-0.5 flex items-center gap-1 text-xs text-ink-500"><MapPin className="size-3 shrink-0" aria-hidden="true" /><span className="truncate">{event.venueText ?? 'Campus'} · {formatTime(event.eventStartsAt)}</span></span>
+                  <span className="block truncate text-[13.5px] font-medium text-ink-900">{event.title}</span>
+                  <span className="block truncate text-[12.5px] text-ink-500">{date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, {formatTime(event.eventStartsAt)}</span>
+                  <span className="block truncate text-[12.5px] text-ink-500">{event.venueText ?? 'Main campus'}</span>
                 </span>
               </li>
             );
           })}
         </ul>
       )}
-    </Section>
+    </OverviewPanel>
   );
 }
 
-/* ---------- Activity ---------- */
-
 function ActivityPanel({ entries }) {
   return (
-    <Section title="Activity" >
-      {entries.length === 0 ? (
-        <div className="flex flex-col items-center py-8 text-center">
-          <Activity className="size-8 text-ink-300" aria-hidden="true" />
-          <p className="mt-2 text-sm text-ink-500">No activity yet</p>
-        </div>
-      ) : (
-        <ul className="space-y-3">
+    <OverviewPanel title="Latest changes" action={<PanelLink to="/admin/access/audit-log">Audit log</PanelLink>}>
+      {entries.length === 0 ? <Empty icon={CheckCircle2}>No changes yet</Empty> : (
+        <ul className="space-y-3 text-[13.5px]">
           {entries.map((entry) => (
-            <li key={entry.id} className="flex gap-3">
-              <span className="mt-1.5 size-2 shrink-0 rounded-full bg-ink-300" aria-hidden="true" />
-              <div className="min-w-0">
-                <p className="text-sm text-ink-700">
-                  <span className="font-medium text-ink-900">{entry.actor ?? 'System'}</span> {activityText(entry)}
-                </p>
-                <p className="text-xs text-ink-400">{relative(entry.createdAt)}</p>
-              </div>
+            <li key={entry.id} className="flex items-baseline justify-between gap-4">
+              <p className="min-w-0 text-ink-600"><span className="font-medium text-ink-900">{entry.actor ?? 'System'}</span> {activityText(entry)}</p>
+              <span className="shrink-0 text-[12.5px] text-ink-500">{relative(entry.createdAt)}</span>
             </li>
           ))}
         </ul>
       )}
-    </Section>
+    </OverviewPanel>
   );
 }
 
-/* ---------- Pulse (library + access) ---------- */
+/* ---------- Library and accounts ---------- */
 
-function PulseStack({ widgets }) {
-  const { library, access } = widgets;
-  if (!library && !access) return null;
+function PulsePanel({ library, access }) {
+  const share = library?.copies ? Math.round((library.available / library.copies) * 100) : 0;
+  const facts = access ? [['Active users', access.users, '/admin/access/users'], ['Signed in now', access.activeSessions, '/admin/access/sessions'], ['Roles', access.roles, '/admin/access/roles']] : [];
   return (
-    <div className="grid h-full auto-rows-fr gap-6">
+    <OverviewPanel title={library ? 'Library and accounts' : 'Accounts'}>
       {library && (
-        <Section title="Library">
-          <div className="flex items-center gap-5">
-            <div className="relative size-20 shrink-0">
-              <svg viewBox="0 0 36 36" className="size-full -rotate-90">
-                <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" stroke="currentColor" className="text-ink-100" />
-                <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" stroke="currentColor" strokeLinecap="round" className="text-brand-600"
-                  strokeDasharray={`${library.copies ? (library.available / library.copies) * 100.5 : 0} 100.5`} />
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center font-display text-sm font-semibold text-ink-900">{library.copies ? Math.round((library.available / library.copies) * 100) : 0}%</span>
-            </div>
-            <div className="text-sm text-ink-600">
-              <p className="flex items-center gap-2"><Library className="size-4 text-ink-400" aria-hidden="true" /><strong className="text-ink-900">{formatNumber(library.titles)}</strong> titles</p>
-              <p className="mt-1"><strong className="text-ink-900">{library.available}</strong> of {library.copies} on shelf</p>
-            </div>
-          </div>
-        </Section>
+        <Link to="/admin/library" className="block rounded-lg focus-visible:shadow-focus focus-visible:outline-none">
+          <span className="flex items-baseline justify-between text-sm text-ink-800"><span>Copies on the shelf</span><span className="font-semibold tabular-nums text-ink-900">{formatNumber(library.available)} of {formatNumber(library.copies)}</span></span>
+          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink-100" role="img" aria-label={`${share}% of the copies are on the shelf`}><span className="block h-full rounded-full bg-[var(--chart-key)]" style={{ width: `${share}%` }} /></span>
+        </Link>
       )}
-      {access && (
-        <Section title="Access control">
-          <div className="grid grid-cols-3 gap-3">
-            {[[Users, 'Users', access.users], [ShieldCheck, 'Roles', access.roles], [Activity, 'Sessions', access.activeSessions]].map(([Icon, label, value]) => (
-              <div key={label} className="rounded-lg bg-ink-25 p-3 text-center">
-                <Icon className="mx-auto size-4 text-ink-400" aria-hidden="true" />
-                <p className="mt-1.5 font-display text-lg font-semibold text-ink-900">{formatNumber(value)}</p>
-                <p className="text-[11px] text-ink-500">{label}</p>
-              </div>
-            ))}
-          </div>
-        </Section>
+      {facts.length > 0 && (
+        <dl className={cn('divide-y divide-ink-100', library && 'mt-4 border-t border-ink-100')}>
+          {facts.map(([label, value, to]) => <div key={label} className="flex items-center justify-between py-2.5 text-sm"><dt><Link to={to} className="text-ink-600 hover:text-ink-900 hover:underline">{label}</Link></dt><dd className="font-semibold tabular-nums text-ink-900">{formatNumber(value)}</dd></div>)}
+        </dl>
       )}
-    </div>
+    </OverviewPanel>
   );
 }
 
-/* ---------- Skeleton ---------- */
-
-function DashboardSkeleton() {
-  return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
-      <Skeleton className="h-20 rounded-xl" />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3"><Skeleton className="h-72 rounded-xl xl:col-span-2" /><Skeleton className="h-72 rounded-xl" /></div>
-    </div>
-  );
-}
-
-/** A-001 Dashboard — clean, minimal admin overview. */
+/** A-001 Dashboard — docs/13 §2: what waits, what came in and how the university stands today. */
 export default function DashboardPage() {
-  useDocumentTitle('Overview · Admin');
+  useDocumentTitle('Dashboard · Admin');
   const { data: me } = useMe();
-  const { data, isPending, isError, error, refetch, dataUpdatedAt, isFetching } = useAdminDashboard();
+  const { data, isPending, isError, error, refetch, isFetching } = useAdminDashboard();
   const now = useNow();
 
   const trend = useMemo(() => {
@@ -394,66 +211,60 @@ export default function DashboardPage() {
     });
   }, [data]);
 
-  if (isPending) return <DashboardSkeleton />;
+  if (isPending) return <OverviewSkeleton label="Loading dashboard" />;
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   const { widgets: w, attention } = data;
   const firstName = me?.user.fullName.split(' ')[0] ?? '';
   const name = /^(university|admin|super|system)$/i.test(firstName) ? '' : firstName;
+  const change = w.leads ? Number(w.leads.thisWeek ?? 0) - Number(w.leads.lastWeek ?? 0) : 0;
 
   return (
-    <div className="space-y-6">
-      {/* Header: the one banner of the page */}
-      <div className="relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl bg-[image:var(--gradient-side)] px-6 py-6 shadow-raised sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <span className="absolute inset-0 -z-10 bg-[radial-gradient(var(--color-side-line)_1.5px,transparent_1.5px)] [background-size:18px_18px] [mask-image:linear-gradient(to_right,transparent,black)]" aria-hidden="true" />
-        <div>
-          <h1 className="font-display text-[28px] font-semibold text-side-strong">
-            {greeting(now.getHours())}{name ? `, ${name}` : ''}
-          </h1>
-          <p className="mt-1 text-sm text-side-muted">
-            {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-side-muted">Updated {formatTime(new Date(dataUpdatedAt))}</span>
-          <Button variant="secondary" size="sm" loading={isFetching} onClick={() => refetch()}>Refresh</Button>
-        </div>
-      </div>
+    <OverviewPage>
+      <Masthead photo="dashboard" title={`${greeting(now.getHours())}${name ? `, ${name}` : ''}`}
+        note={now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        actions={<button type="button" onClick={() => refetch()} disabled={isFetching} className="inline-flex h-8 items-center gap-2 rounded-md bg-side-800 px-3 text-[13px] font-medium text-side-text transition hover:text-side-strong focus-visible:shadow-focus focus-visible:outline-none"><RefreshCw className={cn('size-3.5', isFetching && 'animate-spin')} aria-hidden="true" />Refresh</button>} />
 
-      {/* KPI strip */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {w.academics && <Stat label="Active programmes" value={w.academics.programs} icon={GraduationCap} sub={`${w.academics.faculties} faculties`} to="/admin/academic" />}
-        {w.campus && <Stat label="Teaching seats" value={w.campus.teachingSeats} icon={DoorOpen} sub={`${formatNumber(w.campus.rooms)} rooms`} to="/admin/campus/rooms" />}
-        {w.leads && <Stat label="Inquiries this week" value={Number(w.leads.thisWeek ?? 0)} icon={UserPlus} sub={`${w.leads.thisWeek - w.leads.lastWeek >= 0 ? '+' : ''}${w.leads.thisWeek - w.leads.lastWeek} vs last week`} to="/admin/admissions/leads" />}
-        {w.recruitment && <Stat label="Job applications" value={w.recruitment.applications} icon={Briefcase} sub={`${w.recruitment.openVacancies} open vacancies`} to="/admin/hr/recruitment" />}
-      </div>
+      <MetricRow items={[
+        w.academics && { label: 'Active programmes', value: w.academics.programs, icon: GraduationCap, footer: `in ${w.academics.faculties} faculties`, to: '/admin/academic/programs' },
+        w.campus && { label: 'Teaching seats', value: w.campus.teachingSeats, icon: DoorOpen, footer: `in ${formatNumber(w.campus.rooms)} rooms`, to: '/admin/campus/rooms' },
+        w.leads && { label: 'Inquiries this week', value: Number(w.leads.thisWeek ?? 0), icon: UserPlus, footer: change === 0 ? 'same as last week' : `${Math.abs(change)} ${change > 0 ? 'more' : 'fewer'} than last week`, to: '/admin/admissions/leads' },
+        w.recruitment && { label: 'Job applications', value: w.recruitment.applications, icon: Briefcase, footer: `for ${w.recruitment.openVacancies} open vacancies`, to: '/admin/hr/recruitment' },
+      ].filter(Boolean)} />
 
-      {/* Chart + attention */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
+      <OverviewGrid>
         {w.leadsTrend && (
-          <div className="xl:col-span-2">
-            <Section title="Admission inquiries"
-              action={<span className="text-xs font-medium tabular-nums text-ink-500">{formatNumber(w.leads.total)} all time</span>}>
-              <InquiriesChart data={trend} />
-            </Section>
-          </div>
+          <Primary>
+            <ChartPanel title="Admission inquiries, last 14 days" height={210} empty={trend.every((row) => row.total === 0)} emptyText="No inquiries in the last 14 days"
+              action={<PanelLink to="/admin/admissions/leads">{formatNumber(w.leads.total)} in total</PanelLink>}>
+              <BarChart data={trend} margin={{ top: 8, right: 0, left: -28, bottom: 0 }}>
+                <CartesianGrid {...chartGrid} />
+                <XAxis dataKey="label" interval={1} {...chartAxis} />
+                <YAxis allowDecimals={false} {...chartAxis} />
+                <Tooltip content={<OverviewTooltip />} cursor={chartCursor} />
+                <Bar dataKey="total" name="Inquiries" fill={SERIES[0]} radius={BAR_RADIUS} maxBarSize={26} />
+              </BarChart>
+            </ChartPanel>
+          </Primary>
         )}
-        <AttentionPanel items={attention} />
-      </div>
+        <Support><AttentionPanel items={attention} cycle={w.openCycle} /></Support>
+      </OverviewGrid>
 
-      {/* Middle row */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        {w.roomsByType && <RoomMix rows={w.roomsByType} campus={w.campus} />}
-        {w.programsByFaculty && <FacultyDonut rows={w.programsByFaculty} />}
-        <PulseStack widgets={w} />
-      </div>
-
-      {/* Bottom row */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <InboxPanel widgets={w} />
         {w.upcomingEvents && <EventsPanel events={w.upcomingEvents} />}
         {w.activity && <ActivityPanel entries={w.activity} />}
       </div>
-    </div>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        {w.programsByFaculty && <OverviewPanel title="Programmes by faculty"><RankedList items={w.programsByFaculty.map((row) => ({ label: row.name.replace('Faculty of ', ''), value: row.programs }))} /></OverviewPanel>}
+        {w.roomsByType && (
+          <OverviewPanel title="Rooms by type" action={w.campus?.plannedBuildings > 0 && <span className="text-[13px] text-ink-500">{w.campus.plannedBuildings} {w.campus.plannedBuildings === 1 ? 'building' : 'buildings'} planned</span>}>
+            <RankedList items={w.roomsByType.filter((row) => row.total > 0).slice(0, 6).map((row) => ({ label: humanize(row.roomType), value: row.total }))} />
+          </OverviewPanel>
+        )}
+        {(w.library || w.access) && <PulsePanel library={w.library} access={w.access} />}
+      </div>
+    </OverviewPage>
   );
 }

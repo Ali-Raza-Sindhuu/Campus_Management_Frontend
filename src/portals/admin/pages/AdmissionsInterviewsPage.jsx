@@ -179,7 +179,7 @@ function ScoreEditor({ interview, operations }) {
   };
   return (
     <div className="mt-3 space-y-2 border-t border-ink-100 pt-3">
-      <p className="text-xs font-semibold uppercase text-ink-500">Scoring grid · 0–100</p>
+      <p className="text-xs font-semibold text-ink-500">Scoring grid · 0–100</p>
       {criteria.map((item, index) => (
         <div key={item.criterion} className="grid gap-2 sm:grid-cols-[1fr_90px_1.5fr]">
           <label className="self-center text-sm">{item.criterion}</label>

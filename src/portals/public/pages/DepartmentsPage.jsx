@@ -29,7 +29,7 @@ export default function DepartmentsPage() {
                 <Link key={department.code} to={`/academics/departments/${department.code}`} className="group flex flex-col rounded-xl border border-ink-200 bg-white p-2 transition hover:-translate-y-1 hover:border-ink-300 hover:shadow-raised">
                   <div className="aspect-[16/9] overflow-hidden rounded-lg"><CoverArt src={department.heroImageUrl} seed={department.code} label={department.code} className="transition duration-500 group-hover:scale-[1.03]" /></div>
                   <div className="flex flex-1 flex-col p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-500">{department.facultyName.replace('Faculty of ', '')}</p>
+                    <p className="text-xs font-semibold text-ink-500">{department.facultyName.replace('Faculty of ', '')}</p>
                     <h2 className="mt-2 text-lg font-semibold group-hover:text-brand-700">{department.name}</h2>
                     <p className="mt-2 line-clamp-2 text-sm text-ink-500">{department.summary}</p>
                     <p className="mt-4 text-sm text-ink-600">{department.programCount} {department.programCount === 1 ? 'programme' : 'programmes'} · Head: {department.hodName}</p>

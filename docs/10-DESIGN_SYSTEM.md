@@ -1,6 +1,6 @@
 # 10 — Design System (every visual decision lives here)
 
-> Status: **v3.0** — 2026-12-18 (v3.0 public website “Swiss editorial” refresh, portals unchanged — see the end of this file) · **v2.4** — 2026-12-15 (v2.0 “one red” palette, v2.1 compact controls, page groups, full-page forms, v2.2 header-only form actions, loaders, motion, v2.3 shared component rules, v2.4 one-surface portal shell + dark theme). Changes from v1.0 are listed in §0; v2.4 is at the end of this file. System context: `Campus_Management_Backend/docs/01-SYSTEM_ARCHITECTURE.md`.
+> Status: **v5.0** — 2026-12-27 (flat colours, compact shell, photo mastheads). **Where an older section differs, §12 at the end of this file wins.** Changes from v1.0 are listed in §0. System context: `Campus_Management_Backend/docs/01-SYSTEM_ARCHITECTURE.md`.
 > Implementation: tokens in `src/styles/tokens.css`, components in `src/shared/ui/*`. **No page may define its own colours, font sizes, shadows or button styles.** If something is missing, add it here first, then to `shared/ui`.
 
 ## 0. What changed in v2.x (2026-12-14)
@@ -81,25 +81,13 @@ Brand = **Northbridge Crimson** (kept from the current palette). Neutrals are sl
 
 **Dark mode:** portals only, phase 5; aliases switch, components unchanged. Public site is light only.
 
-### 2.6 Portal identity (same system, different accent strip)
+### 2.6 Portal identity
 
-| Portal | Sidebar | Top-bar accent | Login illustration |
-|---|---|---|---|
-| Admin | Dark (gray-900) with brand-600 active indicator | none | Campus aerial photo |
-| Teacher | White, active item grey pill (§7.1a) | none | Lecture hall photo |
-| Student | White, active item grey pill (§7.1a) | none | Students on campus photo |
-| Applicant | No sidebar, top nav + stepper | brand-600 | Admissions banner |
+Each portal has its own colour and its own shell: §12.6.
 
-### 2.7 Vivid accents & gradients (admin dashboards only)
+### 2.7 Gradients
 
-Dashboard-type pages (A-001, A-200, module overviews) use an energetic "bento" look; list, form and detail pages stay calm and neutral.
-- **Hero**: `--gradient-aurora` (brand-900 → brand-700 → brand-500 → orange) with soft blurred glow blobs and a faint dot grid; white text; glass cards inside (`bg-white/10`, `ring-white/15`, `backdrop-blur`).
-- **KPI tiles**: one gradient each, in this order — `--gradient-indigo`, `--gradient-teal`, `--gradient-sunset`, `--gradient-ocean` (extra: `--gradient-violet`, `--gradient-gold`). White text, number counts up on load, a tiny real-data visual (sparkline, mini bars or ring) in the corner. Text on gradients is always white ≥ 14 px semibold or ≥ 24 px — every gradient start colour passes 3:1 with white for large text.
-- **Panels**: white, `rounded-2xl`, `shadow-card`, a 3 px coloured accent dot/line beside the title.
-- **Charts**: the vivid accent colours above, gradients for area fills, rounded bar ends.
-- **Motion**: panels fade-up 12 px with a 40 ms stagger, numbers count up over 0.9 s; everything is disabled under `prefers-reduced-motion`.
-
-Tokens live in `src/styles/tokens.css` (`--color-*-400/500` vivid partners, `:root --gradient-*`).
+Removed in v5.0. No gradient, glow, colour fade or tinted card anywhere, in portals or on the public site. See §12.
 
 ### 2.8 Dark theme (v2.4)
 
@@ -305,21 +293,9 @@ Labels are humanised (`pending_verification` → "Pending verification").
 - **Module header + page groups (v2.1, card in v2.4, admin).** The sidebar has ONE entry per module. Under the top bar a sticky **module header card** names the module and lists its **groups** as tabs (e.g. Academics → Overview · Structure · Curriculum · Term planning · Scheduling) — full spec in `13-PAGES_ADMIN.md` §1. Groups are declared in `portals/admin/nav.js` (`section` on a page, or the `GROUPS` map); a page without a group is its own group. On a group's list pages the shell renders `PageGroupHeader` (group title left, segmented tabs right) once, and each page's `PageHeader` collapses to one row (description · actions) — no breadcrumb or duplicate title. Detail and form pages (e.g. `/applications/:id`, `/applications/walk-in`) keep the full `PageHeader` with breadcrumbs. Pages flagged `tab: false` (e.g. *New employee*) belong to a group without a tab.
 - Term selector (teacher/student/admin academic pages) sets the global `termId` in URL.
 
-### 7.1a Student and teacher shell — v5.0 (2026-12-24)
+### 7.1a Student and teacher shell
 
-The student and teacher portals follow `docs/design-reference/student_portal_design_01.webp` in the brand red. They differ from the admin shell above in these points only; colours, type, buttons and dark theme are the same tokens.
-
-| Part | Rule |
-|---|---|
-| Sidebar | White (`bg-white`) with a hairline `ink-200` on its right. 256 px, or 72 px folded (icons with tooltips). The fold button (`«`) sits beside the logo. Navigation only, nothing at the foot. |
-| Nav groups | A titled group folds with a chevron. The group of the open page is always unfolded. Both choices are kept per browser. |
-| Active item | Grey pill (`bg-ink-100`, `ink-900` label, crimson icon). |
-| Top bar | White, h 72, hairline below. Left: "Welcome back, {first name}" with today's date. Right: search field (`Ctrl K`), light/dark, bell, account photo. On phones: menu, page name, search, bell, account. |
-| Content | `ink-50`, max 1320 px. Cards are white, `rounded-2xl`, `ring-ink-200`. |
-| Figure card | Icon tile and label, a link arrow at the right, the number at 40 px with the total at 20 px in `ink-500`, then "Compared with last semester" and the change chip (green up, red down, grey same). |
-| Phone | Bottom bar with the four most used pages and *More*. |
-
-Admin keeps §7.1 unchanged.
+Replaced in v5.0 by two different shells: §12.6. Figure cards, the day list and the phone bar are shared (`portals/shared`).
 
 ### 7.2 Public shell
 
@@ -432,10 +408,62 @@ Real photos now come from the database, not the frontend bundle: faculties, depa
 `src/styles/manual.css` holds the manual's SVG diagram, example table and print styles. It uses colour tokens only and is loaded with the manual page. A4 portrait: diagrams switch to their tall drawing and the portal chrome is hidden.
 
 
-## v4.0 — one sidebar, one title, one sign-in (supersedes the older rules above where they differ)
+## v4.0 — one sidebar, one title, one sign-in (2026-12-26)
 
-- **§4.1 Motion.** Figure tiles rise in one after another; the sidebar's active pill slides; `useTilt` gives a gentle 3D turn to the sign-in card. All of it stops under `prefers-reduced-motion`. No 3D on tables, forms or daily work screens.
-- **§5.3 Figure tiles** use `.stat-card` and `.stat-icon`; card titles may carry the `.title-mark` crimson rule. Primary buttons use `--gradient-primary`.
 - **§5.3 Page headings.** A page has one visible title and at most one row of tabs. Headings carry no explanation text; keep a description only when it states a live fact or prevents a mistake. Never repeat a sibling tab as a header button.
-- **§7.1b Sidebar.** `shared/ui/SidebarNav` is the only sidebar, used by admin, student and teacher portals: deep wine surface (`--color-side-*`, `--gradient-side`, the same in both themes). The open admin module lists its page groups underneath it (a flyout when collapsed). The module tab bar above the content is removed. Student and teacher top bars show the page title; the greeting is only on the dashboard.
-- **§7.3 Sign-in.** All three portals use `shared/ui/AuthShell`: a clear photograph with a light scrim and floating card, the form beside it, 48 px fields.
+- **§7.1b Sidebar.** `shared/ui/SidebarNav` is the only sidebar, used by admin, and as the phone menu of the teacher portal. The open admin module lists its page groups underneath it (a flyout when collapsed). There is no module tab bar above the content.
+- **§7.3 Sign-in.** All three portals use `shared/ui/AuthShell`. Its look is in §12.
+
+## 12. v5.0 — flat colours (2026-12-27)
+
+The product owner asked for simple colours, dark where it helps, and an elegant result. This section replaces every older colour, card and shell rule it touches.
+
+### 12.1 Colour: four flat surfaces and one accent
+
+| Surface | Token | Light | Dark |
+|---|---|---|---|
+| Page | `ink-50` | `#f5f5f6` | `#121316` |
+| Card | `white` | `#ffffff` | `#1b1c20` |
+| Graphite: sidebar, masthead, tooltip | `side-900` | `#1b1c20` | `#17181b` |
+| Accent: primary button, open menu item, one key mark in a chart | `brand-600` | `#94142f` | fill `#b3223f`, text `#f08599` |
+
+- **No gradients, glows, dot grids, tinted cards or coloured shadows.** A surface has one colour from edge to edge. Text over a photograph sits on a graphite panel, or on a photo darkened evenly by one flat layer (`bg-night-950/60`).
+- `brand-50`, `brand-100` and `brand-200` are neutral greys now (the names stay so callers keep working). Crimson appears as solid fills and as text, never as a pale pink area.
+- Green, amber and red appear only as status. The gold accent is retired from the shells.
+- White text on a crimson, red, green or graphite fill stays white in both themes (`--text-color-white`, `--background-color-*` in `tokens.css`).
+
+### 12.2 Cards and figures
+
+- Cards are white with one hairline and no shadow at rest. Shadows belong to things that float: menus, dialogs, a dragged card, a figure card under the pointer.
+- **Figure cards** (`.stat-card`) are separate cards with a gap between them: label, number, one small fact, a plain grey line icon. They arrive one after another, and on hover the card lifts 3 px, its crimson edge grows to the full height and the icon turns crimson. Any grid of figures uses this class.
+- Card titles are plain text; the coloured title rule is removed. Labels and table headings are sentence case.
+- Primary buttons are one solid crimson.
+
+### 12.3 Masthead
+
+`shared/ui/Masthead` opens the admin dashboard and every module overview: a graphite panel with the title and the page's own controls, and a real photograph beside it, cut along the diagonal of the N in the logo. It is about 120 px high so the figures under it are visible without scrolling. Photos are cropped copies in `public/images/portal/` of the site photos, credited on `/image-credits`.
+
+### 12.4 Shell
+
+- Sidebar 232 px (72 px collapsed). Rows are 36 px. On a screen shorter than 780 px (`short:` variant) rows are 28 px and group headings become a hairline, so all modules stay in view on a 1366 × 768 laptop. The open item is scrolled into view.
+- Header 56 px in all three portals.
+- Table rows are 46 px, headings 38 px.
+
+### 12.5 Depth
+
+3D is used where an object is worth turning: the campus model on the public site and the sign-in card. Never on tables, forms or daily work screens. All motion stops under `prefers-reduced-motion`.
+
+### 12.6 Three portals, three faces
+
+The portals share tokens, fields, tables, dialogs and rules, so nobody learns a button twice. What differs is the room: colour, menu and home page, so a person knows at a glance where they are.
+
+| | Admin | Student | Teacher |
+|---|---|---|---|
+| Colour (`<html data-portal>` re-points the `side` and, for teachers, the `brand` tokens) | Graphite, crimson accent | Crimson surface, crimson accent | Navy surface `#14304f`, navy accent `#1c4470` |
+| Menu | Sidebar 232 px with 13 modules and their pages | No sidebar. A top bar: Home, Courses, Timetable, Attendance, and the menus Exams, Campus, Office | A 92 px rail with icon and word for the daily pages, and *My work* as a flyout |
+| Width | 1400 px, dense | 1180 px, calm | 1320 px |
+| Home | Masthead, four figure cards, charts, what waits | The campus edge to edge, the student's own card (turns in 3D, a press shows the back), three figures, GPA, fees; the day beside them | *Today*: the date with a classroom photo, classes to mark and what waits on the left; figures, sections and the trend on the right |
+| Phone | Drawer | Bottom bar, *More* opens a sheet of tiles | Bottom bar, *More* opens a drawer |
+| Sign-in | Photo with a card that turns, form on the right | Campus edge to edge, form on a card | Form on the left, navy panel with a classroom on the right |
+
+The N mark is crimson everywhere (`--color-logo`), white on a crimson surface. Shells: `portals/admin/components/AdminShell`, `portals/student/StudentShell`, `portals/teacher/TeacherShell`; the last two share `portals/shared/PortalFrame` (session, search, theme, phone bar).

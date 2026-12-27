@@ -31,7 +31,7 @@ function CurriculumForm({ onSubmit, programs }) {
   return <form id="curriculum-form" onSubmit={handleSubmit(async (value) => { try { await onSubmit(value); } catch (error) { if (!applyServerErrors(error, setError)) toast.error(error.message); } })} className="space-y-5">
     <Field label="Programme" required error={errors.programId?.message} helper="Discontinued programmes are not listed">{(props) => <Select {...programField} onChange={(event) => { programField.onChange(event); pickProgram(event); }} {...props}><option value="">Select programme…</option>{programs.map((p) => <option value={p.id} key={p.id}>{p.code} · {p.name}</option>)}</Select>}</Field>
     <div className="grid gap-5 sm:grid-cols-2">
-      <Field label="Code" required error={errors.code?.message} helper="e.g. BSCS-2027 — permanent">{(props) => <Input {...register('code')} className="uppercase" {...props} />}</Field>
+      <Field label="Code" required error={errors.code?.message} helper="e.g. BSCS-2027 — permanent">{(props) => <Input {...register('code')} className="" {...props} />}</Field>
       <Field label="First intake year" required error={errors.effectiveFromBatchYear?.message} helper="Batches from this year study under it">{(props) => <Input type="number" {...register('effectiveFromBatchYear')} {...props} />}</Field>
     </div>
     <Field label="Name" required error={errors.name?.message}>{(props) => <Input {...register('name')} placeholder="BSCS Scheme of Studies 2027" {...props} />}</Field>
@@ -58,7 +58,7 @@ export default function CurriculaPage() {
       sortKey: 'code',
       className: 'whitespace-nowrap',
       cell: (row) => (
-        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-ink-800">
+        <span className="inline-flex items-center rounded-md bg-ink-100 px-2.5 py-0.5 text-xs font-semibold text-ink-800">
           {row.code}
         </span>
       ),

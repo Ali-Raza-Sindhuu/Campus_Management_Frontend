@@ -94,7 +94,7 @@ export default function AdmissionsApplicationsPage() {
           >
             <div className="space-y-3 p-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-600">
+                <p className="text-xs font-semibold text-ink-600">
                   Filter applications · {activeFilterCount} active
                 </p>
                 {activeFilterCount>0&&(

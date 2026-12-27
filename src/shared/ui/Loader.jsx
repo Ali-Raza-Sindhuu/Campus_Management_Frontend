@@ -19,7 +19,7 @@ export function BrandLoader({ label = 'Loading', className }) {
           <svg viewBox="0 0 64 64" className="size-6" aria-hidden="true"><path d="M18 46V18h6l16 19V18h6v28h-6L24 27v19z" fill="#fff" /></svg>
         </span>
       </div>
-      <p className="text-[13px] font-medium tracking-wide text-ink-500">{label}<span className="inline-block w-4 animate-pulse text-left">…</span></p>
+      <p className="text-[13px] font-medium text-ink-500">{label}<span className="inline-block w-4 animate-pulse text-left">…</span></p>
     </div>
   );
 }
@@ -55,7 +55,7 @@ export function PageSkeleton({ variant = 'list' }) {
 export function RouteProgress() {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden" aria-hidden="true">
-      <span className="block h-full origin-left animate-[route-progress_650ms_var(--ease-out-soft)_forwards] bg-gradient-to-r from-brand-500 to-brand-700" />
+      <span className="block h-full origin-left animate-[route-progress_650ms_var(--ease-out-soft)_forwards] bg-brand-600" />
     </div>
   );
 }

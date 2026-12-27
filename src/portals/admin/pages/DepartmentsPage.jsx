@@ -147,7 +147,7 @@ export default function DepartmentsPage() {
   const facultyOptions = faculties.map((f) => ({ value: f.code, label: `${f.code} — ${f.label}` }));
 
   const columns = [
-    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-semibold tracking-wide text-ink-900 whitespace-nowrap', cell: (row) => <Link to={`/admin/academic/departments/${row.code}`} className="hover:text-brand-700 hover:underline">{row.code}</Link> },
+    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-semibold text-ink-900 whitespace-nowrap', cell: (row) => <Link to={`/admin/academic/departments/${row.code}`} className="hover:text-brand-700 hover:underline">{row.code}</Link> },
     { key: 'name', header: 'Name', sortKey: 'name', priority: 2, className: 'font-medium text-ink-900', cell: (row) => row.name },
     { key: 'faculty', header: 'Faculty', sortKey: 'faculty', priority: 3, cell: (row) => row.facultyCode },
     { key: 'hod', header: 'HOD', cell: (row) => row.hodName || <span className="text-ink-400">—</span> },

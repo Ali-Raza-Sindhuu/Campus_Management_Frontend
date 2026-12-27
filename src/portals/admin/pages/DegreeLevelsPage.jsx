@@ -46,7 +46,7 @@ function LevelForm({ level, onSubmit }) {
     <form id="degree-level-form" onSubmit={save} className="space-y-6">
       <section className="grid gap-4 sm:grid-cols-[200px_1fr]">
         <Field label="Code" required error={errors.code?.message} helper="e.g. BS, MS, PHD">
-          {(props) => <Input {...register('code')} placeholder="BS" className="uppercase" {...props} />}
+          {(props) => <Input {...register('code')} placeholder="BS" className="" {...props} />}
         </Field>
         <Field label="Name" required error={errors.name?.message}>
           {(props) => <Input {...register('name')} placeholder="Bachelor of Science (BS)" {...props} />}
@@ -96,7 +96,7 @@ function LevelCard({ level, onEdit, onDelete }) {
         <div><dt className="text-xs font-medium text-ink-700">Students</dt><dd className="text-sm font-normal text-ink-900">{level.studentCount}</dd></div>
       </dl>
       <div className="mt-4 flex-1">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-500">{level.programCount} {level.programCount === 1 ? 'programme' : 'programmes'}</p>
+        <p className="mb-2 text-xs font-medium text-ink-500">{level.programCount} {level.programCount === 1 ? 'programme' : 'programmes'}</p>
         {level.programs.length ? (
           <ul className="flex flex-wrap gap-1.5">
             {level.programs.map((program) => (

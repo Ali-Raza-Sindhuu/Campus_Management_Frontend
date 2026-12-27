@@ -64,15 +64,15 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
             'data-[state=open]:animate-[form-in_280ms_var(--ease-out-soft)] data-[state=closed]:animate-[form-out_180ms_ease-in]',
           )}
         >
-          <div className={cn('mx-auto w-full px-4 py-6 sm:px-6 lg:px-8', width)}>
+          <div className={cn('mx-auto w-full px-4 py-6 short:py-4 sm:px-6 lg:px-8', width)}>
             {/* Page heading — on the surface, not in the box. The actions align to it on the right. */}
-            <header className="sticky top-0 z-10 -mx-4 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 bg-ink-50/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:flex-nowrap sm:px-6 lg:-mx-8 lg:px-8">
+            <header className="sticky top-0 z-10 -mx-4 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 bg-ink-50 px-4 py-2 sm:-mx-6 sm:flex-nowrap sm:px-6 lg:-mx-8 lg:px-8">
               <button type="button" onClick={() => requestClose(false)} aria-label="Back to list"
-                className="-ml-2 flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white transition hover:bg-brand-700 hover:text-white focus-visible:shadow-focus focus-visible:outline-none">
+                className="-ml-2 flex size-9 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-white text-ink-700 transition hover:border-ink-500 hover:text-ink-900 focus-visible:shadow-focus focus-visible:outline-none">
                 <ArrowLeft className="size-[18px]" aria-hidden="true" />
               </button>
               <div className="min-w-0 flex-1">
-                <Primitive.Title className="truncate text-[21px] font-normal leading-7 tracking-tight text-ink-900">{title}</Primitive.Title>
+                <Primitive.Title className="truncate text-[20px] font-semibold leading-7 tracking-tight text-ink-900">{title}</Primitive.Title>
                 {description
                   ? <Primitive.Description className="truncate text-[12.5px] leading-4 text-ink-500">{description}</Primitive.Description>
                   : <Primitive.Description className="sr-only">{title}</Primitive.Description>}
@@ -97,7 +97,7 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
             </header>
 
             {/* The form box: its own heading over the fields. */}
-            <div className="overflow-hidden rounded-3xl border border-ink-200 bg-white shadow-xs">
+            <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
               <div className="border-b border-ink-100 px-5 py-3.5 sm:px-7">
                 <h2 className="text-[15px] font-semibold text-ink-900">{formTitle}</h2>
                 {formHint && <p className="mt-0.5 text-[12.5px] text-ink-500">{formHint}</p>}
@@ -125,16 +125,16 @@ export const FormPage = Drawer;
  */
 export function FormBar({ title, description, backTo, backLabel = 'Back', unsaved = false, children, className }) {
   return (
-    <div className={cn('sticky top-28 z-10 -mx-4 mb-5 bg-ink-50/95 px-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8', className)}>
+    <div className={cn('sticky top-[var(--app-chrome-h,56px)] z-10 -mx-4 mb-5 bg-ink-50 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8', className)}>
       <div className="flex min-h-16 items-center gap-3 py-2">
         {backTo && (
           <Link to={backTo} aria-label={backLabel}
-            className="-ml-2 flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white transition hover:bg-brand-700 hover:text-white focus-visible:shadow-focus focus-visible:outline-none">
+            className="-ml-2 flex size-9 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-white text-ink-700 transition hover:border-ink-500 hover:text-ink-900 focus-visible:shadow-focus focus-visible:outline-none">
             <ArrowLeft className="size-[18px]" aria-hidden="true" />
           </Link>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[21px] font-normal leading-7 tracking-tight text-ink-900">{title}</h1>
+          <h1 className="truncate text-[20px] font-semibold leading-7 tracking-tight text-ink-900">{title}</h1>
           {description && <p className="truncate text-[12.5px] text-ink-500">{description}</p>}
         </div>
         {unsaved && (

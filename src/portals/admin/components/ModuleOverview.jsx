@@ -4,8 +4,8 @@ import { ArrowUpRight, BarChart3, Check, CircleDashed } from 'lucide-react';
 import { ResponsiveContainer } from 'recharts';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
-import { SegmentedControl, Skeleton } from '@/shared/ui';
-import { CountUp, Reveal } from './Vivid';
+import { Masthead as PhotoMasthead, SegmentedControl, Skeleton } from '@/shared/ui';
+import { CountUp } from './Vivid';
 
 /*
  * Module overview kit — docs/13 §2. EVERY module overview page (Academics, Admissions, HR, …) is built
@@ -22,102 +22,34 @@ import { CountUp, Reveal } from './Vivid';
  * same and follows the dark theme. No page may restyle these.
  */
 
-export const OverviewPage = ({ children }) => <div className="space-y-5">{children}</div>;
+export const OverviewPage = ({ children }) => <div className="space-y-4">{children}</div>;
 
 /** Section radius (16 px) and the tile radius inside a section (12 px). */
-const card = 'rounded-2xl border border-ink-200 bg-white shadow-xs';
+const card = 'rounded-2xl border border-ink-200 bg-white';
 
 /**
- * Masthead — the page's one identity block. `facts` are the module's headline counts; `aside` is the
- * single thing the person most needs to see on arriving (current term, open cycle, posture ring).
- * There is deliberately no breadcrumb: the sidebar and the module header card already say where you are.
+ * Masthead — the page's one identity block (docs/10 §12.3). `facts` are the module's headline counts; `aside` is the
+ * single thing the person most needs to see on arriving (current term, open cycle, who is in today).
  */
-export function Masthead({ icon: Icon, title, lede, facts = [], aside, actions }) {
-  return (
-    <Reveal>
-      <section className={cn(card, 'p-5 sm:p-6')}>
-        {/* Title and the module's own controls share the full width, so a long control group never
-            squeezes into the left column or pushes the lede down. */}
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-          <h1 className="flex items-center gap-3 font-display text-[26px] font-semibold leading-tight tracking-tight text-ink-900">
-            {Icon && (
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-            )}
-            {title}
-          </h1>
-          {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
-        </div>
-        <div className={cn('mt-4 grid gap-6', aside && 'lg:grid-cols-[1.4fr_1fr] lg:items-start')}>
-          <div className="min-w-0">
-            {lede && <p className="max-w-xl text-sm leading-relaxed text-ink-600">{lede}</p>}
-            {facts.length > 0 && (
-              <dl className={cn('grid max-w-lg gap-3', facts.length >= 3 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2', lede && 'mt-5')}>
-                {facts.map((fact) => (
-                  <div key={fact.label} className="rounded-xl bg-ink-50 px-4 py-3">
-                    <dt className="text-xs font-medium text-ink-500">{fact.label}</dt>
-                    <dd className="mt-1 font-display text-xl font-semibold text-ink-900">
-                      {typeof fact.value === 'number' ? <CountUp value={fact.value} /> : fact.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-          {aside}
-        </div>
-      </section>
-    </Reveal>
-  );
+export function Masthead({ title, photo, facts, aside, actions }) {
+  const head = <PhotoMasthead title={title} photo={photo} actions={actions} facts={facts?.map((fact) => ({ ...fact, value: typeof fact.value === 'number' ? <CountUp value={fact.value} /> : fact.value }))} />;
+  return aside ? <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">{head}{aside}</div> : head;
 }
 
 /** The focus card that sits on the right of the masthead. */
-export const FocusCard = ({ children, className }) => (
-  <div className={cn('rounded-xl bg-ink-50 p-5', className)}>{children}</div>
+export const FocusCard = ({ children, className }) => <div className={cn(card, 'p-5 short:p-4', className)}>{children}</div>;
+
+/** Metric row — four comparable numbers, one card each: label, value, one small fact. `to` opens that list. */
+export const MetricRow = ({ items }) => (
+  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{items.map((item) => <MetricCard key={item.label} {...item} />)}</div>
 );
 
-/**
- * Metric row — four comparable numbers, same card, same order of information:
- * label · icon · value · footer. `to` makes the whole card the way into that list.
- */
-export function MetricRow({ items }) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {items.map((item, index) => (
-        <Reveal key={item.label} index={index + 1}>
-          <MetricCard {...item} />
-        </Reveal>
-      ))}
-    </div>
-  );
-}
-
-function MetricCard({ label, value, footer, icon: Icon, visual, to, trend }) {
+function MetricCard({ label, value, footer, icon: Icon, to }) {
   const body = (
-    <div className={cn(card, 'group flex h-full flex-col p-5 transition hover:border-ink-300')}>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[13px] font-medium text-ink-500">{label}</p>
-        {Icon && (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-            <Icon className="size-[18px]" aria-hidden="true" />
-          </span>
-        )}
-      </div>
-      <div className="mt-2 flex items-end justify-between gap-3">
-        <p className="font-display text-[30px] font-semibold leading-none tracking-tight text-ink-900">
-          {typeof value === 'number' ? <CountUp value={value} /> : value}
-        </p>
-        {visual && <div className="h-10 w-20 shrink-0" aria-hidden="true">{visual}</div>}
-      </div>
-      <p className="mt-auto flex items-center gap-1.5 pt-4 text-[13px] text-ink-500">
-        {trend != null && (
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-ink-100 px-1.5 py-0.5 text-xs font-semibold text-ink-700">
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />{trend}
-          </span>
-        )}
-        {footer}
-      </p>
+    <div className="stat-card flex h-full flex-col px-5 py-4 short:py-3.5">
+      <p className="flex items-center justify-between gap-3 text-[13px] text-ink-500">{label}{Icon && <Icon className="stat-icon size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}</p>
+      <p className="mt-1 font-display text-[28px] font-semibold leading-9 tracking-tight tabular-nums text-ink-900">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
+      {footer && <p className="mt-0.5 text-[12.5px] text-ink-500">{footer}</p>}
     </div>
   );
   return to ? <Link to={to} className="block h-full rounded-2xl focus-visible:shadow-focus focus-visible:outline-none">{body}</Link> : body;
@@ -127,7 +59,7 @@ function MetricCard({ label, value, footer, icon: Icon, visual, to, trend }) {
 export function OverviewPanel({ title, description, action, children, className, bodyClassName }) {
   return (
     <section className={cn(card, 'flex h-full flex-col', className)}>
-      <header className="flex items-start justify-between gap-4 border-b border-ink-100 px-5 py-4">
+      <header className="flex items-start justify-between gap-4 px-5 pt-4">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>
           {description && <p className="mt-0.5 text-[13px] text-ink-500">{description}</p>}
@@ -141,15 +73,15 @@ export function OverviewPanel({ title, description, action, children, className,
 
 /** `split` = two equal columns; default = primary (2/3) + support (1/3). */
 export const OverviewGrid = ({ split, children }) => (
-  <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-5', split ? 'lg:grid-cols-2' : 'xl:grid-cols-3')}>{children}</div>
+  <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-4', split ? 'lg:grid-cols-2' : 'xl:grid-cols-3')}>{children}</div>
 );
-export const Primary = ({ children }) => <Reveal className="xl:col-span-2">{children}</Reveal>;
-export const Support = ({ children }) => <Reveal index={1}>{children}</Reveal>;
+export const Primary = ({ children }) => <div className="xl:col-span-2">{children}</div>;
+export const Support = ({ children }) => <div>{children}</div>;
 
 /* ── Charts: one theme for the whole portal ─────────────────────────────────────────────── */
 
-/** Series colours: crimson leads, slate supports (docs/10 §2.2 "one red"). */
-export const SERIES = ['var(--color-brand-600)', 'var(--color-ink-300)', 'var(--color-brand-400)', 'var(--color-ink-500)', 'var(--color-ink-200)'];
+/** Series colours: crimson leads, graphite and grey support (docs/10 §12.1). */
+export const SERIES = ['var(--chart-key)', 'var(--color-ink-800)', 'var(--color-ink-400)', 'var(--color-ink-600)', 'var(--color-ink-300)'];
 
 /**
  * The time-window control for a panel whose data is drawn over a period. It lives in the panel header,
@@ -159,14 +91,14 @@ export const PeriodFilter = ({ items, value, onChange, label = 'Period' }) => (
   <SegmentedControl label={label} size="sm" items={items} value={value} onChange={onChange} className="shrink-0" />
 );
 
-/** Composition ramp: crimson for the biggest part, fading through brand tints into slate. */
-export const RAMP = ['var(--color-brand-600)', 'var(--color-brand-400)', 'var(--color-brand-200)', 'var(--color-ink-400)', 'var(--color-ink-300)', 'var(--color-ink-200)'];
+/** Composition: crimson for the biggest part, then graphite into grey. */
+export const RAMP = ['var(--chart-key)', 'var(--color-ink-800)', 'var(--color-ink-500)', 'var(--color-ink-400)', 'var(--color-ink-300)', 'var(--color-ink-200)'];
 
 export const chartAxis = { tick: { fontSize: 11.5, fill: 'var(--color-ink-500)' }, axisLine: false, tickLine: false };
-export const chartGrid = { strokeDasharray: '3 3', vertical: false, stroke: 'var(--color-ink-200)' };
+export const chartGrid = { vertical: false, stroke: 'var(--color-ink-200)' };
 export const chartCursor = { fill: 'var(--color-ink-100)' };
-export const BAR_RADIUS = [6, 6, 0, 0];
-export const BAR_RADIUS_H = [0, 6, 6, 0];
+export const BAR_RADIUS = [3, 3, 0, 0];
+export const BAR_RADIUS_H = [0, 3, 3, 0];
 
 export function OverviewTooltip({ active, payload, label, labelFormatter }) {
   if (!active || !payload?.length) return null;
@@ -223,7 +155,7 @@ export function RankedList({ items, empty = 'Nothing to show yet.', valueLabel }
             </span>
           </div>
           <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
-            <span className="block h-full rounded-full bg-brand-600 transition-[width] duration-500" style={{ width: `${((Number(item.value) || 0) / max) * 100}%` }} />
+            <span className="block h-full rounded-full bg-[var(--chart-key)] transition-[width] duration-500" style={{ width: `${((Number(item.value) || 0) / max) * 100}%` }} />
           </span>
           {item.hint && <span className="mt-1 block text-xs text-ink-500">{item.hint}</span>}
         </li>
@@ -327,9 +259,9 @@ export function Checklist({ items }) {
 
 /** The shared loading state for any module overview. */
 export const OverviewSkeleton = ({ label = 'Loading overview' }) => (
-  <div className="space-y-5" aria-busy="true" aria-label={label}>
-    <Skeleton className="h-56 rounded-2xl" />
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[1, 2, 3, 4].map((n) => <Skeleton key={n} className="h-36 rounded-2xl" />)}</div>
+  <div className="space-y-4" aria-busy="true" aria-label={label}>
+    <Skeleton className="h-36 rounded-2xl" />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[1, 2, 3, 4].map((n) => <Skeleton key={n} className="h-28 rounded-2xl" />)}</div>
     <div className="grid gap-5 xl:grid-cols-3"><Skeleton className="h-80 rounded-2xl xl:col-span-2" /><Skeleton className="h-80 rounded-2xl" /></div>
   </div>
 );

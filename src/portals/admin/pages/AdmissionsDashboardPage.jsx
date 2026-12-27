@@ -33,7 +33,7 @@ function CycleFocus({ cycle, kpis }) {
       <div className="mt-4 flex items-center gap-4">
         <Ring value={filled} size={88} stroke={8} className="text-brand-600" trackClassName="text-ink-200" label={`${Math.round(filled * 100)}% of seats filled`}>
           <span className="font-display text-xl font-semibold text-ink-900">{Math.round(filled * 100)}%</span>
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">seats</span>
+          <span className="text-[10px] font-semiboldr text-ink-500">seats</span>
         </Ring>
         <div className="min-w-0">
           <p className="text-lg font-semibold text-ink-900">{cycle.name ?? 'Current cycle'}</p>
@@ -73,7 +73,7 @@ export default function AdmissionsDashboardPage() {
   if (!data?.cycle) {
     return (
       <OverviewPage>
-        <Masthead icon={ClipboardCheck} title="Admissions" actions={controls} />
+        <Masthead photo="admissions" title="Admissions" actions={controls} />
         <OverviewPanel title="No open cycle" description="Admissions reporting starts with a cycle">
           <p className="py-6 text-center text-sm text-ink-500">Create an admission cycle to start tracking applications.</p>
         </OverviewPanel>
@@ -85,7 +85,7 @@ export default function AdmissionsDashboardPage() {
   return (
     <OverviewPage>
       <Masthead
-        icon={ClipboardCheck}
+        photo="admissions"
         title="Admissions"
         actions={controls}
         facts={[

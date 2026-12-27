@@ -20,7 +20,7 @@ export default function EligibilityPage() {
                   <div className="border-b border-ink-200 bg-ink-25 px-6 py-4"><h2 className="text-xl font-semibold">{set.name}</h2></div>
                   <table className="w-full text-left">
                     <caption className="sr-only">{set.name}</caption>
-                    <thead className="text-xs uppercase tracking-[0.08em] text-ink-500"><tr><th scope="col" className="px-6 pt-4 font-semibold">Qualification</th><th scope="col" className="px-6 pt-4 font-semibold">Minimum</th></tr></thead>
+                    <thead className="text-xs text-ink-500"><tr><th scope="col" className="px-6 pt-4 font-semibold">Qualification</th><th scope="col" className="px-6 pt-4 font-semibold">Minimum</th></tr></thead>
                     <tbody>
                       {set.rules.map((rule) => (
                         <tr key={rule.qualificationLevel} className="align-top">

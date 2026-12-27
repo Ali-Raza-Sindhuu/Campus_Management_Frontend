@@ -5,9 +5,10 @@
  */
 @theme {
   /* Brand — Northbridge Crimson */
-  --color-brand-50: #fdf2f4;
-  --color-brand-100: #fce7ec;
-  --color-brand-200: #f9c9d4;
+  /* 50–200 are neutral since v5.0: crimson is a solid fill or a text colour, never a pale area (docs/10 §12.1). */
+  --color-brand-50: #f3f3f4;
+  --color-brand-100: #e8e8ea;
+  --color-brand-200: #d3d3d7;
   --color-brand-300: #c45a6e;
   --color-brand-400: #b83a54;
   --color-brand-500: #a91e3b;
@@ -22,19 +23,19 @@
   --color-gold-500: #d4a017;
   --color-gold-700: #8a6a0c;
 
-  /* Neutrals (slate) */
+  /* Neutrals */
   --color-ink-0: #ffffff;
-  --color-ink-25: #fbfbfc;
-  --color-ink-50: #f7f7f9;
-  --color-ink-100: #eef0f3;
-  --color-ink-200: #e3e6eb;
-  --color-ink-300: #cdd2da;
-  --color-ink-400: #9aa3b2;
-  --color-ink-500: #6b7385;
-  --color-ink-600: #4b5263;
-  --color-ink-700: #343a48;
-  --color-ink-800: #1f2430;
-  --color-ink-900: #111827;
+  --color-ink-25: #fafafa;
+  --color-ink-50: #f5f5f6;
+  --color-ink-100: #ededef;
+  --color-ink-200: #e2e2e5;
+  --color-ink-300: #cbccd1;
+  --color-ink-400: #9b9ca5;
+  --color-ink-500: #696b75;
+  --color-ink-600: #4b4d56;
+  --color-ink-700: #36373e;
+  --color-ink-800: #232429;
+  --color-ink-900: #17181b;
   --color-ink-950: #0b0c0f; /* public display text only */
 
   /* Semantic */
@@ -77,27 +78,38 @@
   --color-sky-400: #9aa3b2;
 
   /* Night — the public site's neutral dark surface (hero, stats band, footer). Portals do not use it. */
+  --color-night-0: #ffffff; /* white that stays white in both themes */
   --color-night-950: #0b0c0f;
   --color-night-900: #111216;
   --color-night-800: #1a1b20;
   --color-night-700: #26272d;
 
-  /* Sidebar — one deep wine surface for all three portals; the same in light and dark (docs/10 §7.1b). */
-  --color-side-900: #14070c;
-  --color-side-800: #250b14;
-  --color-side-line: rgb(255 255 255 / 0.09);
-  --color-side-hover: rgb(255 255 255 / 0.07);
-  --color-side-muted: #bfa5ae;
-  --color-side-text: #eadde1;
+  --color-logo: #94142f; /* the N mark, the same in every portal */
+
+  /* Graphite — one flat dark for the sidebar, mastheads and sign-in, the same in light and dark (docs/10 §12.1). */
+  --color-side-900: #1b1c20;
+  --color-side-800: #26272c;
+  --color-side-line: #303137;
+  --color-side-hover: #26272c;
+  --color-side-muted: #9fa0a9;
+  --color-side-text: #d6d6da;
   --color-side-strong: #ffffff;
-  --color-side-active: #a3183a;
-  --color-side-accent: #f2cf6b;
+  --color-side-active: #94142f;
+  --color-side-accent: #ffffff;
+
+  /* Fills that carry white text keep it in both themes; .dark re-points the fills (docs/10 §12.1). */
+  --text-color-white: #ffffff;
+  --background-color-brand-600: #94142f;
+  --background-color-brand-700: #7d0f27;
+  --background-color-danger-700: #b42318;
+  --background-color-success-700: #067647;
+  --background-color-ink-900: #17181b;
 
   /* Typography — portals (admin, teacher, student) use Geist; the public site overrides in .site-public (public.css) */
   --font-display: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif; /* codes and numbers read in the same face as the words (docs/10 §12) */
 
   /* Radius — softer, modern SaaS radii */
   --radius-sm: 6px;
@@ -107,31 +119,19 @@
   --radius-2xl: 16px;
 
   /* Elevation */
-  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
-  --shadow-card: 0 1px 3px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04);
+  /* Resting surfaces are flat; only floating things (menus, dialogs, dragged cards) carry a shadow. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-card: 0 0 #0000;
   --shadow-raised: 0 8px 16px -4px rgb(16 24 40 / 0.08), 0 4px 6px -2px rgb(16 24 40 / 0.03);
   --shadow-overlay: 0 20px 24px -4px rgb(16 24 40 / 0.1), 0 8px 8px -4px rgb(16 24 40 / 0.04);
-  --shadow-focus: 0 0 0 3px rgb(176 16 48 / 0.25);
+  --shadow-focus: 0 0 0 3px rgb(148 20 47 / 0.22);
 
   /* Motion */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Gradients (not Tailwind theme keys — use as bg-[image:var(--gradient-…)]). docs/10 §2.7 */
-:root {
-  /* v2.0: one red, no rainbow. Dark slate hero with a single crimson glow. */
-  --gradient-aurora: linear-gradient(125deg, #111827 0%, #1f2430 55%, #4f0716 100%);
-  --gradient-indigo: linear-gradient(135deg, #b01030 0%, #930d28 100%);
-  --gradient-teal: linear-gradient(135deg, #1f2430 0%, #343a48 100%);
-  --gradient-sunset: linear-gradient(135deg, #930d28 0%, #760b21 100%);
-  --gradient-ocean: linear-gradient(135deg, #343a48 0%, #4b5263 100%);
-  --gradient-gold: linear-gradient(135deg, #b01030 0%, #930d28 100%);
-  --gradient-violet: linear-gradient(135deg, #760b21 0%, #4f0716 100%);
-  --gradient-side: radial-gradient(120% 55% at 0% 0%, rgb(163 24 58 / 0.55) 0%, transparent 60%), linear-gradient(180deg, #250b14 0%, #14070c 100%);
-  --gradient-primary: linear-gradient(180deg, #a3173a 0%, #8d1230 100%);
-  /* Photo scrim of the sign-in pages: clear at the top, dark only behind the words. */
-  --gradient-photo: linear-gradient(to top, rgb(11 12 15 / 0.82) 0%, rgb(11 12 15 / 0.28) 42%, rgb(11 12 15 / 0.04) 100%);
-}
+/* The one leading mark of a chart; everything else in it is graphite or grey. */
+:root { --chart-key: #94142f; }
 
 /* Public website tokens (fonts, night surface) live in public.css, scoped to .site-public — docs/10 §3.1. */
 
@@ -142,39 +142,46 @@
  */
 .dark {
   color-scheme: dark;
+  --chart-key: #d0405f;
 
   /*
    * `white` and `black` are theme colours in Tailwind v4, so bg-white / text-white across every
    * existing page flip with the theme and no page markup has to change.
    */
-  --color-white: #14161c;
-  --color-black: #f5f7fa;
+  --color-white: #1b1c20;
+  --color-black: #f4f4f5;
 
-  /* Neutrals invert: ink-0 is the darkest surface, ink-900 the brightest text. */
-  --color-ink-0: #14161c;
-  --color-ink-25: #181b22;
-  --color-ink-50: #1c1f27;
-  --color-ink-100: #23272f;
-  --color-ink-200: #2e333d;
-  --color-ink-300: #3d434f;
-  --color-ink-400: #6c7484;
-  --color-ink-500: #98a0b0;
-  --color-ink-600: #b6bdc9;
-  --color-ink-700: #d2d7e0;
-  --color-ink-800: #e7eaf0;
-  --color-ink-900: #f5f7fa;
+  /* Neutrals invert: ink-50 is the page, white the card above it, ink-900 the brightest text. */
+  --color-ink-0: #1b1c20;
+  --color-ink-25: #1f2024;
+  --color-ink-50: #121316;
+  --color-ink-100: #28292e;
+  --color-ink-200: #303137;
+  --color-ink-300: #43444c;
+  --color-ink-400: #7a7c87;
+  --color-ink-500: #a2a4ae;
+  --color-ink-600: #bcbdc5;
+  --color-ink-700: #d5d6da;
+  --color-ink-800: #e8e8eb;
+  --color-ink-900: #f4f4f5;
 
-  /* Brand reds lighten so they stay legible on dark surfaces. */
-  --color-brand-50: #2a1218;
-  --color-brand-100: #3a1620;
-  --color-brand-200: #5b1b2b;
-  --color-brand-300: #8d2440;
-  --color-brand-400: #c43f5f;
-  --color-brand-500: #e2566f;
-  --color-brand-600: #ef7087;
-  --color-brand-700: #f79aaa;
-  --color-brand-800: #fbc3cd;
+  /* Crimson as text lightens; crimson as a fill stays crimson. */
+  --color-brand-50: #26272c;
+  --color-brand-100: #303137;
+  --color-brand-200: #43444c;
+  --color-brand-300: #7a2c40;
+  --color-brand-400: #b3223f;
+  --color-brand-500: #c9385a;
+  --color-brand-600: #f08599;
+  --color-brand-700: #f5a3b2;
+  --color-brand-800: #f9c4cd;
   --color-brand-900: #fde4e9;
+  --background-color-brand-600: #b3223f;
+  --background-color-brand-700: #c42c4b;
+  --background-color-danger-700: #b93427;
+  --background-color-success-700: #1a7f54;
+  --background-color-ink-900: #3a3b42;
+  --color-side-900: #17181b;
 
   /* Semantic tints on dark surfaces. */
   --color-success-50: #0e2a1d;
@@ -190,13 +197,65 @@
   --color-danger-200: #5e2620;
   --color-danger-700: #f08a7e;
   --color-danger-800: #f6a79d;
-  --color-info-50: #1c1f27;
-  --color-info-200: #2e333d;
-  --color-info-700: #b6bdc9;
+  --color-info-50: #26272c;
+  --color-info-200: #3a3b42;
+  --color-info-700: #bcbdc5;
 
-  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-raised: 0 8px 16px -4px rgb(0 0 0 / 0.5), 0 4px 6px -2px rgb(0 0 0 / 0.3);
   --shadow-overlay: 0 20px 24px -4px rgb(0 0 0 / 0.55), 0 8px 8px -4px rgb(0 0 0 / 0.35);
-  --shadow-focus: 0 0 0 3px rgb(239 112 135 / 0.3);
+  --shadow-focus: 0 0 0 3px rgb(240 133 153 / 0.3);
+}
+
+/*
+ * Portal identity (docs/10 §12.6) — <html data-portal>. Admin keeps the values above: graphite and crimson.
+ * Students get crimson as their surface; teachers get navy as surface and accent.
+ */
+[data-portal='student'] {
+  --color-side-900: #94142f;
+  --color-side-800: #7d0f27;
+  --color-side-hover: #7d0f27;
+  --color-side-line: #a93a52;
+  --color-side-muted: #edccd3;
+  --color-side-text: #f7e7ea;
+  --color-side-active: #17181b;
+}
+.dark[data-portal='student'] { --color-side-900: #6d1024; --color-side-800: #560b1b; --color-side-hover: #560b1b; --color-side-line: #85283c; --color-side-active: #121316; }
+
+[data-portal='teacher'] {
+  --color-side-900: #14304f;
+  --color-side-800: #1d4068;
+  --color-side-hover: #1d4068;
+  --color-side-line: #2a4d74;
+  --color-side-muted: #a9bbcf;
+  --color-side-text: #dbe4ee;
+  --color-side-active: #2e6299;
+  --color-brand-300: #7f9fc0;
+  --color-brand-400: #4a78a8;
+  --color-brand-500: #2e6299;
+  --color-brand-600: #1c4470;
+  --color-brand-700: #14304f;
+  --color-brand-800: #0f2540;
+  --color-brand-900: #0a1a2e;
+  --background-color-brand-600: #1c4470;
+  --background-color-brand-700: #14304f;
+  --chart-key: #1c4470;
+  --shadow-focus: 0 0 0 3px rgb(28 68 112 / 0.25);
+}
+.dark[data-portal='teacher'] {
+  --color-side-900: #0f2338;
+  --color-side-800: #18344f;
+  --color-side-hover: #18344f;
+  --color-side-line: #23425f;
+  --color-side-active: #2b5a8c;
+  --color-brand-300: #33567a;
+  --color-brand-400: #3d6e9f;
+  --color-brand-500: #5b93cf;
+  --color-brand-600: #92bbe6;
+  --color-brand-700: #adcdef;
+  --color-brand-800: #c9dff6;
+  --color-brand-900: #e4effb;
+  --background-color-brand-600: #2b5a8c;
+  --background-color-brand-700: #356ba4;
+  --chart-key: #5b93cf;
+  --shadow-focus: 0 0 0 3px rgb(146 187 230 / 0.3);
 }

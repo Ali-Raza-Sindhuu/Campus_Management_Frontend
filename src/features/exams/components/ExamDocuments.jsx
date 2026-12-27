@@ -16,7 +16,7 @@ export function TranscriptDoc({ data, number, type = 'unofficial', issuedOn, iss
       <header className="flex items-start justify-between gap-4 border-b-2 border-ink-900 pb-3">
         <div>
           <p className="font-display text-xl font-semibold">{institution?.name ?? 'Northbridge University'}</p>
-          <p className="text-[12.5px] font-semibold uppercase">{label}</p>
+          <p className="text-[12.5px] font-semibold">{label}</p>
         </div>
         <div className="text-right text-[11.5px]">
           {number && <p>No. <span className="font-mono font-semibold">{number}</span></p>}
@@ -71,7 +71,7 @@ export function SlipDoc({ data, photoUrl, institution }) {
       <header className="flex items-start justify-between gap-4 border-b-2 border-ink-900 pb-3">
         <div>
           <p className="font-display text-xl font-semibold">{institution?.name ?? 'Northbridge University'}</p>
-          <p className="font-semibold uppercase">Roll-number slip · {term.name} examinations</p>
+          <p className="font-semibold">Roll-number slip · {term.name} examinations</p>
           <p className="mt-1 text-[11.5px] text-ink-600">{texts?.slipNote ?? 'Bring this slip and your student ID card to every paper. Barred papers may not be attempted.'}</p>
         </div>
         {photoUrl && student.hasPhoto && <img src={photoUrl} alt="" className="h-[32mm] w-[25mm] shrink-0 rounded-sm border border-ink-300 object-cover" />}
@@ -106,7 +106,7 @@ export function DoorListDoc({ paper, room, seats, staff, institution }) {
   return (
     <article className="text-[12.5px] text-ink-900">
       <header className="flex items-start justify-between gap-4 border-b-2 border-ink-900 pb-3">
-        <div><p className="font-display text-xl font-semibold">{institution?.name ?? 'Northbridge University'}</p><p className="font-semibold uppercase">{paper.examType} examination · seating and attendance</p>
+        <div><p className="font-display text-xl font-semibold">{institution?.name ?? 'Northbridge University'}</p><p className="font-semibold">{paper.examType} examination · seating and attendance</p>
           <p className="mt-1"><span className="font-mono font-semibold">{paper.courseCode}</span> {paper.courseTitle} · Section {paper.sectionCode}</p>
           <p className="text-ink-600">{paperDay(paper.startsAt)} · {paperTime(paper.startsAt, paper.durationMin)}</p></div>
         <div className="text-right"><p className="text-[11px] text-ink-500">Room</p><p className="font-mono text-2xl font-semibold">{room}</p><p>{seats.length} students</p></div>

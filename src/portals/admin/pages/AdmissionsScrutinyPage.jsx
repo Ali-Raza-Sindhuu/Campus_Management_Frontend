@@ -71,10 +71,10 @@ export default function AdmissionsScrutinyPage() {
               <StatusBadge status={current.status} />
             </div>
             <dl className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-              <div><dt className="text-xs font-semibold uppercase text-ink-500">Submitted</dt><dd className="mt-1">{current.submittedAt ? formatDate(current.submittedAt) : '—'}</dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-ink-500">Fee status</dt><dd className="mt-1"><StatusBadge status={current.feeStatus} /></dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-ink-500">Documents verified</dt><dd className="mt-1">{current.verifiedDocuments} of {current.totalDocuments}</dd></div>
-              <div><dt className="text-xs font-semibold uppercase text-ink-500">Quota</dt><dd className="mt-1">{current.quotaName ?? '—'}</dd></div>
+              <div><dt className="text-xs font-semibold text-ink-500">Submitted</dt><dd className="mt-1">{current.submittedAt ? formatDate(current.submittedAt) : '—'}</dd></div>
+              <div><dt className="text-xs font-semibold text-ink-500">Fee status</dt><dd className="mt-1"><StatusBadge status={current.feeStatus} /></dd></div>
+              <div><dt className="text-xs font-semibold text-ink-500">Documents verified</dt><dd className="mt-1">{current.verifiedDocuments} of {current.totalDocuments}</dd></div>
+              <div><dt className="text-xs font-semibold text-ink-500">Quota</dt><dd className="mt-1">{current.quotaName ?? '—'}</dd></div>
             </dl>
             <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-ink-100 pt-5">
               <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => setIndex((value) => Math.max(0, value - 1))}><ChevronUp className="size-4" />Previous (K)</Button><Button variant="secondary" onClick={() => setIndex((value) => Math.min(rows.length - 1, value + 1))}>Next (J)<ChevronDown className="size-4" /></Button></div>

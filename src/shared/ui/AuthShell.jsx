@@ -1,32 +1,67 @@
-import { Link } from 'react-router-dom';
 import { tiltStyle, useTilt } from '@/shared/hooks/useTilt';
+import { usePortalIdentity } from '@/shared/hooks/usePortalIdentity';
+
+const Name = ({ brand, label, className }) => (
+  <p className={className}><span className="flex items-center gap-3">{brand}<span className="leading-tight"><span className="block font-display text-[15px] font-semibold text-side-strong">Northbridge University</span><span className="block text-[12.5px] text-side-muted">{label}</span></span></span></p>
+);
+
+/** The form side: the same field sizes in every portal. */
+const FormArea = ({ footer, className = '', children }) => (
+  <div className={`flex flex-col px-6 py-8 sm:px-12 ${className}`}>
+    <div className="m-auto w-full max-w-[380px] animate-[form-in_420ms_var(--ease-out-soft)] [&_input:not([type=checkbox])]:h-11">{children}</div>
+    {footer && <p className="mt-8 text-center text-xs text-ink-500">{footer}</p>}
+  </div>
+);
 
 /**
- * The one sign-in and password layout of all three portals — docs/10 §7.3: a clear photograph with a floating
- * card that turns towards the pointer, and the form beside it with the same field sizes everywhere.
+ * Sign-in and password pages — docs/10 §7.3 and §12.6. One set of parts, a different room for each portal:
+ * admin has a photograph with a graphite card that turns towards the pointer and the form on the right; students get
+ * the campus edge to edge with the form on a card; teachers get the form on the left beside a navy panel.
  */
-export function AuthShell({ brand, portal, image, headline, points, footer, children }) {
+export function AuthShell({ portal, label, ...props }) {
+  usePortalIdentity(portal);
+  const Room = { student: StudentRoom, teacher: TeacherRoom }[portal] ?? AdminRoom;
+  return <Room label={label} {...props} />;
+}
+
+function AdminRoom({ brand, label, image, headline, footer, children }) {
   const tilt = useTilt();
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div className="relative isolate flex min-h-44 flex-col overflow-hidden bg-night-900 lg:min-h-screen" onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}>
-        <img src={image} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-[image:var(--gradient-photo)]" aria-hidden="true" />
-        <Link to="/" className="m-5 flex w-fit items-center gap-3 rounded-2xl bg-night-950/55 py-2 pl-2 pr-5 backdrop-blur-md lg:m-8">
-          {brand}
-          <span className="leading-tight"><span className="block font-display text-[15px] font-semibold text-side-strong">Northbridge University</span><span className="block text-[12px] text-side-text">{portal}</span></span>
-        </Link>
-        <div className="mt-auto hidden p-8 lg:block xl:p-12">
-          <div ref={tilt.ref} style={tiltStyle} className="max-w-xl rounded-3xl border border-side-line bg-night-950/50 p-8 shadow-overlay backdrop-blur-md">
-            <span className="mb-4 block h-1 w-12 rounded-full bg-side-accent" aria-hidden="true" />
-            <p className="text-balance font-display text-[32px] font-semibold leading-[1.15] text-side-strong [transform:translateZ(40px)]">{headline}</p>
-            {points?.length > 0 && <ul className="mt-4 flex flex-wrap gap-2 [transform:translateZ(22px)]">{points.map((point) => <li key={point} className="rounded-full border border-side-line bg-side-hover px-3 py-1 text-[13px] text-side-text">{point}</li>)}</ul>}
+      <div className="relative isolate flex min-h-40 flex-col overflow-hidden bg-side-900 lg:min-h-screen" onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}>
+        <img src={image} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+        <div className="mt-auto p-5 lg:p-8">
+          <div ref={tilt.ref} style={tiltStyle} className="w-fit max-w-md rounded-2xl bg-side-900 p-4 shadow-overlay lg:p-7">
+            <Name brand={brand} label={label} className="[transform:translateZ(24px)]" />
+            <p className="mt-6 hidden text-balance font-display text-[28px] font-semibold leading-[1.15] text-side-strong [transform:translateZ(44px)] lg:block">{headline}</p>
           </div>
         </div>
       </div>
-      <div className="flex flex-col px-6 py-10 sm:px-12">
-        <div className="m-auto w-full max-w-[400px] animate-[form-in_420ms_var(--ease-out-soft)] [&_input:not([type=checkbox])]:h-12">{children}</div>
-        {footer && <p className="mt-10 text-center text-xs text-ink-500">{footer}</p>}
+      <FormArea footer={footer}>{children}</FormArea>
+    </div>
+  );
+}
+
+function StudentRoom({ brand, label, image, headline, footer, children }) {
+  return (
+    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-side-900 px-4 py-8 lg:justify-end lg:px-[8vw]">
+      <img src={image} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
+      <div className="w-full max-w-[430px] overflow-hidden rounded-2xl bg-white shadow-overlay">
+        <div className="bg-side-900 px-6 py-5 sm:px-8"><Name brand={brand} label={label} /><p className="mt-4 text-balance font-display text-[21px] font-semibold leading-tight text-side-strong">{headline}</p></div>
+        <FormArea footer={footer} className="!px-6 !py-7 sm:!px-8">{children}</FormArea>
+      </div>
+    </div>
+  );
+}
+
+function TeacherRoom({ brand, label, image, headline, footer, children }) {
+  return (
+    <div className="grid min-h-screen grid-rows-[auto_1fr] bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-1">
+      <FormArea footer={footer} className="order-2 lg:order-1">{children}</FormArea>
+      <div className="order-1 flex flex-col bg-side-900 lg:order-2 lg:min-h-screen">
+        <Name brand={brand} label={label} className="px-6 py-4 lg:px-10 lg:py-7" />
+        <img src={image} alt="" className="hidden min-h-0 w-full flex-1 object-cover lg:block lg:h-0" />
+        <p className="hidden text-balance px-10 py-9 font-display text-[28px] font-semibold leading-[1.15] text-side-strong lg:block">{headline}</p>
       </div>
     </div>
   );

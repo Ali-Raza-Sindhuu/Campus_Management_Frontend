@@ -153,7 +153,7 @@ export default function FacultiesPage() {
   };
 
   const columns = [
-    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-semibold tracking-wide text-ink-900 whitespace-nowrap', cell: (row) => <Link to={`/admin/academic/departments?faculty=${row.code}`} className="hover:text-brand-700 hover:underline">{row.code}</Link> },
+    { key: 'code', header: 'Code', sortKey: 'code', priority: 1, className: 'font-semibold text-ink-900 whitespace-nowrap', cell: (row) => <Link to={`/admin/academic/departments?faculty=${row.code}`} className="hover:text-brand-700 hover:underline">{row.code}</Link> },
     { key: 'name', header: 'Name', sortKey: 'name', priority: 2, className: 'font-medium text-ink-900', cell: (row) => row.name },
     { key: 'dean', header: 'Dean', cell: (row) => row.deanName || <span className="text-ink-400">—</span> },
     { key: 'departments', header: 'Departments', sortKey: 'departments', align: 'right', cell: (row) => row.departmentCount },

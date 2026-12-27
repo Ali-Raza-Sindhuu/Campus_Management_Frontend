@@ -29,7 +29,7 @@ function SectionForm({ section, onSave }) {
       className="space-y-4"
     >
       <Field label="Section code" required>
-        {(props) => <Input {...props} name="code" required placeholder="A" defaultValue={section?.code ?? ''} className="uppercase" />}
+        {(props) => <Input {...props} name="code" required placeholder="A" defaultValue={section?.code ?? ''} className="" />}
       </Field>
       <Field label="Capacity" required>
         {(props) => <Input {...props} name="capacity" type="number" min={section?.studentCount || 1} required defaultValue={section?.capacity ?? 40} />}

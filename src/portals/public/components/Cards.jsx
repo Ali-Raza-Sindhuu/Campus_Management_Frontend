@@ -66,7 +66,7 @@ export function EventRow({ event }) {
   return (
     <article className="public-card group relative flex items-center gap-5 rounded-xl border border-ink-200 bg-white p-4 transition duration-200 hover:border-ink-300 hover:shadow-raised">
       <div className="flex w-14 shrink-0 flex-col items-center border-r border-ink-100 pr-5">
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-brand-600">{month}</span>
+        <span className="text-[11px] font-medium text-brand-600">{month}</span>
         <span className="font-display text-[30px] font-medium leading-none tabular-nums text-ink-950">{day}</span>
         <span className="mt-1 text-[11px] text-ink-400">{weekday}</span>
       </div>

@@ -67,7 +67,7 @@ export function CmsSections({ sections }) {
                   {section.items.map((item, itemIndex) => (
                     <figure key={item.image} className={cn('group relative overflow-hidden rounded-xl bg-ink-100', section.items.length % 3 !== 0 && itemIndex === 0 ? 'col-span-2 aspect-[16/9] md:col-span-1 md:aspect-[4/3]' : 'aspect-[4/3]')}>
                       <img src={resolveMediaUrl(item.image)} alt={item.caption ?? ''} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-                      {item.caption && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-10 text-[13.5px] font-medium text-white">{item.caption}</figcaption>}
+                      {item.caption && <figcaption className="absolute inset-x-0 bottom-0 bg-night-950/75 px-4 py-2.5 text-[13.5px] font-medium text-white">{item.caption}</figcaption>}
                     </figure>
                   ))}
                 </div>

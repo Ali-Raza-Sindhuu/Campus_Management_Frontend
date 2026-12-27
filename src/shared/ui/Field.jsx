@@ -28,7 +28,7 @@ export function Field({ label, required, helper, error, className, children }) {
   );
 }
 
-const controlBase = 'w-full rounded-lg border bg-white px-3 text-sm text-ink-900 shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500';
+const controlBase = 'w-full rounded-lg border bg-white px-3 text-sm text-ink-900 transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500';
 const controlState = (invalid) => (invalid ? 'border-danger-700 focus:border-danger-700 focus:shadow-[0_0_0_3px_rgb(180_35_24/0.15)]' : 'border-ink-300');
 
 export const Input = forwardRef(function Input({ invalid, describedBy, className, ...props }, ref) {
@@ -249,7 +249,7 @@ export const FileInput = forwardRef(function FileInput({ invalid, describedBy: _
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn('flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-7 text-center transition focus-within:shadow-focus',
-        dragging ? 'border-brand-500 bg-brand-50' : 'bg-ink-25 hover:border-brand-300 hover:bg-brand-50/40',
+        dragging ? 'border-brand-500 bg-brand-50' : 'bg-ink-25 hover:border-ink-400 hover:bg-ink-50',
         invalid ? 'border-danger-700' : !dragging && 'border-ink-300', className)}>
       <span className="flex size-10 items-center justify-center rounded-full bg-white text-brand-600 shadow-xs"><Upload className="size-5" aria-hidden="true" /></span>
       <span className="text-sm font-medium text-ink-800">{dragging ? 'Drop the file to upload' : fileName ?? <><span className="text-brand-600">Choose a file</span> or drag it here</>}</span>

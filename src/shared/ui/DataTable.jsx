@@ -19,7 +19,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
     <div className={cn('relative w-full sm:max-w-xs lg:mr-auto', className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
       <input type="search" value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} aria-label={label}
-        className="h-9 w-full rounded-lg border border-ink-300 bg-white pl-9 pr-9 text-sm shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
+        className="h-9 w-full rounded-lg border border-ink-300 bg-white pl-9 pr-9 text-sm transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden" />
       {text && (
         <button type="button" onClick={() => setText('')} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Clear search">
           <X className="size-3.5" aria-hidden="true" />
@@ -32,7 +32,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
 /** Compact select used as a toolbar filter. `options`: [{ value, label }]; empty value = all. */
 export function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
   return (
-    <div className="inline-flex h-9 items-center gap-2 rounded-lg border border-ink-300 bg-white pl-3 pr-1 text-sm shadow-xs transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
+    <div className="inline-flex h-9 items-center gap-2 rounded-lg border border-ink-300 bg-white pl-3 pr-1 text-sm transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
       <span className="whitespace-nowrap text-ink-500">{label}</span>
       <Select
         aria-label={label}
@@ -54,12 +54,12 @@ export function FilterSelect({ label, value, onChange, options, allLabel = 'All'
  * every table in the portal (16 px), so no page hand-rolls its own border, shadow or corner.
  */
 export function TableCard({ className, children }) {
-  return <div className={cn('overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs', className)}>{children}</div>;
+  return <div className={cn('overflow-hidden rounded-2xl border border-ink-200 bg-white', className)}>{children}</div>;
 }
 
 export function TableToolbar({ children, actions, chips, onClearAll }) {
   return (
-    <div className="space-y-3 border-b border-ink-200 p-4">
+    <div className="space-y-3 border-b border-ink-200 px-4 py-3">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">{children}</div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -67,9 +67,9 @@ export function TableToolbar({ children, actions, chips, onClearAll }) {
       {chips?.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {chips.map((chip) => (
-            <span key={chip.key} className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pl-3 pr-1 font-medium text-brand-700 ring-1 ring-brand-100">
+            <span key={chip.key} className="inline-flex items-center gap-1 rounded-full bg-ink-100 py-1 pl-3 pr-1 font-medium text-ink-800">
               {chip.label}
-              <button type="button" onClick={chip.onRemove} className="flex size-5 items-center justify-center rounded-full hover:bg-brand-100" aria-label={`Remove filter ${chip.label}`}><X className="size-3" aria-hidden="true" /></button>
+              <button type="button" onClick={chip.onRemove} className="flex size-5 items-center justify-center rounded-full hover:bg-ink-200" aria-label={`Remove filter ${chip.label}`}><X className="size-3" aria-hidden="true" /></button>
             </span>
           ))}
           <button type="button" onClick={onClearAll} className="font-semibold text-ink-500 hover:text-ink-900">Clear all</button>
@@ -85,7 +85,7 @@ function SortButton({ column, sort, onSort }) {
   const Icon = !active ? ArrowUpDown : desc ? ArrowDown : ArrowUp;
   return (
     <button type="button" onClick={() => onSort(active && !desc ? `-${column.sortKey}` : column.sortKey)}
-      className={cn('-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-ink-500 hover:bg-ink-100 hover:text-ink-900', active && 'text-ink-900', column.align === 'right' && 'flex-row-reverse')}>
+      className={cn('-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-[12.5px] font-medium text-ink-500 hover:text-ink-900', active && 'text-ink-900', column.align === 'right' && 'flex-row-reverse')}>
       {column.header}
       <Icon className={cn('size-3.5', active ? 'text-brand-600' : 'text-ink-300')} aria-hidden="true" />
     </button>
@@ -134,7 +134,7 @@ export function TablePagination({ meta: incoming, onPageChange, onPageSizeChange
   });
 
   return (
-    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-4 border-t border-ink-200 px-4 py-3 text-sm text-ink-500">
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-4 border-t border-ink-200 px-4 py-2.5 text-sm text-ink-500">
       <div className="flex items-center gap-2.5">
         {onPageSizeChange ? (
           <>
@@ -184,7 +184,7 @@ export function TablePagination({ meta: incoming, onPageChange, onPageSizeChange
                 className={cn(
                   'flex size-8 cursor-pointer items-center justify-center rounded-md text-sm font-medium tabular-nums transition',
                   p === meta.page
-                    ? 'bg-brand-600 text-white shadow-xs'
+                    ? 'bg-ink-900 text-white'
                     : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900',
                 )}
               >
@@ -257,10 +257,10 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
           <caption className="sr-only">{caption}</caption>
           <thead className="sticky top-0 z-[1] bg-ink-25">
             <tr className="border-b border-ink-200">
-              <th scope="col" className="h-11 w-12 whitespace-nowrap px-4 text-left text-xs font-semibold uppercase tracking-[0.04em] text-ink-500">#</th>
+              <th scope="col" className="h-[38px] w-12 whitespace-nowrap px-4 text-left text-[12.5px] font-medium text-ink-500">#</th>
               {columns.map((column) => (
                 <th key={column.key} scope="col" aria-sort={column.sortKey && sort?.replace(/^-/, '') === column.sortKey ? (sort.startsWith('-') ? 'descending' : 'ascending') : undefined}
-                  className={cn('h-11 whitespace-nowrap px-4 text-left text-xs font-semibold uppercase tracking-[0.04em] text-ink-500', column.align === 'right' && 'text-right', column.headerClassName)}>
+                  className={cn('h-[38px] whitespace-nowrap px-4 text-left text-[12.5px] font-medium text-ink-500', column.align === 'right' && 'text-right', column.headerClassName)}>
                   {column.sortKey && onSort ? <SortButton column={column} sort={sort} onSort={onSort} /> : column.header}
                 </th>
               ))}
@@ -270,15 +270,15 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
           <tbody className="divide-y divide-ink-100">
             {loading && Array.from({ length: 6 }, (_, index) => (
               <tr key={`skeleton-${index}`} aria-hidden="true">
-                <td className="h-[52px] px-4"><span className="block h-3.5 w-5 animate-pulse rounded bg-ink-100" /></td>
-                {columns.map((column) => <td key={column.key} className="h-[52px] px-4"><span className="block h-3.5 w-3/4 animate-pulse rounded bg-ink-100" /></td>)}
+                <td className="h-[46px] px-4"><span className="block h-3.5 w-5 animate-pulse rounded bg-ink-100" /></td>
+                {columns.map((column) => <td key={column.key} className="h-[46px] px-4"><span className="block h-3.5 w-3/4 animate-pulse rounded bg-ink-100" /></td>)}
                 {rowActions && <td />}
               </tr>
             ))}
             {!loading && visibleRows.map((row, rowIndex) => (
-              <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('h-[52px] transition-colors hover:bg-brand-50/40', onRowClick && 'cursor-pointer')}>
-                <td className="px-4 py-2.5 text-ink-400 tabular-nums">{serialOffset + rowIndex + 1}</td>
-                {columns.map((column) => <td key={column.key} className={cn('px-4 py-2.5 text-ink-700', WRAPS.has(column.key) || column.wrap ? 'min-w-56' : 'whitespace-nowrap', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row, rowIndex)}</td>)}
+              <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('h-[46px] transition-colors hover:bg-ink-25', onRowClick && 'cursor-pointer')}>
+                <td className="px-4 py-2 text-ink-400 tabular-nums">{serialOffset + rowIndex + 1}</td>
+                {columns.map((column) => <td key={column.key} className={cn('px-4 py-2 text-ink-700', WRAPS.has(column.key) || column.wrap ? 'min-w-56' : 'whitespace-nowrap', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row, rowIndex)}</td>)}
                 {rowActions && <td className="px-4 text-right"><RowMenu actions={rowActions(row)} label={`Actions for ${row.code ?? row.name ?? 'row'}`} /></td>}
               </tr>
             ))}

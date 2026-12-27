@@ -44,7 +44,7 @@ export default function AcademicCalendarPage() {
                     const { day, month } = dateParts(event.startsOn);
                     return (
                       <li key={`${event.title}-${event.startsOn}`} className="flex items-center gap-5 rounded-xl border border-ink-200 bg-white p-4">
-                        <div className="flex w-14 shrink-0 flex-col items-center rounded-lg bg-ink-50 py-1.5"><span className="text-[11px] font-semibold tracking-[0.1em] text-ink-500">{month}</span><span className="font-display text-2xl font-semibold">{day}</span></div>
+                        <div className="flex w-14 shrink-0 flex-col items-center rounded-lg bg-ink-50 py-1.5"><span className="text-[11px] font-semibold text-ink-500">{month}</span><span className="font-display text-2xl font-semibold">{day}</span></div>
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-ink-900">{event.title}</p>
                           <p className="text-sm text-ink-500">{formatDate(event.startsOn)}{event.endsOn ? ` – ${formatDate(event.endsOn)}` : ''}</p>

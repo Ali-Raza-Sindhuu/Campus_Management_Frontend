@@ -54,7 +54,7 @@ export default function HrAttendancePage() {
                   <th className="sticky left-0 z-10 min-w-56 border-b border-ink-200 bg-white px-4 py-2 text-left text-[12.5px] font-medium text-ink-500">Employee</th>
                   {data.days.map((day) => (
                     <th key={day.date} title={day.holiday ?? undefined} className={cn('min-w-8 border-b border-ink-200 px-0.5 py-2 text-center font-medium', day.weekend || day.holiday ? 'bg-ink-50 text-ink-400' : 'text-ink-600', day.date === today() && 'text-brand-700')}>
-                      <span className="block text-[10px] uppercase">{day.weekday.slice(0, 2)}</span>{day.day}
+                      <span className="block text-[10px]">{day.weekday.slice(0, 2)}</span>{day.day}
                     </th>
                   ))}
                   {['P', 'L', 'A', 'Lv'].map((label) => <th key={label} className="border-b border-ink-200 px-2 py-2 text-center font-semibold text-ink-600">{label}</th>)}

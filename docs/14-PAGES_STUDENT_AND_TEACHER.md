@@ -1,13 +1,13 @@
 # 14 — Student Portal & Teacher Portal (page by page)
 
-> Status: **FINAL v1.0** — 2026-12-13. Shell from `10-DESIGN_SYSTEM.md §7.1a`.
+> Status: **FINAL v1.0** — 2026-12-13. Shells from `10-DESIGN_SYSTEM.md §12.6`.
 > Data only from `/api/v1/student/*` and `/api/v1/teacher/*` (backend doc 03 §5.1–5.2). Identity always from the session — never put a student/employee id in the URL.
 
 ---
 
 ## What is built (v5.0, 2026-12-24)
 
-This part is the current state. The tables below are the full plan; where they differ, this part is right. Both portals use one shell (`PortalShell`, docs/10 §7.1a): a white sidebar that folds, a top bar with the greeting, search, announcements and the account menu, and a bottom bar on phones. Home pages follow the reference in `docs/design-reference/student_portal_design_01.webp`, in the brand red.
+This part is the current state. The tables below are the full plan; where they differ, this part is right. Each portal has its own shell (docs/10 §12.6): students a crimson top bar, teachers a navy rail; both share `PortalFrame` and have a bottom bar on phones.
 
 **Student:** Dashboard, Timetable (.ics), Notices (*University* and *My courses*), My courses and course page, Attendance (class by class, leave requests), Assessments, Exam slip, Results, Library, Hostel, Transport, Course registration, Fees, My requests, Profile, Change password. Clearance is in My requests, scholarships are in Fees. **Not built:** S-16 support tickets.
 
@@ -34,7 +34,7 @@ This part is the current state. The tables below are the full plan; where they d
 
 ### Home pages (S-01, T-01) in v5.0
 
-Three figures, one chart, one table, and the day beside them. Nothing is shown that the database does not hold: a change chip appears only when there is an earlier value to compare with.
+Three figures, one chart, one table, and the day beside them. The student home opens with the campus and the student's own card (name, registration number, programme, photo; semester, batch, admission term and standing on the back). The teacher home is called *Today* and starts with the date and the classes to mark. Nothing is shown that the database does not hold: a change chip appears only when there is an earlier value to compare with.
 
 | | Student S-01 | Teacher T-01 |
 |---|---|---|
@@ -44,7 +44,7 @@ Three figures, one chart, one table, and the day beside them. Nothing is shown t
 | Beside | Class schedule with a day picker: time, teacher, room, credits · Attendance to watch · Next paper · University news | Class schedule with a day picker, *Mark attendance* on today's classes · Waiting for you · Exam duties · University news |
 | Above | Hold banner | — |
 
-**Phone and tablet:** the day (class schedule and what sits under it) comes directly after the three figures, before the chart and the table.
+**Phone and tablet:** the day (class schedule and what sits under it) comes before the figures, the chart and the table. On a day without classes the list opens on the next teaching day.
 
 **Announcements panel** (bell in the top bar): tabs *All*, *University* and *Courses* (student) or *To do* (teacher), a red dot while something is new, *Mark all as read*, and a link to the full page. There is no messages icon: the system has no messaging.
 

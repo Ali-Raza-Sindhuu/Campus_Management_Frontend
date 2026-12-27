@@ -81,7 +81,7 @@ function ReportTable({ name, rows }) {
       <div className="space-y-5">
         {groups.map(([type, label]) => (
           <div key={type}>
-            <h4 className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-ink-500">{label}</h4>
+            <h4 className="mb-1 text-[13px] font-semibold text-ink-500">{label}</h4>
             {table(null, [...rows.filter((row) => row.accountType === type).map((row) => <tr key={row.code}><Td><span className="font-mono">{row.code}</span> {row.name}</Td><Td right>{rupees(row.amount)}</Td></tr>), <tr key="t"><Td strong>Total {label.toLowerCase()}</Td><Td right strong>{rupees(totals[type])}</Td></tr>])}
           </div>
         ))}

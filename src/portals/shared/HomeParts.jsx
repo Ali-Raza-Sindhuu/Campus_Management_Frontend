@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUp, ArrowUpRight, Clock, MapPin, Minus } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock, MapPin, Minus } from 'lucide-react';
 import { Select } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { DAYS, clock, slotState, useNow } from './kit';
@@ -16,7 +16,7 @@ export function changeFrom(now, before, { digits = 0, unit = '' } = {}) {
   return { way: Math.sign(difference), text: difference === 0 ? 'No change' : `${difference > 0 ? '+' : '−'}${Math.abs(difference).toFixed(digits)}${unit}` };
 }
 
-const CHIP = { 1: ['bg-success-50 text-success-700', ArrowUp], '-1': ['bg-danger-50 text-danger-700', ArrowDown], 0: ['bg-ink-100 text-ink-600', Minus] };
+const CHIP = { 1: ['bg-ink-100 text-success-700', ArrowUp], '-1': ['bg-ink-100 text-danger-700', ArrowDown], 0: ['bg-ink-100 text-ink-600', Minus] };
 
 /** Table inside a card: the outer columns line up with the card title. */
 export const CardTable = ({ children }) => <div className="overflow-x-auto [&_:is(td,th):first-child]:pl-5 [&_:is(td,th):last-child]:pr-5"><table>{children}</table></div>;
@@ -25,14 +25,10 @@ export const CardTable = ({ children }) => <div className="overflow-x-auto [&_:i
 export function FigureCard({ icon: Icon, label, to, value, total, badge, change, note }) {
   const [tone, Way] = CHIP[change?.way ?? 0];
   return (
-    <Link to={to} className="stat-card group flex flex-col p-5 focus-visible:shadow-focus focus-visible:outline-none">
-      <span className="flex items-center gap-3">
-        <span className="stat-icon flex size-9 shrink-0 items-center justify-center rounded-lg"><Icon className="size-[18px]" aria-hidden="true" /></span>
-        <span className="text-[14.5px] font-medium text-ink-700">{label}</span>{badge}
-        <ArrowUpRight className="ml-auto size-[18px] text-ink-400 transition group-hover:text-brand-700" aria-hidden="true" />
-      </span>
-      <span className="mt-5 flex items-baseline gap-1.5 font-display tabular-nums"><span className="text-[40px] font-semibold leading-none tracking-tight text-ink-900">{value}</span>{total && <span className="text-[20px] font-medium text-ink-500">/{total}</span>}</span>
-      <span className="mt-4 flex min-h-6 items-center justify-between gap-3 text-[13px] text-ink-500">{note}{change && <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-semibold tabular-nums', tone)}><Way className="size-3.5" aria-hidden="true" />{change.text}</span>}</span>
+    <Link to={to} className="stat-card group flex flex-col px-5 py-4 focus-visible:shadow-focus focus-visible:outline-none">
+      <span className="flex items-center gap-2 text-[13.5px] text-ink-500">{label}{badge}<Icon className="stat-icon ml-auto size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /></span>
+      <span className="mt-1 flex items-baseline gap-1 font-display tabular-nums"><span className="text-[32px] font-semibold leading-10 tracking-tight text-ink-900">{value}</span>{total && <span className="text-[17px] text-ink-500">/{total}</span>}</span>
+      <span className="mt-0.5 flex min-h-6 items-center gap-2.5 text-[13px] text-ink-500">{change && <span className={cn('inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[12.5px] font-medium tabular-nums', tone)}><Way className="size-3.5" aria-hidden="true" />{change.text}</span>}{note}</span>
     </Link>
   );
 }
@@ -45,7 +41,10 @@ export function FigureCard({ icon: Icon, label, to, value, total, badge, change,
 export function DaySchedule({ slots, todayNote, renderAction }) {
   const now = useNow();
   const [picked, setPicked] = useState(null);
-  const day = picked ?? now.weekday;
+  // On a day without classes the list opens on the next day that has some, unless a note says why today is empty.
+  const teaches = (weekday) => slots.some((slot) => Number(slot.dayOfWeek) === weekday);
+  const next = todayNote || teaches(now.weekday) ? now.weekday : Array.from({ length: 6 }, (_, ahead) => ((now.weekday + ahead) % 7) + 1).find(teaches) ?? now.weekday;
+  const day = picked ?? next;
   const last = Math.max(5, now.weekday, ...slots.map((slot) => Number(slot.dayOfWeek)));
   const isToday = day === now.weekday;
   const list = isToday && todayNote ? [] : slots.filter((slot) => Number(slot.dayOfWeek) === day).sort((a, b) => a.startTime.localeCompare(b.startTime));
@@ -59,7 +58,7 @@ export function DaySchedule({ slots, todayNote, renderAction }) {
           {list.map((slot) => {
             const state = isToday ? slotState(slot, now.minutes) : 'next';
             return (
-              <li key={`${slot.startTime}${slot.courseCode}`} className={cn('rounded-xl p-4 ring-1', state === 'now' ? 'bg-brand-50/60 ring-brand-300' : 'ring-ink-200')}>
+              <li key={`${slot.startTime}${slot.courseCode}`} className={cn('rounded-xl p-4 ring-1', state === 'now' ? 'ring-2 ring-brand-600' : 'ring-ink-200')}>
                 <div className="flex items-start gap-3">
                   <Link to={slot.to} className={cn('min-w-0 flex-1 text-[14.5px] font-semibold leading-snug hover:text-brand-700', state === 'past' ? 'text-ink-600' : 'text-ink-900')}>{slot.courseTitle}</Link>
                   {state === 'now' && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[12px] font-semibold text-white">Now</span>}

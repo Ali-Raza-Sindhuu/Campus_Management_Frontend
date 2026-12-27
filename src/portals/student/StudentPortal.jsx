@@ -9,8 +9,8 @@ import { useStudentDashboard } from '@/features/students/queries';
 import { PortalLogin, RequirePortal } from '@/portals/shared/PortalAuth';
 import { PortalNotFound } from '@/portals/shared/NotFound';
 import { PortalPasswordPage } from '@/portals/shared/PortalPasswordPage';
-import { PortalShell } from '@/portals/shared/PortalShell';
 import { PersonPhoto } from '@/portals/shared/kit';
+import { StudentShell } from './StudentShell';
 import { useCurrentTerm } from './components';
 
 const Dashboard = lazyPage(() => import('./pages/StudentDashboardPage'));
@@ -28,16 +28,19 @@ const services = (name) => lazyPage(() => import('./pages/StudentServicesPages')
 const Hostel = services('StudentHostelPage'); const Transport = services('StudentTransportPage');
 const Finance = lazyPage(() => import('./pages/StudentFinancePage'));
 
-/** `unread`: new announcements, shown next to Notices. */
+/** The untitled pages stand in the top bar, the titled groups are its menus. `unread`: new announcements, shown next to Notices. */
 const sectionsWith = (unread) => [
-  { items: [{ label: 'Dashboard', short: 'Home', to: '/student', end: true, icon: LayoutDashboard }, { label: 'Timetable', to: '/student/timetable', icon: CalendarDays }, { label: 'Notices', to: '/student/notices', icon: Megaphone, badge: unread }] },
-  { title: 'Study', items: [
-    { label: 'My courses', short: 'Courses', to: '/student/courses', icon: BookOpen }, { label: 'Attendance', to: '/student/attendance', icon: CalendarCheck },
-    { label: 'Assessments', to: '/student/assessments', icon: ScrollText }, { label: 'Exam slip', to: '/student/exams', icon: IdCard }, { label: 'Results', to: '/student/results', icon: GraduationCap },
+  { items: [
+    { label: 'Dashboard', short: 'Home', to: '/student', end: true, icon: LayoutDashboard }, { label: 'My courses', short: 'Courses', to: '/student/courses', icon: BookOpen },
+    { label: 'Timetable', to: '/student/timetable', icon: CalendarDays }, { label: 'Attendance', to: '/student/attendance', icon: CalendarCheck },
   ] },
-  { title: 'Campus', items: [{ label: 'Library', to: '/student/library', icon: LibraryIcon }, { label: 'Hostel', to: '/student/hostel', icon: BedDouble }, { label: 'Transport', to: '/student/transport', icon: Bus }] },
+  { title: 'Exams', items: [{ label: 'Assessments', to: '/student/assessments', icon: ScrollText }, { label: 'Exam slip', to: '/student/exams', icon: IdCard }, { label: 'Results', to: '/student/results', icon: GraduationCap }] },
+  { title: 'Campus', items: [
+    { label: 'Notices', to: '/student/notices', icon: Megaphone, badge: unread }, { label: 'Library', to: '/student/library', icon: LibraryIcon },
+    { label: 'Hostel', to: '/student/hostel', icon: BedDouble }, { label: 'Transport', to: '/student/transport', icon: Bus },
+  ] },
   { title: 'Office', items: [
-    { label: 'Course registration', to: '/student/registration', icon: ListPlus }, { label: 'Fees', to: '/student/fees', icon: Wallet }, { label: 'My requests', to: '/student/requests', icon: ClipboardList },
+    { label: 'Course registration', short: 'Registration', to: '/student/registration', icon: ListPlus }, { label: 'Fees', to: '/student/fees', icon: Wallet }, { label: 'My requests', short: 'Requests', to: '/student/requests', icon: ClipboardList },
   ] },
 ];
 
@@ -51,13 +54,13 @@ function Shell() {
   const unread = feed?.unread ?? 0;
   const sections = useMemo(() => sectionsWith(unread), [unread]);
   const courses = useMemo(() => (enrolled ?? []).map((row) => ({ id: `course-${row.classSectionId}`, label: row.courseTitle, group: `${row.courseCode}, my courses`, to: `/student/courses/${row.classSectionId}`, icon: BookOpen })), [enrolled]);
-  return <PortalShell portal="student" label="Student portal" home="/student" noticesTo="/student/notices" sections={sections} courses={courses} primary={['/student', '/student/courses', '/student/timetable', '/student/attendance']} identity={student?.registrationNo}
+  return <StudentShell sections={sections} courses={courses} primary={['/student', '/student/courses', '/student/timetable', '/student/attendance']} identity={student?.registrationNo}
     photo={student?.hasPhoto ? <PersonPhoto name={student.fullName} src={ownPhotoUrl(student.photoVersion)} /> : undefined} />;
 }
 
 export default function StudentPortal() {
   return useRoutes([
-    { path: 'login', element: <PortalLogin portal="student" title="Student sign in" hint="Use your registration number or university email." identifierLabel="Registration number or email" image="/images/login-student.jpg" points={['Classes', 'Attendance', 'Results', 'Fees']} other={{ to: '/teacher/login', label: 'Teacher sign in' }} /> },
+    { path: 'login', element: <PortalLogin portal="student" title="Student sign in" hint="Use your registration number or university email." identifierLabel="Registration number or email" image="/images/login-student.jpg" other={{ to: '/teacher/login', label: 'Teacher sign in' }} /> },
     { path: 'change-password', element: <PortalPasswordPage portal="student" image="/images/login-student.jpg" /> },
     {
       element: <RequirePortal portal="student"><Shell /></RequirePortal>,

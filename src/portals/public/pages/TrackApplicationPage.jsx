@@ -39,7 +39,7 @@ export default function TrackApplicationPage() {
         <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[320px_1fr]">
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="h-fit space-y-4 rounded-2xl border border-ink-200 bg-white p-6 shadow-xs">
             <Field label="Application number" required error={form.formState.errors.applicationNo?.message}>
-              {(field) => <Input id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} placeholder="APP-SP27-00001" className="font-mono uppercase" {...form.register('applicationNo')} />}
+              {(field) => <Input id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} placeholder="APP-SP27-00001" className="font-mono" {...form.register('applicationNo')} />}
             </Field>
             <Field label="CNIC / B-form" required error={form.formState.errors.cnic?.message}>
               {(field) => <Input id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} inputMode="numeric" placeholder="00000-0000000-0" {...cnic}

@@ -61,11 +61,11 @@ export default function WorkloadPage() {
             )}
           </Field>
           <div className="rounded-lg bg-danger-50 p-3">
-            <p className="text-xs font-semibold uppercase text-danger-700">Unstaffed sections</p>
+            <p className="text-xs font-semibold text-danger-700">Unstaffed sections</p>
             <p className="mt-1 text-[22px] font-semibold tabular-nums text-danger-800">{data?.unstaffedSections ?? '—'}</p>
           </div>
           <div className="rounded-lg bg-ink-50 p-3">
-            <p className="text-xs font-semibold uppercase text-ink-500">Assigned instructors</p>
+            <p className="text-xs font-semibold text-ink-500">Assigned instructors</p>
             <p className="mt-1 text-[22px] font-semibold tabular-nums text-ink-900">{data?.instructors.length ?? '—'}</p>
           </div>
         </div>

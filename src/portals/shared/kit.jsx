@@ -17,10 +17,10 @@ export const dayLong = (date) => longDay.format(new Date(`${String(date).slice(0
 export const dayShort = (date) => shortDay.format(new Date(`${String(date).slice(0, 10)}T00:00:00Z`));
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-/** One steady shade per course, from the "one red" palette (docs/10 §2.2). */
+/** One steady flat colour per course: solid crimson and graphite first, then greys told apart by their edge. */
 const SHADES = [
-  'bg-brand-50 text-brand-800 border-brand-600', 'bg-ink-100 text-ink-900 border-ink-700', 'bg-gold-100 text-gold-700 border-gold-500',
-  'bg-info-50 text-ink-800 border-ink-400', 'bg-brand-100 text-brand-900 border-brand-400', 'bg-success-50 text-success-700 border-success-700', 'bg-warning-50 text-warning-700 border-warning-700',
+  'bg-brand-600 text-white border-brand-600', 'bg-side-900 text-side-strong border-side-900', 'bg-ink-100 text-ink-900 border-brand-600', 'bg-ink-100 text-ink-900 border-ink-800',
+  'bg-white text-ink-900 border-brand-600 ring-1 ring-inset ring-ink-200', 'bg-white text-ink-900 border-ink-800 ring-1 ring-inset ring-ink-200', 'bg-ink-200 text-ink-900 border-ink-500',
 ];
 export function useCourseShades(slots) {
   return useMemo(() => { const map = new Map(); for (const slot of slots ?? []) if (!map.has(slot.courseCode)) map.set(slot.courseCode, SHADES[map.size % SHADES.length]); return map; }, [slots]);
@@ -37,7 +37,7 @@ export function PersonPhoto({ name, src, size = 36, className }) {
 export function Ring({ value, max = 100, size = 84, stroke = 8, tone = 'brand', children, label }) {
   const radius = (size - stroke) / 2; const length = 2 * Math.PI * radius;
   const share = max ? Math.min(1, Math.max(0, Number(value ?? 0) / max)) : 0;
-  const color = { brand: 'var(--color-brand-600)', success: 'var(--color-success-700)', warning: 'var(--color-warning-700)', danger: 'var(--color-danger-700)' }[tone];
+  const color = { brand: 'var(--chart-key)', success: 'var(--color-success-700)', warning: 'var(--color-warning-700)', danger: 'var(--color-danger-700)' }[tone];
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }} role="img" aria-label={label}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
@@ -94,7 +94,7 @@ export function WeekTimetable({ slots, onPick }) {
         <div className="relative grid" style={{ gridTemplateColumns: `64px repeat(${days.length}, 1fr)`, height: height + 24 }}>
           <div className="relative">{hours.map((minute) => <span key={minute} className="absolute right-3 -translate-y-1/2 text-[11.5px] tabular-nums text-ink-500" style={{ top: (minute - from) * PX + 12 }}>{(minute / 60) % 12 || 12} {minute < 720 ? 'AM' : 'PM'}</span>)}</div>
           {days.map((name, index) => (
-            <div key={name} className={cn('relative border-l border-ink-100', index + 1 === now.weekday && 'bg-brand-50/40')}>
+            <div key={name} className={cn('relative border-l border-ink-100', index + 1 === now.weekday && 'bg-ink-25')}>
               {hours.map((minute) => <span key={minute} className="absolute inset-x-0 border-t border-ink-100" style={{ top: (minute - from) * PX + 12 }} />)}
               {lanes(mine(index + 1)).map(({ slot, lane, of }) => <div key={slot.startTime + slot.courseCode + slot.classSectionId} className="absolute px-1" style={{ left: `${(100 * lane) / of}%`, width: `${100 / of}%`, top: (minutesOf(slot.startTime) - from) * PX + 12, height: (minutesOf(slot.endTime) - minutesOf(slot.startTime)) * PX - 2 }}><Block slot={slot} compact /></div>)}
               {index + 1 === now.weekday && now.minutes >= from && now.minutes <= to && <span className="absolute inset-x-0 z-10 h-0.5 bg-brand-600" style={{ top: (now.minutes - from) * PX + 12 }} aria-hidden="true" />}
@@ -113,7 +113,7 @@ export function WeekTimetable({ slots, onPick }) {
 }
 
 /** One small mark per class held, oldest first: the shape of a term's attendance. */
-const DOT = { present: 'bg-success-700', late: 'bg-gold-500', absent: 'bg-danger-700', leave: 'bg-ink-300' };
+const DOT = { present: 'bg-success-700', late: 'bg-warning-700', absent: 'bg-danger-700', leave: 'bg-ink-300' };
 export function AttendanceDots({ marks }) {
   return <span className="flex flex-wrap gap-[3px]" role="img" aria-label={`${marks.filter((mark) => mark.status === 'absent').length} absences in ${marks.length} classes`}>{marks.map((mark, index) => <span key={index} title={`${dayShort(mark.date)}: ${mark.status}`} className={cn('h-4 w-2 rounded-sm', DOT[mark.status] ?? 'bg-ink-100')} />)}</span>;
 }

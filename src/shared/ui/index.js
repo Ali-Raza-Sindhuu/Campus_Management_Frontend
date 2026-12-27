@@ -6,6 +6,7 @@ export { Skeleton, CardGridSkeleton, EmptyState, ErrorState, QueryState } from '
 export { Accordion } from './Accordion';
 export { Dialog } from './Dialog';
 export { Pagination } from './Pagination';
+export { Masthead } from './Masthead';
 export { PageHeader } from './PageHeader';
 export { StatCard } from './StatCard';
 export { DataTable, TableToolbar, SearchInput, FilterSelect, RowActions, TablePagination } from './DataTable';

@@ -24,7 +24,7 @@ function TodayFocus({ today, headcount }) {
       <div className="mt-4 flex items-center gap-4">
         <Ring value={share} size={88} stroke={8} className="text-brand-600" trackClassName="text-ink-200" label={`${Math.round(share * 100)}% of staff in office`}>
           <span className="font-display text-xl font-semibold text-ink-900">{Math.round(share * 100)}%</span>
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">in office</span>
+          <span className="text-[10px] font-semiboldr text-ink-500">in office</span>
         </Ring>
         <dl className="grid grid-cols-2 gap-x-5 gap-y-1.5 text-[13px]">
           {[['Present', today.present], ['Late', today.late], ['Absent', today.absent], ['On leave', today.onLeave]].map(([label, value]) => (
@@ -50,7 +50,7 @@ export default function HrDashboardPage() {
   return (
     <OverviewPage>
       <Masthead
-        icon={UserCog}
+        photo="hr"
         title="Human resources"
         actions={<>
           <Button asChild variant="secondary"><Link to="/admin/hr/leave">Leave requests</Link></Button>

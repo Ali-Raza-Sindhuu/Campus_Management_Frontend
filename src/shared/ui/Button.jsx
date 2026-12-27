@@ -5,11 +5,11 @@ import { cn } from '@/shared/lib/cn';
 
 /** Button variants and sizes — docs/10-DESIGN_SYSTEM.md §5.1. */
 const variants = {
-  primary: 'bg-[image:var(--gradient-primary)] bg-brand-600 text-white shadow-card hover:brightness-110 hover:shadow-raised active:translate-y-px',
-  secondary: 'bg-white text-ink-800 border border-ink-300 shadow-xs hover:bg-ink-50 hover:border-ink-400 active:bg-ink-100',
-  soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200',
+  primary: 'bg-brand-600 text-white hover:bg-brand-700 active:translate-y-px',
+  secondary: 'bg-white text-ink-800 border border-ink-300 hover:border-ink-500 hover:text-ink-900 active:bg-ink-100',
+  soft: 'bg-ink-100 text-ink-900 hover:bg-ink-200 active:bg-ink-300',
   ghost: 'bg-transparent text-ink-700 hover:bg-ink-100 active:bg-ink-200',
-  danger: 'bg-danger-700 text-white shadow-xs hover:bg-danger-800',
+  danger: 'bg-danger-700 text-white hover:brightness-90',
   link: 'bg-transparent text-brand-600 underline-offset-4 hover:underline hover:text-brand-700 px-0 h-auto',
   /* Public website only (docs/10 §5.1, v3.0): calm pills, medium weight, no heavy shadows. */
   'public-cta': 'rounded-full bg-brand-600 text-white font-display font-medium hover:bg-brand-700 active:translate-y-px',
@@ -35,7 +35,7 @@ export const Button = forwardRef(function Button({ variant = 'primary', size = '
     <Component
       ref={ref}
       className={cn(
-        'group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md font-semibold transition-all duration-150 ease-out',
+        'group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md font-medium transition-all duration-150 ease-out',
         'focus-visible:outline-none focus-visible:shadow-focus disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none',
         variants[variant],
         sizes[size],

@@ -50,7 +50,7 @@ function AcademicsMega({ onNavigate }) {
       </div>
       <Link to="/academics/programs" onClick={onNavigate} className="group relative flex flex-col justify-end overflow-hidden rounded-lg bg-night-950 p-5 text-white">
         <img src="/images/students.png" alt="" className="absolute inset-0 h-full w-full object-cover opacity-60 transition duration-500 group-hover:scale-105" />
-        <div className="absolute inset-0 bg-gradient-to-t from-night-950 via-night-950/50 to-transparent" />
+        <div className="absolute inset-0 bg-night-950/45" />
         <div className="relative">
           <p className="text-[12px] font-medium text-white/60">Programme finder</p>
           <p className="mt-1.5 font-display text-lg font-medium leading-snug text-white">Find the programme that fits you</p>

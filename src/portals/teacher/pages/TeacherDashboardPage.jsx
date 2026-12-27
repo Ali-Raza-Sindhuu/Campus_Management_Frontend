@@ -7,11 +7,13 @@ import { openClass, useTeacherDashboard, useTeacherMutation } from '@/features/t
 import { paperDay, paperTime } from '@/features/exams/components/ExamUi';
 import { Section } from '@/features/hr/components/HrUi';
 import { CardTable, DaySchedule, FigureCard, MoreLink, changeFrom } from '@/portals/shared/HomeParts';
-import { nowInPakistan } from '@/portals/shared/kit';
+import { dayLong, nowInPakistan } from '@/portals/shared/kit';
 import { Button, ErrorState, Skeleton, StatusBadge } from '@/shared/ui';
 import { PageSkeleton } from '@/shared/ui/Loader';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { useMe } from '@/features/identity/queries';
 import { formatDate } from '@/shared/lib/format';
+import { firstName } from '@/shared/lib/names';
 
 const TrendChart = lazy(() => import('@/portals/shared/TrendChart'));
 const percent = (value) => (value === null || value === undefined ? '—' : `${Math.round(value)}%`);
@@ -34,6 +36,7 @@ export function useStartClass() {
 export function TeacherDashboardPage() {
   useDocumentTitle('Teacher dashboard');
   const { data: d, error, refetch, isLoading } = useTeacherDashboard();
+  const { data: me } = useMe();
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (isLoading) return <PageSkeleton variant="dashboard" />;
   const k = d.kpis;
@@ -41,33 +44,53 @@ export function TeacherDashboardPage() {
   const left = k.classesHeld - k.classesMarked;
   const over = k.maxCredits && k.credits > k.maxCredits;
   return (
-    <div className="space-y-6">
-      <h1 className="sr-only">Teacher dashboard</h1>
-      <div className="grid gap-5 md:grid-cols-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
+      <h1 className="sr-only">Today</h1>
+      {/* The day stands first: on a phone it is what the portal is opened for. */}
+      <div className="space-y-4">
+        <DayBoard name={firstName(me?.user.fullName)} k={k} today={d.today} teaching={d.inClasses} />
+        <Section title="Classes" action={<MoreLink to="/teacher/timetable">Full week</MoreLink>}><Schedule d={d} /></Section>
+        <Section title="Waiting for you" bodyClassName="p-2">
+          {d.tasks.length ? d.tasks.map((task) => (
+            <Link key={task.key} to={task.to} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-ink-50 focus-visible:shadow-focus focus-visible:outline-none"><span className="min-w-7 text-center font-display text-[20px] font-semibold tabular-nums text-brand-700">{task.count}</span><span className="flex-1 text-[13.5px] text-ink-800">{task.label}</span><ArrowRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5" aria-hidden="true" /></Link>
+          )) : <p className="px-3 py-4 text-[13.5px] text-ink-500">Nothing is waiting.</p>}
+        </Section>
+        <Section title="University news" action={<MoreLink to="/teacher/announcements">All</MoreLink>}><NewsLines portal="teacher" to="/teacher/announcements" /></Section>
+      </div>
+      <div className="min-w-0 space-y-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <FigureCard icon={ClipboardCheck} label="Classes marked" to="/teacher/attendance" value={k.classesMarked} total={k.classesHeld || null} note={!k.classesHeld ? 'No class held yet' : left ? `${left} still to mark` : 'Every class is marked'} />
-        <FigureCard icon={CalendarCheck} label="Average attendance" to="/teacher/sections" value={percent(k.attendanceAverage)} change={changeFrom(thisWeek, lastWeek, { unit: '%' })} note={thisWeek === null ? 'After the first marked class' : `Last marked week ${percent(thisWeek)}`} />
+        <FigureCard icon={CalendarCheck} label="Average attendance" to="/teacher/sections" value={percent(k.attendanceAverage)} change={changeFrom(thisWeek, lastWeek, { unit: '%' })} note={thisWeek === null ? 'After the first marked class' : lastWeek === null ? undefined : 'since the week before'} />
         <FigureCard icon={GraduationCap} label="Results submitted" to="/teacher/results" value={k.resultsSubmitted} total={k.resultsTotal || null} note={!k.resultsTotal ? 'No section with students' : k.resultsSubmitted === k.resultsTotal ? 'All with the HOD' : d.term?.resultPublishOn ? `Results are published on ${formatDate(d.term.resultPublishOn)}` : 'Publish the marks, then submit'} />
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-6">
-          <AttendanceTrend weekly={d.weekly} min={d.minPercent} />
-          <Section title="My sections" description={d.term ? `${d.term.name}, ${k.students} students, ${k.credits}${k.maxCredits ? ` of ${k.maxCredits}` : ''} credit hours${over ? ' (above the limit)' : ''}` : undefined} bodyClassName={d.sections.length ? 'p-0' : undefined} action={<MoreLink to="/teacher/sections">All sections</MoreLink>}>
+          <Section title="My sections" description={over ? `Your ${k.credits} credit hours are above the limit of ${k.maxCredits}.` : d.term?.name} bodyClassName={d.sections.length ? 'p-0' : undefined} action={<MoreLink to="/teacher/sections">All sections</MoreLink>}>
             {d.sections.length ? <SectionTable rows={d.sections} min={d.minPercent} /> : <p className="py-2 text-[13.5px] text-ink-500">Your department assigns sections in the course offering of each term.</p>}
           </Section>
-        </div>
-        {/* Below the wide layout the day comes first: today's classes are what a phone is opened for. */}
-        <div className="space-y-6 max-xl:order-first">
-          <Section title="Class schedule" action={<MoreLink to="/teacher/timetable">Full week</MoreLink>}><Schedule d={d} /></Section>
-          <Section title="Waiting for you" bodyClassName="p-2">
-            {d.tasks.length ? d.tasks.map((task) => (
-              <Link key={task.key} to={task.to} className="group flex items-center gap-4 rounded-xl px-3 py-3 hover:bg-ink-50 focus-visible:shadow-focus focus-visible:outline-none"><span className="min-w-8 text-center font-display text-[22px] font-semibold tabular-nums text-brand-700">{task.count}</span><span className="flex-1 text-[13.5px] text-ink-800">{task.label}</span><ArrowRight className="size-4 text-ink-400 transition group-hover:translate-x-0.5 group-hover:text-ink-700" aria-hidden="true" /></Link>
-            )) : <p className="px-3 py-4 text-[13.5px] text-ink-500">Nothing is waiting. Attendance, requests and results are up to date.</p>}
-          </Section>
+        <AttendanceTrend weekly={d.weekly} min={d.minPercent} />
           {d.duties.length > 0 && <Section title="Exam duties" bodyClassName="px-5 py-2"><ul className="divide-y divide-ink-100">{d.duties.map((duty) => <li key={duty.id} className="py-3"><p className="font-medium text-ink-900">{paperDay(duty.startsAt)}</p><p className="text-[12.5px] text-ink-500">{paperTime(duty.startsAt, duty.durationMin)}, room {duty.roomCode}, {duty.courseCode}, {duty.seats} students</p></li>)}</ul></Section>}
-          <Section title="University news" action={<MoreLink to="/teacher/announcements">All</MoreLink>}><NewsLines portal="teacher" to="/teacher/announcements" /></Section>
-        </div>
       </div>
     </div>
+  );
+}
+
+/** The date on navy with a real classroom above it, and the size of the teacher's term. */
+function DayBoard({ name, k, today, teaching }) {
+  const { date } = nowInPakistan();
+  const [weekday, rest] = dayLong(date).split(/ (.*)/);
+  const left = today.filter((slot) => !['submitted', 'locked'].includes(slot.sessionStatus)).length;
+  return (
+    <section className="overflow-hidden rounded-2xl bg-side-900 text-side-text">
+      <img src="/images/portal/teacher.jpg" alt="" className="h-[104px] w-full object-cover short:h-[88px]" />
+      <div className="px-5 pb-4 pt-4">
+        <p className="text-[13.5px]">Hello {name}</p>
+        <p className="mt-0.5 font-display text-[24px] font-semibold leading-tight tracking-tight text-side-strong">{weekday.replace(',', '')}</p>
+        <p className="text-[14px]">{rest}</p>
+        <p className="mt-3 text-[13.5px] text-side-strong">{!teaching || !today.length ? 'No classes today' : left ? `${today.length} ${today.length === 1 ? 'class' : 'classes'} today, ${left} to mark` : 'All classes of today are marked'}</p>
+        <dl className="mt-4 grid grid-cols-3 divide-x divide-side-line border-t border-side-line pt-3.5">
+          {[['Sections', k.sections], ['Students', k.students], ['Credits', k.credits]].map(([label, value]) => <div key={label} className="flex flex-col-reverse pl-3 first:pl-0"><dt className="text-[12.5px] text-side-muted">{label}</dt><dd className="font-display text-[19px] font-semibold tabular-nums text-side-strong">{value}</dd></div>)}
+        </dl>
+      </div>
+    </section>
   );
 }
 

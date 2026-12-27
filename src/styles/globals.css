@@ -5,6 +5,9 @@
 @import '@fontsource-variable/inter';
 @import './public.css';
 
+/* Laptops with little height (1366 × 768): the shell tightens so the work stays in view — docs/10 §12.4. */
+@custom-variant short (@media (max-height: 780px));
+
 @layer base {
   /* Tailwind v4 defaults a bare `border` to currentColor (near-black). v2.1: every border is the quiet ink-200 unless a class says otherwise. */
   *, ::before, ::after, ::backdrop, ::file-selector-button { border-color: var(--color-ink-200); }
@@ -16,10 +19,10 @@
 
   /* Portal tables not built with <DataTable> get the same look (docs/10 §5.4). :where() keeps specificity 0 so utility classes still win. */
   :where(.portal-main) :where(table) { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-  :where(.portal-main) :where(thead th) { height: 2.5rem; padding: 0 1rem; background: var(--color-ink-25); color: var(--color-ink-500); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--color-ink-200); }
+  :where(.portal-main) :where(thead th) { height: 2.375rem; padding: 0 1rem; background: var(--color-ink-25); color: var(--color-ink-500); font-size: 0.78125rem; font-weight: 500; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--color-ink-200); }
   :where(.portal-main) :where(tbody td) { padding: 0.625rem 1rem; color: var(--color-ink-700); border-top: 1px solid var(--color-ink-100); vertical-align: middle; }
   :where(.portal-main) :where(tbody tr:first-child td) { border-top: 0; }
-  :where(.portal-main) :where(tbody tr:hover td) { background: color-mix(in srgb, var(--color-brand-50) 45%, transparent); }
+  :where(.portal-main) :where(tbody tr:hover td) { background: var(--color-ink-25); }
 
   html {
     scroll-behavior: smooth;
@@ -56,14 +59,16 @@
 }
 
 @layer components {
-  /* Figure tiles (docs/10 §5.3): a crimson edge that draws in on hover, and a filled icon tile. */
-  .stat-card { position: relative; overflow: hidden; border-radius: var(--radius-2xl); border: 1px solid var(--color-ink-200); background: linear-gradient(160deg, var(--color-white) 55%, var(--color-brand-50)); box-shadow: var(--shadow-card); transition: transform 200ms var(--ease-out-soft), box-shadow 200ms var(--ease-out-soft), border-color 200ms; }
-  .stat-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--gradient-primary); transform: scaleY(0.35); transform-origin: top; transition: transform 250ms var(--ease-out-soft); }
-  .stat-card:hover { transform: translateY(-2px); border-color: var(--color-brand-200); box-shadow: var(--shadow-raised); }
+  /*
+   * A figure card: label, number, one small fact (docs/10 §12.2). On hover it lifts, the crimson edge grows to the
+   * full height and the icon takes the accent. Flat colours only.
+   */
+  .stat-card { position: relative; overflow: hidden; border-radius: var(--radius-2xl); border: 1px solid var(--color-ink-200); background: var(--color-white); transition: transform 220ms var(--ease-out-soft), box-shadow 220ms var(--ease-out-soft), border-color 220ms; }
+  .stat-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--chart-key); transform: scaleY(0.36); transform-origin: top; transition: transform 280ms var(--ease-out-soft); }
+  .stat-card:hover { transform: translateY(-3px); border-color: var(--color-ink-300); box-shadow: 0 10px 20px -8px rgb(16 17 20 / 0.18); }
   .stat-card:hover::before { transform: scaleY(1); }
-  .stat-icon { background: var(--gradient-primary); color: var(--color-side-strong); box-shadow: var(--shadow-card); }
-  .title-mark { position: relative; padding-left: 0.75rem; }
-  .title-mark::before { content: ''; position: absolute; left: 0; top: 0.2rem; height: 1rem; width: 3px; border-radius: 3px; background: var(--color-brand-600); }
+  .stat-icon { color: var(--color-ink-400); transition: color 220ms, transform 220ms var(--ease-out-soft); }
+  .stat-card:hover .stat-icon { color: var(--color-brand-600); transform: scale(1.15); }
 
   /* Rich text coming from the CMS (posts, pages). */
   .prose-cms p { @apply mb-5 text-lg leading-8 text-ink-700; }
@@ -93,12 +98,12 @@
   text-wrap: balance;
 }
 
-/* Cards of a page arrive one after another; skipped when the person asked for less motion. */
+/* Figure cards arrive one after another; skipped when the person asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   .portal-main .stat-card { animation: form-in 420ms var(--ease-out-soft) backwards; }
-  .portal-main .stat-card:nth-child(2) { animation-delay: 60ms; }
-  .portal-main .stat-card:nth-child(3) { animation-delay: 120ms; }
-  .portal-main .stat-card:nth-child(4) { animation-delay: 180ms; }
+  .portal-main :nth-child(2) > .stat-card, .portal-main .stat-card:nth-child(2) { animation-delay: 60ms; }
+  .portal-main :nth-child(3) > .stat-card, .portal-main .stat-card:nth-child(3) { animation-delay: 120ms; }
+  .portal-main :nth-child(4) > .stat-card, .portal-main .stat-card:nth-child(4) { animation-delay: 180ms; }
 }
 
 @keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }

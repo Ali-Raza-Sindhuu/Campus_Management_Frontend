@@ -109,7 +109,7 @@ export function ProgramForm({ program, onSubmit, formId = 'program-form' }) {
       <FormSection title="Identity" description="The code cannot be changed after saving.">
         <div className="grid gap-5 sm:grid-cols-[1fr_1fr]">
           <Field label="Programme code" required error={errors.code?.message} helper={editing ? 'Codes cannot change after creation' : 'e.g. BSCS'}>
-            {(props) => <Input {...register('code')} disabled={editing} className="uppercase" {...props} />}
+            {(props) => <Input {...register('code')} disabled={editing} className="" {...props} />}
           </Field>
           <Field label="Short name" required error={errors.shortName?.message} helper="Used in tight places: chips, timetables">
             {(props) => <Input {...register('shortName')} placeholder="e.g. CS" {...props} />}
@@ -197,7 +197,7 @@ export function ProgramForm({ program, onSubmit, formId = 'program-form' }) {
                 <button type="button" className="text-ink-400 hover:text-ink-700 disabled:opacity-30" disabled={index === 0} onClick={() => move(index, index - 1)} aria-label={`Move ${values.plos?.[index]?.code ?? 'PLO'} up`}><ChevronUp className="size-4" aria-hidden="true" /></button>
               </div>
               <Field className="w-24 shrink-0" error={errors.plos?.[index]?.code?.message}>
-                {(props) => <Input {...register(`plos.${index}.code`)} aria-label={`PLO ${index + 1} code`} className="uppercase" {...props} />}
+                {(props) => <Input {...register(`plos.${index}.code`)} aria-label={`PLO ${index + 1} code`} className="" {...props} />}
               </Field>
               <Field className="min-w-0 flex-1" error={errors.plos?.[index]?.statement?.message}>
                 {(props) => <Input {...register(`plos.${index}.statement`)} aria-label={`PLO ${index + 1} statement`} placeholder="Graduates will be able to…" {...props} />}

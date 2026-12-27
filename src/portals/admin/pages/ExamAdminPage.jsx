@@ -496,7 +496,7 @@ export default function ExamAdminPage() {
             <>
               <div className="mt-4 space-y-3">
                 {components.length > 0 && (
-                  <div className="hidden gap-2 px-3 text-xs font-semibold uppercase tracking-wide text-ink-500 md:grid md:grid-cols-5">
+                  <div className="hidden gap-2 px-3 text-xs font-semibold text-ink-500 md:grid md:grid-cols-5">
                     <span>Component</span>
                     <span>Type</span>
                     <span>Total marks</span>

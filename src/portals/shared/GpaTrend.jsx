@@ -12,8 +12,8 @@ export function GpaTrend({ terms }) {
           <line x1="0" x2={width} y1={y(2)} y2={y(2)} stroke="var(--color-ink-300)" strokeDasharray="3 4" />
           {terms.map((row, index) => (
             <g key={row.termCode}>
-              <rect x={x(index) - 18} y={y(row.sgpa)} width="36" height={H - y(row.sgpa)} rx="5" fill="var(--color-brand-200)" />
-              <text x={x(index)} y={H - 8} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--color-brand-900)">{Number(row.sgpa).toFixed(2)}</text>
+              <rect x={x(index) - 18} y={y(row.sgpa)} width="36" height={H - y(row.sgpa)} rx="5" fill="var(--color-ink-200)" />
+              <text x={x(index)} y={H - 8} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--color-ink-900)">{Number(row.sgpa).toFixed(2)}</text>
               <text x={x(index)} y={H + 18} textAnchor="middle" fontSize="12" fill="var(--color-ink-500)">{row.termCode}</text>
             </g>
           ))}

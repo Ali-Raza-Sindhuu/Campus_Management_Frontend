@@ -57,7 +57,7 @@ function CourseCard({ course, group, selected, editable, issue, onSelect }) {
         {editable && <GripVertical className="mt-0.5 size-3.5 shrink-0 text-ink-300 group-hover:text-ink-500" aria-hidden="true" />}
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold tracking-wide text-ink-900">{course.code}</span>
+            <span className="text-[12.5px] font-semibold text-ink-900">{course.code}</span>
             <span className="text-xs tabular-nums text-ink-500">{course.creditHours} cr</span>
           </div>
           <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-4 text-ink-600">{course.title}</p>

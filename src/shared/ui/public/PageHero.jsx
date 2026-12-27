@@ -14,7 +14,7 @@ export function PageHero({ title, description, breadcrumbs = [], image, children
       {dark && (
         <>
           <img src={resolveMediaUrl(image)} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(11_12_15/0.92)_0%,rgb(11_12_15/0.62)_55%,rgb(11_12_15/0.38)_100%)]" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-night-950/60" aria-hidden="true" />
         </>
       )}
       <div className={cn('container-page', dark ? 'flex min-h-[420px] flex-col justify-end pb-14 pt-24 md:min-h-[460px]' : 'pb-12 pt-10 md:pb-16 md:pt-12')}>
