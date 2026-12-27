@@ -23,7 +23,7 @@ export default function NewsPage() {
         <div className="mb-8 inline-flex rounded-lg bg-ink-100 p-1" role="tablist" aria-label="Post type">
           {tabs.map(([value, label]) => (
             <button key={value} type="button" role="tab" aria-selected={type === value} onClick={() => setParams({ type: value })}
-              className={cn('rounded-md px-5 py-2 text-sm font-semibold transition', type === value ? 'bg-white text-brand-700 shadow-xs' : 'text-ink-600 hover:text-ink-900')}>{label}</button>
+              className={cn('rounded-md px-5 py-2 text-sm font-semibold transition', type === value ? 'bg-brand-600 text-white' : 'text-ink-600 hover:text-ink-900')}>{label}</button>
           ))}
         </div>
         {query.isPending ? <CardGridSkeleton /> : query.isError ? <ErrorState error={query.error} onRetry={query.refetch} /> : query.data.items.length === 0 ? <EmptyState icon={Newspaper} title="Nothing published yet" /> : (

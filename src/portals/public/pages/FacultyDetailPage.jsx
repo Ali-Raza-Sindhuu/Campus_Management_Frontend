@@ -6,6 +6,7 @@ import { PageHero, Section, SectionHeading } from '@/shared/ui/public';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { ProgramCard } from '../components/Cards';
 import NotFoundPage from './NotFoundPage';
+import { plural } from '@/shared/lib/format';
 
 /** P-03 Faculty detail — docs/12. */
 export default function FacultyDetailPage() {
@@ -30,10 +31,10 @@ export default function FacultyDetailPage() {
         <SectionHeading title="Departments" />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {faculty.departments.map((department) => (
-            <Link key={department.code} to={`/academics/departments/${department.code}`} className="group rounded-xl border border-ink-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-raised">
+            <Link key={department.code} to={`/academics/departments/${department.code}`} className="group rounded-xl border border-ink-200 bg-white p-6 transition-colors hover:border-brand-600">
               <p className="font-mono text-xs font-semibold text-brand-600">{department.code}</p>
               <h3 className="mt-2 text-lg font-semibold group-hover:text-brand-700">{department.name}</h3>
-              <p className="mt-2 text-sm text-ink-500">Head: {department.hodName} · {department.programCount} programmes</p>
+              <p className="mt-2 text-sm text-ink-500">{plural(department.programCount, 'programme')}{department.hodName && `, led by ${department.hodName}`}</p>
               <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">View department <ArrowRight className="size-4 transition group-hover:translate-x-1" aria-hidden="true" /></span>
             </Link>
           ))}

@@ -37,7 +37,7 @@ export default function TrackApplicationPage() {
       <PageHero title="Track your application" breadcrumbs={[{ label: 'Admissions', to: '/admissions' }, { label: 'Track application' }]} />
       <Section>
         <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[320px_1fr]">
-          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="h-fit space-y-4 rounded-2xl border border-ink-200 bg-white p-6 shadow-xs">
+          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="h-fit space-y-4 rounded-2xl border border-ink-200 bg-white p-6">
             <Field label="Application number" required error={form.formState.errors.applicationNo?.message}>
               {(field) => <Input id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} placeholder="APP-SP27-00001" className="font-mono" {...form.register('applicationNo')} />}
             </Field>
@@ -58,18 +58,18 @@ export default function TrackApplicationPage() {
             )}
             {submitted && query.isPending && <Skeleton className="h-80 rounded-2xl" />}
             {submitted && query.isError && (
-              <div className="rounded-2xl border border-ink-200 bg-white p-8 text-center shadow-xs">
+              <div className="rounded-2xl border border-ink-200 bg-white p-8 text-center">
                 <p className="font-semibold text-ink-900">{query.error.status === 404 ? 'No application found' : 'Could not load the application'}</p>
                 <p className="mt-1 text-sm text-ink-500">{query.error.status === 404 ? 'Check the application number and the CNIC used on the form.' : query.error.message}</p>
               </div>
             )}
             {query.data && (
-              <article className="rounded-2xl border border-ink-200 bg-white p-6 shadow-xs sm:p-8">
+              <article className="rounded-2xl border border-ink-200 bg-white p-6 sm:p-8">
                 <header className="flex flex-wrap items-start justify-between gap-4 border-b border-ink-100 pb-5">
                   <div>
                     <p className="font-mono text-sm text-ink-500">{query.data.applicationNo}</p>
                     <h2 className="mt-1 font-display text-2xl text-ink-900">{applicationStatusLabel(query.data.status)}</h2>
-                    <p className="mt-1 text-[13px] text-ink-500">{query.data.cycleName} · submitted {formatDate(query.data.submittedAt)}</p>
+                    <p className="mt-1 text-[13px] text-ink-500">{query.data.cycleName}, submitted {formatDate(query.data.submittedAt)}</p>
                   </div>
                   <Badge intent={query.data.feeStatus === 'paid' ? 'success' : 'warning'} dot>{query.data.feeStatus === 'paid' ? 'Fee received' : 'Fee pending'}</Badge>
                 </header>

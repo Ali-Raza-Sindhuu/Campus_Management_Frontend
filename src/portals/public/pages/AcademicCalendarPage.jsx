@@ -23,7 +23,7 @@ export default function AcademicCalendarPage() {
   const [params, setParams] = useSearchParams();
   const term = params.get('term') ?? undefined;
   const query = useCalendar({ term });
-  const tab = (active) => cn('rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset transition', active ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:text-ink-950 hover:ring-ink-400');
+  const tab = (active) => cn('rounded-md px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus', active ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-800 hover:bg-ink-200');
   return (
     <>
       <PageHero title="Academic calendar" breadcrumbs={[{ label: 'Academics', to: '/academics/programs' }, { label: 'Calendar' }]} />

@@ -43,8 +43,8 @@ export default function DepartmentDetailPage() {
               <Card key={room.code} className="p-5">
                 <FlaskConical className="size-6 text-brand-600" aria-hidden="true" />
                 <h3 className="mt-3 font-semibold">{room.name}</h3>
-                <p className="text-sm text-ink-500">{room.buildingName} · <span className="font-mono">{room.code}</span></p>
-                <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-600"><Users className="size-4" aria-hidden="true" />{room.capacity} seats · {humanize(room.roomType)}</p>
+                <p className="text-sm text-ink-500">{room.buildingName}, <span className="font-mono">{room.code}</span></p>
+                <p className="mt-3 flex items-center gap-1.5 text-sm text-ink-600"><Users className="size-4" aria-hidden="true" />{room.capacity} seats, {humanize(room.roomType).toLowerCase()}</p>
               </Card>
             ))}
           </div>

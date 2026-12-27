@@ -6,6 +6,7 @@ import { Button, Card, QueryState, Skeleton } from '@/shared/ui';
 import { PageHero, Section, SectionHeading } from '@/shared/ui/public';
 import { formatNumber } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { Figures } from '../components/home/Figures';
 import { CmsSections } from '../components/CmsSections';
 
 const values = [
@@ -22,22 +23,18 @@ export default function AboutPage() {
   const history = useCmsPage('history');
   return (
     <>
-      <PageHero title="About Northbridge" description={institution.data?.tagline} breadcrumbs={[{ label: 'About' }]} image={history.data?.heroImageUrl ?? '/images/campus-hero.png'} />
+      <PageHero title="About Northbridge" description={institution.data?.tagline} breadcrumbs={[{ label: 'About' }]} image="/media/site/glass-building.jpg" />
       <QueryState query={institution} loading={<div className="container-page py-16"><Skeleton className="h-64" /></div>}>
         {(data) => (
           <>
             <Section>
-              <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr]">
-                <div>
-                  <SectionHeading stacked index="01" eyebrow="Who we are" title={`${data.name}, est. ${data.establishedYear}`} className="md:mb-6" />
+              <div>
+                <div className="mb-10 max-w-3xl">
+                  <SectionHeading title={`${data.name}, est. ${data.establishedYear}`} className="md:mb-6" />
                   <p className="text-lg leading-8 text-ink-600">{data.about}</p>
                   <p className="mt-8 border-l-2 border-brand-600 pl-4 font-display text-xl font-medium text-ink-950">{data.motto}</p>
                 </div>
-                <div className="grid grid-cols-2 gap-4 self-start">
-                  {[['Students', data.stats.students], ['Alumni', data.stats.alumni], ['Faculty', data.stats.faculty], ['Global partners', data.stats.internationalPartners]].map(([label, value]) => (
-                    <div key={label} className="rounded-xl bg-ink-50 p-6"><p className="font-display text-[36px] font-medium leading-none tabular-nums text-ink-950">{formatNumber(value)}+</p><p className="mt-3 text-[14px] text-ink-500">{label}</p></div>
-                  ))}
-                </div>
+                <Figures items={[['Students', data.stats.students, '+'], ['Alumni', data.stats.alumni, '+'], ['Teachers', data.stats.faculty, '+'], ['Global partners', data.stats.internationalPartners, '+']]} />
               </div>
             </Section>
             <Section tone="subtle">
@@ -56,8 +53,8 @@ export default function AboutPage() {
         )}
       </QueryState>
       <Section>
-        <SectionHeading index="02" eyebrow="Our history" title="From one building to a growing campus" />
-        <QueryState query={history} loading={<Skeleton className="h-64" />}>{(page) => <div className="max-w-3xl"><CmsSections sections={page.sections} /></div>}</QueryState>
+        <SectionHeading title="From one building to a growing campus" />
+        <QueryState query={history} loading={<Skeleton className="h-64" />}>{(page) => <CmsSections sections={page.sections} />}</QueryState>
         <div className="mt-12 flex flex-wrap gap-4">
           <Button asChild variant="public-cta" size="lg"><Link to="/about/leadership">Meet our leadership</Link></Button>
           <Button asChild variant="public-outline" size="lg"><Link to="/campus/facilities">See the campus</Link></Button>

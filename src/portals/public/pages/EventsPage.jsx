@@ -21,7 +21,7 @@ export default function EventsPage() {
         <div className="mb-8 inline-flex rounded-lg bg-ink-100 p-1" role="tablist" aria-label="When">
           {[['upcoming', 'Upcoming'], ['past', 'Past events']].map(([value, label]) => (
             <button key={value} type="button" role="tab" aria-selected={scope === value} onClick={() => setParams({ scope: value })}
-              className={cn('rounded-md px-5 py-2 text-sm font-semibold transition', scope === value ? 'bg-white text-brand-700 shadow-xs' : 'text-ink-600 hover:text-ink-900')}>{label}</button>
+              className={cn('rounded-md px-5 py-2 text-sm font-semibold transition', scope === value ? 'bg-brand-600 text-white' : 'text-ink-700 hover:text-ink-950')}>{label}</button>
           ))}
         </div>
         <div className="max-w-4xl">

@@ -1,0 +1,83 @@
+/* The campus model — docs/10 §13. Flat faces only; every length is counted in metres (--m is one metre on screen). */
+.campus-stage {
+  container-type: inline-size;
+  display: grid;
+  height: clamp(290px, 46vw, 440px);
+  place-items: center;
+  overflow-x: clip;
+  overflow-y: visible;
+  perspective: 1500px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.campus-stage[data-dragging] { cursor: grabbing; }
+
+.campus-ground {
+  --m: min(1.04px, 0.128cqw);
+  --floor: calc(var(--m) * 10);
+  --tilt: 56deg;
+  position: relative;
+  width: calc(var(--w) * var(--m));
+  height: calc(var(--d) * var(--m));
+  flex: none;
+  background: var(--color-side-800);
+  transform: translateY(-9%) rotateX(var(--tilt)) rotateZ(var(--turn));
+  transform-style: preserve-3d;
+  transition: transform 700ms var(--ease-out-soft);
+}
+.campus-stage[data-dragging] .campus-ground { transition: none; }
+
+.campus-block {
+  --height: calc(var(--floors) * var(--floor));
+  --roof: var(--color-night-0);
+  --wall-a: var(--color-brand-200);
+  --wall-b: var(--color-side-muted);
+  --line: color-mix(in srgb, var(--color-side-900) 22%, transparent);
+  position: absolute;
+  left: calc(var(--x) * var(--m));
+  top: calc(var(--y) * var(--m));
+  width: calc(var(--bw) * var(--m));
+  height: calc(var(--bd) * var(--m));
+  background: var(--color-night-900);
+  transform: scale3d(1, 1, 0.01);
+  transform-style: preserve-3d;
+  transition: transform 700ms var(--ease-out-soft) var(--delay);
+}
+.campus-ground[data-up] .campus-block { transform: scale3d(1, 1, 1); }
+.campus-block:focus-visible { outline: none; }
+.campus-block > i { position: absolute; display: block; transition: background-color 200ms; }
+.campus-block > .roof { inset: 0; background-color: var(--roof); transform: translateZ(var(--height)); }
+
+/* Walls stand on the edges; the fine lines are the floors. */
+.campus-block > .south, .campus-block > .north { left: 0; width: 100%; height: var(--height); transform-origin: top; transform: rotateX(90deg); background: repeating-linear-gradient(0deg, transparent 0 calc(var(--floor) - 1px), var(--line) calc(var(--floor) - 1px) var(--floor)) var(--wall-a); }
+.campus-block > .south { top: 100%; }
+.campus-block > .north { top: 0; }
+.campus-block > .east, .campus-block > .west { top: 0; width: var(--height); height: 100%; transform-origin: left; transform: rotateY(-90deg); background: repeating-linear-gradient(270deg, transparent 0 calc(var(--floor) - 1px), var(--line) calc(var(--floor) - 1px) var(--floor)) var(--wall-b); }
+.campus-block > .east { left: 100%; }
+.campus-block > .west { left: 0; }
+
+.campus-block[data-active] { --roof: var(--color-brand-500); --wall-a: var(--color-logo); --wall-b: var(--color-brand-800); --line: color-mix(in srgb, var(--color-night-0) 28%, transparent); }
+
+/* A planned building is only its outline. */
+.campus-block[data-planned]:not([data-active]) { background: transparent; }
+.campus-block[data-planned]:not([data-active]) > i { background: transparent; border: 1px dashed var(--color-side-muted); }
+
+/* The name faces the visitor whichever way the model is turned. */
+.campus-flag {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 5px 10px;
+  background: var(--color-night-0);
+  color: var(--color-side-900);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) translateZ(calc(var(--height) + 26px)) rotateZ(calc(var(--turn) * -1)) rotateX(calc(var(--tilt) * -1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campus-ground, .campus-block, .campus-block > i { transition: none; }
+}

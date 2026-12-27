@@ -7,17 +7,17 @@
 
 ## Public section building blocks (reused across pages)
 
-> **v3.0 visual refresh (2026-12-18):** the blocks below keep their content and order, but their look follows `10-DESIGN_SYSTEM.md` → *v3.0 public website*: light `PageHero` (photo variant when an image is given), hairline `SectionHeading` with `(01)` index labels, framed-media cards, a night stats band under the home hero, a numbered faculty list, and a footer CTA row in place of the red `CTASection`. The components live in `src/shared/ui/public/`.
+> **Look:** `10-DESIGN_SYSTEM.md` §13 (“Prospectus”, 2026-12-27). The components live in `src/shared/ui/public/` and `src/portals/public/components/`.
 
 | Block | Description |
 |---|---|
-| `HeroBanner` | Full-bleed image/video (min-h 560 desktop / 420 mobile), brand-900 gradient overlay left→right, eyebrow (overline gold-500), display-xl title, body-lg subtitle white/85 %, up to 2 CTAs (`public-cta` + `public-outline`) |
-| `PageHero` | Inner pages: 320 px image band, breadcrumbs (white/70 %), display-lg title |
-| `StatsStrip` | 4 counters (count-up on view): Students · Programmes · Faculty · Buildings — from `/public/home` |
-| `CardGrid` | 3-col (lg) / 2 (md) / 1; card radius-xl, image 16:10 with zoom 1.04 on hover, title h3, meta caption, "Learn more →" link |
+| `Hero` | Crimson panel with title, one sentence and up to 2 buttons; the photograph beside it behind the slanted edge |
+| `PageHero` | Inner pages: crimson panel, breadcrumbs, title; optional photo at the right; buttons, facts or search under the title |
+| `Figures` | Separate tiles (count-up on view): Students · Teachers · Programmes · Buildings — from `/public/home` |
+| `CardGrid` | 3-col (lg) / 2 (md) / 1; photo, serif title, one line of facts; crimson line on hover |
 | `SplitFeature` | Image one side (radius-xl), text + bullets + CTA other side; alternates |
-| `NewsList` / `EventList` | News: card with date chip; Events: date block (day big Manrope, month overline) + time + venue (room/building) |
-| `CTASection` | brand-600 bg, white display-md text, `public-outline` white button |
+| `NewsList` / `EventList` | News: photo, date, title; Events: date block + time + venue (room/building) |
+| Deadline band | Crimson: days left, closing date, one white button. Only while a cycle is open |
 | `FAQAccordion` | Radix accordion, plus/minus icon, 1 open at a time |
 | `FilterBar` | Pills/selects above listings (faculty, level, mode) synced to URL |
 | `Testimonial` | Quote, photo, name, programme/batch |
@@ -25,7 +25,7 @@
 ---
 
 ## P-01 Home `/`
-Sections in order: **HeroBanner** (from `banners` placement `home_hero`, carousel max 3, auto 7 s, pause on hover) → **Quick links** bar (4 icon tiles: Admissions open · Programmes · Fee structure · Scholarships) → **StatsStrip** → **About teaser** (SplitFeature + Vice-Chancellor message link) → **Faculties** (CardGrid of faculties, each with department count) → **Featured programmes** (horizontal scroll cards: level badge, duration, "Apply" link if admission open) → **Admissions CTA** (when a cycle is open: deadline countdown) → **Campus facilities** (mosaic of public buildings photos) → **News** (3 latest) + **Upcoming events** (4) side by side → **Testimonials** → **CTASection**.
+Sections in order: **Hero** (from `banners` placement `home_hero`, max 3, every 7 s, pause on hover) → **Quick links** (Admissions · Programmes · Fee structure · Scholarships) → **About** (photos, three facts, `Figures`) → **Faculties** (`FacultyBrowser`) → **Featured programmes** (3 cards) → **Deadline band** (when a cycle is open) → **Campus model** (`CampusModel`, from `/public/campus/buildings`) → **News** + **Upcoming events** + notices → **Voices** (testimonials).
 
 ## P-02 About `/about`
 Tabs/anchors: History & milestones (vertical timeline) · Vision, mission, values (3 cards with icons) · Leadership (`/about/leadership`: grid of `leadership_profiles`, click → dialog with message) · Accreditation & rankings (logos) · Campus map teaser.
@@ -42,7 +42,7 @@ Tabs/anchors: History & milestones (vertical timeline) · Vision, mission, value
 ## P-04 Admissions
 | Route | Content |
 |---|---|
-| `/admissions` | Hero (open cycle name + deadline) · "How to apply" 5-step horizontal stepper (Register → Fill form → Pay fee → Test/Interview → Merit & offer) · important dates table · eligibility overview by level · CTA Apply |
+| `/admissions` | Hero (open cycle name + deadline) · the 5 real steps (Apply online → Pay the fee → Document check → Test and interview → Merit list) · important dates table · eligibility overview by level · the main button opens `/apply` |
 | `/admissions/eligibility` | Table per degree level: required qualification, min %, test requirement |
 | `/admissions/fee-structure` | Program select → fee table per semester; one-time charges; download PDF |
 | `/admissions/scholarships` | Cards of public `scholarship_schemes` (type badge, value, criteria, how to apply) |

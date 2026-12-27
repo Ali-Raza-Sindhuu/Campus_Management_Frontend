@@ -48,7 +48,7 @@ export default function FeeStructurePage() {
                     const tuition = structure.perSemester.find((line) => line.code === 'TUITION')?.amount ?? 0;
                     return (
                       <tr key={structure.programCode} className="hover:bg-ink-25">
-                        <th scope="row" className="px-5 py-4 text-left font-medium"><Link to={`/academics/programs/${structure.programCode}`} className="text-ink-900 hover:text-brand-700">{structure.programName}</Link><span className="block text-xs font-normal text-ink-500">{structure.levelName} · {structure.totalSemesters} semesters</span></th>
+                        <th scope="row" className="px-5 py-4 text-left font-medium"><Link to={`/academics/programs/${structure.programCode}`} className="text-ink-900 hover:text-brand-700">{structure.programName}</Link><span className="block text-xs font-normal text-ink-500">{structure.levelName}, {structure.totalSemesters} semesters</span></th>
                         <td className="px-5 py-4 text-right">{formatMoney(tuition)}</td>
                         <td className="px-5 py-4 text-right">{formatMoney(structure.semesterTotal - tuition)}</td>
                         <td className="px-5 py-4 text-right">{formatMoney(structure.oneTimeTotal)}</td>

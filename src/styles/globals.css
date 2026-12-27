@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import '@fontsource-variable/geist';
-@import '@fontsource-variable/instrument-sans';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/manrope';
 @import './public.css';
 
 /* Laptops with little height (1366 × 768): the shell tightens so the work stays in view — docs/10 §12.4. */

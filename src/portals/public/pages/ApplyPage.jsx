@@ -104,7 +104,7 @@ function ApplicationWizard({ options }) {
       </aside>
 
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="min-w-0 rounded-2xl border border-ink-200 bg-white p-6 shadow-xs sm:p-9">
+        <form onSubmit={submit} noValidate className="min-w-0 rounded-2xl border border-ink-200 bg-white p-6 sm:p-9">
           <div className="mb-7 flex items-baseline justify-between gap-4 border-b border-ink-100 pb-5">
             <h2 className="font-display text-2xl text-ink-900">{STEPS[step].label}</h2>
             <span className="text-[13px] text-ink-500">Step {step + 1} of {STEPS.length}</span>
@@ -170,7 +170,7 @@ function ReviewStep({ options }) {
 function Submitted({ applicationNo, challan, email, cycle }) {
   const copy = () => navigator.clipboard?.writeText(applicationNo).then(() => toast.success('Application number copied'));
   return (
-    <div className="mx-auto max-w-2xl rounded-2xl border border-ink-200 bg-white p-8 text-center shadow-xs sm:p-12">
+    <div className="mx-auto max-w-2xl rounded-2xl border border-ink-200 bg-white p-8 text-center sm:p-12">
       <CheckCircle2 className="mx-auto size-14 text-success-700" aria-hidden="true" />
       <h2 className="mt-5 font-display text-3xl text-ink-900">Application submitted</h2>
       <p className="mt-2 text-ink-600">Keep this number safe — with your CNIC it lets you track the application. Updates go to <span className="font-medium text-ink-900">{email}</span>.</p>

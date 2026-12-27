@@ -20,7 +20,7 @@ export function CoverArt({ src, seed, label, icon: Icon, className, alt = '' }) 
       className={cn('relative flex h-full w-full items-center justify-center overflow-hidden', flats[value % flats.length], className)}
     >
       {Icon ? <Icon className="relative size-10 text-white/85" strokeWidth={1.25} aria-hidden="true" />
-        : label ? <span className="relative font-display text-4xl font-medium tracking-tight text-white/95">{label}</span> : null}
+        : label ? <span className="relative font-display text-4xl font-medium text-white">{label}</span> : null}
     </div>
   );
 }

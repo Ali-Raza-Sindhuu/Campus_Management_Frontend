@@ -31,7 +31,7 @@ src/
   styles/
     tokens.css                   # ONLY place for colours/typography/radius/shadow (doc 10)
     globals.css                  # Tailwind import, @theme mapping, base resets
-    public.css                   # public website only — every rule scoped to .site-public (doc 10 v3.0)
+    public.css                   # public website only — every rule scoped to .site-public (doc 10 §13)
   shared/
     ui/                          # design-system components (Button, DataTable, Dialog …) — doc 10 §5
       public/                    # public-website kit only (PageHero, Section, SectionHeading, CoverArt) — import '@/shared/ui/public'; never from portals

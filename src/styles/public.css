@@ -1,53 +1,49 @@
 /*
- * Public website only — v3.0 "Swiss editorial" (docs/10 §3.1, docs/12 building blocks).
- * Every rule here is scoped to `.site-public` (set by PublicShell), so the admin, teacher and
- * student portals never pick any of it up. Reference: Dribbble "Caerwyn University" (Odama)
- * and "Paxton University" (Vektora) — calm grotesk type, hairlines, grey tiles, one red.
+ * Public website only — v5.1 "Prospectus" (docs/10 §13, docs/12 building blocks).
+ * The site reads like the university's printed prospectus: a book face for titles, square corners, flat crimson
+ * panels beside clear photographs. The slanted cut between them is the diagonal of the N mark.
+ * Every rule here is scoped to the public website, so the admin, teacher and student portals never pick any of it up.
  */
 
+/* On <html> as well, because menus and dialogs live in <body>, outside the page. */
+[data-portal='public'], .site-public {
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+}
+
 .site-public {
-  /* Instrument Sans for display, Inter for reading. Portals keep Geist. */
-  --font-display: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --cut: clamp(48px, 7vw, 104px);
   font-family: var(--font-sans);
-  font-feature-settings: 'cv11', 'ss01';
   color: var(--color-ink-900);
   background: var(--color-ink-0);
 }
 
 @layer base {
-  .site-public :where(h1, h2, h3, h4) {
-    font-family: var(--font-display);
-    letter-spacing: -0.022em;
-    font-feature-settings: normal;
-  }
-  .site-public :where(h1) { letter-spacing: -0.032em; }
+  .site-public :where(h1, h2, h3, h4) { font-family: var(--font-display); letter-spacing: -0.012em; text-wrap: balance; }
+  .site-public :where(h1) { letter-spacing: -0.022em; }
   .site-public ::selection { background: var(--color-brand-600); color: #fff; }
 }
 
 @layer components {
-  /* Index label above a section — "(01) Academics" with a hairline (Caerwyn pattern). */
-  .site-public .pub-index {
-    font-family: var(--font-display);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--color-ink-500);
+  /* A crimson panel whose right edge follows the N; the white strip behind it is the same shape, a little wider. */
+  @media (min-width: 1024px) {
+    .site-public .cut-panel { clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% 100%, 0 100%); }
   }
-  .site-public .pub-index > b { font-weight: 500; color: var(--color-brand-600); font-variant-numeric: tabular-nums; margin-right: 0.5rem; }
-  .site-public .pub-index-light { color: rgb(255 255 255 / 0.6); }
-  .site-public .pub-index-light > b { color: #fff; }
 
+  /* Cards answer the pointer: the photograph moves closer and a crimson line grows under it. */
+  .site-public .public-card { position: relative; }
+  .site-public .public-card .card-line { transform: scaleX(0); transform-origin: left; transition: transform 320ms var(--ease-out-soft); }
+  .site-public .public-card:hover .card-line, .site-public .public-card:focus-within .card-line { transform: scaleX(1); }
+
+  /* Figure tiles stand apart and lift; the figure turns crimson. */
+  .site-public .public-figure { transition: transform 260ms var(--ease-out-soft), background-color 200ms, color 200ms; }
 }
 
-/* v4.0 depth (docs/10 §4.1): cards and figures tip towards the reader on hover; figures turn in once. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .site-public .public-tile, .site-public .public-card { transition: transform 260ms var(--ease-out-soft), box-shadow 260ms var(--ease-out-soft); }
-  .site-public .public-tile:hover, .site-public .public-card:hover { transform: perspective(900px) rotateX(4deg) translateY(-6px); }
-  .site-public .public-card:hover { box-shadow: var(--shadow-overlay); }
-  .site-public .public-tile { animation: tile-in 700ms var(--ease-out-soft) backwards; }
-  .site-public .public-tile:nth-child(2) { animation-delay: 80ms; }
-  .site-public .public-tile:nth-child(3) { animation-delay: 160ms; }
-  .site-public .public-tile:nth-child(4) { animation-delay: 240ms; }
+  .site-public .public-figure:hover { transform: translateY(-6px); }
 }
-@keyframes tile-in { from { opacity: 0; transform: perspective(900px) rotateX(-35deg) translateY(24px); } to { opacity: 1; transform: perspective(900px) rotateX(0) translateY(0); } }

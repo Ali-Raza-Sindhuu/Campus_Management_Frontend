@@ -32,7 +32,7 @@ export default function EligibilityPage() {
                   </table>
                   {set.programs.length > 0 && (
                     <div className="flex flex-wrap gap-2 border-t border-ink-100 px-6 py-4">
-                      {set.programs.map((program) => <Link key={program.code} to={`/academics/programs/${program.code}`} className="rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 hover:bg-brand-100">{program.shortName}</Link>)}
+                      {set.programs.map((program) => <Link key={program.code} to={`/academics/programs/${program.code}`} className="rounded-md bg-ink-100 px-3 py-1 text-sm font-medium text-brand-700 hover:bg-brand-100">{program.shortName}</Link>)}
                     </div>
                   )}
                 </Card>

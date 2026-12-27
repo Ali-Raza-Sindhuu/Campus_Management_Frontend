@@ -4,7 +4,7 @@ import { useVacancies } from '@/features/hr/queries';
 import { Badge, EmptyState, ErrorState, Skeleton } from '@/shared/ui';
 import { PageHero, Section, SectionHeading } from '@/shared/ui/public';
 import { cn } from '@/shared/lib/cn';
-import { daysUntil, formatDate, humanize } from '@/shared/lib/format';
+import { daysUntil, formatDate, humanize, plural } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 const perks = [
@@ -20,10 +20,10 @@ export default function CareersPage() {
   const [params, setParams] = useSearchParams();
   const category = params.get('category') ?? undefined;
   const query = useVacancies({ category });
-  const tab = (active) => cn('rounded-md px-5 py-2 text-sm font-semibold transition', active ? 'bg-white text-brand-700 shadow-xs' : 'text-ink-600 hover:text-ink-900');
+  const tab = (active) => cn('rounded-md px-5 py-2 text-sm font-semibold transition', active ? 'bg-brand-600 text-white' : 'text-ink-600 hover:text-ink-900');
   return (
     <>
-      <PageHero title="Work at Northbridge" breadcrumbs={[{ label: 'Careers' }]} image="/images/campus-hero.png" />
+      <PageHero title="Work at Northbridge" breadcrumbs={[{ label: 'Careers' }]} image="/media/site/symposium.jpg" />
       <Section tone="subtle" className="py-12 md:py-14">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {perks.map(([Icon, title, text]) => <div key={title} className="flex gap-3 rounded-xl bg-white p-5 ring-1 ring-ink-200"><Icon className="size-6 shrink-0 text-brand-600" aria-hidden="true" /><div><p className="font-display font-semibold">{title}</p><p className="text-sm text-ink-500">{text}</p></div></div>)}
@@ -46,7 +46,7 @@ export default function CareersPage() {
                   <div>
                     <div className="flex flex-wrap gap-2"><Badge intent={vacancy.category === 'teaching' ? 'brand' : 'info'}>{vacancy.category === 'teaching' ? 'Faculty' : 'Staff'}</Badge><Badge>{humanize(vacancy.employmentType)}</Badge></div>
                     <h3 className="mt-2 font-display text-lg font-semibold group-hover:text-brand-700">{vacancy.title}</h3>
-                    <p className="text-sm text-ink-500">{vacancy.departmentName ?? vacancy.facultyName ?? 'Northbridge University'} · {vacancy.positions} {vacancy.positions === 1 ? 'position' : 'positions'}</p>
+                    <p className="text-sm text-ink-500">{vacancy.departmentName ?? vacancy.facultyName ?? 'Northbridge University'}, {plural(vacancy.positions, 'position')}</p>
                   </div>
                   <div className="flex items-center gap-5">
                     <span className="flex items-center gap-1.5 text-sm text-ink-600"><CalendarClock className="size-4" aria-hidden="true" />Apply by {formatDate(vacancy.closesOn)}{daysUntil(vacancy.closesOn) <= 7 && <Badge intent="warning" className="ml-1">Closing soon</Badge>}</span>

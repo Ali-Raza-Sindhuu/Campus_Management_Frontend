@@ -33,9 +33,9 @@ export default function LibraryPage() {
           <label className="relative flex-1">
             <span className="sr-only">Search the catalogue</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-400" aria-hidden="true" />
-            <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Title, author, subject or ISBN" className="h-12 rounded-full pl-10" />
+            <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="Title, author, subject or ISBN" className="h-12 border-transparent pl-10" />
           </label>
-          <button type="submit" className="h-12 rounded-full bg-ink-900 px-6 font-display font-medium text-white transition hover:bg-ink-950">Search</button>
+          <button type="submit" className="h-12 rounded-md bg-night-0 px-6 font-semibold text-brand-600 transition-colors hover:bg-night-950 hover:text-white">Search</button>
         </form>
       </PageHero>
       <Section>

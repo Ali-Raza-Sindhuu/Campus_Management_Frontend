@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { BookOpen, Briefcase, CalendarClock, CheckCircle2, Clock, GraduationCap, Layers, Target, Users } from 'lucide-react';
+import { BookOpen, Briefcase, CalendarClock, CheckCircle2, Target, Users } from 'lucide-react';
 import { useProgram } from '@/features/academic/queries';
 import { Accordion, Badge, Button, Card, ErrorState, Skeleton } from '@/shared/ui';
 import { PageHero } from '@/shared/ui/public';
@@ -9,11 +9,11 @@ import NotFoundPage from './NotFoundPage';
 
 const sections = [['overview', 'Overview'], ['curriculum', 'Curriculum'], ['eligibility', 'Eligibility'], ['fees', 'Fees'], ['careers', 'Careers']];
 
-function Fact({ icon: Icon, label, value }) {
+function Fact({ label, value }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="flex size-10 items-center justify-center rounded-lg bg-ink-50 text-ink-700 ring-1 ring-ink-200"><Icon className="size-[18px]" aria-hidden="true" /></span>
-      <span><span className="block text-[12.5px] text-ink-500">{label}</span><span className="font-medium text-ink-950">{value}</span></span>
+    <div>
+      <dt className="text-[13.5px] text-white">{label}</dt>
+      <dd className="mt-1 font-display text-[21px] font-medium leading-tight text-white">{value}</dd>
     </div>
   );
 }
@@ -29,16 +29,16 @@ export default function ProgramDetailPage() {
   const { admission, feeStructure, curriculum } = program;
   return (
     <>
-      <PageHero title={program.name} description={program.summary} breadcrumbs={[{ label: 'Programmes', to: '/academics/programs' }, { label: program.shortName }]}>
-        <div className="flex flex-wrap gap-x-8 gap-y-4">
-          <Fact icon={GraduationCap} label="Level" value={program.levelName} />
-          <Fact icon={Clock} label="Duration" value={`${program.durationYears} years · ${program.totalSemesters} semesters`} />
-          <Fact icon={BookOpen} label="Credit hours" value={program.totalCreditHours} />
-          <Fact icon={Layers} label="Timing" value={humanize(program.mode)} />
-        </div>
+      <PageHero title={program.name} description={program.summary} breadcrumbs={[{ label: 'Programmes', to: '/academics/programs' }, { label: program.shortName }]} image={program.heroImageUrl}>
+        <dl className="grid max-w-lg grid-cols-2 gap-x-8 gap-y-4">
+          <Fact label="Level" value={program.levelName} />
+          <Fact label="Duration" value={`${program.durationYears} years, ${program.totalSemesters} semesters`} />
+          <Fact label="Credit hours" value={program.totalCreditHours} />
+          <Fact label="Timing" value={humanize(program.mode)} />
+        </dl>
       </PageHero>
 
-      <nav aria-label="On this page" className="sticky top-16 z-20 border-b border-ink-200 bg-white">
+      <nav aria-label="On this page" className="sticky top-[72px] z-20 border-b border-ink-200 bg-white">
         <div className="container-page flex gap-1 overflow-x-auto py-2">
           {sections.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink-600 hover:bg-ink-50 hover:text-ink-950">{label}</a>)}
         </div>
@@ -62,11 +62,11 @@ export default function ProgramDetailPage() {
             <h2 className="text-3xl font-semibold">Curriculum</h2>
             {curriculum ? (
               <>
-                <p className="mt-2 text-ink-500">{curriculum.name} · {curriculum.totalCreditHours} credit hours</p>
+                <p className="mt-2 text-ink-500">{curriculum.name}, {curriculum.totalCreditHours} credit hours</p>
                 <Accordion className="mt-6" defaultValue="1" items={curriculum.semesters.map((semester) => ({
                   id: String(semester.number),
                   title: `Semester ${semester.number}`,
-                  meta: `${semester.courses.length} courses · ${semester.creditHours} credit hours`,
+                  meta: `${semester.courses.length} courses, ${semester.creditHours} credit hours`,
                   content: (
                     <table className="w-full text-left text-[15px]">
                       <caption className="sr-only">Semester {semester.number} courses</caption>
@@ -116,7 +116,7 @@ export default function ProgramDetailPage() {
                 <Card className="p-6">
                   <h3 className="font-semibold">One-time at admission</h3>
                   <ul className="mt-4 divide-y divide-ink-100">{feeStructure.oneTime.map((line) => <li key={line.code} className="flex justify-between py-2.5 text-ink-700"><span>{line.name}</span><span className="tabular-nums">{formatMoney(line.amount)}</span></li>)}</ul>
-                  <div className="mt-4 rounded-lg bg-brand-50 p-4"><p className="text-sm text-brand-700">First semester payable</p><p className="font-display text-2xl font-semibold text-brand-800">{formatMoney(feeStructure.firstSemesterTotal)}</p></div>
+                  <div className="mt-4 rounded-md bg-ink-100 p-4"><p className="text-sm font-semibold text-ink-700">First semester payable</p><p className="font-display text-2xl font-medium text-brand-600">{formatMoney(feeStructure.firstSemesterTotal)}</p></div>
                 </Card>
                 <p className="text-sm text-ink-500 md:col-span-2">Estimated total for the full programme: <strong className="text-ink-800">{formatMoney(feeStructure.programTotal)}</strong> ({feeStructure.academicYearLabel} rates). Scholarships can reduce this significantly — <Link to="/admissions/scholarships" className="font-semibold text-brand-600 hover:underline">see scholarships</Link>.</p>
               </div>
@@ -125,18 +125,18 @@ export default function ProgramDetailPage() {
 
           <section id="careers" className="scroll-mt-32">
             <h2 className="text-3xl font-semibold">Career prospects</h2>
-            <div className="mt-6 flex flex-wrap gap-3">{program.careerProspects.map((career) => <span key={career} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-ink-800 ring-1 ring-ink-200"><Briefcase className="size-4 text-brand-600" aria-hidden="true" />{career}</span>)}</div>
+            <div className="mt-6 flex flex-wrap gap-3">{program.careerProspects.map((career) => <span key={career} className="inline-flex items-center gap-2 rounded-md bg-ink-100 px-4 py-2 text-ink-900"><Briefcase className="size-4 text-brand-600" aria-hidden="true" />{career}</span>)}</div>
           </section>
         </div>
 
         <aside className="lg:sticky lg:top-36 lg:self-start">
           <Card className="overflow-hidden">
-            <div className={admission.isOpen ? 'bg-night-950 p-6 text-white' : 'bg-ink-50 p-6'}>
+            <div className={admission.isOpen ? 'bg-side-900 p-6 text-white' : 'bg-ink-50 p-6'}>
               {admission.isOpen ? (
                 <>
-                  <Badge intent="success" dot className="bg-white ring-0">Admissions open</Badge>
-                  <p className="mt-3 font-display text-xl font-medium text-white">{admission.cycleName}</p>
-                  <p className="mt-1 text-white/75">Apply by {formatDate(admission.closesAt)}{daysUntil(admission.closesAt) > 0 ? ` · ${daysUntil(admission.closesAt)} days left` : ''}</p>
+                  <p className="text-[14px] font-semibold text-white">Admissions open</p>
+                  <p className="mt-1.5 font-display text-[22px] font-medium leading-tight text-white">{admission.cycleName}</p>
+                  <p className="mt-1 text-white">Apply by {formatDate(admission.closesAt)}{daysUntil(admission.closesAt) > 0 ? `, ${daysUntil(admission.closesAt)} days left` : ''}</p>
                 </>
               ) : (
                 <><Badge intent="neutral" dot>Admissions closed</Badge><p className="mt-3 font-display text-lg font-semibold">Next intake opens soon</p><p className="mt-1 text-ink-500">Leave your details and we’ll notify you.</p></>
@@ -150,7 +150,7 @@ export default function ProgramDetailPage() {
                   <li className="flex items-center gap-2"><BookOpen className="size-4 text-ink-400" aria-hidden="true" />Application fee {formatMoney(admission.applicationFee)}</li>
                 </ul>
               )}
-              <Button asChild variant="public-cta" size="lg" className="w-full"><Link to={admission.isOpen ? '/admissions' : `/admissions/inquiry?program=${program.code}`}>{admission.isOpen ? 'Apply now' : 'Notify me'}</Link></Button>
+              <Button asChild variant="public-cta" size="lg" className="w-full"><Link to={admission.isOpen ? '/apply' : `/admissions/inquiry?program=${program.code}`}>{admission.isOpen ? 'Apply now' : 'Notify me'}</Link></Button>
               <Button asChild variant="secondary" size="lg" className="w-full"><Link to={`/admissions/inquiry?program=${program.code}`}>Ask a question</Link></Button>
             </div>
           </Card>

@@ -7,7 +7,7 @@ import { ArrowLeft, CalendarClock, CheckCircle2, Copy } from 'lucide-react';
 import { useApplyForVacancy, useVacancy } from '@/features/hr/queries';
 import { Badge, Button, Card, ErrorState, Field, FileInput, Input, Skeleton, Textarea } from '@/shared/ui';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
-import { daysUntil, formatDate, humanize } from '@/shared/lib/format';
+import { daysUntil, formatDate, humanize, plural } from '@/shared/lib/format';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Honeypot } from '../components/Honeypot';
 import NotFoundPage from './NotFoundPage';
@@ -105,7 +105,7 @@ export default function VacancyDetailPage() {
         <div>
           <div className="flex flex-wrap gap-2"><Badge intent={vacancy.category === 'teaching' ? 'brand' : 'info'}>{vacancy.category === 'teaching' ? 'Faculty' : 'Staff'}</Badge><Badge>{humanize(vacancy.employmentType)}</Badge><Badge>{vacancy.designation}</Badge></div>
           <h1 className="mt-4 text-4xl font-semibold leading-tight">{vacancy.title}</h1>
-          <p className="mt-2 text-lg text-ink-600">{vacancy.departmentName ?? vacancy.facultyName} · {vacancy.positions} {vacancy.positions === 1 ? 'position' : 'positions'}</p>
+          <p className="mt-2 text-lg text-ink-600">{vacancy.departmentName ?? vacancy.facultyName}, {plural(vacancy.positions, 'position')}</p>
           <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-warning-50 px-3 py-2 text-sm font-medium text-warning-700"><CalendarClock className="size-4" aria-hidden="true" />Applications close {formatDate(vacancy.closesOn)}</p>
           <h2 className="mt-10 text-2xl font-semibold">About the role</h2>
           <p className="mt-3 text-lg leading-8 text-ink-700">{vacancy.description}</p>

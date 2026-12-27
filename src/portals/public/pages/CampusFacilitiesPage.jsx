@@ -17,13 +17,13 @@ export default function CampusFacilitiesPage() {
   const query = useBuildings({ type });
   const all = useBuildings();
   const totals = (all.data ?? []).reduce((sum, building) => ({ rooms: sum.rooms + building.roomCount, seats: sum.seats + building.teachingSeats }), { rooms: 0, seats: 0 });
-  const chip = (active) => cn('rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset transition', active ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-700 ring-ink-200 hover:text-ink-950 hover:ring-ink-400');
+  const chip = (active) => cn('rounded-md px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus', active ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-800 hover:bg-ink-200');
   return (
     <>
-      <PageHero title="Campus & facilities" breadcrumbs={[{ label: 'Campus' }, { label: 'Facilities' }]} image="/images/campus-hero.png">
+      <PageHero title="Campus & facilities" breadcrumbs={[{ label: 'Campus' }, { label: 'Facilities' }]} image="/media/site/campus-lawn.jpg">
         {all.data && (
           <div className="flex flex-wrap gap-12 text-white">
-            {[['Buildings', all.data.length], ['Rooms', totals.rooms], ['Teaching seats', totals.seats]].map(([label, value]) => <div key={label}><p className="font-display text-[32px] font-medium leading-none tabular-nums">{formatNumber(value)}</p><p className="mt-2 text-[13px] text-white/60">{label}</p></div>)}
+            {[['Buildings', all.data.filter((building) => building.status !== 'planned').length], ['Rooms', totals.rooms], ['Teaching seats', totals.seats]].map(([label, value]) => <div key={label}><p className="font-display text-[32px] font-medium leading-none tabular-nums">{formatNumber(value)}</p><p className="mt-2 text-[14px] text-white">{label}</p></div>)}
           </div>
         )}
       </PageHero>
@@ -53,7 +53,7 @@ export default function CampusFacilitiesPage() {
                     {building.teachingSeats > 0 && <div className="flex items-center gap-1.5"><Users className="size-4 text-ink-400" aria-hidden="true" /><dt className="sr-only">Seats</dt><dd>{formatNumber(building.teachingSeats)} seats</dd></div>}
                   </dl>
                   {building.features.length > 0 && (
-                    <ul className="mt-auto flex flex-wrap gap-1.5 pt-4">{building.features.map((feature) => <li key={feature.code} className="rounded-full bg-ink-50 px-2.5 py-1 text-xs font-medium text-ink-600">{feature.name}</li>)}</ul>
+                    <ul className="mt-auto flex flex-wrap gap-1.5 pt-4">{building.features.map((feature) => <li key={feature.code} className="rounded-md bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-600">{feature.name}</li>)}</ul>
                   )}
                 </div>
               </article>
