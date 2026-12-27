@@ -254,7 +254,7 @@ export default function AdmissionsInterviewsPage() {
           </Button>
         }
       />
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <label htmlFor="interview-cycle" className="text-sm font-semibold">
           Cycle
         </label>
@@ -278,6 +278,8 @@ export default function AdmissionsInterviewsPage() {
       </div>
       {query.error ? (
         <p className="mt-5 text-danger-700">{query.error.message}</p>
+      ) : !query.isPending && !rows.length ? (
+        <EmptyState className="mt-4" title="No interviews yet" description="Eligible applicants are invited from here." />
       ) : view === 'list' ? (
         <div className="mt-5 space-y-3">
           {rows.map((item) => (
@@ -303,12 +305,6 @@ export default function AdmissionsInterviewsPage() {
               <ScoreEditor interview={item} operations={operations} />
             </article>
           ))}
-          {!rows.length && (
-            <EmptyState
-              title="No interviews scheduled"
-              description="Schedule one or more eligible applicants into a panel slot."
-            />
-          )}
         </div>
       ) : (
         <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">

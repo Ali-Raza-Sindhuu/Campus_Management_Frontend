@@ -10,7 +10,7 @@ import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } f
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Select, Textarea, Checkbox } from '@/shared/ui/Field';
-import { filterChipLabel } from '@/shared/lib/format';
+import { filterChipLabel, formatDate, humanize } from '@/shared/lib/format';
 
 const CATEGORIES = ['holiday', 'exam', 'registration', 'event', 'deadline'];
 function EventForm({ event, terms, onSave }) {
@@ -131,19 +131,17 @@ export default function AcademicCalendarAdminPage() {
     }
   };
   const columns = [
-    { key: 'date', header: 'Date', sortKey: 'date', cell: (row) => `${row.startsOn}${row.endsOn ? ` – ${row.endsOn}` : ''}` },
+    { key: 'date', header: 'Date', sortKey: 'date', cell: (row) => `${formatDate(row.startsOn)}${row.endsOn && row.endsOn !== row.startsOn ? ` to ${formatDate(row.endsOn)}` : ''}` },
     { key: 'title', header: 'Event', sortKey: 'title', className: 'font-medium' },
-    { key: 'category', header: 'Category', sortKey: 'category' },
+    { key: 'category', header: 'Category', sortKey: 'category', cell: (row) => humanize(row.category) },
     { key: 'term', header: 'Term', cell: (row) => row.termCode ?? '—' },
-    { key: 'public', header: 'Website', cell: (row) => <StatusBadge status={row.isPublic ? 'active' : 'draft'} /> },
+    { key: 'public', header: 'Website', cell: (row) => <StatusBadge status={row.isPublic ? 'active' : 'draft'} label={row.isPublic ? 'Shown' : 'Draft'} /> },
     {
       key: 'actions',
       header: '',
       cell: (row) => (
         row.termMilestone ? (
-          <Button size="sm" variant="secondary" onClick={() => openEvent(row)} title="Set on the term — change it under Years & terms">
-            From term {row.termCode}
-          </Button>
+          <Button size="sm" variant="ghost" onClick={() => openEvent(row)}>Open term</Button>
         ) : (
         <div className="flex gap-1">
           <Button size="sm" variant="secondary" onClick={() => setDrawer(row)}>
@@ -186,11 +184,10 @@ export default function AcademicCalendarAdminPage() {
           </Button>
         }
       />
-      <section className="mt-6 rounded-xl border border-ink-200 bg-white p-4">
+      <section className="rounded-xl border border-ink-200 bg-white p-4">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="font-semibold">{monthName}</h2>
-            <p className="text-sm text-ink-500">Events for the selected month</p>
           </div>
           <div className="flex gap-2">
             <Button
@@ -247,7 +244,7 @@ export default function AcademicCalendarAdminPage() {
           })}
         </div>
       </section>
-      <section className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <section className="mt-5 overflow-hidden rounded-2xl border border-ink-200 bg-white">
         <TableToolbar
           chips={activeFilters.map((key) => ({ key, label: filterChipLabel(key, params[key], chipDisplays), onRemove: () => update({ [key]: '' }) }))}
           onClearAll={() => update({ search: '', 'filter[category]': '', 'filter[term]': '' })}
@@ -257,7 +254,7 @@ export default function AcademicCalendarAdminPage() {
             label="Category"
             value={params['filter[category]']}
             onChange={(value) => update({ 'filter[category]': value })}
-            options={CATEGORIES.map((value) => ({ value, label: value }))}
+            options={CATEGORIES.map((value) => ({ value, label: humanize(value) }))}
           />
           <FilterSelect
             label="Term"

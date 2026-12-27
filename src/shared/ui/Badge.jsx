@@ -19,10 +19,11 @@ const STATUS_INTENT = {
 };
 export const intentForStatus = (status) => Object.keys(STATUS_INTENT).find((intent) => STATUS_INTENT[intent].includes(status)) ?? 'neutral';
 
+/** A label on a neutral fill. With `dot` it says a state, so it looks like StatusBadge. */
 export function Badge({ intent = 'neutral', dot = false, className, children }) {
+  if (dot) return <State intent={intent} className={className}>{children}</State>;
   return (
     <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-ink-100 px-2 py-0.5 text-xs font-medium', intents[intent], className)}>
-      {dot && <span className={cn('size-1.5 rounded-full', dots[intent])} aria-hidden="true" />}
       {children}
     </span>
   );
@@ -30,6 +31,9 @@ export function Badge({ intent = 'neutral', dot = false, className, children }) 
 
 /** A status is a coloured dot with plain words, so a table of them stays calm. */
 export function StatusBadge({ status, label }) {
-  const intent = intentForStatus(status);
-  return <span className={cn('inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-medium', intent === 'danger' ? 'text-danger-700' : 'text-ink-800')}><span className={cn('size-2 shrink-0 rounded-full', dots[intent])} aria-hidden="true" />{label ?? humanize(status)}</span>;
+  return <State intent={intentForStatus(status)}>{label ?? humanize(status)}</State>;
 }
+
+const State = ({ intent, className, children }) => (
+  <span className={cn('inline-flex items-center gap-2 whitespace-nowrap text-[13px] font-medium', intent === 'danger' ? 'text-danger-700' : 'text-ink-800', className)}><span className={cn('size-2 shrink-0 rounded-full', dots[intent])} aria-hidden="true" />{children}</span>
+);

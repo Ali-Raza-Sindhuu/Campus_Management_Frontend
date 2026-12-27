@@ -29,7 +29,7 @@ export default function FinanceRefundsPage() {
     <div>
       <PageHeader title="Refunds"
         actions={<Button onClick={() => setRequesting(true)}><Undo2 className="size-4" />Request refund</Button>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <DataTable caption="Refunds" columns={columns} rows={refunds.data ?? []} loading={refunds.isLoading} error={refunds.error} onRetry={refunds.refetch} paginate
           rowActions={(row) => [
             row.status === 'requested' && { label: 'Approve', icon: CheckCheck, onSelect: () => setActing({ row, action: 'approve' }) },

@@ -47,7 +47,7 @@ export default function StudentImportPage() {
   return (
     <div>
       <PageHeader title="Import students" />
-      <div className="mt-5"><Stepper steps={STEPS} current={step} label="Import progress" /></div>
+      <div><Stepper steps={STEPS} current={step} label="Import progress" /></div>
 
       {step === 0 && (
         <Section className="mt-6" title="1 · Download the template" bodyClassName="space-y-3 p-5 text-[13.5px] text-ink-700">

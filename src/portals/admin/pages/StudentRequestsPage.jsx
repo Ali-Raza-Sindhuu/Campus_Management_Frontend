@@ -33,7 +33,7 @@ export default function StudentRequestsPage() {
     <div>
       <PageHeader title="Student requests"
         actions={<SegmentedControl label="Show" size="sm" value={filter} onChange={setFilter} items={[{ value: 'pending', label: 'Pending' }, { value: '', label: 'All' }]} />} />
-      <Tabs className="mt-6" label="Request type" value={tab} onValueChange={(value) => navigate(value === 'transfers' ? '/admin/students/transfers' : '/admin/students/status-requests')} tabs={[
+      <Tabs label="Request type" value={tab} onValueChange={(value) => navigate(value === 'transfers' ? '/admin/students/transfers' : '/admin/students/status-requests')} tabs={[
         { value: 'status', label: 'Status requests', count: pendingCount(requests.data), content: <StatusTable query={requests} onAct={(row, decision) => setActing({ kind: 'status', row, decision })} /> },
         { value: 'transfers', label: 'Transfers', count: pendingCount(transfers.data), content: <TransferTable query={transfers} onAct={(row, decision) => setActing({ kind: 'transfer', row, decision })} /> },
       ]} />

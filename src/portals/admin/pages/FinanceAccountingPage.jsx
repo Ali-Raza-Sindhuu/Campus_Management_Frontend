@@ -21,7 +21,7 @@ export default function FinanceAccountingPage() {
   return (
     <div>
       <PageHeader title="Accounting" />
-      <Tabs className="mt-4" label="Accounting sections" value={params.get('tab') ?? 'journals'} onValueChange={(tab) => set({ tab, journal: '' })}
+      <Tabs label="Accounting sections" value={params.get('tab') ?? 'journals'} onValueChange={(tab) => set({ tab, journal: '' })}
         tabs={[{ value: 'journals', label: 'Journals', content: <Journals openId={params.get('journal')} setOpen={(id) => set({ journal: id })} /> }, { value: 'accounts', label: 'Chart of accounts', content: <Accounts /> }, { value: 'periods', label: 'Fiscal years', content: <Periods /> }]} />
     </div>
   );

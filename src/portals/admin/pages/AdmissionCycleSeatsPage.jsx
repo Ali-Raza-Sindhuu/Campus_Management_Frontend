@@ -304,7 +304,7 @@ export default function AdmissionCycleSeatsPage() {
         }
       />
 
-      <div className="mt-6">
+      <div>
         {cycle.isLoading || lookups.isLoading ? (
           <div className="space-y-4">
             <Skeleton className="h-16 w-full" />

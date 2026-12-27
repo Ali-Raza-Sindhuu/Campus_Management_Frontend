@@ -29,8 +29,8 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', label 
   );
 }
 
-/** Compact select used as a toolbar filter. `options`: [{ value, label }]; empty value = all. */
-export function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
+/** Compact select used as a toolbar filter. `options`: [{ value, label }]; empty value = all, unless `required`. */
+export function FilterSelect({ label, value, onChange, options, allLabel = 'All', required = false }) {
   return (
     <div className="inline-flex h-9 items-center gap-2 rounded-lg border border-ink-300 bg-white pl-3 pr-1 text-sm transition hover:border-ink-400 focus-within:border-brand-600 focus-within:shadow-focus">
       <span className="whitespace-nowrap text-ink-500">{label}</span>
@@ -41,7 +41,7 @@ export function FilterSelect({ label, value, onChange, options, allLabel = 'All'
         onChange={(event) => onChange(event.target.value)}
         className="h-7 w-auto min-w-20 border-0 bg-transparent px-2 text-sm font-medium text-ink-900 shadow-none focus:border-0 focus:shadow-none"
       >
-        <option value="">{allLabel}</option>
+        {!required && <option value="">{allLabel}</option>}
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </Select>
     </div>
@@ -54,7 +54,7 @@ export function FilterSelect({ label, value, onChange, options, allLabel = 'All'
  * every table in the portal (16 px), so no page hand-rolls its own border, shadow or corner.
  */
 export function TableCard({ className, children }) {
-  return <div className={cn('overflow-hidden rounded-2xl border border-ink-200 bg-white', className)}>{children}</div>;
+  return <div className={cn('overflow-hidden rounded-2xl border border-ink-200 bg-white [&_.empty-state]:border-0', className)}>{children}</div>;
 }
 
 export function TableToolbar({ children, actions, chips, onClearAll }) {
@@ -217,6 +217,7 @@ function renderCell(column, row, rowIndex) {
 /**
  * columns: [{ key, header, cell(row, rowIndex), sortKey?, align?, className?, priority? }]
  *   — `priority` (1–3) marks the columns shown on the stacked mobile cards (< md); the first column is the card title.
+ * totals: { [column key]: node } draws a last row that adds the table up.
  * rowActions(row) → items for RowActions (an array; a falsy value means no menu for that row). onRowClick(row) makes the row clickable (the first cell should hold the real link).
  */
 /** rowActions may also return ready buttons: they are shown as they are. */
@@ -225,7 +226,7 @@ const RowMenu = ({ actions, label }) => (isValidElement(actions) ? actions : <Ro
 /** Long-text columns wrap (with a sensible minimum width); every other column stays on one line. */
 const WRAPS = new Set(['name', 'title', 'description', 'summary', 'notes', 'message', 'subject', 'reason', 'remarks', 'courseTitle', 'programName']);
 
-export function DataTable({ caption, columns, rows, loading, error, onRetry, sort, onSort, rowActions, onRowClick, empty, filtered, onClearFilters, rowKey = 'id', meta, paginate = false, defaultPageSize = 10 }) {
+export function DataTable({ caption, columns, rows, loading, error, onRetry, sort, onSort, rowActions, onRowClick, empty, filtered, onClearFilters, rowKey = 'id', meta, paginate = false, defaultPageSize = 10, totals }) {
   const [clientPage, setClientPage] = useState(1);
   const [clientPageSize, setClientPageSize] = useState(defaultPageSize);
   // Keep the last rows on screen while a new search / filter / page loads, so the table never collapses and re-grows.
@@ -283,6 +284,11 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
               </tr>
             ))}
           </tbody>
+          {totals && !loading && allRows.length > 0 && (
+            <tfoot className="border-t border-ink-300 font-semibold text-ink-900">
+              <tr className="h-[46px]"><td />{columns.map((column, index) => <td key={column.key} className={cn('whitespace-nowrap px-4 py-2', column.align === 'right' && 'text-right tabular-nums')}>{totals[column.key] || (index === 0 ? 'Total' : null)}</td>)}{rowActions && <td />}</tr>
+            </tfoot>
+          )}
         </table>
       </div>
 

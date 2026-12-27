@@ -194,17 +194,17 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 
 | Component | Spec |
 |---|---|
-| `PageHeader` | Breadcrumbs (caption, gray-500) · h1 title + optional status badge · description (body gray-500) · right: actions (max 1 primary + 2 secondary + overflow menu) · optional tabs underneath |
+| `PageHeader` | Breadcrumbs (caption, gray-500) · h1 title + optional status badge · description only when it says something the page does not · right: actions (max 1 primary + 2 secondary + overflow menu). Inside a `PageGroup` (pages that share one row of tabs) the actions move beside the tabs, so there is one header row, not two |
 | `Card` | bg surface, border gray-200, radius-lg, shadow-sm, header (h4 + actions) with bottom border, body p-20 |
-| `StatCard` (KPI) | Label (caption gray-500) · value (Manrope 28/700 tabular) · delta chip (▲ success / ▼ danger, "vs last term") · optional sparkline · icon tile 40 px brand-50 / brand-600 |
-| `DataTable` | See §5.4 |
+| `StatCard` (KPI) | One card per figure, never a joined strip. Label 13 px gray-500 · value 28/600 tabular · one short fact. `stat-card` gives the hover: the card lifts and its edge darkens |
+| `DataTable` | See §5.4. `totals` adds a last row of sums |
 | `DescriptionList` | Label/value grid, 2–3 columns, label caption gray-500, value body gray-900; `—` for empty |
-| `StatusBadge` | Pill, caption 500, 6 px dot; colour from the status map (§6) — **never ad-hoc colours** |
+| `StatusBadge` | 8 px dot + plain words, no pill; colour from the status map (§6) — **never ad-hoc colours**. `Badge dot` looks the same; `Badge` without a dot is a label on a neutral fill |
 | `Avatar` | 24/32/40/64/96, initials fallback on brand-100 / brand-700 |
 | `Timeline` | Vertical, 8 px dots by intent, actor + time (relative, tooltip absolute) |
 | `Tabs` | Underline style in pages (2 px brand-600 indicator), pill style inside cards; counts as neutral badge |
 | `Stepper` | Horizontal on ≥ md, vertical on mobile; states complete (brand check), current (brand ring), upcoming (gray), error (danger) |
-| `EmptyState` | 48 px icon in gray-100 circle · h3 · body gray-500 · primary action if user can create |
+| `EmptyState` | 28 px line icon in gray-400 · 15 px title · one short line · primary action if user can create. In a table card it has no border of its own |
 | `Skeleton` | gray-100 → gray-200 shimmer; tables show 8 skeleton rows matching column widths |
 | `ErrorState` | danger icon · message · requestId (mono, copyable) · Retry button |
 | `Calendar` / `TimetableGrid` | Days as columns, periods as rows (from `teaching_periods`); event blocks coloured by course (8-colour categorical palette from brand-300, teal, indigo, gold, emerald, sky, violet, orange at 15 % bg / 100 % left border) |
@@ -460,7 +460,7 @@ The portals share tokens, fields, tables, dialogs and rules, so nobody learns a 
 | | Admin | Student | Teacher |
 |---|---|---|---|
 | Colour (`<html data-portal>` re-points the `side` and, for teachers, the `brand` tokens) | Graphite, crimson accent | Crimson surface, crimson accent | Navy surface `#14304f`, navy accent `#1c4470` |
-| Menu | Sidebar 232 px with 13 modules and their pages | No sidebar. A top bar: Home, Courses, Timetable, Attendance, and the menus Exams, Campus, Office | A 92 px rail with icon and word for the daily pages, and *My work* as a flyout |
+| Menu | Sidebar 232 px with 14 modules and their pages | No sidebar. A top bar: Home, Courses, Timetable, Attendance, and the menus Exams, Campus, Office | A 92 px rail with icon and word for the daily pages, and *My work* as a flyout |
 | Width | 1400 px, dense | 1180 px, calm | 1320 px |
 | Home | Masthead, four figure cards, charts, what waits | The campus edge to edge, the student's own card (turns in 3D, a press shows the back), three figures, GPA, fees; the day beside them | *Today*: the date with a classroom photo, classes to mark and what waits on the left; figures, sections and the trend on the right |
 | Phone | Drawer | Bottom bar, *More* opens a sheet of tiles | Bottom bar, *More* opens a drawer |

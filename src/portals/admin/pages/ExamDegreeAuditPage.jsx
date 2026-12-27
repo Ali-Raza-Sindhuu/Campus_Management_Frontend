@@ -31,7 +31,7 @@ export default function ExamDegreeAuditPage() {
     <div>
       <PageHeader title="Degree audit"
         actions={hasPermission(me, 'exams.degree-audits.create') && <Button onClick={() => setRunning(true)}><ListChecks className="size-4" />Run audit</Button>} />
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Tile label="Students audited" value={all.length} foot="Latest audit of each student" icon={ClipboardCheck} />
         <Tile label="Eligible for the degree" value={eligible} foot="Every requirement met" icon={GraduationCap} />
         <Tile label="Requirements open" value={all.length - eligible} foot="Open a row to see what is missing" icon={ListChecks} />

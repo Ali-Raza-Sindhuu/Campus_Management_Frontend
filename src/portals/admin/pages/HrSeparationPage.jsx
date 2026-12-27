@@ -39,7 +39,7 @@ function List() {
     <div>
       <PageHeader title="Separations"
         actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />Start separation</Button>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <DataTable caption="Separations" columns={columns} rows={separations.data ?? []} loading={separations.isLoading} error={separations.error} onRetry={separations.refetch} onRowClick={(row) => navigate(`/admin/hr/separations/${row.id}`)}
           empty={<EmptyState icon={DoorOpen} title="No separations" description="Start one from here or from an employee profile." />} />
       </TableCard>

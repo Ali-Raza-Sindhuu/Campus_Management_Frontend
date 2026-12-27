@@ -36,7 +36,7 @@ export default function ExamSeatingPage() {
     <div>
       <PageHeader title="Seating & invigilation"
         actions={<><ExamTermSelect terms={terms.data ?? []} value={termId} onChange={setTermId} />{hasPermission(me, 'exams.seating.create') && <Button onClick={seatAll} loading={auto.isPending} disabled={papers.length === seated} title={papers.length === seated ? 'Every paper is seated' : undefined}><Sparkles className="size-4" />Seat all papers</Button>}</>} />
-      <div className="mt-4"><SegmentedControl value={examType} onChange={setExamType} items={TYPES} label="Exam type" /></div>
+      <div><SegmentedControl value={examType} onChange={setExamType} items={TYPES} label="Exam type" /></div>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <Tile label="Papers" value={papers.length} foot="Scheduled and published" icon={Users} />
         <Tile label="With a room" value={withRooms} foot={`${papers.length - withRooms} still without a room`} icon={DoorOpen} tone={papers.length - withRooms ? 'warn' : 'default'} />

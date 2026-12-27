@@ -177,7 +177,7 @@ export default function DepartmentsPage() {
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add department</Button>}
       />
 
-      <TableCard className="mt-6">
+      <TableCard>
         <TableToolbar chips={chips} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[faculty]': '' })}>
           <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search code, name or HOD…" />
           <FilterSelect label="Faculty" value={params['filter[faculty]']} onChange={(value) => update({ 'filter[faculty]': value })} options={facultyOptions} />

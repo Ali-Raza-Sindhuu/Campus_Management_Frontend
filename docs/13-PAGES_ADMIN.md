@@ -863,15 +863,24 @@ A hostel is a building of type *hostel*; its rooms are the campus rooms of type 
 | AN5 | It is never published to nobody; the number of people is shown before publishing. |
 | AN6 | Withdrawing needs a reason, takes it away from everyone at once, and is final. |
 
-**Pages built:** A-911 `/admin/comms/announcements` · A-003 `/admin/notifications` and the bell in the top bar · student *Notices → University* · teacher *Announcements*. Admins need no permission to read what is for them. **Not built:** A-912 and sending by email (the project has no mail service yet), A-913 tickets, A-921 reports catalogue.
+**Pages built:** A-911 `/admin/comms/announcements` · A-003 `/admin/notifications` and the bell in the top bar · student *Notices → University* · teacher *Announcements*. Admins need no permission to read what is for them. **Not built:** A-912 and sending by email (the project has no mail service yet), A-913 tickets.
 
 **A-901 Pages** · LIST · page builder: ordered blocks (Hero, Rich text, Image+text, Cards, FAQ, CTA) with live preview pane (desktop/mobile toggle) · SEO fields · Publish.
 **A-902 News & events** · LIST (type filter) · form: type*, title*, slug (auto), excerpt, cover*, body (rich text), event start/end, venue room, audience, publish at.
 **A-903 Banners / FAQs / Leadership / Media library** · LIST + Drawer forms.
 **A-904 Contact messages** `/admin/website/messages` · LIST · `content.contact-messages.view` · Cols: Received · Name · Email · Subject · Status (new/read/replied/archived) · Drawer shows the message, internal note and status actions.
 **A-911 Announcements** · form: title*, body*, audience builder (roles, programmes, batches, departments — shows recipient count), channels (in-app, email), schedule → Send.
-**A-912 Email outbox** · LIST (to, template, status, attempts, error) · retry. **A-913 Support tickets** · inbox layout (list left, conversation right).
-**A-921 Report catalogue** · cards grouped by module (only permitted) → report runner (parameters form → table + chart → export CSV/XLSX/PDF, async for large exports) · **My exports** LIST with download.
+**A-912 Email outbox** · not built and not in the menu: the system sends no email yet. When a mail service is added: LIST (to, template, status, attempts, error) · retry. **A-913 Support tickets** · inbox layout (list left, conversation right).
+**A-921 Reports** `/admin/reports` and `/admin/reports/:key` · `reports.catalogue.view` · **built (v5.0).** The first page lists the reports by module; a report opens on its own page with its filters in the URL, one chart, the table with totals, and Excel, CSV and Print.
+
+| Rule | |
+|---|---|
+| RP1 | A report is listed and opened only when the person also holds the view permission of its module for the whole university. A role that is limited to a department or faculty gets no reports. |
+| RP2 | Reports only read. Every number comes from the same tables and the same rules as the module (attendance as RG13, billing without cancelled invoices, money received only from verified payments). |
+| RP3 | A report without a chosen term uses the current one: the term in teaching or exams, otherwise the latest that is not planned. Dates default to the last 30 days. |
+| RP4 | At most 2,000 rows are shown; the page says when there are more. Excel and CSV carry up to 10,000 rows, need `reports.catalogue.export` and are written to the audit log. |
+
+Reports: programme strength, student register, teaching load, seats in sections, attendance by course, courses with short attendance, CGPA of students, grades given, applications by programme, inquiries by source, fees by programme, daily collections, employees by department, leave taken, payroll by department, room use, maintenance by building, borrowed books, hostel beds, transport seats. *My exports* and exports made in the background are not needed at this size and are not built.
 
 ## 14. Settings & Access Control
 
@@ -944,7 +953,7 @@ Sidebar section **Help → User manual**. Written content comes from the API (ba
 | Id | Route | Permission | Page |
 |---|---|---|---|
 | A-981 | `/admin/manual/software-features` | `manual.software-features.view` | Features grouped by module: name, what it does, steps, note. Search, module filter, expand and collapse, Excel, Print, PDF (browser print dialog). |
-| A-982 | `/admin/manual/system-flow` | `manual.system-flow.view` | One SVG map of the 13 modules. A module opens its flows (only with A-983 access). |
+| A-982 | `/admin/manual/system-flow` | `manual.system-flow.view` | One SVG map of the 14 modules. A module opens its flows (only with A-983 access). |
 | A-983 | `/admin/manual/modules-flows` | `manual.modules-flows.view` | Module tabs, feature chips, an SVG diagram per feature ("Needed first" and 3 numbered stages with a return arrow). A box opens a read-only example form: purpose, steps, rules, field guide, sample data, **Open live screen** (if permitted). State is in the URL: `?module=&feature=&form=`. |
 
 Print is A4 portrait with the sidebar, top bar and tabs hidden.

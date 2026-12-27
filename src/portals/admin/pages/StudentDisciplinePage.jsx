@@ -33,7 +33,7 @@ export default function StudentDisciplinePage() {
     <div>
       <PageHeader title="Discipline cases"
         actions={hasPermission(me, 'students.discipline-cases.create') && <Button onClick={() => setOpening(true)}><Gavel className="size-4" />Open case</Button>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <DataTable caption="Discipline cases" rows={cases.data ?? []} loading={cases.isLoading} error={cases.error} onRetry={cases.refetch} paginate defaultPageSize={15}
           columns={[
             { key: 'caseNo', header: 'Case', cell: (row) => <span><span className="font-mono text-[12.5px]">{row.caseNo}</span><span className="block text-[12px] text-ink-500">{formatDate(row.incidentDate)}</span></span> },

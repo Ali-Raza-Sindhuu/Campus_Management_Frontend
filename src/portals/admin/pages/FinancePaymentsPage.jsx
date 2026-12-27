@@ -36,7 +36,7 @@ export default function FinancePaymentsPage() {
     <div>
       <PageHeader title="Payments"
         actions={<Button onClick={() => setRecording(true)}><HandCoins className="size-4" />Record payment</Button>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <TableToolbar actions={<SegmentedControl label="Payment status" size="sm" items={STATUSES} value={status} onChange={(value) => set('status', value)} />}>
           <SearchInput value={search} onChange={(value) => set('q', value)} placeholder="Receipt, reference, name" label="Search payments" />
         </TableToolbar>

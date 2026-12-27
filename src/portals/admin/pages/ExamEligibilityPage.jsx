@@ -37,7 +37,7 @@ export default function ExamEligibilityPage() {
             {filters.batch ? <a href={`/print/slips?termId=${termId}&batchCode=${encodeURIComponent(filters.batch)}`} target="_blank" rel="noreferrer"><Printer className="size-4" />Print slips · {filters.batch}</a> : <><Printer className="size-4" />Print slips</>}
           </Button>
         </>} />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Registered courses" value={counts.enrolments ?? '—'} foot="Student and course pairs" icon={ShieldCheck} />
         <Tile label="Allowed" value={counts.allowed ?? '—'} foot="May sit the final" icon={ShieldCheck} />
         <Tile label="Barred by attendance" value={counts.attendance ?? '—'} foot={rules ? `Below ${rules.minPercent}% and not condoned` : ' '} icon={UserX} tone={counts.attendance ? 'warn' : 'default'} />

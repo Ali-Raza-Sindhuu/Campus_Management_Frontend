@@ -21,7 +21,7 @@ export default function FinancePayablesPage({ section = 'bills' }) {
   return (
     <div>
       <PageHeader title={COPY[section].title} description={COPY[section].description} />
-      <div className="mt-6">{section === 'budgets' ? <Budgets /> : section === 'vendors' ? <Vendors /> : <Bills />}</div>
+      <div>{section === 'budgets' ? <Budgets /> : section === 'vendors' ? <Vendors /> : <Bills />}</div>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { FilterSelect, SearchInput } from '@/shared/ui/DataTable';
 import { EmptyState, QueryState, Skeleton } from '@/shared/ui/States';
 import { hasPermission, useMe } from '@/features/identity/queries';
 import { useManual } from '@/features/manual/api';
-import { downloadXlsx } from '@/features/manual/xlsx';
+import { downloadXlsx } from '@/shared/lib/xlsx';
 import { SystemMap } from '@/features/manual/components/SystemMap';
 import { FlowDiagram } from '@/features/manual/components/FlowDiagram';
 import { FormExample } from '@/features/manual/components/FormExample';

@@ -58,7 +58,7 @@ export default function StudentsPage() {
         actions={<>
           {hasPermission(me, 'students.students.create') && <Button onClick={() => setAdding(true)}><UserPlus className="size-4" />Add student</Button>}
         </>} />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Active" value={k.active ?? '—'} foot={`${k.total ?? 0} records in all`} icon={Users} />
         <Tile label="On leave" value={k.onLeave ?? '—'} foot="Frozen semester" icon={GraduationCap} />
         <Tile label="On probation" value={k.probation ?? '—'} foot="CGPA below the probation line" icon={ShieldAlert} tone={k.probation ? 'warn' : 'default'} />

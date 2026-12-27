@@ -176,7 +176,7 @@ export default function AdmissionsOffersPage() {
         title="Offers & enrollment"
       />
 
-      <section className="mt-5 rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
+      <section className="rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
         <h2 className="font-display text-base font-semibold text-ink-900">Issue offers</h2>
         <div className="mt-3 grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
           <Select

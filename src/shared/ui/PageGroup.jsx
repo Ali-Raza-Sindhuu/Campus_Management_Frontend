@@ -1,21 +1,32 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/shared/lib/cn';
 
 /**
  * Page groups — docs/10 §5.3 (v2.1). When several pages form one workspace (Structure → Faculties | Departments | Programmes),
- * the portal shell renders <PageGroupHeader> once above them and provides this context; each page's PageHeader then
- * collapses to a single row (description · actions) so the title and tabs never repeat or jump when switching.
+ * the portal shell wraps them in <PageGroup>: one row with the title, the tabs and the actions of the open page. Each
+ * page's PageHeader sends its actions to that row, so nothing repeats or jumps when switching.
  */
 const PageGroupContext = createContext(null);
 
 export const PageGroupProvider = PageGroupContext.Provider;
-export const useInPageGroup = () => useContext(PageGroupContext) !== null;
+/** null outside a group; `slot` is the place for the page's actions when the group shows tabs. */
+export const usePageGroup = () => useContext(PageGroupContext);
 
-/** Group title + segmented tabs. `items`: [{ id, label, to, end? }]. */
-export function PageGroupHeader({ title, items }) {
+/** Title, segmented tabs and the open page's actions. `items`: [{ id, label, to }]; without them only the children. */
+export function PageGroup({ title, items, children }) {
+  const [slot, setSlot] = useState(null);
   return (
-    <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <PageGroupContext.Provider value={items ? { slot } : null}>
+      {items && <PageGroupHeader title={title} items={items} slotRef={setSlot} />}
+      {children}
+    </PageGroupContext.Provider>
+  );
+}
+
+function PageGroupHeader({ title, items, slotRef }) {
+  return (
+    <header className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
       <h1 className="text-[22px] font-semibold leading-tight tracking-tight text-ink-900">{title}</h1>
       <nav aria-label={`${title} pages`} className="flex max-w-full gap-1 overflow-x-auto rounded-lg bg-ink-100 p-1 [scrollbar-width:none]">
         {items.map((item) => (
@@ -32,6 +43,7 @@ export function PageGroupHeader({ title, items }) {
           </NavLink>
         ))}
       </nav>
-    </div>
+      <div ref={slotRef} className="flex flex-wrap items-center gap-2 empty:hidden sm:ml-auto" />
+    </header>
   );
 }

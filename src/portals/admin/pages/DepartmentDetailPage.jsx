@@ -124,7 +124,7 @@ export default function DepartmentDetailPage() {
         description={dept.summary}
         actions={<Link to={`/admin/academic/departments?search=${dept.code}`}><Button variant="secondary"><Pencil className="size-4" aria-hidden="true" />Edit</Button></Link>}
       />
-      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatMini label="Programmes" value={dept.programs?.length ?? 0} />
         <StatMini label="Courses" value={dept.courses?.length ?? 0} />
         <StatMini label="Rooms" value={dept.rooms?.length ?? 0} />

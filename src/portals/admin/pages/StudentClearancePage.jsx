@@ -18,7 +18,7 @@ export default function StudentClearancePage() {
   return (
     <div>
       <PageHeader title="Clearance" />
-      <TableCard className="mt-6">
+      <TableCard>
         <DataTable caption="Clearance requests" rows={list.data ?? []} loading={list.isLoading} error={list.error} onRetry={list.refetch} paginate onRowClick={(row) => setOpenId(row.id)}
           columns={[
             { key: 'fullName', header: 'Student', cell: (row) => <StudentCell id={row.studentId} name={row.fullName} registrationNo={row.registrationNo} hint={row.programCode} /> },

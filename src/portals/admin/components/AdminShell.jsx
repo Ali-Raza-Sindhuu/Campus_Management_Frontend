@@ -9,7 +9,7 @@ import { formatDateTime } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import { useTheme } from '@/shared/lib/theme';
 import { findNavItem, groupsOf, isModule, navFor } from '../nav';
-import { PageGroupHeader, PageGroupProvider } from '@/shared/ui/PageGroup';
+import { PageGroup } from '@/shared/ui/PageGroup';
 import { PageSkeleton, RouteProgress } from '@/shared/ui/Loader';
 import { SidebarNav } from '@/shared/ui/SidebarNav';
 import { Avatar, BrandMark } from './Brand';
@@ -202,12 +202,11 @@ export function AdminShell() {
           <div className="flex flex-1 flex-col">
             <main id="admin-main" className="portal-main flex-1 px-4 pb-10 pt-5 text-sm short:pt-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-[1400px]">
-                {grouped && <PageGroupHeader title={workspace.group.label} items={workspace.tabs} />}
-                <PageGroupProvider value={grouped ? workspace.group : null}>
+                <PageGroup title={workspace?.group.label} items={grouped ? workspace.tabs : null}>
                   <div key={location.pathname} className="animate-[page-in_240ms_var(--ease-out-soft)]">
                     <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
                   </div>
-                </PageGroupProvider>
+                </PageGroup>
               </div>
             </main>
           </div>

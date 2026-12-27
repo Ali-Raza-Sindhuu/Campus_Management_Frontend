@@ -37,7 +37,7 @@ export default function HrLeavePage() {
     <div>
       <PageHeader title="Leave"
         actions={hasPermission(me, 'hr.leave-requests.create') && <Button onClick={() => setCreating(true)}><Plus className="size-4" />Record leave</Button>} />
-      <Tabs className="mt-6" label="Leave" tabs={[
+      <Tabs label="Leave" tabs={[
         { value: 'requests', label: 'Requests', content: (
           <TableCard>
             <TableToolbar actions={<div className="flex flex-wrap gap-2">

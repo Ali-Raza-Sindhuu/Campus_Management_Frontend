@@ -43,7 +43,7 @@ export default function HrContractsPage() {
     <div>
       <PageHeader title="Contracts"
         actions={<Button onClick={() => setDraft({ employeeId: '', contractType: 'fixed_term', startsOn: '', endsOn: '' })}><Plus className="size-4" />New contract</Button>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <TableToolbar actions={<SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'active', label: 'Active' }, { value: 'expiring', label: 'Ending ≤ 60 days' }, { value: 'all', label: 'All' }]} />}><span /></TableToolbar>
         <DataTable caption="Contracts" columns={columns} rows={rows} loading={contracts.isLoading} error={contracts.error} onRetry={contracts.refetch} paginate defaultPageSize={15}
           empty={<EmptyState icon={FileSignature} title="No contracts" description={view === 'expiring' ? 'No active contract ends in the next 60 days.' : 'Record a contract to start the register.'} />} />

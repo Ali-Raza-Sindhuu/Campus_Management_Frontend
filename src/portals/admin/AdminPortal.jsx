@@ -125,6 +125,8 @@ const FinanceRefundsPage = lazy(() => import('./pages/FinanceRefundsPage'));
 const FinanceAccountingPage = lazy(() => import('./pages/FinanceAccountingPage'));
 const FinancePayablesPage = lazy(() => import('./pages/FinancePayablesPage'));
 const FinanceReportsPage = lazy(() => import('./pages/FinanceReportsPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const ReportPage = lazy(() => import('./pages/ReportPage'));
 const HrPayrollSetupPage = lazy(() => import('./pages/HrPayrollSetupPage'));
 const HrGrowthPage = lazy(() => import('./pages/HrGrowthPage'));
 const HrSeparationPage = lazy(() => import('./pages/HrSeparationPage'));
@@ -263,6 +265,8 @@ export default function AdminPortal() {
         { path: 'hostel/:id', element: <HostelPage /> }, // A-811
         { path: 'transport', element: <TransportPage /> }, // A-821
         { path: 'comms/announcements', element: <AnnouncementsPage /> }, // A-911
+        { path: 'reports', element: <ReportsPage /> }, // A-921
+        { path: 'reports/:key', element: <ReportPage /> }, // A-921
         { path: 'notifications', element: <MyAnnouncementsPage portal="admin" /> }, // A-003
         { path: 'access/users', element: <AccessUsersPage /> },
         { path: 'access/users/:id', element: <AccessUserPage /> },

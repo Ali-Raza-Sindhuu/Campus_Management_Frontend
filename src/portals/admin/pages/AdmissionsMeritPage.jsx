@@ -96,7 +96,7 @@ export default function AdmissionsMeritPage() {
         title="Merit lists"
       />
 
-      <section className="mt-5 rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
+      <section className="rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
         <h2 className="font-display text-base font-semibold text-ink-900">Run merit</h2>
         <p className="mt-1 text-sm text-ink-500">
           Select an intake, programme, and quota. Eligible applicants are scored using the formula assigned in cycle setup.

@@ -32,7 +32,7 @@ export default function RegistrationWindowsPage() {
     <div>
       <PageHeader title="Registration windows"
         actions={hasPermission(me, 'registration.windows.create') && <Button onClick={() => setEditing({})}><Plus className="size-4" />New window</Button>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <DataTable caption="Registration windows" rows={windows.data ?? []} loading={windows.isLoading} error={windows.error} onRetry={windows.refetch}
           columns={[
             { key: 'termCode', header: 'Term', cell: (row) => <span className="font-mono font-semibold">{row.termCode}</span> },

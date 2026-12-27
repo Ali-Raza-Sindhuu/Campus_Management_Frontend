@@ -82,7 +82,7 @@ function BatchForm({ programs, terms, onSave }) {
       </FormSection>
       <FormSection title="Name">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Batch code" required error={errors.code} helper="Permanent, e.g. BSCS-F27">{(props) => <Input {...props} className="" value={values.code} onChange={(event) => set({ code: event.target.value })} />}</Field>
+          <Field label="Batch code" required error={errors.code} helper="Permanent, e.g. BSCS-F27">{(props) => <Input {...props} value={values.code} onChange={(event) => set({ code: event.target.value })} />}</Field>
           <Field label="Batch name" required error={errors.name}>{(props) => <Input {...props} value={values.name} onChange={(event) => set({ name: event.target.value })} />}</Field>
         </div>
         {graduation && <p className="rounded-xl bg-ink-50 px-4 py-3 text-[13px] text-ink-700">{program.totalSemesters} semesters from {term.name}: expected to finish in <b>{graduation}</b>.</p>}
@@ -126,11 +126,10 @@ export default function BatchesPage() {
   };
   const columns = [
     { key: 'code', header: 'Code', sortKey: 'code', className: 'font-semibold text-ink-900 whitespace-nowrap' },
-    { key: 'program', header: 'Programme', sortKey: 'program', cell: (row) => `${row.programCode} · ${row.programName}` },
-    { key: 'curriculum', header: 'Curriculum', cell: (row) => row.curriculumCode },
-    { key: 'intake', header: 'Intake term', sortKey: 'intake', cell: (row) => row.intakeTermCode },
-    { key: 'sections', header: 'Sections', align: 'right', cell: (row) => `${row.sectionCount} · ${row.sectionCapacity} seats` },
-    { key: 'students', header: 'Students', align: 'right', cell: (row) => row.studentCount },
+    { key: 'program', header: 'Programme', sortKey: 'program', cell: (row) => <span className="block">{row.programName}<span className="block text-xs text-ink-500">{row.curriculumCode}</span></span> },
+    { key: 'intake', header: 'Intake', sortKey: 'intake', cell: (row) => row.intakeTermCode },
+    { key: 'sections', header: 'Sections', align: 'right', cell: (row) => row.sectionCount },
+    { key: 'students', header: 'Students', align: 'right', cell: (row) => <>{row.studentCount}<span className="text-ink-500"> of {row.sectionCapacity}</span></> },
     { key: 'semester', header: 'Semester', cell: (row) => (row.currentSemester ? `${row.currentSemester} of ${row.totalSemesters}` : 'Not started') },
     { key: 'graduation', header: 'Finishes', cell: (row) => row.expectedGraduationLabel ?? '—' },
     { key: 'status', header: 'Status', sortKey: 'status', cell: (row) => <StatusBadge status={row.status} /> },
@@ -151,7 +150,7 @@ export default function BatchesPage() {
           </Button>
         }
       />
-      <TableCard className="mt-5">
+      <TableCard>
         <TableToolbar
           chips={activeFilters.map((key) => ({ key, label: filterChipLabel(key, params[key], chipDisplays), onRemove: () => update({ [key]: '' }) }))}
           onClearAll={() => update({ search: '', 'filter[program]': '', 'filter[status]': '' })}

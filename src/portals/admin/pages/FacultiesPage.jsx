@@ -183,7 +183,7 @@ export default function FacultiesPage() {
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>}
       />
 
-      <TableCard className="mt-6">
+      <TableCard>
         <TableToolbar chips={chips} onClearAll={() => update({ search: '', 'filter[status]': '' })}>
           <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search code, name or dean…" />
           <FilterSelect label="Status" value={params['filter[status]']} onChange={(value) => update({ 'filter[status]': value })} options={STATUS_OPTIONS} />

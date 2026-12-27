@@ -400,7 +400,7 @@ export default function AdmissionsTestsPage() {
         }
       />
 
-      <TableCard className="mt-5">
+      <TableCard>
         <TableToolbar>
           <FilterSelect
             label="Cycle"

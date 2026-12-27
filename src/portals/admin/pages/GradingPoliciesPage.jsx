@@ -73,7 +73,7 @@ function SchemeForm({ scheme, setScheme }) {
     <div>
       <FormSection title="Scheme">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Code" required helper="Permanent, e.g. UG-HEC">{(props) => <Input {...props} value={scheme.code} disabled={Boolean(scheme.id)} className="" onChange={(event) => setScheme((value) => ({ ...value, code: event.target.value.toUpperCase() }))} />}</Field>
+          <Field label="Code" required helper="Permanent, e.g. UG-HEC">{(props) => <Input {...props} value={scheme.code} disabled={Boolean(scheme.id)} onChange={(event) => setScheme((value) => ({ ...value, code: event.target.value.toUpperCase() }))} />}</Field>
           <Field label="Name" required>{(props) => <Input {...props} value={scheme.name} onChange={(event) => setScheme((value) => ({ ...value, name: event.target.value }))} />}</Field>
         </div>
         <label className="flex items-center gap-2 text-[13.5px] text-ink-800">
@@ -236,7 +236,7 @@ export default function GradingPoliciesPage() {
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Grading & policies' }]}
         title="Grading & policies"
       />
-      <div className="mt-6">
+      <div>
         <Tabs label="Grading and policies" tabs={[
           { value: 'schemes', label: 'Grading schemes', count: schemes.length, content: schemePanel },
           { value: 'policies', label: 'Academic policies', count: policiesQuery.data?.length ?? 0, content: policiesQuery.isLoading ? <p className="text-sm text-ink-500">Loading policies…</p>

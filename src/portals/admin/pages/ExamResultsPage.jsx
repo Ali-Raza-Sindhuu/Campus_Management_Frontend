@@ -37,7 +37,7 @@ export default function ExamResultsPage() {
     <div>
       <PageHeader title="Results"
         actions={<ExamTermSelect terms={terms.data ?? []} value={termId} onChange={setTermId} />} />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="With the teacher" value={count('draft')} foot="Marks not submitted yet" icon={FileCheck2} />
         <Tile label="Awaiting approval" value={count('submitted', 'hod_approved')} foot={`${count('submitted')} HOD · ${count('hod_approved')} Controller`} icon={UserCheck} tone={count('submitted', 'hod_approved') ? 'warn' : 'default'} />
         <Tile label="Ready to publish" value={count('controller_approved')} foot="Approved, not visible yet" icon={Send} tone={count('controller_approved') ? 'warn' : 'default'} />

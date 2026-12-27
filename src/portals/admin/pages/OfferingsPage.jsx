@@ -218,7 +218,7 @@ export default function OfferingsPage() {
           </>
         }
       />
-      <section className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <section className="overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
         <TableToolbar
           chips={activeFilters
             .filter((key) => key !== 'filter[termId]')

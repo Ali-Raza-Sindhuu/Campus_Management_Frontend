@@ -8,7 +8,7 @@ import { Button, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui
 import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input, Textarea } from '@/shared/ui/Field';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, humanize } from '@/shared/lib/format';
 
 const statuses = ['new', 'contacted', 'interested', 'applied', 'lost'];
 function LeadForm({ lookups, onSave, busy }) {
@@ -126,7 +126,7 @@ export default function AdmissionsLeadsPage() {
     { key: 'email', header: 'Email' },
     { key: 'phone', header: 'Phone' },
     { key: 'program', header: 'Programme', cell: (row) => (row.programCode ? `${row.programCode} · ${row.programName}` : '—') },
-    { key: 'source', header: 'Source', cell: (row) => row.source.replaceAll('_', ' ') },
+    { key: 'source', header: 'Source', cell: (row) => humanize(row.source) },
     { key: 'assignedTo', header: 'Assigned to', cell: (row) => row.assigneeName ?? 'Unassigned' },
     { key: 'activity', header: 'Last activity', cell: (row) => row.lastActivity ?? '—' },
     { key: 'created', header: 'Received', sortKey: 'created', cell: (row) => formatDate(row.createdAt) },
@@ -137,7 +137,7 @@ export default function AdmissionsLeadsPage() {
         <Select aria-label={`Move ${row.name} to status`} value={row.status} onChange={(e) => updateLead(row, e.target.value)}>
           {statuses.map((status) => (
             <option key={status} value={status}>
-              {status}
+              {humanize(status)}
             </option>
           ))}
         </Select>
@@ -156,14 +156,14 @@ export default function AdmissionsLeadsPage() {
           </Button>
         }
       />
-      <TableCard className="mt-5">
+      <TableCard>
         <TableToolbar
           chips={
             params['filter[status]']
               ? [
                   {
                     key: 'filter[status]',
-                    label: `Status: ${params['filter[status]']}`,
+                    label: `Status: ${humanize(params['filter[status]'])}`,
                     onRemove: () => update({ 'filter[status]': '' }),
                   },
                 ]
@@ -180,7 +180,7 @@ export default function AdmissionsLeadsPage() {
             label="Status"
             value={params['filter[status]']}
             onChange={(value) => update({ 'filter[status]': value })}
-            options={statuses.map((value) => ({ value, label: value }))}
+            options={statuses.map((value) => ({ value, label: humanize(value) }))}
           />
           <div className="ml-auto flex gap-1">
             <Button size="sm" variant={view === 'board' ? 'secondary' : 'ghost'} onClick={() => setView('board')}>
@@ -211,33 +211,33 @@ export default function AdmissionsLeadsPage() {
         ) : leads.error ? (
           <div className="p-6 text-danger-700">{leads.error.message}</div>
         ) : (
-          <div className="grid min-h-72 gap-4 overflow-x-auto p-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid min-h-72 grid-flow-col auto-cols-[minmax(210px,1fr)] gap-3 overflow-x-auto p-3">
             {statuses.map((status) => (
-              <section key={status} className="min-w-56 rounded-lg bg-ink-50 p-3">
-                <h2 className="mb-3 flex items-center justify-between text-sm font-semibold capitalize text-ink-700">
-                  {status}
+              <section key={status} className="rounded-xl bg-ink-50 p-2.5">
+                <h2 className="mb-3 flex items-center justify-between text-sm font-semibold">
                   <StatusBadge status={status} />
+                  <span className="text-[13px] font-medium tabular-nums text-ink-500">{rows.filter((row) => row.status === status).length}</span>
                 </h2>
                 <div className="space-y-2">
                   {rows
                     .filter((row) => row.status === status)
                     .map((row) => (
-                      <article key={row.id} className="rounded-lg border border-ink-200 bg-white p-3 shadow-xs">
+                      <article key={row.id} className="rounded-lg border border-ink-200 bg-white p-3 transition hover:border-ink-400">
                         <p className="font-semibold text-ink-900">{row.name}</p>
-                        <p className="mt-1 break-all text-xs text-ink-500">{row.email}</p>
+                        <p className="mt-1 truncate text-xs text-ink-500" title={row.email}>{row.email}</p>
                         <p className="mt-1 text-xs text-ink-500">
-                          {row.programCode ?? 'Programme not selected'} · {row.source.replaceAll('_', ' ')}
+                          {row.programCode ?? 'No programme'}, {humanize(row.source).toLowerCase()}
                         </p>
-                        <p className="mt-1 text-xs text-ink-500">{row.lastActivity ?? 'No activity yet'}</p>
+                        {row.lastActivity && <p className="mt-1 text-xs text-ink-500">{row.lastActivity}</p>}
                         <Select
                           aria-label={`Move ${row.name} from ${status}`}
-                          className="mt-3"
+                          className="mt-2.5 h-8 text-[13px]"
                           value={status}
                           onChange={(e) => updateLead(row, e.target.value)}
                         >
                           {statuses.map((next) => (
                             <option key={next} value={next}>
-                              {next}
+                              {humanize(next)}
                             </option>
                           ))}
                         </Select>

@@ -42,7 +42,7 @@ export default function ExamGradeChangesPage() {
     <div>
       <PageHeader title="Grade changes"
         actions={hasPermission(me, 'exams.grade-changes.create') && <Button onClick={() => setCreating(true)}><Plus className="size-4" />New request</Button>} />
-      <div className="mt-4"><SegmentedControl items={VIEWS} value={view} onChange={setView} label="Show" /></div>
+      <div><SegmentedControl items={VIEWS} value={view} onChange={setView} label="Show" /></div>
       <TableCard className="mt-4">
         <DataTable key={view} caption="Grade changes" rows={rows} loading={list.isLoading} error={list.error} onRetry={list.refetch} paginate
           columns={[

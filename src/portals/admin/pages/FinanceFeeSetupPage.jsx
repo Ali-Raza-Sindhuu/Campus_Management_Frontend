@@ -19,7 +19,7 @@ export default function FinanceFeeSetupPage() {
   return (
     <div>
       <PageHeader title="Fee setup" />
-      <Tabs className="mt-4" label="Fee setup sections" value={tab} onValueChange={(value) => setParams({ tab: value })}
+      <Tabs label="Fee setup sections" value={tab} onValueChange={(value) => setParams({ tab: value })}
         tabs={[
           { value: 'structures', label: 'Fee structures', content: <Structures /> },
           { value: 'heads', label: 'Fee heads', content: <Heads /> },

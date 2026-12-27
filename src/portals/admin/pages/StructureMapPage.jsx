@@ -153,10 +153,10 @@ export default function StructureMapPage() {
         actions={<Button variant="secondary" onClick={() => setCollapsed(allOpen ? new Set((data?.faculties ?? []).map((faculty) => faculty.id)) : new Set())}>{allOpen ? 'Collapse all' : 'Expand all'}</Button>}
       />
 
-      <dl className="mt-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {isLoading
           ? Array.from({ length: 4 }, (_, index) => <div key={index} className="p-5"><Skeleton className="h-12" /></div>)
-          : facts.map((fact, index) => {
+          : facts.map((fact) => {
             const body = (
               <>
                 <dt className="text-[12.5px] text-ink-500">{fact.label}</dt>
@@ -164,9 +164,9 @@ export default function StructureMapPage() {
                 <dd className="mt-1.5 text-xs text-ink-500">{fact.sub}</dd>
               </>
             );
-            const className = cn('block p-5', index > 0 && 'border-ink-100 lg:border-l', index % 2 === 1 && 'border-l', index >= 2 && 'border-t lg:border-t-0');
+            const className = 'stat-card block px-5 py-4 focus-visible:shadow-focus focus-visible:outline-none';
             return fact.to
-              ? <Link key={fact.label} to={fact.to} className={cn(className, 'transition hover:bg-ink-50')}>{body}</Link>
+              ? <Link key={fact.label} to={fact.to} className={className}>{body}</Link>
               : <div key={fact.label} className={className}>{body}</div>;
           })}
       </dl>
@@ -193,7 +193,6 @@ export default function StructureMapPage() {
         <aside className="space-y-4 xl:sticky xl:top-[calc(var(--app-chrome-h,64px)+16px)] xl:self-start">
           <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
             <h2 className="text-[15px] font-semibold text-ink-900">Data checks</h2>
-            <p className="mt-0.5 text-xs text-ink-500">Gaps to close before the term is planned.</p>
             {isLoading ? <Skeleton className="mt-4 h-24" /> : data.issues.length === 0
               ? <p className="mt-4 text-[13px] text-success-700">Everything is in place.</p>
               : (
@@ -208,12 +207,12 @@ export default function StructureMapPage() {
               )}
           </section>
           <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
-            <h2 className="text-[15px] font-semibold text-ink-900">Legend</h2>
+            <h2 className="text-[15px] font-semibold text-ink-900">What the marks mean</h2>
             <ul className="mt-3 space-y-2 text-[13px] text-ink-700">
-              {[['active', 'Active'], ['draft', 'Draft — not live yet'], ['suspended', 'Suspended — no new intake'], ['inactive', 'Inactive / discontinued']].map(([status, label]) => (
+              {[['active', 'Active'], ['draft', 'Draft'], ['suspended', 'Suspended'], ['inactive', 'Inactive or discontinued']].map(([status, label]) => (
                 <li key={status} className="flex items-center gap-2"><Dot status={status} />{label}</li>
               ))}
-              <li className="flex items-center gap-2 pt-1 text-xs text-ink-500">Dashed chip = programme not active · number = enrolled students</li>
+              <li className="flex items-center gap-2 pt-1 text-xs text-ink-500">The number beside a programme is its students.</li>
             </ul>
           </section>
         </aside>

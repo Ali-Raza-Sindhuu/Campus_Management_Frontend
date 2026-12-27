@@ -31,7 +31,7 @@ function CurriculumForm({ onSubmit, programs }) {
   return <form id="curriculum-form" onSubmit={handleSubmit(async (value) => { try { await onSubmit(value); } catch (error) { if (!applyServerErrors(error, setError)) toast.error(error.message); } })} className="space-y-5">
     <Field label="Programme" required error={errors.programId?.message} helper="Discontinued programmes are not listed">{(props) => <Select {...programField} onChange={(event) => { programField.onChange(event); pickProgram(event); }} {...props}><option value="">Select programme…</option>{programs.map((p) => <option value={p.id} key={p.id}>{p.code} · {p.name}</option>)}</Select>}</Field>
     <div className="grid gap-5 sm:grid-cols-2">
-      <Field label="Code" required error={errors.code?.message} helper="e.g. BSCS-2027 — permanent">{(props) => <Input {...register('code')} className="" {...props} />}</Field>
+      <Field label="Code" required error={errors.code?.message} helper="e.g. BSCS-2027 — permanent">{(props) => <Input {...register('code')} {...props} />}</Field>
       <Field label="First intake year" required error={errors.effectiveFromBatchYear?.message} helper="Batches from this year study under it">{(props) => <Input type="number" {...register('effectiveFromBatchYear')} {...props} />}</Field>
     </div>
     <Field label="Name" required error={errors.name?.message}>{(props) => <Input {...register('name')} placeholder="BSCS Scheme of Studies 2027" {...props} />}</Field>
@@ -112,7 +112,7 @@ export default function CurriculaPage() {
   ];
   return <div>
     <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Curricula' }]} title="Curricula" actions={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />
-    <TableCard className="mt-5">
+    <TableCard>
       <TableToolbar chips={activeFilters.map((key) => ({ key, label: key === 'search' ? `“${params.search}”` : `${key.match(/\[(.+)\]/)?.[1]}: ${params[key]}`, onRemove: () => update({ [key]: '' }) }))} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[program]': '' })}>
         <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search curriculum, programme…" />
         <FilterSelect label="Programme" value={params['filter[program]']} onChange={(value) => update({ 'filter[program]': value })} options={programs.map((p) => ({ value: p.code, label: p.code }))} />

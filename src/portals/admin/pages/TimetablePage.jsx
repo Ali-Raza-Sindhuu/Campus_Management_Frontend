@@ -187,7 +187,7 @@ export default function TimetablePage() {
           </>
         }
       />
-      <section className="mt-6 rounded-xl border border-ink-200 bg-white p-4">
+      <section className="rounded-xl border border-ink-200 bg-white p-4">
         <div className="grid gap-3 md:grid-cols-3">
           <Field label="Term" required>
             {(props) => (

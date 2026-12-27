@@ -122,20 +122,18 @@ export default function ClassSectionsPage() {
   const columns = [
     {
       key: 'course',
-      header: 'Offering course',
+      header: 'Course',
       sortKey: 'course',
-      className: 'font-mono font-semibold',
-      cell: (row) => `${row.courseCode} · ${row.courseTitle}`,
+      cell: (row) => <span className="block"><span className="font-medium text-ink-900">{row.courseTitle}</span><span className="block text-xs text-ink-500">{row.courseCode}, section {row.code}</span></span>,
     },
-    { key: 'section', header: 'Section', sortKey: 'section', cell: (row) => row.code },
     {
       key: 'batch',
-      header: 'Batch section',
+      header: 'Batch',
       cell: (row) => (row.batchCode ? `${row.batchCode} · ${row.batchSectionCode}` : row.offeredForBatchCode ? `${row.offeredForBatchCode} · whole batch` : 'Open to all'),
     },
     {
       key: 'instructor',
-      header: 'Instructor',
+      header: 'Teacher',
       cell: (row) => (
         <div className="flex items-center gap-2">
           {row.instructorEmployeeId ? (
@@ -145,15 +143,15 @@ export default function ClassSectionsPage() {
           )}
           <Button
             size="sm"
-            variant="secondary"
-            aria-label="Assign instructor"
+            variant="ghost"
+            aria-label={`Choose the teacher of ${row.courseCode} ${row.code}`}
+            title="Choose the teacher"
             onClick={() => {
               setAssignSection(row);
               setInstructorId(row.instructorEmployeeId ? String(row.instructorEmployeeId) : '');
             }}
           >
             <UserRoundCog className="size-4" />
-            Assign
           </Button>
         </div>
       ),
@@ -197,7 +195,7 @@ export default function ClassSectionsPage() {
           </Button>
         }
       />
-      <section className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <section className="overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
         <TableToolbar
           chips={activeFilters.map((key) => ({ key, label: filterChipLabel(key, params[key], chipDisplays), onRemove: () => update({ [key]: '' }) }))}
           onClearAll={() =>

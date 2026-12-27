@@ -16,9 +16,9 @@ const LEVELS = { matric: 'Matric / O-level', intermediate: 'Intermediate / A-lev
 
 function Value({ label, value }) {
   return (
-    <div>
-      <dt className="text-[12px] font-medium text-ink-500">{label}</dt>
-      <dd className="mt-1 text-sm text-ink-900">{value || '—'}</dd>
+    <div className="min-w-0">
+      <dt className="text-[12.5px] text-ink-500">{label}</dt>
+      <dd className="mt-1 break-words text-sm text-ink-900 [overflow-wrap:anywhere]">{value || '—'}</dd>
     </div>
   );
 }
@@ -307,7 +307,7 @@ export default function AdmissionApplicationDetailPage() {
         }
       />
 
-      <div className="mt-5 rounded-xl border border-ink-200 bg-white p-3 shadow-xs">
+      <div className="rounded-xl border border-ink-200 bg-white p-3 shadow-xs">
         <StageTracker stages={stages} since={app.stageEnteredAt} />
       </div>
 
@@ -317,10 +317,10 @@ export default function AdmissionApplicationDetailPage() {
         </div>
         <aside className="space-y-4">
           {next && (
-            <section className="rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3.5">
-              <p className="text-[12px] font-medium text-brand-700">Next step</p>
-              <p className="mt-1 text-[13.5px] leading-5 text-ink-800">{next}</p>
-              {['offered', 'offer_accepted'].includes(app.status) && <Link to="/admin/admissions/offers" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-brand-700 hover:underline">Go to offers<ArrowRight className="size-3.5" aria-hidden="true" /></Link>}
+            <section className="rounded-2xl bg-side-900 px-4 py-3.5 text-side-text">
+              <p className="text-[12.5px] text-side-muted">Next step</p>
+              <p className="mt-1 text-[13.5px] leading-5 text-side-strong">{next}</p>
+              {['offered', 'offer_accepted'].includes(app.status) && <Link to="/admin/admissions/offers" className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-side-strong underline underline-offset-4">Go to offers<ArrowRight className="size-3.5" aria-hidden="true" /></Link>}
             </section>
           )}
           <section className="rounded-xl border border-ink-200 bg-white px-4 py-4">
@@ -334,7 +334,7 @@ export default function AdmissionApplicationDetailPage() {
               <div className="flex justify-between gap-3"><dt className="text-ink-500">Channel</dt><dd className="flex items-center gap-1.5 text-ink-900"><ChannelIcon className="size-3.5 text-brand-600" aria-hidden="true" />{app.channel === 'walk_in' ? 'Walk-in' : 'Online'}</dd></div>
               {app.recordedByName && <div className="flex justify-between gap-3"><dt className="text-ink-500">Recorded by</dt><dd className="text-right text-ink-900">{app.recordedByName}</dd></div>}
               <div className="flex justify-between gap-3"><dt className="text-ink-500">Submitted</dt><dd className="text-ink-900">{app.submittedAt ? formatDate(app.submittedAt) : '—'}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-ink-500">Cycle</dt><dd className="text-ink-900">{app.cycleCode} · <StatusBadge status={app.cycleStatus} /></dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-ink-500">Cycle</dt><dd className="text-ink-900">{app.cycleCode}</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-ink-500">Documents</dt><dd className="text-ink-900 tabular-nums">{verified} / {app.documents.length} verified</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-ink-500">1st preference</dt><dd className="text-ink-900">{app.preferences[0]?.programCode ?? '—'}</dd></div>
               {app.challans?.length > 0 && <div className="flex justify-between gap-3"><dt className="text-ink-500">Total billed</dt><dd className="text-ink-900 tabular-nums">{formatMoney(app.challans.reduce((sum, row) => sum + Number(row.amount), 0))}</dd></div>}

@@ -141,17 +141,20 @@ export function ChartPanel({ title, description, action, height = 260, loading, 
  * name and value on one line, the bar under it carrying the comparison, an optional detail line below.
  * A zero draws no bar — a stub would read as "a little", which is not what zero means.
  */
-export function RankedList({ items, empty = 'Nothing to show yet.', valueLabel }) {
+export function RankedList({ items, empty = 'Nothing to show yet.', valueLabel, limit = 8, format = formatNumber }) {
+  const [all, setAll] = useState(false);
   if (!items?.length) return <p className="py-8 text-center text-sm text-ink-500">{empty}</p>;
   const max = Math.max(1, ...items.map((item) => Number(item.value) || 0));
+  const shown = all || items.length <= limit + 1 ? items : items.slice(0, limit);
   return (
+    <>
     <ul className="space-y-3">
-      {items.map((item) => (
+      {shown.map((item) => (
         <li key={item.label}>
           <div className="flex items-baseline justify-between gap-3">
             <span className="truncate text-sm text-ink-800">{item.label}</span>
             <span className="shrink-0 text-sm font-semibold tabular-nums text-ink-900">
-              {formatNumber(item.value)}{valueLabel && <span className="ml-1 text-xs font-normal text-ink-500">{valueLabel}</span>}
+              {format(item.value)}{valueLabel && <span className="ml-1 text-xs font-normal text-ink-500">{valueLabel}</span>}
             </span>
           </div>
           <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
@@ -161,6 +164,8 @@ export function RankedList({ items, empty = 'Nothing to show yet.', valueLabel }
         </li>
       ))}
     </ul>
+    {shown.length < items.length && <button type="button" onClick={() => setAll(true)} className="mt-4 rounded text-[13px] font-medium text-brand-700 hover:underline focus-visible:shadow-focus focus-visible:outline-none">Show all {items.length}</button>}
+    </>
   );
 }
 

@@ -26,7 +26,7 @@ export default function StudentHoldsPage() {
           <SegmentedControl label="Show" size="sm" value={active} onChange={setActive} items={[{ value: '1', label: 'Active' }, { value: '', label: 'All' }]} />
           {hasPermission(me, 'students.holds.create') && <Button onClick={() => setPlacing(true)}><Lock className="size-4" />Place hold</Button>}
         </>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <DataTable caption="Holds" rows={holds.data ?? []} loading={holds.isLoading} error={holds.error} onRetry={holds.refetch} paginate defaultPageSize={15}
           columns={[
             { key: 'fullName', header: 'Student', cell: (row) => <StudentCell id={row.studentId} name={row.fullName} registrationNo={row.registrationNo} hint={row.programCode} /> },

@@ -49,7 +49,7 @@ export default function HrEmployeesPage() {
     <div>
       <PageHeader title="Employees"
         actions={<><Button variant="secondary" onClick={download} disabled={!rows.length}><Download className="size-4" />Export CSV</Button><Button asChild><Link to="/admin/hr/employees/new"><Plus className="size-4" />New employee</Link></Button></>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <TableToolbar chips={chips} onClearAll={() => set({ departmentId: '', designationId: '', employmentType: '', status: '' })}
           actions={<div className="flex flex-wrap items-center gap-2">
             <SegmentedControl label="Staff group" size="sm" value={filters.isFaculty} onChange={(isFaculty) => set({ isFaculty })} items={[{ value: '', label: 'All' }, { value: '1', label: 'Faculty' }, { value: '0', label: 'Staff' }]} />

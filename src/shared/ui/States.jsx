@@ -21,10 +21,10 @@ export function CardGridSkeleton({ count = 6, className }) {
 
 export function EmptyState({ icon: Icon = Inbox, title, description, action, className }) {
   return (
-    <div className={cn('flex flex-col items-center rounded-xl border border-dashed border-ink-300 bg-ink-25 px-6 py-14 text-center', className)}>
-      <span className="flex size-12 items-center justify-center rounded-full bg-ink-100 text-ink-500"><Icon className="size-6" aria-hidden="true" /></span>
-      <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-      {description && <p className="mt-1.5 max-w-md text-ink-500">{description}</p>}
+    <div className={cn('empty-state flex flex-col items-center rounded-2xl border border-ink-200 bg-white px-6 py-12 text-center', className)}>
+      <Icon className="size-7 text-ink-400" strokeWidth={1.5} aria-hidden="true" />
+      <h3 className="mt-3 text-[15px] font-semibold">{title}</h3>
+      {description && <p className="mt-1 max-w-md text-sm text-ink-500">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

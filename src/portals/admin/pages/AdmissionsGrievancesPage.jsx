@@ -38,7 +38,7 @@ export default function AdmissionsGrievancesPage() {
       <PageHeader
         title="Applicant grievances"
       />
-      <div className="mt-5 flex items-center gap-3">
+      <div className="flex items-center gap-3">
         <label htmlFor="grievance-status" className="text-sm font-semibold">
           Status
         </label>

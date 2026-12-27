@@ -21,7 +21,7 @@ export default function StudentIdCardsPage() {
     <div>
       <PageHeader title="ID cards"
         actions={canIssue && <Button onClick={() => setDialog({ mode: 'issue' })}><CreditCard className="size-4" />Issue card</Button>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <DataTable caption="ID cards" rows={cards.data ?? []} loading={cards.isLoading} error={cards.error} onRetry={cards.refetch} paginate defaultPageSize={15}
           columns={[
             { key: 'cardNo', header: 'Card no', cell: (row) => <span className="font-mono text-[12.5px]">{row.cardNo}</span> },

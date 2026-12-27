@@ -35,7 +35,7 @@ export default function ExamConvocationPage() {
           {list.length > 0 && <label className="inline-flex items-center gap-2 text-[13px] text-ink-600">Convocation<Select aria-label="Convocation" className="h-9 w-auto min-w-52" value={current ? String(current.id) : ''} onChange={(event) => setPicked(event.target.value)}>{list.map((row) => <option key={row.id} value={String(row.id)}>{row.title}</option>)}</Select></label>}
           {hasPermission(me, 'exams.convocation.create') && <Button onClick={() => setCreating(true)}><CalendarPlus className="size-4" />New convocation</Button>}
         </>} />
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Tile label="Convocation" value={current ? formatDate(current.heldOn) : 'None planned'} foot={current ? <span className="flex items-center gap-2">{current.roomCode} <StatusBadge status={current.status} /></span> : 'Plan one to confer degrees'} icon={Award} />
         <Tile label="Ready to confer" value={waiting.filter(cleared).length} foot={`${waiting.filter((row) => !cleared(row)).length} waiting for clearance`} icon={GraduationCap} />
         <Tile label="Conferred" value={current?.conferralCount ?? 0} foot="At this convocation" icon={ScrollText} />

@@ -29,7 +29,7 @@ function SectionForm({ section, onSave }) {
       className="space-y-4"
     >
       <Field label="Section code" required>
-        {(props) => <Input {...props} name="code" required placeholder="A" defaultValue={section?.code ?? ''} className="" />}
+        {(props) => <Input {...props} name="code" required placeholder="A" defaultValue={section?.code ?? ''} />}
       </Field>
       <Field label="Capacity" required>
         {(props) => <Input {...props} name="capacity" type="number" min={section?.studentCount || 1} required defaultValue={section?.capacity ?? 40} />}
@@ -172,7 +172,7 @@ export default function BatchDetailPage() {
           </Link>
         }
       />
-      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
           ['Programme', batch.programName, null],
           ['Scheme of studies', `${batch.curriculumCode} · ${batch.totalCreditHours} cr`, `/admin/academic/curricula/${batch.curriculumId}`],

@@ -1,5 +1,5 @@
 /*
- * A very small .xlsx writer (one sheet, text cells) so the manual needs no spreadsheet library.
+ * A very small .xlsx writer (one sheet; numbers stay numbers) so the manual and the reports need no spreadsheet library.
  * An .xlsx file is a zip of XML parts; the parts are stored uncompressed.
  */
 const xml = (value) => String(value ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -25,7 +25,7 @@ const TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
 export function workbookParts(sheetName, headings, rows, widths = []) {
-  const cell = (value, c, r, style) => `<c r="${column(c)}${r}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${xml(value)}</t></is></c>`;
+  const cell = (value, c, r, style) => (typeof value === 'number' ? `<c r="${column(c)}${r}"><v>${value}</v></c>` : `<c r="${column(c)}${r}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${xml(value)}</t></is></c>`);
   const sheet = [headings, ...rows].map((row, r) => `<row r="${r + 1}">${row.map((value, c) => cell(value, c, r + 1, r === 0 ? 1 : 2)).join('')}</row>`).join('');
   const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';

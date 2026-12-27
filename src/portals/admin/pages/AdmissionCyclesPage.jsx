@@ -186,7 +186,7 @@ export default function AdmissionCyclesPage() {
           </Button>
         }
       />
-      <TableCard className="mt-5">
+      <TableCard>
         <TableToolbar>
           <SearchInput value={params.search} onChange={(search) => update({ search })} placeholder="Search cycle code or name…" />
           <FilterSelect

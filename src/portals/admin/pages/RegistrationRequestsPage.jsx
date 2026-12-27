@@ -44,7 +44,7 @@ export default function RegistrationRequestsPage() {
     <div>
       <PageHeader title="Change requests"
         actions={<SegmentedControl label="Show" size="sm" value={status} onChange={setStatus} items={[{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Rejected' }, { value: '', label: 'All' }]} />} />
-      <TableCard className="mt-6">
+      <TableCard>
         <DataTable caption="Change requests" rows={requests.data ?? []} loading={requests.isLoading} error={requests.error} onRetry={requests.refetch} paginate defaultPageSize={15}
           columns={[
             { key: 'fullName', header: 'Student', cell: (row) => <StudentCell id={row.studentId} name={row.fullName} registrationNo={row.registrationNo} hint={row.batchCode} /> },

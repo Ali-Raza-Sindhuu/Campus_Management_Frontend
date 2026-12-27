@@ -41,7 +41,7 @@ function Appraisals({ data }) {
     <div>
       <PageHeader title="Appraisals"
         actions={<><Button variant="secondary" onClick={() => setDialog('cycle')}>New cycle</Button><Button onClick={() => setDialog('review')} disabled={!cycle || cycle.status !== 'open'}><Plus className="size-4" />New review</Button></>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <TableToolbar actions={<FilterSelect label="Cycle" value={cycleId} onChange={setCycleId} options={data.cycles.map((row) => ({ value: String(row.id), label: `${row.code} · ${row.status}` }))} allLabel="All cycles" />}>
           {cycle ? <p className="text-[13px] text-ink-600">{cycle.name} · {formatDate(cycle.startsOn)} – {formatDate(cycle.endsOn)}</p> : <span />}
         </TableToolbar>

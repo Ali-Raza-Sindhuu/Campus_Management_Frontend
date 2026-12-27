@@ -27,7 +27,7 @@ export default function ExamTranscriptsPage() {
     <div>
       <PageHeader title="Transcripts"
         actions={<Button onClick={() => setOpen(true)}><FileText className="size-4" />{hasPermission(me, 'exams.transcripts.create') ? 'Issue transcript' : 'Preview transcript'}</Button>} />
-      <TableCard className="mt-6">
+      <TableCard>
         <TableToolbar><SearchInput value={search} onChange={setSearch} placeholder="Student, reg no or transcript no…" /></TableToolbar>
         <DataTable caption="Issued transcripts" rows={list.data ?? []} loading={list.isLoading} error={list.error} onRetry={list.refetch} paginate filtered={Boolean(debounced)} onClearFilters={() => setSearch('')}
           columns={[

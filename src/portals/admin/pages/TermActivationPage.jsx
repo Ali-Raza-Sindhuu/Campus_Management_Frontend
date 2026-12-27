@@ -28,7 +28,7 @@ export default function TermActivationPage() {
     <div>
       <PageHeader title="Term activation"
         actions={hasPermission(me, 'students.term-activation.create') && <Button loading={activate.isPending} disabled={!eligible.length} onClick={run}><CalendarCheck2 className="size-4" />Activate {eligible.length || ''} student{eligible.length === 1 ? '' : 's'}</Button>} />
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         <FilterSelect label="Term" value={filters.termId} onChange={(termId) => setFilters({ ...filters, termId })} options={(lookups.data?.terms ?? []).map((term) => ({ value: String(term.id), label: `${term.code} · ${term.name}` }))} allLabel="Choose…" />
         <FilterSelect label="Programme" value={filters.programId} onChange={(programId) => setFilters({ ...filters, programId, batchId: '' })} options={(lookups.data?.programs ?? []).map((program) => ({ value: String(program.id), label: program.code }))} allLabel="All" />
         <FilterSelect label="Batch" value={filters.batchId} onChange={(batchId) => setFilters({ ...filters, batchId })} options={batches.map((batch) => ({ value: String(batch.id), label: batch.code }))} allLabel="All" />

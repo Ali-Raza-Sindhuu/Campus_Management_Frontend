@@ -124,7 +124,7 @@ export default function TermsPage() {
         )}
       />
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-ink-500" aria-label="Legend">
+      <div className="flex flex-wrap items-center gap-4 text-xs text-ink-500" aria-label="Legend">
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded bg-ink-200" />Teaching weeks</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded bg-warning-700" />Midterms</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded bg-brand-600" />Finals</span>

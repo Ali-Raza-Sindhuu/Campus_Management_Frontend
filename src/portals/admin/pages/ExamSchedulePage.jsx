@@ -47,7 +47,7 @@ export default function ExamSchedulePage() {
           {canEdit && <Button variant="secondary" onClick={() => setAdding(true)}><CalendarPlus className="size-4" />Add paper</Button>}
           {canEdit && <Button onClick={() => setGenerating(true)} disabled={!data.unscheduled.length}><Sparkles className="size-4" />Generate</Button>}
         </div>} />
-      <div className="mt-4"><SegmentedControl value={examType} onChange={setExamType} items={TYPES} label="Exam type" /></div>
+      <div><SegmentedControl value={examType} onChange={setExamType} items={TYPES} label="Exam type" /></div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Papers scheduled" value={live.length} foot={`${data.unscheduled.length} section${data.unscheduled.length === 1 ? '' : 's'} still without a paper`} icon={CalendarRange} tone={data.unscheduled.length ? 'warn' : 'default'} />
         <Tile label="Draft (not visible)" value={drafts} foot="Publish to show students" icon={Send} tone={drafts ? 'warn' : 'default'} />

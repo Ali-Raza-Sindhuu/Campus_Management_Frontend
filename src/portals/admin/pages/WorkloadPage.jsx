@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useTermLookup, useWorkload } from '@/features/academic/queries';
-import { PageHeader } from '@/shared/ui';
-import { DataTable } from '@/shared/ui/DataTable';
-import { Field, Select } from '@/shared/ui/Field';
+import { EmptyState, PageHeader, StatCard } from '@/shared/ui';
+import { DataTable, FilterSelect, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 
 export default function WorkloadPage() {
   useDocumentTitle('Faculty workload — Admin');
-  const [termId, setTermId] = useState('');
+  const [chosen, setTermId] = useState('');
   const { data: terms = [] } = useTermLookup();
+  // The term being taught, or the next one when none is.
+  const termId = chosen || String((terms.find((term) => ['in_progress', 'exams'].includes(term.status)) ?? terms.find((term) => term.status !== 'closed') ?? terms[0])?.id ?? '');
   const { data, isLoading, error, refetch } = useWorkload(termId);
   const instructors = data?.instructors ?? [];
   const columns = [
@@ -46,52 +47,17 @@ export default function WorkloadPage() {
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Scheduling' }, { label: 'Faculty workload' }]}
         title="Faculty workload"
       />
-      <section className="mt-5 rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
-        <div className="grid gap-4 md:grid-cols-3">
-          <Field label="Term" required>
-            {(props) => (
-              <Select {...props} value={termId} onChange={(event) => setTermId(event.target.value)}>
-                <option value="">Select term…</option>
-                {terms.map((term) => (
-                  <option key={term.id} value={term.id}>
-                    {term.code} · {term.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <div className="rounded-lg bg-danger-50 p-3">
-            <p className="text-xs font-semibold text-danger-700">Unstaffed sections</p>
-            <p className="mt-1 text-[22px] font-semibold tabular-nums text-danger-800">{data?.unstaffedSections ?? '—'}</p>
-          </div>
-          <div className="rounded-lg bg-ink-50 p-3">
-            <p className="text-xs font-semibold text-ink-500">Assigned instructors</p>
-            <p className="mt-1 text-[22px] font-semibold tabular-nums text-ink-900">{data?.instructors.length ?? '—'}</p>
-          </div>
-        </div>
-        {termId && (
-          <div className="mt-5 overflow-hidden rounded-lg border border-ink-200">
-            <DataTable
-              caption="Faculty teaching workload"
-              columns={columns}
-              rows={instructors}
-              paginate
-              loading={isLoading}
-              error={error}
-              onRetry={refetch}
-              empty={
-                <p className="p-8 text-center text-sm text-ink-500">No instructor assignments are available for this term.</p>
-              }
-            />
-          </div>
-        )}
-        {termId && (
-          <p className="mt-3 text-xs text-ink-500">
-            Allowed load comes from the instructor’s HR designation (HR setup); {data?.allowedLoad ?? 12} credit hours where none is set.
-            Assigning a section beyond the limit is refused.
-          </p>
-        )}
-      </section>
+      <div className="mb-4 grid grid-cols-2 gap-4">
+        <StatCard label="Teachers with sections" value={data?.instructors.length ?? '—'} />
+        <StatCard label="Sections without a teacher" value={data?.unstaffedSections ?? '—'} />
+      </div>
+      <TableCard>
+        <TableToolbar>
+          <FilterSelect label="Term" required value={termId} onChange={setTermId} options={terms.map((term) => ({ value: String(term.id), label: `${term.code}, ${term.name}` }))} />
+        </TableToolbar>
+        <DataTable caption="Faculty teaching workload" columns={columns} rows={instructors} rowKey="instructorId" paginate defaultPageSize={20} loading={isLoading || !termId} error={error} onRetry={refetch}
+          empty={<EmptyState title="No teacher has a section in this term" />} />
+      </TableCard>
     </div>
   );
 }

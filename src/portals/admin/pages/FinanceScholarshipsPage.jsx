@@ -22,7 +22,7 @@ export default function FinanceScholarshipsPage() {
   return (
     <div>
       <PageHeader title="Scholarships" />
-      <Tabs className="mt-4" label="Scholarship sections" value={params.get('tab') ?? 'awards'} onValueChange={(tab) => setParams({ tab })}
+      <Tabs label="Scholarship sections" value={params.get('tab') ?? 'awards'} onValueChange={(tab) => setParams({ tab })}
         tabs={[{ value: 'awards', label: 'Awards', content: <Awards /> }, { value: 'applications', label: 'Applications', count: waiting || undefined, content: <Applications query={applications} /> }, { value: 'schemes', label: 'Schemes', content: <Schemes /> }]} />
     </div>
   );

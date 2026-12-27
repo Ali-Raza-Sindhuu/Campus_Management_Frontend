@@ -1,17 +1,29 @@
 import { Fragment } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
-import { useInPageGroup } from './PageGroup';
+import { usePageGroup } from './PageGroup';
 
 /**
  * PageHeader — docs/10 §5.3: breadcrumbs · title · description · actions (max 1 primary + 2 secondary).
- * Inside a page group the shell already shows the title and tabs, so this collapses to one row: description · actions.
+ * Inside a page group the shell already shows the title and tabs: the actions move up beside them, and what is left
+ * (a description or badge) becomes one quiet row.
  */
 export function PageHeader({ title, description, breadcrumbs = [], actions, badge, className }) {
-  const grouped = useInPageGroup();
+  const group = usePageGroup();
 
-  if (grouped && !breadcrumbs.length) {
+  if (group?.slot !== undefined) {
+    return (
+      <>
+        <h2 className="sr-only">{title}</h2>
+        {actions && group.slot && createPortal(actions, group.slot)}
+        {(description || badge) && <div className={cn('mb-4 flex items-center gap-2.5', className)}>{badge}{description && <p className="max-w-3xl text-sm text-ink-500">{description}</p>}</div>}
+      </>
+    );
+  }
+
+  if (group && !breadcrumbs.length) {
     if (!description && !actions && !badge) return <h2 className="sr-only">{title}</h2>;
     return (
       <header className={cn('mb-5 flex min-h-9 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between', className)}>

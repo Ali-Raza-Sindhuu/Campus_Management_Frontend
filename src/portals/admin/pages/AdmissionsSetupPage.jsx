@@ -635,7 +635,7 @@ export default function AdmissionsSetupPage() {
       <PageHeader
         title="Admissions setup"
       />
-      <div className="mt-6">
+      <div>
         <Tabs value={activeTab} onValueChange={setTab} tabs={tabs} label="Admissions setup" />
       </div>
     </div>

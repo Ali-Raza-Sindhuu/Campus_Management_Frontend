@@ -159,7 +159,7 @@ export default function ProgrammesPage() {
         actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>}
       />
 
-      <nav aria-label="Degree level" className="mt-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ink-200 [scrollbar-width:none]">
+      <nav aria-label="Degree level" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ink-200 [scrollbar-width:none]">
         {[{ code: '', label: 'All programmes', count: degreeLevels.reduce((sum, level) => sum + level.programCount, 0) }, ...degreeLevels.filter((level) => level.programCount > 0).map((level) => ({ code: level.code, label: level.code, title: level.name, count: level.programCount }))].map((tab) => {
           const active = (params['filter[level]'] ?? '') === tab.code;
           return (

@@ -56,7 +56,7 @@ export default function AdmissionsApplicationsPage() {
   const clearSelectFilters=()=>update({'filter[cycleId]':'','filter[program]':'','filter[status]':'','filter[feeStatus]':'','filter[international]':'','filter[channel]':''});
 
   return <div><PageHeader title="Applications" actions={<><Button variant="secondary" onClick={download}><Download className="size-4"/>Export CSV</Button><Button asChild><Link to="/admin/admissions/applications/walk-in"><Plus/>Walk-in application</Link></Button></>}/>
-    <TableCard className="mt-6">
+    <TableCard>
       <TableToolbar
         chips={filterChips}
         onClearAll={()=>update(Object.fromEntries(Object.keys(params).filter((key)=>key.startsWith('filter[')).map((key)=>[key,''])))}
