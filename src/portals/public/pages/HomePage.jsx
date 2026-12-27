@@ -149,7 +149,7 @@ export default function HomePage() {
             <Suspense fallback={<div className="aspect-[4/3] w-full rounded-xl bg-ink-100" />}>
               <PhotoStack main={{ src: '/images/students.png', alt: 'Students on the Northbridge campus' }} others={buildings.filter((item) => item.photoUrl).slice(0, 2).map((item) => ({ src: resolveMediaUrl(item.photoUrl), alt: item.name }))} />
             </Suspense>
-            <div className="absolute bottom-3 left-3 rounded-lg bg-white/95 px-4 py-3 backdrop-blur">
+            <div className="absolute bottom-3 left-3 rounded-lg bg-white px-4 py-3">
               {establishedYear
                 ? <><p className="font-display text-[22px] font-medium leading-none text-ink-950">Since {establishedYear}</p><p className="mt-1.5 text-[12.5px] text-ink-500">Educating leaders for {new Date().getFullYear() - establishedYear} years</p></>
                 : <p className="font-display text-lg font-medium text-ink-950">Welcome to Northbridge</p>}

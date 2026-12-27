@@ -38,7 +38,7 @@ export default function ProgramDetailPage() {
         </div>
       </PageHero>
 
-      <nav aria-label="On this page" className="sticky top-16 z-20 border-b border-ink-200 bg-white/90 backdrop-blur-md">
+      <nav aria-label="On this page" className="sticky top-16 z-20 border-b border-ink-200 bg-white">
         <div className="container-page flex gap-1 overflow-x-auto py-2">
           {sections.map(([id, label]) => <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink-600 hover:bg-ink-50 hover:text-ink-950">{label}</a>)}
         </div>

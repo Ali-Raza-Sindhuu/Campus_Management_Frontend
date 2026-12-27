@@ -26,6 +26,9 @@ const sizes = {
   'icon-md': 'size-9 [&_svg]:size-4',
 };
 
+/** A button that cannot be pressed is plain grey, never a pale copy of its colour. */
+const off = (variant) => (['primary', 'danger', 'soft', 'public-cta'].includes(variant) ? 'disabled:bg-ink-200 disabled:text-ink-500' : 'disabled:border-ink-200 disabled:text-ink-400');
+
 /**
  * @param {{ variant?: keyof variants, size?: keyof sizes, loading?: boolean, asChild?: boolean }} props
  */
@@ -36,8 +39,9 @@ export const Button = forwardRef(function Button({ variant = 'primary', size = '
       ref={ref}
       className={cn(
         'group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-md font-medium transition-all duration-150 ease-out',
-        'focus-visible:outline-none focus-visible:shadow-focus disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none',
+        'focus-visible:outline-none focus-visible:shadow-focus disabled:pointer-events-none',
         variants[variant],
+        !loading && off(variant),
         sizes[size],
         className,
       )}

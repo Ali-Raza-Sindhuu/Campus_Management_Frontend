@@ -30,7 +30,7 @@ export default function StudentAttendancePage() {
   const submit = (event) => { event.preventDefault(); send.mutate({ ...form, classSectionId: Number(form.classSectionId), reason: form.reason.trim() }, { onSuccess: () => { setForm(null); leave.refetch(); toast.success('Leave request sent to your teacher'); }, onError: (failure) => toast.error(failure.errors?.[0]?.message ?? failure.message) }); };
   return (
     <>
-      <PageHeader title="Attendance" description={`You need ${min}% in a course to sit its final exam. Approved leave does not count against you.`}
+      <PageHeader title="Attendance" description={`You need ${min}% to sit the final exam.`}
         actions={<><TermSelect terms={current.terms.data ?? []} value={termId} onChange={setPicked} />{rows.length > 0 && <Button onClick={() => setForm({ classSectionId: rows[0].classSectionId, fromDate: '', toDate: '', reason: '' })}><Plus />Ask for leave</Button>}</>} />
       {error && <ErrorState error={error} onRetry={refetch} />}
       {isLoading && <Skeleton className="h-96 rounded-2xl" />}
@@ -53,7 +53,7 @@ export default function StudentAttendancePage() {
         </>
       )}
       {leave.data?.length > 0 && <Section title="Leave requests" className="mt-6" bodyClassName="p-0"><ul className="divide-y divide-ink-100">{leave.data.map((row) => <li key={row.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4"><span className="min-w-0"><span className="block font-medium text-ink-900">{row.courseTitle}, {formatDate(row.fromDate)}{row.toDate !== row.fromDate && ` to ${formatDate(row.toDate)}`}</span><span className="text-[13px] text-ink-600">{row.reason}</span>{row.reviewNote && <span className="block text-[13px] text-ink-500">Teacher: {row.reviewNote}</span>}</span><StatusBadge status={row.status} /></li>)}</ul></Section>}
-      <ActionDialog open={Boolean(form)} onOpenChange={(next) => !next && setForm(null)} title="Ask for leave" description="Your teacher decides. If it is approved, absences on these days count as leave." className="max-w-md">
+      <ActionDialog open={Boolean(form)} onOpenChange={(next) => !next && setForm(null)} title="Ask for leave" description="Your teacher decides." className="max-w-md">
         {form && <form onSubmit={submit} className="space-y-4">
           <Field label="Course" required>{(field) => <Select id={field.id} value={form.classSectionId} onChange={(event) => set({ classSectionId: event.target.value })}>{rows.map((row) => <option key={row.classSectionId} value={row.classSectionId}>{row.courseCode} {row.courseTitle}</option>)}</Select>}</Field>
           <div className="grid grid-cols-2 gap-3"><Field label="From" required>{(field) => <Input id={field.id} type="date" required value={form.fromDate} onChange={(event) => set({ fromDate: event.target.value, toDate: form.toDate && form.toDate >= event.target.value ? form.toDate : event.target.value })} />}</Field><Field label="To" required>{(field) => <Input id={field.id} type="date" required min={form.fromDate} value={form.toDate} onChange={(event) => set({ toDate: event.target.value })} />}</Field></div>

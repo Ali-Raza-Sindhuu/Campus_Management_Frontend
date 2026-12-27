@@ -8,7 +8,7 @@ import { Button, Card, ErrorState, Field, PageHeader, Select, Skeleton, StatusBa
 import { formatDate, humanize } from '@/shared/lib/format';
 
 const TYPES = {
-  freeze_semester: { label: 'Freeze a semester', help: 'Pause your studies for one term (at most two in your degree). Courses in that term are dropped and you are on leave until readmitted.', needs: ['active'] },
+  freeze_semester: { label: 'Freeze a semester', help: 'Courses in that term are dropped. At most two terms in a degree.', needs: ['active'] },
   withdraw: { label: 'Withdraw from the university', help: 'Ends your studies. Current courses become W and a withdrawal clearance starts.', needs: ['active', 'on_leave'] },
   readmit: { label: 'Readmission', help: 'Return after a frozen semester or a withdrawal, within the maximum duration of your programme.', needs: ['on_leave', 'withdrawn'] },
 };
@@ -66,7 +66,7 @@ function StatusRequestCard({ status, terms }) {
           <Field label="Request">{(field) => <Select id={field.id} value={requestType} onChange={(event) => setRequestType(event.target.value)}>{allowed.map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}</Select>}</Field>
           {type && <p className="text-[13px] text-ink-600">{type.help}</p>}
           {requestType === 'freeze_semester' && <Field label="Term to freeze" required>{(field) => <Select id={field.id} value={termId} onChange={(event) => setTermId(event.target.value)}><option value="">Choose…</option>{terms.map((term) => <option key={term.id} value={String(term.id)}>{term.code} · {term.name}</option>)}</Select>}</Field>}
-          <Field label="Reason" required helper="At least 10 characters. Attach evidence (e.g. a medical certificate) at the Registrar’s office.">{(field) => <Textarea id={field.id} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} />}</Field>
+          <Field label="Reason" required helper="At least 10 characters">{(field) => <Textarea id={field.id} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} />}</Field>
           <div className="flex justify-end"><Button loading={save.isPending} disabled={!ready} onClick={() => save.mutate({ requestType, termId: termId ? Number(termId) : undefined, reason }, { onSuccess: () => { toast.success('Request sent to the Registrar'); setReason(''); setTermId(''); }, onError: (error) => toast.error(error.message) })}><Send className="size-4" />Submit request</Button></div>
         </div>
       )}
@@ -81,7 +81,7 @@ function TransferCard({ status, programs, programCode }) {
   return (
     <Card className="p-5">
       <h2 className="font-display text-lg font-semibold">Programme transfer</h2>
-      <p className="mt-1 text-[13px] text-ink-600">Move from {programCode} to another programme. The Registrar decides the batch and how many of your credits carry over.</p>
+      <p className="mt-1 text-[13px] text-ink-600">From {programCode}. The Registrar decides which credits carry over.</p>
       {status !== 'active' ? <p className="mt-3 text-sm text-ink-500">Only active students can request a transfer.</p> : (
         <div className="mt-3 space-y-3">
           <Field label="New programme" required>{(field) => <Select id={field.id} value={toProgramId} onChange={(event) => setToProgramId(event.target.value)}><option value="">Choose…</option>{programs.map((program) => <option key={program.id} value={String(program.id)}>{program.code} · {program.name}</option>)}</Select>}</Field>
@@ -99,7 +99,7 @@ function ClearanceCard({ query, status }) {
   return (
     <Card className="mt-5 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><h2 className="font-display text-lg font-semibold">Clearance</h2><p className="mt-1 text-[13px] text-ink-600">Library, finance, hostel, transport, department and examinations must clear you before your degree or withdrawal is final.</p></div>
+        <div><h2 className="font-display text-lg font-semibold">Clearance</h2><p className="mt-1 text-[13px] text-ink-600">Every office clears you before your degree is final.</p></div>
         {!request && ['active', 'withdrawn'].includes(status) && <Button variant="secondary" loading={start.isPending} onClick={() => start.mutate(undefined, { onSuccess: () => toast.success('Clearance started'), onError: (error) => toast.error(error.message) })}><ClipboardCheck className="size-4" />Start clearance</Button>}
       </div>
       {request && (

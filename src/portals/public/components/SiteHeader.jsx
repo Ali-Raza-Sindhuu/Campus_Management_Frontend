@@ -179,7 +179,7 @@ export function SiteHeader() {
   return (
     <>
       <UtilityBar />
-      <header className={cn('sticky top-0 z-40 border-b border-ink-200 bg-white/90 backdrop-blur-md transition-shadow duration-200', scrolled && 'shadow-xs')}>
+      <header className={cn('sticky top-0 z-40 border-b border-ink-200 bg-white transition-shadow duration-200', scrolled && 'shadow-xs')}>
         <div className={cn('container-page flex items-center justify-between gap-6 transition-[height] duration-200', scrolled ? 'h-16' : 'h-[72px]')}>
           <Logo />
           <DesktopNav />

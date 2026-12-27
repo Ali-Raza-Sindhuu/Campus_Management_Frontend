@@ -17,7 +17,7 @@ function OfferRow({ row, checked, open, onToggle, onAsk, asked }) {
       <label className={cn('flex min-w-0 flex-1 items-start gap-3', open && (row.ok ? 'cursor-pointer' : 'cursor-not-allowed'))}>
         {open && <input type="checkbox" className="mt-1 size-4 accent-brand-600" disabled={!row.ok && !checked} checked={checked} onChange={() => onToggle(row.sectionId)} />}
         <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-2"><span className="font-mono text-[13px] font-semibold">{row.courseCode}</span><span className="text-[13.5px] font-medium text-ink-900">{row.courseTitle}</span><TypeBadge type={row.type} />{row.provisional && <Badge intent="info">Prerequisite in progress</Badge>}</span>
+          <span className="flex flex-wrap items-center gap-2"><span className="font-mono text-[13px] font-semibold">{row.courseCode}</span><span className="text-[13.5px] font-medium text-ink-900">{row.courseTitle}</span>{row.type !== 'regular' && <TypeBadge type={row.type} />}{row.provisional && <Badge intent="info">Prerequisite in progress</Badge>}</span>
           <span className="block text-[12.5px] text-ink-500">{row.credits} credits · Sec {row.sectionCode} · {formatSchedule(row.schedule, clock)} · {row.instructorName ?? 'Instructor TBA'} · {row.seatsLeft} seats left</span>
           {!row.ok && <div className="mt-1"><RuleChecks checks={row.checks.filter((item) => !item.ok)} compact forStudent /></div>}
         </span>
@@ -82,7 +82,7 @@ export default function StudentRegistrationPage() {
 
   return (
     <div>
-      <PageHeader title="Course registration" description={askMode ? 'Registration is over. Until add/drop closes you can ask to add, change or drop a course.' : data && !data.registrationOpen ? 'What is offered to you, and the courses you are registered in.' : 'Choose your sections, check them, then register. Either all chosen courses are saved or none.'} actions={<TermSelect terms={terms.data ?? []} value={termId} onChange={setPicked} />} />
+      <PageHeader title="Course registration" description={askMode ? 'Registration is over. You can still ask for a change.' : data && !data.registrationOpen ? undefined : 'Choose your sections, check them, then register.'} actions={<TermSelect terms={terms.data ?? []} value={termId} onChange={setPicked} />} />
       {offer.isLoading ? <p className="mt-6 text-sm text-ink-500">Loading…</p> : offer.error ? <p role="alert" className="mt-6 text-danger-700">{offer.error.message}</p> : data && (
         <>
           <section className="mt-5 grid gap-3 rounded-xl border border-ink-200 bg-white p-4 md:grid-cols-[1fr_1fr_1.2fr]">
@@ -136,12 +136,12 @@ export default function StudentRegistrationPage() {
           </div>
           <section className="mt-5 overflow-hidden rounded-xl border border-ink-200 bg-white">
             <h2 className="flex items-center justify-between border-b border-ink-100 px-4 py-3 text-[14.5px] font-semibold">My registered courses
-              <span className="text-[12.5px] font-normal text-ink-500">{data.change.mode === 'drop' ? (data.change.addDropOpen ? 'Add/drop is open' : 'Removed before classes start, a course leaves no mark on your record') : data.change.mode === 'withdraw' ? `Withdrawal (W) until ${formatDate(data.change.withdrawUntil)}` : 'Changes are closed'}</span></h2>
+              <span className="text-[12.5px] font-normal text-ink-500">{data.change.mode === 'drop' ? (data.change.addDropOpen ? 'Add/drop is open' : null) : data.change.mode === 'withdraw' ? `Withdrawal (W) until ${formatDate(data.change.withdrawUntil)}` : 'Changes are closed'}</span></h2>
             {registered.length ? (
               <ul className="divide-y divide-ink-100">
                 {registered.map((row) => (
                   <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px]">
-                    <span><span className="font-mono font-semibold">{row.courseCode}</span> {row.courseTitle} <span className="text-ink-500">· Sec {row.sectionCode} · {row.credits} cr</span> <TypeBadge type={row.enrollmentType} /></span>
+                    <span><span className="font-mono font-semibold">{row.courseCode}</span> {row.courseTitle} <span className="text-ink-500">· Sec {row.sectionCode} · {row.credits} cr</span> {row.enrollmentType !== 'regular' && <TypeBadge type={row.enrollmentType} />}</span>
                     <span className="flex gap-2">
                       {canRemove && <Button size="sm" variant="secondary" onClick={() => setRemoving(row)}><Trash2 className="size-3.5" />Remove</Button>}
                       {!canRemove && data.change.mode === 'drop' && data.change.addDropOpen && <>
@@ -159,7 +159,7 @@ export default function StudentRegistrationPage() {
       )}
       {promptDialog}
       <ConfirmDialog open={Boolean(removing)} onOpenChange={(open) => !open && setRemoving(null)} title={removing ? `Remove ${removing.courseCode}?` : ''}
-        description="The seat is released and nothing appears on your transcript. You can register again while the window is open. A late registration fee already charged is not refunded."
+        description="The seat is released. A late fee already charged is not refunded."
         confirmLabel="Remove course" loading={remove.isPending}
         onConfirm={() => remove.mutate(removing.id, { onSuccess: () => { toast.success(`${removing.courseCode} removed`); setRemoving(null); }, onError: (error) => toast.error(error.message) })} />
     </div>

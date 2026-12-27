@@ -132,7 +132,7 @@ function Marks({ sectionId, returnNote }) {
       <Gradebook detail={d} readOnly={!draft} onSave={save.mutateAsync} onPublish={publish.mutateAsync} />
       {(allPublished || !draft) && <Section title="Grade distribution" description={`${d.students.filter((row) => row.passed).length} of ${d.students.length} students pass`} className="max-w-xl"><DistributionBars distribution={d.distribution} /></Section>}
       {draft && <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 shadow-xs ring-1 ring-ink-200"><p className="text-[13.5px] text-ink-700">{allPublished ? 'All marks are published. Submit the result to your HOD.' : `Publish ${left} more ${left === 1 ? 'component' : 'components'} before you submit the result.`}</p><Button disabled={!allPublished} onClick={() => setConfirm(true)}><Send />Submit result</Button></div>}
-      <ConfirmDialog open={confirm} onOpenChange={setConfirm} intent="warning" title="Submit this result?" description="Grades are calculated from the marks and go to your HOD, then the Controller. You cannot change marks after this unless the result is returned." confirmLabel="Submit to HOD" loading={submit.isPending} onConfirm={() => submit.mutate(sectionId, { onSuccess: () => { setConfirm(false); toast.success('Result submitted to the HOD'); }, onError: fail })} />
+      <ConfirmDialog open={confirm} onOpenChange={setConfirm} intent="warning" title="Submit this result?" description="The result goes to your HOD, then the Controller. Marks are locked after this." confirmLabel="Submit to HOD" loading={submit.isPending} onConfirm={() => submit.mutate(sectionId, { onSuccess: () => { setConfirm(false); toast.success('Result submitted to the HOD'); }, onError: fail })} />
     </div>
   );
 }
@@ -160,7 +160,7 @@ function Posts({ sectionId }) {
       </Section>
       <div>
         {list.isLoading && <Skeleton className="h-48 rounded-2xl" />}
-        {list.data?.length === 0 && <EmptyState icon={Megaphone} title="Nothing shared yet" description="Students of this section see your notices and materials on their course page and under the bell." />}
+        {list.data?.length === 0 && <EmptyState icon={Megaphone} title="Nothing shared yet" description="Your students see them on the course page." />}
         <ul className="space-y-3">{list.data?.map((post) => (
           <li key={post.id} className="flex gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-ink-200">
             <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">{post.kind === 'notice' ? <Megaphone className="size-4" /> : <FileText className="size-4" />}</span>

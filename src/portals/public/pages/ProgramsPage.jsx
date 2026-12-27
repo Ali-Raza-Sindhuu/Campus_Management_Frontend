@@ -36,7 +36,7 @@ export default function ProgramsPage() {
     <>
       <PageHero title="Find your programme" breadcrumbs={[{ label: 'Academics' }, { label: 'Programmes' }]} />
       <Section className="pt-10 md:pt-12">
-        <div className="sticky top-16 z-20 -mx-2 mb-8 rounded-xl border border-ink-200 bg-white/95 p-3 shadow-card backdrop-blur">
+        <div className="sticky top-16 z-20 -mx-2 mb-8 rounded-xl border border-ink-200 bg-white p-3">
           <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto]">
             <label className="relative">
               <span className="sr-only">Search programmes</span>

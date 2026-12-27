@@ -31,7 +31,7 @@ export function SectionsPage() {
   const { data, error, refetch, isLoading } = useMySections(termId);
   return (
     <>
-      <PageHeader title="My sections" description={data?.term ? `${data.term.name}. Open a section for its students, attendance, marks and materials.` : undefined} actions={control} />
+      <PageHeader title="My sections" description={data?.term ? `${data.term.name}` : undefined} actions={control} />
       {error && <ErrorState error={error} onRetry={refetch} />}
       {isLoading && <Skeleton className="h-64 rounded-2xl" />}
       {data && !data.sections.length && <EmptyState title="No sections in this term" description="Your department assigns sections in the course offering of each term." />}

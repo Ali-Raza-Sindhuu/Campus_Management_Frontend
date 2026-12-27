@@ -44,11 +44,11 @@ function AdminRoom({ brand, label, image, headline, footer, children }) {
 
 function StudentRoom({ brand, label, image, headline, footer, children }) {
   return (
-    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-side-900 px-4 py-8 lg:justify-end lg:px-[8vw]">
+    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-side-900 px-4 py-8 short:py-3 lg:justify-end lg:px-[8vw]">
       <img src={image} alt="" className="absolute inset-0 -z-10 size-full object-cover" />
       <div className="w-full max-w-[430px] overflow-hidden rounded-2xl bg-white shadow-overlay">
-        <div className="bg-side-900 px-6 py-5 sm:px-8"><Name brand={brand} label={label} /><p className="mt-4 text-balance font-display text-[21px] font-semibold leading-tight text-side-strong">{headline}</p></div>
-        <FormArea footer={footer} className="!px-6 !py-7 sm:!px-8">{children}</FormArea>
+        <div className="bg-side-900 px-6 py-5 sm:px-8 short:py-4"><Name brand={brand} label={label} /><p className="mt-4 short:mt-3 text-balance font-display text-[21px] font-semibold leading-tight text-side-strong">{headline}</p></div>
+        <FormArea footer={footer} className="!px-6 !py-7 sm:!px-8 short:!py-5">{children}</FormArea>
       </div>
     </div>
   );
@@ -60,8 +60,8 @@ function TeacherRoom({ brand, label, image, headline, footer, children }) {
       <FormArea footer={footer} className="order-2 lg:order-1">{children}</FormArea>
       <div className="order-1 flex flex-col bg-side-900 lg:order-2 lg:min-h-screen">
         <Name brand={brand} label={label} className="px-6 py-4 lg:px-10 lg:py-7" />
-        <img src={image} alt="" className="hidden min-h-0 w-full flex-1 object-cover lg:block lg:h-0" />
-        <p className="hidden text-balance px-10 py-9 font-display text-[28px] font-semibold leading-[1.15] text-side-strong lg:block">{headline}</p>
+        <div className="relative hidden min-h-0 flex-1 lg:block"><img src={image} alt="" className="absolute inset-0 size-full object-cover" /></div>
+        <p className="hidden text-balance px-10 py-9 font-display text-[28px] short:py-6 short:text-[24px] font-semibold leading-[1.15] text-side-strong lg:block">{headline}</p>
       </div>
     </div>
   );

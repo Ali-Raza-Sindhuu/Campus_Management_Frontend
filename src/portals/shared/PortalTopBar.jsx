@@ -25,7 +25,7 @@ export function PortalTools({ me, portal, home, identity, photo, noticesTo, onSe
       </button>
       <button type="button" onClick={onSearch} className={cn(button, 'md:hidden')} aria-label="Search"><Search className="size-5" aria-hidden="true" /></button>
       <button type="button" onClick={toggle} className={cn(button, 'hidden sm:flex')} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? <Sun className="size-[18px]" aria-hidden="true" /> : <Moon className="size-[18px]" aria-hidden="true" />}</button>
-      <AnnouncementsPanel portal={portal} to={noticesTo} triggerClassName={button} />
+      <AnnouncementsPanel portal={portal} to={noticesTo} triggerClassName={button} onColour={onColour} />
       {me && <AccountMenu me={me} portal={portal} home={home} identity={identity} photo={photo} dark={dark} onTheme={toggle} />}
     </div>
   );

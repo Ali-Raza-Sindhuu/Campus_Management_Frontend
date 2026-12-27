@@ -26,7 +26,7 @@ export default function StudentProfilePage() {
         actions={<Button onClick={() => setEditing(true)}><Pencil className="size-4" />Update contact details</Button>} />
       <Card className="mt-5 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4"><StudentAvatar student={s} src={s.hasPhoto ? ownPhotoUrl(s.photoVersion) : null} className="size-16" /><div><h2 className="font-display text-xl font-semibold">{s.fullName}</h2><p className="font-mono text-sm text-ink-500">{s.registrationNo}</p><p className="text-[12.5px] text-ink-500">Your photo is taken by the Registrar’s office for the ID card.</p></div></div>
+          <div className="flex items-center gap-4"><StudentAvatar student={s} src={s.hasPhoto ? ownPhotoUrl(s.photoVersion) : null} className="size-16" /><div><h2 className="font-display text-xl font-semibold">{s.fullName}</h2><p className="font-mono text-sm text-ink-500">{s.registrationNo}</p><p className="text-[12.5px] text-ink-500">The Registrar’s office takes your photo.</p></div></div>
           <div className="flex gap-2"><StatusBadge status={s.status} /><StandingBadge standing={s.academicStanding} /></div>
         </div>
         <DescriptionList className="mt-5" items={[

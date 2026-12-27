@@ -9,7 +9,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 
 /** The bell of the student and teacher portals — docs/14 "Announcements panel". What is inside is asked for only when it opens. */
-export function AnnouncementsPanel({ portal, to, triggerClassName }) {
+export function AnnouncementsPanel({ portal, to, triggerClassName, onColour = false }) {
   const { data } = useFeed(portal);
   const [open, setOpen] = useState(false);
   const unread = data?.unread ?? 0;
@@ -17,7 +17,7 @@ export function AnnouncementsPanel({ portal, to, triggerClassName }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className={triggerClassName} aria-label={unread ? `Announcements, ${unread} new` : 'Announcements'}>
-        <Bell className="size-5" aria-hidden="true" />{unread > 0 && <span className="absolute right-2.5 top-2 size-2 rounded-full bg-brand-600 ring-2 ring-white" />}
+        <Bell className="size-5" aria-hidden="true" />{unread > 0 && <span className={cn('absolute right-2.5 top-2 size-2 rounded-full', onColour ? 'bg-side-strong' : 'bg-brand-600')} />}
       </PopoverTrigger>
       <PopoverContent align="end" sideOffset={10} className="w-[400px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl p-0" aria-label="Announcements"><Body feed={data} to={to} close={() => setOpen(false)} /></PopoverContent>
     </Popover>

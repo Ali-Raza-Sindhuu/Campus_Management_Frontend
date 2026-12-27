@@ -7,7 +7,7 @@ import { PersonPhoto, clock, dayLong, dayShort } from '@/portals/shared/kit';
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, Input, PageHeader, SegmentedControl, Skeleton, usePrompt } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatDateTime } from '@/shared/lib/format';
+import { formatDate, formatDateTime, plural } from '@/shared/lib/format';
 import { useStartClass } from './TeacherDashboardPage';
 
 const fail = (error) => toast.error(error.errors?.[0]?.message ?? error.message);
@@ -62,7 +62,7 @@ function LeaveQueue({ query }) {
   if (query.error) return <ErrorState error={query.error} onRetry={query.refetch} />;
   if (query.isLoading) return <Skeleton className="h-64 rounded-2xl" />;
   if (!query.data.length) return <EmptyState title="No leave requests" description="Requests from students of your sections appear here." />;
-  const decide = (row, decision, note) => review.mutate({ id: row.id, decision, note }, { onSuccess: () => toast.success(decision === 'approved' ? 'Leave approved. The absence now counts as leave.' : 'Leave rejected'), onError: fail });
+  const decide = (row, decision, note) => review.mutate({ id: row.id, decision, note }, { onSuccess: () => toast.success(decision === 'approved' ? 'Leave approved' : 'Leave rejected'), onError: fail });
   const reject = async (row) => { const values = await ask({ title: `Reject leave of ${row.fullName}?`, description: 'The absence stays in the attendance percentage. The student sees your reason.', submitLabel: 'Reject leave', fields: [{ name: 'note', label: 'Reason', type: 'textarea', required: true }] }); if (values?.note?.trim()) decide(row, 'rejected', values.note.trim()); };
   return (
     <ul className="space-y-3">
@@ -71,7 +71,7 @@ function LeaveQueue({ query }) {
           <PersonPhoto name={row.fullName} src={teacherPhotoUrl(row.studentId, row.photoVersion)} size={44} />
           <div className="min-w-0 flex-1 basis-64">
             <p className="font-medium text-ink-900">{row.fullName} <span className="ml-1 font-mono text-[12px] font-normal text-ink-500">{row.registrationNo}</span></p>
-            <p className="mt-0.5 text-[13px] text-ink-600">{formatDate(row.fromDate)}{row.toDate !== row.fromDate ? ` to ${formatDate(row.toDate)}` : ''} · {row.courseCode} section {row.sectionCode} · {row.sessionsInRange} {row.sessionsInRange === 1 ? 'class' : 'classes'}</p>
+            <p className="mt-0.5 text-[13px] text-ink-600">{formatDate(row.fromDate)}{row.toDate !== row.fromDate ? ` to ${formatDate(row.toDate)}` : ''} · {row.courseCode} section {row.sectionCode}{row.sessionsInRange > 0 && `, ${plural(row.sessionsInRange, 'class', 'classes')}`}</p>
             <p className="mt-2 max-w-prose text-[14px] text-ink-800">{row.reason}</p>
             {row.reviewNote && <p className="mt-1.5 text-[13px] text-ink-500">Your note: {row.reviewNote}</p>}
           </div>
@@ -136,14 +136,14 @@ export function MarkAttendancePage() {
           </li>
         ))}
       </ul>
-      <div className="fixed inset-x-0 bottom-14 z-20 border-t border-ink-200 bg-white/95 backdrop-blur lg:bottom-0 lg:left-[248px]">
+      <div className="fixed inset-x-0 bottom-14 z-20 border-t border-ink-200 bg-white lg:bottom-0 lg:left-[var(--app-sidebar-w,92px)]">
         <div className="mx-auto flex max-w-[892px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <p className="flex gap-4 text-[13px] tabular-nums text-ink-700" aria-live="polite">{MARKS.map((mark) => <span key={mark.value}><b className="font-semibold text-ink-900">{count(mark.value)}</b> {mark.label.toLowerCase()}</span>)}</p>
           {!locked && <div className="flex gap-2"><Button variant="secondary" disabled={!touched} loading={save.isPending && !save.variables.submit} onClick={() => store(false)}>Save for later</Button><Button loading={save.isPending && save.variables.submit} onClick={() => store(true)}>Submit attendance</Button></div>}
           {locked && <Button asChild variant="secondary"><Link to={`/teacher/sections/${d.classSectionId}?tab=attendance`}>Back to section</Link></Button>}
         </div>
       </div>
-      <ConfirmDialog open={dialog === 'discard'} onOpenChange={() => setDialog(null)} title="Discard this class?" description="Use this when the class was not held. The sheet is removed and nothing counts towards attendance." confirmLabel="Discard class" loading={discard.isPending} onConfirm={() => discard.mutate(d.id, { onSuccess: () => { toast.success('Class discarded'); navigate(`/teacher/sections/${d.classSectionId}?tab=attendance`); }, onError: fail })} />
+      <ConfirmDialog open={dialog === 'discard'} onOpenChange={() => setDialog(null)} title="Discard this class?" description="For a class that was not held. It will not count." confirmLabel="Discard class" loading={discard.isPending} onConfirm={() => discard.mutate(d.id, { onSuccess: () => { toast.success('Class discarded'); navigate(`/teacher/sections/${d.classSectionId}?tab=attendance`); }, onError: fail })} />
     </div>
   );
 }

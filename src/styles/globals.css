@@ -10,8 +10,7 @@
 
 @layer base {
   /* A slim, quiet scrollbar everywhere; the Windows default is wide and light in the dark theme. */
-  html { scrollbar-width: thin; scrollbar-color: var(--color-ink-300) transparent; }
-  * { scrollbar-color: var(--color-ink-300) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-ink-300) transparent; }
 
   /* Tailwind v4 defaults a bare `border` to currentColor (near-black). v2.1: every border is the quiet ink-200 unless a class says otherwise. */
   *, ::before, ::after, ::backdrop, ::file-selector-button { border-color: var(--color-ink-200); }

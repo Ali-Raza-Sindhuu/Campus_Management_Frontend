@@ -51,13 +51,13 @@ export function PortalLogin({ portal, title, hint, identifierLabel, image, other
     event.preventDefault();
     login.mutate({ identifier: form.identifier.trim(), password: form.password, portal }, { onSuccess: (result) => navigate(result.user.mustChangePassword ? `/${portal}/change-password` : next, { replace: true }) });
   };
-  const message = login.error?.message ?? (params.get('denied') ? 'This account does not have access to this portal.' : null);
+  const message = login.error?.message ?? (params.get('denied') ? 'This account cannot open this portal.' : null);
   return (
     <PortalAuthLayout portal={portal} image={image}>
       <h1 className="text-[26px] font-semibold tracking-tight">{title}</h1>
       <p className="mt-1.5 text-sm text-ink-500">{hint}</p>
-      {message && <div role="alert" className="mt-6 flex gap-3 rounded-lg bg-danger-50 p-3.5 text-sm text-danger-700"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{message}</div>}
-      <form className="mt-6 space-y-4" onSubmit={submit}>
+      {message && <div role="alert" className="mt-6 flex gap-3 rounded-lg bg-danger-50 p-3.5 short:mt-4 short:p-3 text-sm text-danger-700"><AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{message}</div>}
+      <form className="mt-6 space-y-4 short:mt-4 short:space-y-3" onSubmit={submit}>
         <Field label={identifierLabel}>{(field) => <Input id={field.id} autoComplete="username" required autoFocus value={form.identifier} onChange={(event) => setForm({ ...form, identifier: event.target.value })} />}</Field>
         <Field label="Password">{(field) => (
           <div className="relative"><Input id={field.id} className="pr-11" type={show ? 'text' : 'password'} autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
@@ -65,7 +65,7 @@ export function PortalLogin({ portal, title, hint, identifierLabel, image, other
         )}</Field>
         <Button type="submit" size="lg" className="w-full" loading={login.isPending}>Sign in</Button>
       </form>
-      <p className="mt-5 text-[13px] text-ink-500">Forgot your password? Ask the IT help desk to reset it. <Link to={other.to} className="font-medium text-brand-700 hover:underline">{other.label}</Link></p>
+      <p className="mt-5 text-[13px] text-ink-500 short:mt-3">Forgot your password? Ask the IT help desk. <Link to={other.to} className="font-medium text-brand-700 hover:underline">{other.label}</Link></p>
     </PortalAuthLayout>
   );
 }

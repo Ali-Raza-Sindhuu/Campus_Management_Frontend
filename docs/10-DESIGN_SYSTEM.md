@@ -77,7 +77,7 @@ Brand = **Northbridge Crimson** (kept from the current palette). Neutrals are sl
 | `--text-on-brand` | `#FFFFFF` |
 | `--border-default` | gray-200 |
 | `--border-strong` | gray-300 |
-| `--focus-ring` | `0 0 0 3px rgb(176 16 48 / 0.25)` + 1px brand-600 border |
+| `--focus-ring` | Colour of the 3px focus ring (`shadow-focus`): crimson, navy in the teacher portal, lighter in the dark theme; with a 1px brand-600 border |
 
 **Dark mode:** portals only, phase 5; aliases switch, components unchanged. Public site is light only.
 
@@ -158,7 +158,7 @@ Numbers in tables use `font-variant-numeric: tabular-nums`.
 | `lg` | 44 | 20 | 15 / 600 | 20 |
 | `icon-sm / icon-md` | 32 / 36 square | — | — | 16 / 16 |
 
-States: **focus-visible** → focus ring token; **disabled** → opacity .5, no shadow, `cursor-not-allowed`, tooltip explains why when disabled by permission/state; **loading** → spinner replaces leading icon, label stays, width locked, `aria-busy`. Buttons that the user's permissions don't allow are **hidden**, not disabled (except where disabled+tooltip explains a state, e.g. "Registration window closed").
+States: **focus-visible** → focus ring token; **disabled** → plain grey (`ink-200` with `ink-500` words), never a pale copy of the colour, `cursor-not-allowed`, tooltip explains why when disabled by permission/state; **loading** → spinner replaces leading icon, label stays, width locked, `aria-busy`. Buttons that the user's permissions don't allow are **hidden**, not disabled (except where disabled+tooltip explains a state, e.g. "Registration window closed").
 
 Button order: right-aligned in footers, **primary on the right**, Cancel left of it; destructive actions left-aligned in dialogs.
 

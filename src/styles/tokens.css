@@ -122,16 +122,21 @@
   /* Resting surfaces are flat; only floating things (menus, dialogs, dragged cards) carry a shadow. */
   --shadow-xs: 0 0 #0000;
   --shadow-card: 0 0 #0000;
-  --shadow-raised: 0 8px 16px -4px rgb(16 24 40 / 0.08), 0 4px 6px -2px rgb(16 24 40 / 0.03);
-  --shadow-overlay: 0 20px 24px -4px rgb(16 24 40 / 0.1), 0 8px 8px -4px rgb(16 24 40 / 0.04);
-  --shadow-focus: 0 0 0 3px rgb(148 20 47 / 0.22);
+  /* Tailwind copies these values into every utility, so only their colours can change per theme and portal: --shade-* and --focus-ring. */
+  --shadow-raised: 0 8px 16px -4px var(--shade-near), 0 4px 6px -2px var(--shade-soft);
+  --shadow-overlay: 0 20px 24px -4px var(--shade-far), 0 8px 8px -4px var(--shade-soft);
+  --shadow-focus: 0 0 0 3px var(--focus-ring);
 
   /* Motion */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* The one leading mark of a chart; everything else in it is graphite or grey. */
-:root { --chart-key: #94142f; }
+:root {
+  --chart-key: #94142f;
+  --focus-ring: rgb(148 20 47 / 0.22);
+  --shade-near: rgb(16 24 40 / 0.08); --shade-far: rgb(16 24 40 / 0.1); --shade-soft: rgb(16 24 40 / 0.04);
+}
 
 /* Public website tokens (fonts, night surface) live in public.css, scoped to .site-public — docs/10 §3.1. */
 
@@ -201,9 +206,8 @@
   --color-info-200: #3a3b42;
   --color-info-700: #bcbdc5;
 
-  --shadow-raised: 0 8px 16px -4px rgb(0 0 0 / 0.5), 0 4px 6px -2px rgb(0 0 0 / 0.3);
-  --shadow-overlay: 0 20px 24px -4px rgb(0 0 0 / 0.55), 0 8px 8px -4px rgb(0 0 0 / 0.35);
-  --shadow-focus: 0 0 0 3px rgb(240 133 153 / 0.3);
+  --shade-near: rgb(0 0 0 / 0.5); --shade-far: rgb(0 0 0 / 0.55); --shade-soft: rgb(0 0 0 / 0.3);
+  --focus-ring: rgb(240 133 153 / 0.3);
 }
 
 /*
@@ -239,7 +243,7 @@
   --background-color-brand-600: #1c4470;
   --background-color-brand-700: #14304f;
   --chart-key: #1c4470;
-  --shadow-focus: 0 0 0 3px rgb(28 68 112 / 0.25);
+  --focus-ring: rgb(28 68 112 / 0.25);
 }
 .dark[data-portal='teacher'] {
   --color-side-900: #0f2338;
@@ -257,5 +261,5 @@
   --background-color-brand-600: #2b5a8c;
   --background-color-brand-700: #356ba4;
   --chart-key: #5b93cf;
-  --shadow-focus: 0 0 0 3px rgb(146 187 230 / 0.3);
+  --focus-ring: rgb(146 187 230 / 0.3);
 }
