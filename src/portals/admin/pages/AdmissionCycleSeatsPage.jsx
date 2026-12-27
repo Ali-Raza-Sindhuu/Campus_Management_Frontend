@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useAdmissionsLookups, useCycle, useCycleMutations } from '@/features/admissions/queries';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button, ErrorState, PageHeader, Select, Skeleton, StatusBadge } from '@/shared/ui';
@@ -49,7 +49,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-ink-200 bg-white px-4 py-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink-200 bg-white px-4 py-3">
         <div>
           <h2 className="font-display text-base font-semibold text-ink-900">Programmes &amp; seat configuration</h2>
           <p className="text-xs text-ink-500">
@@ -99,7 +99,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
             return (
               <div
                 key={`${row.programId}-${index}`}
-                className="overflow-hidden rounded-md border border-ink-200/90 bg-white shadow-card"
+                className="overflow-hidden rounded-2xl border border-ink-200/90 bg-white"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 bg-ink-25 px-4 py-3">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -129,12 +129,12 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
                       if (!saved) return null;
                       return saved.intakeBatch
                         ? <span className="rounded-md bg-ink-100 px-2.5 py-1 font-mono text-xs text-ink-700" title="Enrolled students join this Academic batch">{saved.intakeBatch.code}</span>
-                        : <Link to="/admin/academic/batches" className="rounded-md bg-warning-50 px-2.5 py-1 text-xs font-medium text-warning-700 hover:underline" title="Enrollment is blocked until the intake batch exists">No intake batch</Link>;
+                        : <Link to="/admin/academic/batches" className="rounded-md bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-900 underline" title="Enrollment is blocked until the intake batch exists">No intake batch</Link>;
                     })()}
                     <span
                       className={`rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums ${
                         allocationState === 'balanced'
-                          ? 'bg-success-50 text-success-700'
+                          ? 'bg-ink-100 text-ink-700'
                           : allocationState === 'over'
                             ? 'bg-danger-50 text-danger-700'
                             : 'bg-ink-100 text-ink-700'
@@ -285,23 +285,10 @@ export default function AdmissionCycleSeatsPage() {
   return (
     <div>
       <PageHeader
-        title={cycle.data ? `${cycle.data.code} · ${cycle.data.name}` : 'Programme seats'}
-        description={
-          cycle.data
-            ? `Intake window: ${formatDate(cycle.data.opensAt)} – ${formatDate(cycle.data.closesAt)}`
-            : 'Configure programmes, quota allocations, eligibility rules and merit formulas.'
-        }
-        actions={
-          <div className="flex items-center gap-2.5">
-            {cycle.data?.status ? <StatusBadge status={cycle.data.status} /> : null}
-            <Button variant="secondary" size="sm" asChild>
-              <Link to="/admin/admissions/cycles">
-                <ArrowLeft className="size-4" />
-                Back to cycles
-              </Link>
-            </Button>
-          </div>
-        }
+        title={cycle.data ? cycle.data.name : 'Programme seats'}
+        breadcrumbs={[{ label: 'Admission cycles', to: '/admin/admissions/cycles' }, { label: cycle.data?.code ?? '' }]}
+        badge={cycle.data?.status && <StatusBadge status={cycle.data.status} />}
+        description={cycle.data && `${formatDate(cycle.data.opensAt)} to ${formatDate(cycle.data.closesAt)}`}
       />
 
       <div>

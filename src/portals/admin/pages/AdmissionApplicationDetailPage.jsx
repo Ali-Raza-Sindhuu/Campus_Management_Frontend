@@ -307,7 +307,7 @@ export default function AdmissionApplicationDetailPage() {
         }
       />
 
-      <div className="rounded-xl border border-ink-200 bg-white p-3 shadow-xs">
+      <div className="rounded-2xl border border-ink-200 bg-white p-3">
         <StageTracker stages={stages} since={app.stageEnteredAt} />
       </div>
 

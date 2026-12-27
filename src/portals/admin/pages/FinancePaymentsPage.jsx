@@ -29,7 +29,7 @@ export default function FinancePaymentsPage() {
     { key: 'payerName', header: 'Payer', cell: (row) => <PayerCell payerType={row.payerType} payerId={row.payerId} name={row.payerName} reference={row.payerReference} /> },
     { key: 'method', header: 'Method', cell: (row) => <span>{methodLabel(row.method)}<span className="block max-w-44 truncate font-mono text-[11.5px] text-ink-500">{row.bankReference ?? '—'}</span></span> },
     { key: 'amount', header: 'Amount', align: 'right', cell: (row) => <Money value={row.amount} strong sub={Number(row.lateFee) ? `incl. late fee ${rupees(row.lateFee)}` : undefined} /> },
-    { key: 'people', header: 'Recorded → verified', cell: (row) => <span className="text-[12.5px] text-ink-600">{row.recordedByName ?? '—'}<span className="block">{row.verifiedByName ? `→ ${row.verifiedByName}` : row.status === 'pending_verification' ? '→ waiting' : ''}</span></span> },
+    { key: 'people', header: 'Recorded and verified by', cell: (row) => <span className="text-[12.5px] text-ink-600">{row.recordedByName ?? '—'}<span className="block">{row.verifiedByName ? row.verifiedByName : row.status === 'pending_verification' ? 'Waiting for a second person' : ''}</span></span> },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} label={row.status === 'pending_verification' ? 'To verify' : undefined} /> },
   ];
   return (

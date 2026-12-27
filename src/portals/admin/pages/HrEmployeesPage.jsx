@@ -6,7 +6,7 @@ import { EmployeeCell, typeLabel } from '@/features/hr/components/HrUi';
 import { Button, EmptyState, FilterSelect, PageHeader, SegmentedControl, StatusBadge } from '@/shared/ui';
 import { DataTable, SearchInput, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, humanize } from '@/shared/lib/format';
 
 const TYPES = ['permanent', 'tenure_track', 'contract', 'visiting', 'daily_wage'];
 const STATUSES = ['onboarding', 'active', 'on_leave', 'suspended', 'resigned', 'terminated', 'retired'];
@@ -50,15 +50,13 @@ export default function HrEmployeesPage() {
       <PageHeader title="Employees"
         actions={<><Button variant="secondary" onClick={download} disabled={!rows.length}><Download className="size-4" />Export CSV</Button><Button asChild><Link to="/admin/hr/employees/new"><Plus className="size-4" />New employee</Link></Button></>} />
       <TableCard>
-        <TableToolbar chips={chips} onClearAll={() => set({ departmentId: '', designationId: '', employmentType: '', status: '' })}
-          actions={<div className="flex flex-wrap items-center gap-2">
+        <TableToolbar chips={chips} onClearAll={() => set({ departmentId: '', designationId: '', employmentType: '', status: '' })}>
+            <SearchInput value={filters.q} onChange={(q) => set({ q })} placeholder="Name, employee no. or email…" className="lg:mr-0 lg:max-w-60" />
             <SegmentedControl label="Staff group" size="sm" value={filters.isFaculty} onChange={(isFaculty) => set({ isFaculty })} items={[{ value: '', label: 'All' }, { value: '1', label: 'Faculty' }, { value: '0', label: 'Staff' }]} />
             <FilterSelect label="Department" value={filters.departmentId} onChange={(departmentId) => set({ departmentId })} options={(lookups.data?.departments ?? []).map((d) => ({ value: String(d.id), label: `${d.code} · ${d.name}` }))} allLabel="All departments" />
             <FilterSelect label="Designation" value={filters.designationId} onChange={(designationId) => set({ designationId })} options={(lookups.data?.designations ?? []).map((d) => ({ value: String(d.id), label: d.title }))} allLabel="All designations" />
             <FilterSelect label="Type" value={filters.employmentType} onChange={(employmentType) => set({ employmentType })} options={TYPES.map((value) => ({ value, label: typeLabel(value) }))} allLabel="All types" />
-            <FilterSelect label="Status" value={filters.status} onChange={(status) => set({ status })} options={STATUSES.map((value) => ({ value, label: value.replace('_', ' ') }))} allLabel="All statuses" />
-          </div>}>
-          <SearchInput value={filters.q} onChange={(q) => set({ q })} placeholder="Name, employee no. or email…" />
+            <FilterSelect label="Status" value={filters.status} onChange={(status) => set({ status })} options={STATUSES.map((value) => ({ value, label: humanize(value) }))} allLabel="All statuses" />
         </TableToolbar>
         <DataTable caption="Employees" columns={columns} rows={rows} loading={employees.isLoading} error={employees.error} onRetry={employees.refetch}
           onRowClick={(row) => navigate(`/admin/hr/employees/${row.id}`)} paginate defaultPageSize={15} filtered={chips.length > 0 || Boolean(filters.q)}

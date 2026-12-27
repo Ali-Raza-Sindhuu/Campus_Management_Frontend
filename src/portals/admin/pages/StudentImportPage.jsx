@@ -50,15 +50,15 @@ export default function StudentImportPage() {
       <div><Stepper steps={STEPS} current={step} label="Import progress" /></div>
 
       {step === 0 && (
-        <Section className="mt-6" title="1 · Download the template" bodyClassName="space-y-3 p-5 text-[13.5px] text-ink-700">
-          <p>Required columns: <span className="font-mono text-[12.5px]">{REQUIRED_COLUMNS.join(', ')}</span>. Leave <span className="font-mono">registrationNo</span> empty to number students automatically (NBU-term-5xxxxx).</p>
-          <p>Programme, batch and term use their codes as shown in Academics. <span className="font-mono">currentSemester</span> is the semester the student is in now; the term is activated for them at that number. Past CGPA and credits are kept as the imported summary.</p>
+        <Section className="mt-6" title="Download the template" bodyClassName="space-y-3 p-5 text-[13.5px] text-ink-700">
+          <p>Fill one row for each student. An empty registration number is given automatically.</p>
+          <details><summary className="cursor-pointer font-medium text-ink-900">Columns you must fill</summary><p className="mt-2 font-mono text-[12.5px] leading-6 text-ink-600">{REQUIRED_COLUMNS.join(', ')}</p></details>
           <div className="flex gap-2"><Button onClick={template}><Download className="size-4" />Download template</Button><Button variant="secondary" onClick={() => setStep(1)}>I have a file</Button></div>
         </Section>
       )}
 
       {step === 1 && (
-        <Section className="mt-6" title="2 · Paste or upload the CSV" bodyClassName="space-y-4 p-5">
+        <Section className="mt-6" title="Upload or paste the file" bodyClassName="space-y-4 p-5">
           <FileInput accept=".csv,text/csv" onChange={(event) => readFile(event.target.files?.[0])} />
           <Textarea aria-label="CSV text" rows={10} className="font-mono text-[12.5px]" value={text} onChange={(event) => setText(event.target.value)} placeholder={IMPORT_COLUMNS.join(',')} />
           {parsed?.unknown?.length > 0 && <p className="text-[13px] text-warning-700">Ignored columns: {parsed.unknown.join(', ')}</p>}
@@ -70,7 +70,7 @@ export default function StudentImportPage() {
         <div className="mt-6 space-y-4">
           {check.valid ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-[13.5px] text-success-700">
-              <span className="flex items-center gap-2"><CheckCircle2 className="size-4" />All {check.count} rows passed. Accounts, student records, guardians and term activation will be created together.</span>
+              <span className="flex items-center gap-2"><CheckCircle2 className="size-4" />All {check.count} rows are ready to import.</span>
               <span className="flex gap-2"><Button variant="secondary" onClick={reset}>Start again</Button><Button loading={commit.isPending} onClick={run}>Import {check.count} students</Button></span>
             </div>
           ) : (
@@ -100,7 +100,7 @@ export default function StudentImportPage() {
       {step === 3 && result && (
         <div className="mt-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold-300 bg-gold-100 px-4 py-3 text-[13.5px] text-ink-800">
-            <span className="flex items-center gap-2"><KeyRound className="size-4 text-gold-700" />{result.imported} students imported. Download the one-time passwords now — they are not shown again. Students must change them at first sign-in.</span>
+            <span className="flex items-center gap-2"><KeyRound className="size-4 text-gold-700" />{result.imported} students imported. Save the one-time passwords now. They are not shown again.</span>
             <span className="flex gap-2"><Button variant="secondary" onClick={reset}>Import more</Button>
               <Button onClick={() => downloadCsv('student-initial-passwords.csv', [['registrationNo', 'fullName', 'email', 'username', 'initialPassword'], ...result.students.map((row) => [row.registrationNo, row.fullName, row.email, row.registrationNo, row.initialPassword])])}><Download className="size-4" />Download passwords</Button></span>
           </div>

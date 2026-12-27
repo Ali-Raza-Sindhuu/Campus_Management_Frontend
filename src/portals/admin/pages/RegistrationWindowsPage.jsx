@@ -70,7 +70,7 @@ function WindowDrawer({ value, onClose, terms, programs, batches }) {
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={submit} loading={save.isPending} disabled={!form.termId || !form.opensAt || !form.closesAt}>Save window</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Term" required>{(field) => <Select id={field.id} value={form.termId ?? ''} onChange={(event) => set({ termId: event.target.value })}>{terms.map((term) => <option key={term.id} value={String(term.id)}>{term.code} · {term.name}</option>)}</Select>}</Field>
-        <Field label="Type" required helper={form.windowType === 'late' ? 'Each student registering in this window is charged the late fee once (Finance → Fines).' : undefined}>
+        <Field label="Type" required helper={form.windowType === 'late' ? 'Each student registering in this window is charged the late fee once as a fine.' : undefined}>
           {(field) => <Select id={field.id} value={form.windowType ?? 'regular'} onChange={(event) => set({ windowType: event.target.value })}>{Object.entries(TYPES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</Select>}
         </Field>
         <Field label="Opens" required>{(field) => <Input id={field.id} type="datetime-local" value={form.opensAt ?? ''} onChange={(event) => set({ opensAt: event.target.value })} />}</Field>

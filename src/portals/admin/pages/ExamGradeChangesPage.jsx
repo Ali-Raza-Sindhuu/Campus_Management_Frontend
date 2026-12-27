@@ -73,7 +73,7 @@ function RequestDialog({ open, onOpenChange }) {
   useEffect(() => { if (open) { setResult(null); setForm({ newGrade: '', reason: '' }); } }, [open]);
   const submit = () => save.mutate({ studentCourseResultId: Number(result.id), newGrade: form.newGrade, reason: form.reason.trim() }, { onSuccess: () => { toast.success('Request sent to the HOD'); onOpenChange(false); }, onError: fail });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="Request a grade change" description="Only published results can change, and only inside the grade-change window."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="Request a grade change"
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={save.isPending} disabled={!result || !form.newGrade || form.reason.trim().length < 10}>Send request</Button></>}>
       <div className="space-y-4">
         <SearchPicker label="Published result" placeholder="Student name, registration number or course code" emptyText="No published result matches" value={result} onChange={(row) => { setResult(row); setForm((value) => ({ ...value, newGrade: '' })); }} useResults={useResultsLookup}

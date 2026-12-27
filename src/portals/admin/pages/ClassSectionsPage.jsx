@@ -2,7 +2,7 @@ import { defaultTerm } from '@/features/registration/components/RegistrationUi';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Ban, Plus, UserRoundCog } from 'lucide-react';
+import { Ban, Plus, Trash2, UserRoundCog } from 'lucide-react';
 import { get } from '@/shared/api/httpClient';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
@@ -134,55 +134,23 @@ export default function ClassSectionsPage() {
     {
       key: 'instructor',
       header: 'Teacher',
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          {row.instructorEmployeeId ? (
-            row.instructorName ?? `Employee #${row.instructorEmployeeId}`
-          ) : (
-            <span className="text-warning-700">Unassigned</span>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-label={`Choose the teacher of ${row.courseCode} ${row.code}`}
-            title="Choose the teacher"
-            onClick={() => {
-              setAssignSection(row);
-              setInstructorId(row.instructorEmployeeId ? String(row.instructorEmployeeId) : '');
-            }}
-          >
-            <UserRoundCog className="size-4" />
-          </Button>
-        </div>
-      ),
+      cell: (row) => (row.instructorEmployeeId ? row.instructorName ?? `Employee #${row.instructorEmployeeId}` : <span className="text-warning-700">Not chosen</span>),
     },
     { key: 'seats', header: 'Seats', sortKey: 'seats', align: 'right', cell: (row) => `${row.enrolledCount} / ${row.maxSeats}` },
     { key: 'schedule', header: 'Schedule', cell: (row) => (
       <div className="min-w-0 text-[13px]">
-        <p className={row.schedule ? 'text-ink-800' : 'text-warning-700'}>{row.schedule || 'Not scheduled'}</p>
+        <p className={row.schedule ? 'text-ink-800' : 'text-warning-700'}>{row.schedule ? row.schedule.split(/,\s*/).map((slot) => <span key={slot} className="block">{slot}</span>) : 'Not scheduled'}</p>
         <p className={`text-xs ${row.underScheduled ? 'text-warning-700' : 'text-ink-500'}`}>{row.scheduledHours} of {row.requiredContactHours} h a week</p>
       </div>
     ) },
     { key: 'status', header: 'Status', sortKey: 'status', cell: (row) => <StatusBadge status={row.status} /> },
-    {
-      key: 'lifecycle',
-      header: '',
-      align: 'right',
-      // A planned section takes no registrations until it is activated (docs/01 §6.2).
-      cell: (row) =>
-        row.status === 'cancelled' ? null : (
-          <div className="flex items-center justify-end gap-1">
-            {row.status === 'planned' && <span className="text-xs text-ink-500" title="Sections become registerable when their offering opens">Opens with offering</span>}
-            {row.status === 'planned' && !row.slotCount && !row.enrolledCount && (
-              <Button size="sm" variant="ghost" title="Delete this planned section" onClick={() => removeSection(row)}>Delete</Button>
-            )}
-            <Button size="sm" variant="ghost" title="Cancel this section" aria-label={`Cancel ${row.courseCode} ${row.code}`} disabled={row.enrolledCount > 0} onClick={() => setCancelling(row)}>
-              <Ban className="size-4" />
-            </Button>
-          </div>
-        ),
-    },
   ];
+  // A planned section takes no registrations until its offering opens (docs/01 §6.2).
+  const rowActions = (row) => row.status !== 'cancelled' && [
+    { label: row.instructorEmployeeId ? 'Change the teacher' : 'Choose a teacher', icon: UserRoundCog, onSelect: () => { setAssignSection(row); setInstructorId(row.instructorEmployeeId ? String(row.instructorEmployeeId) : ''); } },
+    !row.enrolledCount && { label: 'Cancel the section', icon: Ban, danger: true, onSelect: () => setCancelling(row) },
+    row.status === 'planned' && !row.slotCount && !row.enrolledCount && { label: 'Delete', icon: Trash2, danger: true, onSelect: () => removeSection(row) },
+  ].filter(Boolean);
   return (
     <div>
       <PageHeader
@@ -195,7 +163,7 @@ export default function ClassSectionsPage() {
           </Button>
         }
       />
-      <section className="overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <section className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
         <TableToolbar
           chips={activeFilters.map((key) => ({ key, label: filterChipLabel(key, params[key], chipDisplays), onRemove: () => update({ [key]: '' }) }))}
           onClearAll={() =>
@@ -212,7 +180,7 @@ export default function ClassSectionsPage() {
             label="Term"
             value={termId}
             onChange={(value) => update({ 'filter[termId]': value, page: 1 })}
-            allLabel="Select term"
+            required
             options={terms.map((term) => ({ value: String(term.id), label: term.code }))}
           />
           <SearchInput value={params.search} onChange={(search) => update({ search })} placeholder="Search course or section…" />
@@ -223,10 +191,10 @@ export default function ClassSectionsPage() {
             options={departments.map((item) => ({ value: item.code, label: item.label }))}
           />
           <FilterSelect
-            label="Staffing"
+            label="Teacher"
             value={params['filter[unassignedOnly]']}
             onChange={(value) => update({ 'filter[unassignedOnly]': value })}
-            options={[{ value: 'true', label: 'Unassigned only' }]}
+            options={[{ value: 'true', label: 'Without a teacher' }]}
           />
         </TableToolbar>
         {!termId ? (
@@ -242,6 +210,7 @@ export default function ClassSectionsPage() {
               onRetry={sections.refetch}
               sort={params.sort}
               onSort={(sort) => update({ sort })}
+              rowActions={rowActions}
             />
             <TablePagination
               meta={sections.data?.meta}

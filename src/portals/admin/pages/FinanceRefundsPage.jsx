@@ -22,7 +22,7 @@ export default function FinanceRefundsPage() {
     { key: 'payerName', header: 'Student', cell: (row) => <PayerCell payerType={row.payerType} payerId={row.payerId} name={row.payerName} reference={row.payerReference} /> },
     { key: 'amount', header: 'Amount', align: 'right', cell: (row) => <Money value={row.amount} strong sub={row.refundPercent !== null ? `${Number(row.refundPercent)}% of tuition` : undefined} /> },
     { key: 'reason', header: 'Reason', cell: (row) => <span className="line-clamp-2 max-w-72 text-[12.5px] text-ink-600">{row.reason}</span> },
-    { key: 'people', header: 'Requested → approved → paid', cell: (row) => <span className="text-[12px] text-ink-600">{[row.requestedByName, row.approvedByName, row.paidByName].filter(Boolean).join(' → ')}{row.paidOn && <span className="block">paid {formatDate(row.paidOn)} · {row.paymentReference}</span>}</span> },
+    { key: 'people', header: 'Handled by', cell: (row) => <span className="text-[12px] text-ink-600">{[row.requestedByName, row.approvedByName, row.paidByName].filter(Boolean).join(', ')}{row.paidOn && <span className="block">paid {formatDate(row.paidOn)} · {row.paymentReference}</span>}</span> },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} label={row.status === 'requested' ? 'To approve' : row.status === 'approved' ? 'To pay' : undefined} /> },
   ];
   return (

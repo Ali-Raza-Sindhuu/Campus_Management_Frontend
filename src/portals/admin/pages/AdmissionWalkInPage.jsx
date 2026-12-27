@@ -24,7 +24,7 @@ export default function AdmissionWalkInPage() {
       {(data) => (data.cycle ? <WalkInForm options={data} /> : (
         <>
           <FormBar title="Walk-in application" description="Record an application made in person at the admissions office." backTo="/admin/admissions/applications" />
-          <EmptyState icon={Clock3} title="No admission cycle is open" description="Open a cycle in Admissions setup → Cycles & seats before recording walk-in applications."
+          <EmptyState icon={Clock3} title="No admission cycle is open" description="Open a cycle first, under Admissions setup."
             action={<Button asChild variant="secondary"><Link to="/admin/admissions/cycles">Cycles & seats</Link></Button>} />
         </>
       ))}
@@ -71,7 +71,7 @@ function WalkInForm({ options }) {
         </FormBar>
         <div className="mx-auto grid max-w-[1180px] gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
           <StepRail fee={options.cycle.applicationFee} />
-          <div className="rounded-xl border border-ink-200 bg-white px-6 py-7 shadow-xs sm:px-8">
+          <div className="rounded-2xl border border-ink-200 bg-white px-6 py-7 sm:px-8">
             <div id="walkin-applicant" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><PersonalSection /></div>
             <div id="walkin-guardian" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><GuardianSection /></div>
             <div id="walkin-academics" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><AcademicsSection /></div>
@@ -121,7 +121,7 @@ function StepRail({ fee }) {
             })}
           </ol>
         </nav>
-        <div className="flex items-start gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3.5 shadow-xs">
+        <div className="flex items-start gap-3 rounded-2xl border border-ink-200 bg-white px-4 py-3.5">
           <Receipt className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
           <p className="text-[12.5px] leading-5 text-ink-600">A processing-fee challan of <span className="font-medium text-ink-900">{formatMoney(fee)}</span> is generated when you record the application.</p>
         </div>

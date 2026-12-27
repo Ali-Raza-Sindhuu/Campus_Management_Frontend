@@ -156,7 +156,7 @@ function TeachingTab({ record }) {
             <ul className="divide-y divide-ink-100">{sections.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5"><span><span className="font-mono text-[13px] font-semibold text-ink-900">{row.courseCode}-{row.code}</span> <span className="text-sm text-ink-700">{row.courseTitle}</span>
                 <span className="block text-[12.5px] text-ink-500">{row.creditHours} cr · {row.role} · {row.schedule ?? 'not timetabled'} · {row.enrolledCount}/{row.maxSeats} enrolled</span></span></li>))}</ul>
-          ) : <p className="text-sm text-ink-500">No sections assigned this term. Assign them in Academics → Sections.</p>}
+          ) : <p className="text-sm text-ink-500">No sections this term.</p>}
         </Section>
       ))}
       <Section title="Batch advising">
@@ -259,7 +259,7 @@ function AppointDialog({ record, open, onOpenChange }) {
     onError: (error) => toast.error(error.message),
   });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title={`Appoint ${record.fullName}`} description="Replaces the current head or dean. The previous holder keeps their post as faculty."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title={`Appoint ${record.fullName}`} description="The person in this post now returns to teaching."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} disabled={!target} loading={appoint.isPending}>Appoint</Button></>}>
       <div className="grid gap-4">
         <Field label="Post">{(field) => <Select id={field.id} value={kind} onChange={(event) => { setKind(event.target.value); setTarget(''); }}><option value="hod">Head of department</option><option value="dean">Dean of faculty</option></Select>}</Field>
@@ -281,7 +281,7 @@ function PayDialog({ record, open, onOpenChange }) {
     onSuccess: () => { toast.success('Pay package applied'); onOpenChange(false); }, onError: (error) => toast.error(error.message),
   });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="Apply BPS package" description="Sets basic pay from the scale and stage, with house rent 45 %, medical 10 %, conveyance, provident fund (permanent and tenure-track) and EOBI."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="Apply BPS package" description="Allowances and deductions follow the scale."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} disabled={!form.payScaleId} loading={apply.isPending}>Apply package</Button></>}>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Pay scale" required>{(field) => <Select id={field.id} value={form.payScaleId} onChange={(event) => setForm({ ...form, payScaleId: event.target.value })}><option value="">Choose</option>{(lookups.data?.payScales ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.code}</option>)}</Select>}</Field>

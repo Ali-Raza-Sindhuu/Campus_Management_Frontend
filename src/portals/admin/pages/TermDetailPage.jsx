@@ -72,7 +72,7 @@ export default function TermDetailPage() {
         )}
       />
 
-      <section className="grid gap-6 rounded-2xl border border-ink-200 bg-white p-5 shadow-xs lg:grid-cols-[1fr_340px]" aria-label="Lifecycle">
+      <section className="grid gap-6 rounded-2xl border border-ink-200 bg-white p-5 lg:grid-cols-[1fr_340px]" aria-label="Lifecycle">
         <div>
           <h2 className="text-[15px] font-semibold text-ink-900">Lifecycle</h2>
           <ol className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -108,7 +108,7 @@ export default function TermDetailPage() {
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+        <section className="rounded-2xl border border-ink-200 bg-white p-5">
           <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-semibold text-ink-900">Key dates</h2><span className="text-xs text-ink-500">{term.teachingWeeks ?? '—'} teaching weeks · min {term.minTeachingWeeks}</span></div>
           <dl className="mt-3 divide-y divide-ink-100">
             {KEY_DATES.map(([label, from, to]) => {
@@ -121,10 +121,9 @@ export default function TermDetailPage() {
               );
             })}
           </dl>
-          <p className="mt-2 text-xs text-ink-500">These dates are also this term’s entries on the academic calendar; change them here, not on the calendar.</p>
         </section>
 
-        <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+        <section className="rounded-2xl border border-ink-200 bg-white p-5">
           <div className="flex items-baseline justify-between"><h2 className="text-[15px] font-semibold text-ink-900">On the calendar</h2><Link to={`/admin/academic/calendar?filter%5Bterm%5D=${term.code}`} className="text-[13px] font-medium text-brand-700 hover:underline">Open calendar</Link></div>
           <ul className="mt-3 max-h-[300px] space-y-2 overflow-y-auto pr-1">
             {term.events.map((event) => (
@@ -139,7 +138,7 @@ export default function TermDetailPage() {
         </section>
       </div>
 
-      <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+      <section className="rounded-2xl border border-ink-200 bg-white p-5">
         <h2 className="text-[15px] font-semibold text-ink-900">Batches starting this term</h2>
         {term.intakeBatches.length ? (
           <ul className="mt-3 flex flex-wrap gap-2">

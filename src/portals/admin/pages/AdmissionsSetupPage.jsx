@@ -103,7 +103,7 @@ function ResourceRowMeta({ resource, row }) {
           </Badge>
         ))}
         {row.tieBreakers?.length ? (
-          <span className="text-xs text-ink-500">Tie-break: {row.tieBreakers.join(' → ')}</span>
+          <span className="text-xs text-ink-500">Tie-break: {row.tieBreakers.join(', then ')}</span>
         ) : null}
       </div>
     );
@@ -254,16 +254,11 @@ function ResourcePanel({ resource }) {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-      <section className="overflow-hidden rounded-md border border-ink-200 bg-white shadow-card">
+      <section className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 bg-ink-25 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-md bg-brand-50 text-brand-700">
-              <Icon className="size-4" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className="font-display text-base font-semibold text-ink-900">{meta.label}</h2>
-              <p className="text-xs text-ink-500">{meta.description}</p>
-            </div>
+            <Icon className="size-4 text-ink-500" aria-hidden="true" />
+            <h2 className="font-display text-base font-semibold text-ink-900">{meta.label}</h2>
           </div>
           <span className="rounded-md border border-ink-200 bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-ink-700">
             {items.length} {items.length === 1 ? 'record' : 'records'}
@@ -335,13 +330,12 @@ function ResourcePanel({ resource }) {
 
       <form
         onSubmit={save}
-        className="h-fit space-y-4 rounded-md border border-ink-200 bg-white p-5 shadow-card"
+        className="h-fit space-y-4 rounded-2xl border border-ink-200 bg-white p-5"
       >
         <div className="border-b border-ink-100 pb-3">
           <h2 className="font-display text-base font-semibold text-ink-900">
             {form.id ? `Edit ${meta.singular}` : `Add ${meta.singular}`}
           </h2>
-          <p className="mt-0.5 text-xs text-ink-500">Changes are used by cycle setup and application review.</p>
         </div>
 
         {resource === 'quota-types' && (

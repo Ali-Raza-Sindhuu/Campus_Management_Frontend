@@ -261,32 +261,32 @@ export function DataTable({ caption, columns, rows, loading, error, onRetry, sor
               <th scope="col" className="h-[38px] w-12 whitespace-nowrap px-4 text-left text-[12.5px] font-medium text-ink-500">#</th>
               {columns.map((column) => (
                 <th key={column.key} scope="col" aria-sort={column.sortKey && sort?.replace(/^-/, '') === column.sortKey ? (sort.startsWith('-') ? 'descending' : 'ascending') : undefined}
-                  className={cn('h-[38px] whitespace-nowrap px-4 text-left text-[12.5px] font-medium text-ink-500', column.align === 'right' && 'text-right', column.headerClassName)}>
+                  className={cn('h-[38px] whitespace-nowrap px-3 text-left text-[12.5px] font-medium text-ink-500', column.align === 'right' && 'text-right', column.headerClassName)}>
                   {column.sortKey && onSort ? <SortButton column={column} sort={sort} onSort={onSort} /> : column.header}
                 </th>
               ))}
-              {rowActions && <th scope="col" className="w-14 px-4"><span className="sr-only">Actions</span></th>}
+              {rowActions && <th scope="col" className="sticky right-0 w-14 bg-ink-25 px-3"><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
             {loading && Array.from({ length: 6 }, (_, index) => (
               <tr key={`skeleton-${index}`} aria-hidden="true">
                 <td className="h-[46px] px-4"><span className="block h-3.5 w-5 animate-pulse rounded bg-ink-100" /></td>
-                {columns.map((column) => <td key={column.key} className="h-[46px] px-4"><span className="block h-3.5 w-3/4 animate-pulse rounded bg-ink-100" /></td>)}
+                {columns.map((column) => <td key={column.key} className="h-[46px] px-3"><span className="block h-3.5 w-3/4 animate-pulse rounded bg-ink-100" /></td>)}
                 {rowActions && <td />}
               </tr>
             ))}
             {!loading && visibleRows.map((row, rowIndex) => (
-              <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('h-[46px] transition-colors hover:bg-ink-25', onRowClick && 'cursor-pointer')}>
+              <tr key={row[rowKey]} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cn('group/row h-[46px] transition-colors hover:bg-ink-25', onRowClick && 'cursor-pointer')}>
                 <td className="px-4 py-2 text-ink-400 tabular-nums">{serialOffset + rowIndex + 1}</td>
-                {columns.map((column) => <td key={column.key} className={cn('px-4 py-2 text-ink-700', WRAPS.has(column.key) || column.wrap ? 'min-w-56' : 'whitespace-nowrap', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row, rowIndex)}</td>)}
-                {rowActions && <td className="px-4 text-right"><RowMenu actions={rowActions(row)} label={`Actions for ${row.code ?? row.name ?? 'row'}`} /></td>}
+                {columns.map((column) => <td key={column.key} className={cn('px-3 py-2 text-ink-700', (column.wrap ?? WRAPS.has(column.key)) ? 'min-w-56' : 'whitespace-nowrap', column.align === 'right' && 'text-right tabular-nums', column.className)}>{renderCell(column, row, rowIndex)}</td>)}
+                {rowActions && <td className="sticky right-0 bg-white px-3 text-right transition-colors group-hover/row:bg-ink-25"><RowMenu actions={rowActions(row)} label={`Actions for ${row.code ?? row.name ?? 'row'}`} /></td>}
               </tr>
             ))}
           </tbody>
           {totals && !loading && allRows.length > 0 && (
             <tfoot className="border-t border-ink-300 font-semibold text-ink-900">
-              <tr className="h-[46px]"><td />{columns.map((column, index) => <td key={column.key} className={cn('whitespace-nowrap px-4 py-2', column.align === 'right' && 'text-right tabular-nums')}>{totals[column.key] || (index === 0 ? 'Total' : null)}</td>)}{rowActions && <td />}</tr>
+              <tr className="h-[46px]"><td />{columns.map((column, index) => <td key={column.key} className={cn('whitespace-nowrap px-3 py-2', column.align === 'right' && 'text-right tabular-nums')}>{totals[column.key] || (index === 0 ? 'Total' : null)}</td>)}{rowActions && <td />}</tr>
             </tfoot>
           )}
         </table>

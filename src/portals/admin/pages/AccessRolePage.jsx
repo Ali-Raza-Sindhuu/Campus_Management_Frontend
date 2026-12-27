@@ -55,7 +55,7 @@ function RoleEditor({ creating, source, catalogue, me }) {
         </>} />
 
       {editing && (
-        <div className="mb-6 grid gap-4 rounded-2xl border border-ink-200 bg-white p-5 shadow-xs md:grid-cols-[260px_minmax(0,1fr)_auto]">
+        <div className="mb-6 grid gap-4 rounded-2xl border border-ink-200 bg-white p-5 md:grid-cols-[260px_minmax(0,1fr)_auto]">
           <Field label="Name" required error={errors.name}>{(field) => <Input {...field} value={form.name} onChange={set('name')} maxLength={120} />}</Field>
           <Field label="What this role is for" error={errors.description}>{(field) => <Input {...field} value={form.description} onChange={set('description')} maxLength={400} />}</Field>
           {!creating && <Field label="State">{(field) => <Select {...field} value={form.status} onChange={set('status')}><option value="active">In use</option><option value="disabled">Disabled</option></Select>}</Field>}

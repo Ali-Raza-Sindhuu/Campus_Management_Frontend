@@ -194,7 +194,7 @@ export default function CoursesPage() {
     {view === 'map' ? (
       <div key="map" className="mt-5 animate-[page-in_240ms_var(--ease-out-soft)]"><PrerequisiteMap onEdit={(id) => setDrawer({ open: true, id })} /></div>
     ) : (
-    <div key="list" className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs animate-[page-in_240ms_var(--ease-out-soft)]">
+    <div key="list" className="mt-5 overflow-hidden rounded-2xl border border-ink-200 bg-white animate-[page-in_240ms_var(--ease-out-soft)]">
       <TableToolbar chips={activeFilters.map((key) => ({ key, label: key === 'search' ? `“${params.search}”` : `${key.match(/\[(.+)\]/)?.[1]}: ${params[key]}`, onRemove: () => update({ [key]: '' }) }))} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[department]': '', 'filter[type]': '' })}>
         <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search code, title, department…" />
         <FilterSelect label="Department" value={params['filter[department]']} onChange={(value) => update({ 'filter[department]': value })} options={departments.map((d) => ({ value: d.code, label: d.label }))} />

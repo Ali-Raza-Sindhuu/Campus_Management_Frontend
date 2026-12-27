@@ -24,7 +24,7 @@ export default function WebsiteMessagesPage() {
   return (
     <div>
       <PageHeader title="Contact messages" description={counts.new ? `${counts.new} new from the website.` : 'What visitors send from the contact page.'} />
-      <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 px-3 py-2">
           <div role="group" aria-label="Messages shown" className="flex gap-1 overflow-x-auto">{TABS.map(([value, label]) => <button key={label} type="button" aria-pressed={params.status === value} onClick={() => setParams({ status: value, message: '' })} className={cn('shrink-0 rounded-lg px-3 py-1.5 text-[13.5px] transition', params.status === value ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-600 hover:bg-ink-50')}>{label}{value && counts[value] ? <span className="ml-1.5 tabular-nums text-ink-500">{counts[value]}</span> : null}</button>)}</div>
           <SearchInput value={params.q} onChange={(q) => setParams({ q })} placeholder="Name, email or words" />

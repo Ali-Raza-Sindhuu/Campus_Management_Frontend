@@ -5,7 +5,7 @@ import { Plus } from 'lucide-react';
 import { useHrLookups, useHrMutation } from '@/features/hr/queries';
 import { createLeaveType, saveDesignation } from '@/features/hr/api';
 import { ActionDialog, Section, typeLabel } from '@/features/hr/components/HrUi';
-import { Badge, Button, Checkbox, Field, Input, PageHeader, QueryState, Select, Skeleton, StatusBadge } from '@/shared/ui';
+import { Button, Checkbox, Field, Input, PageHeader, QueryState, Select, Skeleton, StatusBadge } from '@/shared/ui';
 import { DataTable, TableCard } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
@@ -23,14 +23,14 @@ export default function HrSetupPage() {
       <QueryState query={lookups} loading={<Skeleton className="h-96 rounded-xl" />}>{(data) => (
         <>
           <TableCard>
-            <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><p className="text-[13px] text-ink-500">The teaching load limit is checked when Academics assigns a section to an instructor.</p><Button size="sm" onClick={() => setDialog({ kind: 'designation', row: null })}><Plus className="size-4" />Add designation</Button></div>
+            <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><h2 className="text-[15px] font-semibold text-ink-900">Designations</h2><Button size="sm" onClick={() => setDialog({ kind: 'designation', row: null })}><Plus className="size-4" />Add designation</Button></div>
             <DataTable caption="Designations" rows={data.designations} columns={[
               { key: 'code', header: 'Code', cell: (row) => <span className="font-mono text-[13px] font-semibold text-ink-900">{row.code}</span> },
               { key: 'title', header: 'Title' },
-              { key: 'category', header: 'Category', cell: (row) => <Badge intent={row.category === 'teaching' ? 'brand' : 'neutral'}>{typeLabel(row.category)}</Badge> },
+              { key: 'category', header: 'Category', cell: (row) => typeLabel(row.category) },
               { key: 'bpsGrade', header: 'BPS', cell: (row) => row.bpsGrade ?? '—' },
-              { key: 'maxCreditHours', header: 'Max credit hours / term', align: 'right', cell: (row) => row.maxCreditHours ?? '—' },
-              { key: 'minQualification', header: 'Minimum qualification', priority: 1 },
+              { key: 'maxCreditHours', header: 'Credit hours a term', align: 'right', cell: (row) => row.maxCreditHours ?? '—' },
+              { key: 'minQualification', header: 'Minimum qualification', priority: 1, wrap: true },
               { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
               { key: 'edit', header: '', cell: (row) => <Button size="sm" variant="ghost" onClick={() => setDialog({ kind: 'designation', row })}>Edit</Button> },
             ]} />

@@ -147,7 +147,7 @@ export default function BatchDetailPage() {
         <EmptyState
           icon={Users}
           title="No enrolled students yet"
-          description="Students appear here when Admissions confirms enrollment into this intake batch."
+          description="Students appear here once they are enrolled."
         />
       }
     />

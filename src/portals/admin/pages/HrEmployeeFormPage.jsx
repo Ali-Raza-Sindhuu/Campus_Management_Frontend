@@ -107,7 +107,7 @@ function EmployeeForm({ lookups, record }) {
         </FormBar>
         <div className="mx-auto grid max-w-[1180px] gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
           <StepRail steps={steps} />
-          <div className="rounded-xl border border-ink-200 bg-white px-6 py-7 shadow-xs sm:px-8">
+          <div className="rounded-2xl border border-ink-200 bg-white px-6 py-7 sm:px-8">
             <div id="emp-personal" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><PersonalSection editing={editing} /></div>
             <div id="emp-job" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><JobSection lookups={lookups} editing={editing} record={record} /></div>
             {!editing && <div id="emp-qualifications" className="scroll-mt-24 border-b border-ink-100 py-7 first:pt-0 last:border-0 last:pb-0"><QualificationsSection /></div>}
@@ -158,7 +158,7 @@ function StepRail({ steps }) {
             })}
           </ol>
         </nav>
-        <div className="flex items-start gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3.5 shadow-xs">
+        <div className="flex items-start gap-3 rounded-2xl border border-ink-200 bg-white px-4 py-3.5">
           <Info className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
           <p className="text-[12.5px] leading-5 text-ink-600">The CNIC is stored encrypted and shown masked. Faculty status follows the designation’s category.</p>
         </div>

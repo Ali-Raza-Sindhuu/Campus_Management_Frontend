@@ -32,7 +32,7 @@ export default function AccessPermissionsPage() {
         <FilterSelect label="Held by" value={roleId} onChange={setRoleId} allLabel="Any role" options={(roles.data ?? []).map((role) => ({ value: String(role.id), label: role.name }))} />
       </div>
       <QueryState query={permissions}>
-        <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
           {groups.map((group) => {
             const shown = open[group.code] ?? filtering;
             return (

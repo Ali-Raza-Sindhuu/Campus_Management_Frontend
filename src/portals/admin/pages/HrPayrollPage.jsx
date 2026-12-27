@@ -53,7 +53,7 @@ function NewRunDialog({ open, onOpenChange }) {
   const [month, setMonth] = useState(thisMonth());
   const create = useHrMutation(createPayrollRun);
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="New payroll run" description="Pays every active employee with a salary structure. Joiners are prorated; absences in the register are deducted."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="New payroll run" description="For every active employee with a pay package."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={create.isPending} disabled={!month} onClick={() => create.mutate({ month }, { onSuccess: (run) => { toast.success(`Run for ${monthName(run.month)} created`); onOpenChange(false); navigate(`/admin/hr/payroll/runs/${run.id}`); }, onError: (error) => toast.error(error.message) })}>Create run</Button></>}>
       <Field label="Month" required>{(field) => <Input id={field.id} type="month" value={month} onChange={(event) => setMonth(event.target.value)} className="w-48" />}</Field>
     </ActionDialog>
@@ -117,7 +117,7 @@ function Run({ run }) {
       <ConfirmDialog open={confirm === 'approve'} onOpenChange={(open) => !open && setConfirm(null)} intent="primary" title={`Approve payroll for ${monthName(run.month)}?`}
         description={`Net pay ${rupees(run.netTotal)} for ${run.employeeCount} employees. Payslips lock and loan installments are recovered.`} confirmLabel="Approve" loading={action.isPending} onConfirm={() => go('approve', 'Payroll approved')} />
       <ConfirmDialog open={confirm === 'post'} onOpenChange={(open) => !open && setConfirm(null)} intent="primary" title="Post to Finance?"
-        description="Creates the payroll journal (salaries expense to salaries payable) for Finance to review. The run becomes read-only." confirmLabel="Post" loading={action.isPending} onConfirm={() => go('post', 'Payroll posted to Finance')} />
+        description="Finance receives the journal and this run can no longer change." confirmLabel="Post" loading={action.isPending} onConfirm={() => go('post', 'Payroll posted to Finance')} />
     </div>
   );
 }

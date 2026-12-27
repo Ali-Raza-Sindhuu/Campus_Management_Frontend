@@ -218,7 +218,7 @@ export default function OfferingsPage() {
           </>
         }
       />
-      <section className="overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <section className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
         <TableToolbar
           chips={activeFilters
             .filter((key) => key !== 'filter[termId]')
@@ -297,7 +297,7 @@ export default function OfferingsPage() {
         )}
       </Drawer>
       <ConfirmDialog open={Boolean(confirmCancel)} onOpenChange={(open) => !open && setConfirmCancel(null)} title={`Cancel ${confirmCancel?.courseCode}?`}
-        description="Its class sections are cancelled and their timetable slots freed. Refused while students are registered. This cannot be undone."
+        description="Its class sections are cancelled too. This cannot be undone."
         confirmLabel="Cancel offering" onConfirm={async () => { await transition(confirmCancel, 'cancel'); setConfirmCancel(null); }} />
     </div>
   );

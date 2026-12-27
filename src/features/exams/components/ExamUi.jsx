@@ -44,7 +44,7 @@ const CHANGE_STATUS = { pending: ['Awaiting HOD', 'info'], hod_approved: ['Await
 export const ChangeStatusBadge = ({ status }) => { const [label, intent] = CHANGE_STATUS[status] ?? [status, 'neutral']; return <Badge intent={intent} dot>{label}</Badge>; };
 
 const PAPER_STATUS = { scheduled: ['Draft', 'warning'], published: ['Published', 'success'], cancelled: ['Cancelled', 'neutral'] };
-export const PaperStatusBadge = ({ status }) => { const [label, intent] = PAPER_STATUS[status] ?? [status, 'neutral']; return <Badge intent={intent}>{label}</Badge>; };
+export const PaperStatusBadge = ({ status }) => { const [label, intent] = PAPER_STATUS[status] ?? [status, 'neutral']; return <Badge dot intent={intent}>{label}</Badge>; };
 
 /** Letter grade with its mark: SA (short attendance), W (withdrawn), R (superseded by a later attempt). */
 export function GradeBadge({ letter, mark }) {

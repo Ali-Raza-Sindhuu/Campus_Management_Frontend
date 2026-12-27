@@ -79,11 +79,11 @@ export default function ReportPage() {
           </div>
         )}
         <div className="space-y-4">
-          {report.chart && report.rows.length > 1 && <Chart report={report} />}
+          {report.chart && new Set(report.rows.map((row) => row[report.chart.value])).size > 1 && <Chart report={report} />}
           <TableCard>
             <DataTable caption={report.title} rowKey="id" rows={report.rows.map((row, id) => ({ id, ...row }))} paginate defaultPageSize={25}
               columns={report.columns.map(({ key: name, label, type }, index) => ({
-                key: name, header: label, align: NUMERIC.includes(type) ? 'right' : undefined, priority: index < 4 ? index + 1 : undefined, wrap: ['title', 'programme', 'building'].includes(name) && !NUMERIC.includes(type),
+                key: name, header: label, align: NUMERIC.includes(type) ? 'right' : undefined, priority: index < 4 ? index + 1 : undefined, wrap: !NUMERIC.includes(type) && report.rows.some((row) => String(row[name] ?? '').length > 28),
                 cell: (row) => (type === 'status' ? <StatusBadge status={row[name]} /> : index === 0 ? <span className="font-medium text-ink-900">{show(row[name], type)}</span> : show(row[name], type)),
               }))}
               totals={Object.keys(report.totals).length && report.rows.length > 1 ? Object.fromEntries(report.columns.map(({ key: name, type }) => [name, name in report.totals ? show(report.totals[name], type) : ''])) : undefined}
@@ -103,7 +103,7 @@ function Chart({ report }) {
   const name = report.columns.find((column) => column.key === label).type;
   const rows = report.rows.map((row) => ({ label: name === 'date' ? formatDate(row[label]).slice(0, 6) : show(row[label], name), value: Number(row[value]) || 0 }));
   const words = new Set(rows.map((row) => row.label)).size === rows.length && (rows.some((row) => row.label.length > 12) || rows.length > 31);
-  if (words) return <OverviewPanel title={title}><RankedList items={[...rows].sort((a, b) => b.value - a.value)} format={(number) => show(number, type)} /></OverviewPanel>;
+  if (words || rows.length < 5) return <OverviewPanel title={title}><RankedList items={[...rows].sort((a, b) => b.value - a.value)} format={(number) => show(number, type)} /></OverviewPanel>;
   return (
     <ChartPanel title={title} height={210}>
       <BarChart data={rows} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>

@@ -41,14 +41,14 @@ function Editor({ post }) {
         </>} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
         <fieldset disabled={!canEdit} className="min-w-0 space-y-6">
-          <section className="space-y-5 rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+          <section className="space-y-5 rounded-2xl border border-ink-200 bg-white p-5">
             <SegmentedControl label="Type" value={form.postType} onChange={(postType) => setForm({ ...form, postType })} items={Object.entries(POST_TYPES).map(([value, label]) => ({ value, label }))} />
             <Field label="Title" required error={errors.title}>{(field) => <Input {...field} value={form.title} onChange={set('title')} maxLength={220} className="h-11 text-[16px]" />}</Field>
             {event && <div className="grid gap-5 sm:grid-cols-2"><Field label="Starts" required error={errors.eventStartsAt}>{(field) => <Input {...field} type="datetime-local" value={form.eventStartsAt} onChange={set('eventStartsAt')} />}</Field><Field label="Ends" error={errors.eventEndsAt}>{(field) => <Input {...field} type="datetime-local" min={form.eventStartsAt} value={form.eventEndsAt} onChange={set('eventEndsAt')} />}</Field><Field label="Place" required error={errors.venueText} className="sm:col-span-2">{(field) => <Input {...field} value={form.venueText} onChange={set('venueText')} maxLength={190} placeholder="Main Auditorium" />}</Field></div>}
             <Field label="Summary" error={errors.excerpt} helper="One or two sentences for lists and the home page.">{(field) => <Textarea {...field} rows={2} value={form.excerpt} onChange={set('excerpt')} maxLength={400} />}</Field>
             <TextEditor value={form.bodySource} onChange={(bodySource) => setForm((current) => ({ ...current, bodySource }))} error={errors.bodySource} />
           </section>
-          <section className="grid gap-5 rounded-2xl border border-ink-200 bg-white p-5 shadow-xs sm:grid-cols-2">
+          <section className="grid gap-5 rounded-2xl border border-ink-200 bg-white p-5 sm:grid-cols-2">
             <PhotoField label="Cover photo" value={form.coverImageUrl} error={errors.coverImageUrl} onChange={(coverImageUrl) => setForm({ ...form, coverImageUrl })} />
             <div className="space-y-5">
               {canPublish && post.state !== 'live' && <div><p className="mb-2 text-[13px] font-medium text-ink-700">When it goes online</p><SegmentedControl size="sm" label="When" value={when} onChange={setWhen} items={[{ value: 'now', label: 'When I publish' }, { value: 'later', label: 'Later' }]} />{when === 'later' && <Input type="datetime-local" aria-label="Goes online at" className="mt-3" value={form.later} onChange={set('later')} />}</div>}

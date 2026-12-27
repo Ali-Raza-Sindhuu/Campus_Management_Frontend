@@ -240,7 +240,7 @@ export default function CurriculumBuilderPage() {
         </div>
       )}
 
-      <section className="mt-5 grid gap-5 rounded-2xl border border-ink-200 bg-white p-5 shadow-xs lg:grid-cols-[1fr_auto]" aria-label="Approval">
+      <section className="mt-5 grid gap-5 rounded-2xl border border-ink-200 bg-white p-5 lg:grid-cols-[1fr_auto]" aria-label="Approval">
         <div>
           <ol className="flex flex-wrap items-center gap-2">
             {STEPS.map((step, index) => (
@@ -268,7 +268,7 @@ export default function CurriculumBuilderPage() {
         </div>
       </section>
 
-      <section className="mt-4 grid gap-4 rounded-2xl border border-ink-200 bg-white p-5 shadow-xs md:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]" aria-label="Credits">
+      <section className="mt-4 grid gap-4 rounded-2xl border border-ink-200 bg-white p-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]" aria-label="Credits">
         <div>
           <p className="text-[12.5px] text-ink-500">Planned credit hours</p>
           <p className="mt-1 font-display text-[28px] font-semibold leading-none tabular-nums text-ink-900">
@@ -328,7 +328,7 @@ export default function CurriculumBuilderPage() {
         </div>
 
         <aside className="grid content-start items-start gap-4 md:grid-cols-2 2xl:grid-cols-1">
-          <section className="rounded-2xl border border-ink-200 bg-white p-4 shadow-xs" aria-live="polite">
+          <section className="rounded-2xl border border-ink-200 bg-white p-4" aria-live="polite">
             <div className="flex items-center justify-between"><h2 className="text-[14px] font-semibold text-ink-900">Checks</h2>{dirty && <span className="text-xs text-warning-700">Save to re-check</span>}</div>
             {!errors.length && !warnings.length && <p className="mt-3 flex items-center gap-2 text-[13px] text-success-700"><CheckCircle2 className="size-4" aria-hidden="true" />Ready to submit</p>}
             <ul className="mt-3 max-h-[320px] space-y-2 overflow-y-auto pr-1">
@@ -338,7 +338,7 @@ export default function CurriculumBuilderPage() {
           </section>
 
           {editable && (
-            <section className="rounded-2xl border border-ink-200 bg-white p-4 shadow-xs">
+            <section className="rounded-2xl border border-ink-200 bg-white p-4">
               <h2 className="text-[14px] font-semibold text-ink-900">Add a course</h2>
               <p className="mt-0.5 text-xs text-ink-500">Goes to semester {target}. Only active catalogue courses are listed.</p>
               <div className="mt-3">
@@ -364,7 +364,7 @@ export default function CurriculumBuilderPage() {
             </section>
           )}
 
-          <section className="rounded-2xl border border-ink-200 bg-white p-4 shadow-xs">
+          <section className="rounded-2xl border border-ink-200 bg-white p-4">
             <h2 className="text-[14px] font-semibold text-ink-900">Elective groups</h2>
             <p className="mt-0.5 text-xs text-ink-500">Students choose courses from a group until they reach its minimum.</p>
             <ul className="mt-3 space-y-3">

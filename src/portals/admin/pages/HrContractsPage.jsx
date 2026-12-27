@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { FileSignature, Plus, RefreshCw } from 'lucide-react';
+import { Ban, FileSignature, Plus, RefreshCw } from 'lucide-react';
 import { useContracts, useHrLookups, useHrMutation } from '@/features/hr/queries';
 import { createContract, setContractStatus } from '@/features/hr/api';
 import { ActionDialog, EmployeeCell, typeLabel } from '@/features/hr/components/HrUi';
-import { Button, EmptyState, Field, Input, PageHeader, SegmentedControl, Select, StatusBadge } from '@/shared/ui';
+import { Button, ConfirmDialog, EmptyState, Field, Input, PageHeader, SegmentedControl, Select, StatusBadge } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, plural } from '@/shared/lib/format';
 
 const daysLeft = (endsOn) => (endsOn ? Math.ceil((new Date(`${endsOn}T00:00:00`) - new Date(new Date().toDateString())) / 86400000) : null);
 const dayAfter = (date) => { const d = new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
@@ -18,37 +18,39 @@ export default function HrContractsPage() {
   const [view, setView] = useState('active');
   const contracts = useContracts(view === 'expiring' ? { status: 'active', expiringWithinDays: 60 } : view === 'active' ? { status: 'active' } : {});
   const [draft, setDraft] = useState(null);
+  const [closing, setClosing] = useState(null);
   const status = useHrMutation(({ id, ...body }) => setContractStatus(id, body));
   const rows = contracts.data ?? [];
   const columns = [
     { key: 'fullName', header: 'Employee', cell: (row) => <EmployeeCell id={row.employeeId} name={row.fullName} no={row.employeeNo} hint={row.designationTitle} /> },
-    { key: 'departmentName', header: 'Department', priority: 1 },
+    { key: 'departmentName', header: 'Department', priority: 1, cell: (row) => row.departmentName?.replace(/^Department of /, '') ?? '—' },
     { key: 'contractType', header: 'Contract', cell: (row) => typeLabel(row.contractType) },
     { key: 'startsOn', header: 'From', cell: (row) => formatDate(row.startsOn) },
     { key: 'endsOn', header: 'To', cell: (row) => {
       const left = daysLeft(row.endsOn);
-      return row.endsOn ? <span>{formatDate(row.endsOn)}{row.status === 'active' && left !== null && left <= 60 && <span className={left < 0 ? 'ml-2 text-[12px] font-medium text-danger-700' : 'ml-2 text-[12px] font-medium text-warning-700'}>{left < 0 ? `ended ${-left} d ago` : `ends in ${left} d`}</span>}</span> : <span className="text-ink-500">Open-ended</span>;
+      return row.endsOn ? <span>{formatDate(row.endsOn)}{row.status === 'active' && left !== null && left <= 60 && <span className={left < 0 ? 'block text-[12px] font-medium text-danger-700' : 'block text-[12px] font-medium text-warning-700'}>{left < 0 ? `ended ${plural(-left, 'day')} ago` : `ends in ${plural(left, 'day')}`}</span>}</span> : <span className="text-ink-500">Open-ended</span>;
     } },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
-    { key: 'actions', header: '', cell: (row) => row.status === 'active' && (
-      <span className="flex justify-end gap-1">
-        {row.endsOn && <Button size="sm" variant="soft" onClick={() => setDraft({ employeeId: String(row.employeeId), contractType: row.contractType, startsOn: dayAfter(row.endsOn), endsOn: '', renewing: row.fullName })}><RefreshCw className="size-3.5" />Renew</Button>}
-        <Button size="sm" variant="ghost" onClick={() => status.mutate({ id: row.id, status: row.endsOn && daysLeft(row.endsOn) < 0 ? 'expired' : 'terminated', version: row.version }, { onSuccess: () => toast.success('Contract closed'), onError: (error) => toast.error(error.message) })}>
-          {row.endsOn && daysLeft(row.endsOn) < 0 ? 'Mark expired' : 'Terminate'}
-        </Button>
-      </span>
-    ) },
   ];
+  const renew = (row) => setDraft({ employeeId: String(row.employeeId), contractType: row.contractType, startsOn: dayAfter(row.endsOn), endsOn: '', renewing: row.fullName });
+  const over = (row) => Boolean(row?.endsOn) && daysLeft(row.endsOn) < 0;
+  const close = () => status.mutate({ id: closing.id, status: over(closing) ? 'expired' : 'terminated', version: closing.version }, {
+    onSuccess: () => { toast.success('Contract closed'); setClosing(null); },
+    onError: (error) => { toast.error(error.message); setClosing(null); },
+  });
   return (
     <div>
       <PageHeader title="Contracts"
         actions={<Button onClick={() => setDraft({ employeeId: '', contractType: 'fixed_term', startsOn: '', endsOn: '' })}><Plus className="size-4" />New contract</Button>} />
       <TableCard>
-        <TableToolbar actions={<SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'active', label: 'Active' }, { value: 'expiring', label: 'Ending ≤ 60 days' }, { value: 'all', label: 'All' }]} />}><span /></TableToolbar>
+        <TableToolbar actions={<SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'active', label: 'Active' }, { value: 'expiring', label: 'Ending in 60 days' }, { value: 'all', label: 'All' }]} />}><span /></TableToolbar>
         <DataTable caption="Contracts" columns={columns} rows={rows} loading={contracts.isLoading} error={contracts.error} onRetry={contracts.refetch} paginate defaultPageSize={15}
+          rowActions={(row) => row.status === 'active' && [row.endsOn && { label: 'Renew', icon: RefreshCw, onSelect: () => renew(row) }, { label: over(row) ? 'Mark as ended' : 'End early', icon: Ban, danger: true, onSelect: () => setClosing(row) }].filter(Boolean)}
           empty={<EmptyState icon={FileSignature} title="No contracts" description={view === 'expiring' ? 'No active contract ends in the next 60 days.' : 'Record a contract to start the register.'} />} />
       </TableCard>
       <ContractDialog draft={draft} onClose={() => setDraft(null)} />
+      <ConfirmDialog open={Boolean(closing)} onOpenChange={(open) => !open && setClosing(null)} title={`${over(closing) ? 'Mark as ended' : 'End early'}: ${closing?.fullName ?? ''}`}
+        description="The contract is closed and cannot be opened again." confirmLabel={over(closing) ? 'Mark as ended' : 'End contract'} loading={status.isPending} onConfirm={close} />
     </div>
   );
 }
@@ -66,7 +68,7 @@ function ContractDialog({ draft, onClose }) {
   });
   return (
     <ActionDialog open onOpenChange={(open) => !open && close()} title={draft.renewing ? `Renew ${draft.renewing}` : 'New contract'}
-      description="Fixed-term and visiting contracts need an end date; a visiting contract runs at most six months (one semester)."
+      description="A visiting contract runs for six months at most."
       footer={<><Button variant="secondary" onClick={close}>Cancel</Button><Button loading={create.isPending} disabled={!value.employeeId || !value.startsOn} onClick={submit}>Save contract</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Employee" required className="sm:col-span-2">{(field) => <Select id={field.id} value={value.employeeId} onChange={set('employeeId')} disabled={Boolean(draft.renewing)}><option value="">Choose</option>{(lookups.data?.employees ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.fullName} · {row.employeeNo}</option>)}</Select>}</Field>

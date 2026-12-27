@@ -11,7 +11,7 @@ import { Button, PageHeader, QueryState, RowActions, Select } from '@/shared/ui'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { formatDate, formatNumber, formatTime, humanize } from '@/shared/lib/format';
 
-const Block = ({ title, action, children }) => <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs"><div className="mb-2 flex min-h-8 items-center justify-between gap-3"><h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>{action}</div>{children}</section>;
+const Block = ({ title, action, children }) => <section className="rounded-2xl border border-ink-200 bg-white p-5"><div className="mb-2 flex min-h-8 items-center justify-between gap-3"><h2 className="text-[15px] font-semibold text-ink-900">{title}</h2>{action}</div>{children}</section>;
 const None = ({ children }) => <p className="text-[13.5px] text-ink-600">{children}</p>;
 
 /** A-107 Room — docs/13 §3.0: its week first, then what is booked, inside and broken. */

@@ -183,7 +183,7 @@ function HireDialog({ application, open, onOpenChange }) {
     onError: (error) => toast.error(error.message),
   });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title={`Hire ${application.fullName}`} description="Name, CNIC, contact, department, designation and joining date come from the application. Add what the CV does not hold."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title={`Hire ${application.fullName}`} description="The rest comes from the application."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={hire.isPending} disabled={!form.fatherName || !form.dob || !form.gender} onClick={submit}>Create employee</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Father’s name" required>{(field) => <Input id={field.id} value={form.fatherName} onChange={set('fatherName')} />}</Field>

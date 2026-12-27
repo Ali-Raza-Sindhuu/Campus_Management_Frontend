@@ -12,7 +12,7 @@ import {
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Badge, Button, EmptyState, PageHeader, Select, StatusBadge } from '@/shared/ui';
 import { DataTable } from '@/shared/ui/DataTable';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, humanize } from '@/shared/lib/format';
 
 /** A-309 Merit wizard and published ranking review. */
 export default function AdmissionsMeritPage() {
@@ -96,11 +96,8 @@ export default function AdmissionsMeritPage() {
         title="Merit lists"
       />
 
-      <section className="rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
+      <section className="rounded-2xl border border-ink-200 bg-white p-4">
         <h2 className="font-display text-base font-semibold text-ink-900">Run merit</h2>
-        <p className="mt-1 text-sm text-ink-500">
-          Select an intake, programme, and quota. Eligible applicants are scored using the formula assigned in cycle setup.
-        </p>
         <div className="mt-3 grid gap-3 md:grid-cols-4">
           <Select
             aria-label="Admission cycle"
@@ -135,7 +132,7 @@ export default function AdmissionsMeritPage() {
           </Select>
           <Button onClick={run} loading={operations.runMerit.isPending} disabled={!cycleProgramId || !quotaTypeId}>
             <Play className="size-4" />
-            Calculate &amp; save draft
+            Calculate
           </Button>
         </div>
         {formula && (
@@ -144,14 +141,14 @@ export default function AdmissionsMeritPage() {
             <p className="mt-1 text-ink-500">
               {lookups.data?.formulas.find((item) => item.id === formula.meritFormulaId)?.weights &&
                 Object.entries(lookups.data.formulas.find((item) => item.id === formula.meritFormulaId).weights)
-                  .map(([key, value]) => `${key}: ${value}%`)
-                  .join(' · ')}
+                  .map(([key, value]) => `${humanize(key)} ${value}%`)
+                  .join(', ')}
             </p>
           </div>
         )}
       </section>
 
-      <section className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <section className="mt-5 overflow-hidden rounded-2xl border border-ink-200 bg-white">
         <div className="border-b border-ink-200 px-4 py-3.5">
           <h2 className="font-display text-base font-semibold text-ink-900">Merit runs</h2>
         </div>
@@ -191,20 +188,19 @@ export default function AdmissionsMeritPage() {
       </section>
 
       {runId && (
-        <section className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+        <section className="mt-5 overflow-hidden rounded-2xl border border-ink-200 bg-white">
           <div className="flex items-center justify-between border-b border-ink-200 px-4 py-3.5">
             <div>
               <h2 className="font-display text-base font-semibold text-ink-900">
                 {detail ? `${detail.programCode} · ${detail.quotaName} · ${detail.label ?? `Merit list ${detail.runNo}`}` : 'Merit detail'}
               </h2>
-              <p className="text-sm text-ink-500">Offers go to everyone above the cut-off; the next applicants wait for seats released by declines or expiries.</p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => setRunId(null)}>
               Close
             </Button>
           </div>
           {detail?.seats && (
-            <dl className="grid grid-cols-2 divide-ink-100 border-b border-ink-200 sm:grid-cols-5 sm:divide-x">
+            <dl className="grid grid-cols-2 gap-3 border-b border-ink-200 p-4 sm:grid-cols-5">
               {[
                 ['Quota seats', detail.seats.seats],
                 ['Held by offers', detail.seats.held],
@@ -212,7 +208,7 @@ export default function AdmissionsMeritPage() {
                 ['Free now', detail.seats.free],
                 ['Ranked', detail.entries.length],
               ].map(([label, value]) => (
-                <div key={label} className="px-4 py-3">
+                <div key={label} className="stat-card px-4 py-3">
                   <dt className="text-[12px] text-ink-500">{label}</dt>
                   <dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink-900">{value}</dd>
                 </div>

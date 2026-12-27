@@ -5,7 +5,7 @@ import { ArrowRight, ClipboardCheck, Clock, GraduationCap, Send, Users } from 'l
 import { useAdmissionsDashboard, useCycles } from '@/features/admissions/queries';
 import { Button, ErrorState, Select } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, humanize } from '@/shared/lib/format';
 import { Ring } from '../components/Vivid';
 import {
   BAR_RADIUS_H, ChartPanel, FocusCard, Masthead, MetricRow, OverviewGrid, OverviewPage, OverviewPanel,
@@ -15,7 +15,7 @@ import {
 const PERIODS = [{ value: 'days', label: 'Days' }, { value: 'weeks', label: 'Weeks' }, { value: 'months', label: 'Months' }];
 const PERIOD_LABEL = { days: 'Last 30 days', weeks: 'Last 12 weeks', months: 'Last 12 months' };
 const PERIOD_NOUN = { days: 'last 30 days', weeks: 'last 12 weeks', months: 'last 12 months' };
-const statusLabel = (value) => String(value ?? '').replaceAll('_', ' ');
+const statusLabel = (value) => humanize(value ?? '');
 /** Whole days from today until the cycle closes; never negative. */
 const daysLeft = (closesAt) => Math.max(0, Math.ceil((new Date(closesAt).getTime() - Date.now()) / 86400000));
 /** The funnel and the queue beside it share one height, so the row never ends ragged. */
@@ -27,17 +27,17 @@ function CycleFocus({ cycle, kpis }) {
   return (
     <FocusCard>
       <div className="flex items-center justify-between gap-3">
-        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">Open cycle</span>
-        <span className="font-mono text-xs text-ink-500">{cycle.code ?? ''}</span>
+        <span className="text-[13px] text-ink-500">Open cycle</span>
+        <span className="text-[13px] text-ink-500">{cycle.code ?? ''}</span>
       </div>
       <div className="mt-4 flex items-center gap-4">
         <Ring value={filled} size={88} stroke={8} className="text-brand-600" trackClassName="text-ink-200" label={`${Math.round(filled * 100)}% of seats filled`}>
           <span className="font-display text-xl font-semibold text-ink-900">{Math.round(filled * 100)}%</span>
-          <span className="text-[10px] font-semiboldr text-ink-500">seats</span>
+          <span className="text-[11px] text-ink-500">seats</span>
         </Ring>
         <div className="min-w-0">
           <p className="text-lg font-semibold text-ink-900">{cycle.name ?? 'Current cycle'}</p>
-          <p className="mt-0.5 text-sm text-ink-500">{formatDate(cycle.opensAt)} – {formatDate(cycle.closesAt)}</p>
+          <p className="mt-0.5 text-sm text-ink-500">{formatDate(cycle.opensAt)} to {formatDate(cycle.closesAt)}</p>
         </div>
       </div>
     </FocusCard>
@@ -62,7 +62,7 @@ export default function AdmissionsDashboardPage() {
   const periodFilter = <PeriodFilter items={PERIODS} value={period} onChange={setPeriod} />;
   const controls = (
     <>
-      <Select aria-label="Admission cycle" value={cycleId} onChange={(event) => setCycleId(event.target.value)} className="h-9 w-48">
+      <Select aria-label="Admission cycle" value={cycleId} onChange={(event) => setCycleId(event.target.value)} className="h-9 w-40">
         <option value="">Latest cycle</option>
         {(cycles.data?.items ?? []).map((cycle) => <option key={cycle.id} value={cycle.id}>{cycle.code} · {cycle.name}</option>)}
       </Select>
@@ -74,7 +74,7 @@ export default function AdmissionsDashboardPage() {
     return (
       <OverviewPage>
         <Masthead photo="admissions" title="Admissions" actions={controls} />
-        <OverviewPanel title="No open cycle" description="Admissions reporting starts with a cycle">
+        <OverviewPanel title="No open cycle">
           <p className="py-6 text-center text-sm text-ink-500">Create an admission cycle to start tracking applications.</p>
         </OverviewPanel>
       </OverviewPage>
@@ -96,15 +96,15 @@ export default function AdmissionsDashboardPage() {
       />
 
       <MetricRow items={[
-        { label: 'Total applications', value: kpis.applications ?? 0, icon: Users, to: '/admin/admissions/applications', footer: `${kpis.submitted ?? 0} submitted · ${kpis.feePaid ?? 0} fee paid` },
-        { label: 'Pending reviews', value: kpis.pendingReviews ?? data.scrutinyQueue?.length ?? 0, icon: Clock, to: '/admin/admissions/scrutiny', footer: 'Awaiting document scrutiny' },
+        { label: 'Applications', value: kpis.applications ?? 0, icon: Users, to: '/admin/admissions/applications', footer: `${kpis.feePaid ?? 0} paid the fee` },
+        { label: 'To review', value: kpis.pendingReviews ?? data.scrutinyQueue?.length ?? 0, icon: Clock, to: '/admin/admissions/scrutiny', footer: 'Documents to check' },
         { label: 'Offers issued', value: kpis.offers ?? 0, icon: Send, to: '/admin/admissions/offers', footer: `${kpis.eligible ?? 0} eligible applicants` },
         { label: 'Enrolled students', value: kpis.enrolled ?? 0, icon: GraduationCap, footer: `${kpis.seatsFilledPercent ?? 0}% seats filled` },
       ]} />
 
       <OverviewGrid>
         <Primary>
-          <ChartPanel title="Funnel" description="Applications by stage" action={periodFilter} height={ROW_HEIGHT}
+          <ChartPanel title="Applications by stage" action={periodFilter} height={ROW_HEIGHT}
             loading={reloading} empty={!data.funnel.length} emptyText={`No applications in this cycle over the ${PERIOD_NOUN[period]}.`}>
             <BarChart data={data.funnel} layout="vertical" margin={{ top: 4, right: 28, left: 4, bottom: 4 }}>
               <CartesianGrid {...chartGrid} vertical={false} horizontal={false} />
@@ -117,7 +117,7 @@ export default function AdmissionsDashboardPage() {
           </ChartPanel>
         </Primary>
         <Support>
-          <OverviewPanel title="Scrutiny queue" description="Waiting for an initial review"
+          <OverviewPanel title="Scrutiny queue"
             action={<Link className="shrink-0 text-sm font-semibold text-brand-700 hover:text-brand-800" to="/admin/admissions/scrutiny">Open queue</Link>}>
             {data.scrutinyQueue.length ? (
               // Capped to the funnel's height beside it; "Open queue" in the header leads to all of it.
@@ -126,9 +126,9 @@ export default function AdmissionsDashboardPage() {
                   <li key={app.id}>
                     <Link to={`/admin/admissions/applications/${app.id}`} className="group flex items-center gap-3 rounded-xl p-2 transition hover:bg-ink-50">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-mono text-[13px] font-semibold text-ink-900">{app.applicationNo}</span>
+                        <span className="block truncate text-[13.5px] font-medium text-ink-900">{app.applicantName ?? app.applicationNo}</span>
                         <span className="block truncate text-xs text-ink-500">
-                          {app.applicantName ? `${app.applicantName} · ` : ''}{statusLabel(app.status)}{app.submittedAt ? ` · ${formatDate(app.submittedAt)}` : ''}
+                          {app.applicationNo}{app.submittedAt ? `, ${formatDate(app.submittedAt)}` : ''}
                         </span>
                       </span>
                       <ArrowRight className="size-4 shrink-0 text-ink-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" aria-hidden="true" />
@@ -143,14 +143,14 @@ export default function AdmissionsDashboardPage() {
 
       <OverviewGrid split>
         <RankedPanel
-          title="Programmes"
-          description="Applications per programme"
+          title="Applications by programme"
+          limit={5}
           action={periodFilter}
           empty="No programme seats configured for this cycle."
           measures={[{ value: 'applications', label: 'Applications', valueLabel: 'applications', rows: () => data.byProgram.map((row) => ({ label: row.name || row.code, value: row.applications, hint: row.code })) }]}
         />
 
-        <ChartPanel title="Trend" description="Submissions over the window" action={periodFilter} height={260}
+        <ChartPanel title="Applications received" action={periodFilter} height={260}
           loading={reloading} empty={!data.dailySubmissions.length} emptyText={`No submissions in the ${PERIOD_NOUN[period]}.`}>
           <LineChart data={data.dailySubmissions} margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
             <CartesianGrid {...chartGrid} />

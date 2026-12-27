@@ -6,7 +6,7 @@
 .manual-closed { display: none; }
 
 .manual-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.5; }
-.manual-table th { padding: 0.5rem 0.75rem; background: var(--color-ink-25); color: var(--color-ink-500); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-align: left; text-transform: uppercase; }
+.manual-table th { padding: 0.5rem 0.75rem; background: var(--color-ink-25); color: var(--color-ink-500); font-size: 0.78125rem; font-weight: 500; text-align: left; }
 .manual-table td { padding: 0.625rem 0.75rem; border-top: 1px solid var(--color-ink-100); color: var(--color-ink-700); text-align: left; vertical-align: top; }
 .manual-features { min-width: 56rem; table-layout: fixed; }
 .manual-features th:nth-child(1) { width: 15%; }

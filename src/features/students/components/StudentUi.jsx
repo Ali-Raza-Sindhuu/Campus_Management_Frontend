@@ -18,7 +18,7 @@ export const TRANSITIONS = { active: ['on_leave', 'suspended', 'withdrawn', 'dis
 const STANDING_INTENT = { good: 'neutral', probation: 'warning', dismissal_recommended: 'danger', deans_list: 'gold' };
 export function StandingBadge({ standing }) {
   if (!standing) return null;
-  return <Badge intent={STANDING_INTENT[standing] ?? 'neutral'}>{standing === 'deans_list' ? "Dean's list" : humanize(standing)}</Badge>;
+  return <Badge dot intent={STANDING_INTENT[standing] ?? 'neutral'}>{standing === 'deans_list' ? "Dean's list" : humanize(standing)}</Badge>;
 }
 
 export function StudentCell({ id, name, registrationNo, hint }) {

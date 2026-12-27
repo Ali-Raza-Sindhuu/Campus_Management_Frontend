@@ -156,7 +156,7 @@ function NewLeaveDialog({ open, onOpenChange }) {
     onError: (error) => toast.error(error.message),
   });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="Record leave" description="For an application received on paper. The days are counted by the system; casual leave is at most 5 working days at a time."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="Record leave" description="For a leave form received on paper."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={create.isPending} disabled={!form.employeeId || !form.leaveTypeId || !form.fromDate || form.reason.trim().length < 3} onClick={submit}>Record request</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Employee" required className="sm:col-span-2">{(field) => <Select id={field.id} value={form.employeeId} onChange={set('employeeId')}><option value="">Choose</option>{(lookups.data?.employees ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.fullName} · {row.employeeNo}</option>)}</Select>}</Field>

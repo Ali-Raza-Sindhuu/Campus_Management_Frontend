@@ -21,7 +21,10 @@ export function Due({ dueOn, today }) {
 export const CopyBadge = ({ status }) => { const [label, intent] = COPY_STATUS[status] ?? [status, 'neutral']; return <Badge intent={intent} dot>{label}</Badge>; };
 
 /** A plain book spine: the call number, the way it is printed on the real label. */
+/** Flat cloth colours; a book keeps its colour because it comes from the call number. */
+const CLOTH = ['border-side-900 bg-side-active', 'border-side-active bg-side-900', 'border-ink-600 bg-ink-500', 'border-side-900 bg-gold-700', 'border-ink-500 bg-ink-400', 'border-side-active bg-side-line'];
+
 export function Spine({ callNumber, className }) {
   const [number, letters] = String(callNumber ?? '').split(' ');
-  return <span aria-hidden="true" className={cn('flex h-16 w-11 shrink-0 flex-col justify-end rounded-[3px] border-l-4 border-brand-800 bg-brand-600 p-1', className)}><span className="rounded-[2px] bg-white px-0.5 py-1 text-center font-mono text-[8.5px] font-semibold leading-tight text-ink-900">{number || '—'}{letters && <span className="block">{letters}</span>}</span></span>;
+  return <span aria-hidden="true" className={cn('flex h-16 w-11 shrink-0 flex-col justify-end rounded-[3px] border-l-4 p-1', CLOTH[[...String(callNumber ?? '')].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % CLOTH.length], className)}><span className="rounded-[2px] bg-white px-0.5 py-1 text-center font-mono text-[8.5px] font-semibold leading-tight text-ink-900">{number || '—'}{letters && <span className="block">{letters}</span>}</span></span>;
 }

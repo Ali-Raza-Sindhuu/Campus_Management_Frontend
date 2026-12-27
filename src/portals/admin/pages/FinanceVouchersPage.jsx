@@ -76,7 +76,7 @@ function BillingWizard({ open, onClose }) {
   const term = (lookups.data?.terms ?? []).find((row) => String(row.id) === form.termId);
   return (
     <Drawer open={open} onOpenChange={(value) => !value && close()} title="Bill a term" formTitle="Term billing" formHint={term?.code ?? 'Choose a term'} size="wide"
-      description="Issues one invoice and voucher per active student from the approved fee structure, with scholarships as concessions. Students already billed are skipped."
+      description="One voucher for each active student. Students already billed are skipped."
       footer={<>
         {step > 0 && <Button variant="secondary" onClick={() => setStep(step - 1)}>Back</Button>}
         {step === 0 && <Button disabled={!form.termId || !form.dueDate || form.dueDate < form.issueDate} onClick={() => setStep(1)}>Next: choose batches</Button>}
@@ -146,7 +146,7 @@ function AdhocDialog({ open, onOpenChange }) {
   { onSuccess: (invoice) => { toast.success(`Invoice ${invoice.invoiceNo} issued`); onOpenChange(false); navigate(`/admin/finance/invoices/${invoice.id}`); }, onError: (error) => toast.error(error.message) });
   const setLine = (index, key, value) => setForm({ ...form, lines: form.lines.map((line, i) => (i === index ? { ...line, [key]: value } : line)) });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="New ad hoc invoice" description="For charges outside term billing: hostel, transcript, ID card replacement, re-sit fee." className="max-w-3xl"
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="New ad hoc invoice" description="For one student or applicant." className="max-w-3xl"
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={create.isPending} disabled={!form.payer || !lines.length} onClick={submit}>Issue invoice · {rupees(lines.reduce((sum, line) => sum + Number(line.amount), 0))}</Button></>}>
       <div className="space-y-4">
         {form.payer ? (

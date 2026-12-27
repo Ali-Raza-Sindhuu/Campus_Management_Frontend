@@ -82,7 +82,7 @@ function SeparationDetail({ data }) {
   const complete = useHrMutation(() => completeSeparation(data.id, data.version));
   const { impact, settlement } = data;
   const blockers = [
-    ...impact.sections.map((row) => `Teaches ${row.courseCode ?? row.code ?? 'a section'} — reassign it in Academics → Sections`),
+    ...impact.sections.map((row) => `Teaches ${row.courseCode ?? row.code ?? 'a section'} and needs another teacher`),
     ...(impact.advising ?? []).map((row) => `Advises ${row.batchCode ?? ''} section ${row.code} — name a new advisor`),
     ...(impact.headOf ?? []).map((row) => `Holds the post of ${row.name ?? row.code} — appoint a successor`),
     ...impact.loans.map((row) => `Loan ${row.loanNo} has ${rupees(row.remainingBalance)} outstanding — settle it in Payroll setup before completing`),

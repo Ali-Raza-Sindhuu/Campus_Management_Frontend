@@ -154,7 +154,7 @@ function PolicyPanel({ policies, letters, onSave, saving }) {
     }
   };
   return (
-    <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs sm:p-7">
+    <section className="rounded-2xl border border-ink-200 bg-white p-5 sm:p-7">
       <FormSection title="Academic standing">
         <div className="grid gap-5 sm:grid-cols-2">
           {POLICY_FIELDS.slice(0, 2).map((field) => (
@@ -213,7 +213,7 @@ export default function GradingPoliciesPage() {
       {schemesQuery.isLoading && <p className="text-sm text-ink-500">Loading grading schemes…</p>}
       {!schemesQuery.isLoading && !schemes.length && <p className="rounded-2xl border border-dashed border-ink-300 p-8 text-center text-sm text-ink-500">No grading scheme yet. Add one — results cannot be graded without it.</p>}
       {schemes.map((item) => (
-        <article key={item.id} className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+        <article key={item.id} className="rounded-2xl border border-ink-200 bg-white p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2"><h2 className="text-[15px] font-semibold text-ink-900">{item.name}</h2>{item.isDefault && <StatusBadge status="active" label="Default" />}</div>

@@ -159,7 +159,7 @@ function Heads() {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<Button onClick={() => setEditing({})}><Plus className="size-4" />New fee head</Button>}><p className="text-[13px] text-ink-500">Every voucher line credits the account of its head; security deposits sit in a liability until refunded.</p></TableToolbar>
+      <TableToolbar actions={<Button onClick={() => setEditing({})}><Plus className="size-4" />New fee head</Button>}><span /></TableToolbar>
       <DataTable caption="Fee heads" columns={columns} rows={heads.data ?? []} loading={heads.isLoading} error={heads.error} onRetry={heads.refetch} onRowClick={setEditing} />
       <HeadDialog head={editing} accounts={(lookups.data?.accounts ?? []).filter((row) => row.isPostable)} onClose={() => setEditing(null)} />
     </TableCard>

@@ -65,21 +65,20 @@ export default function HrDashboardPage() {
       />
 
       <MetricRow items={[
-        { label: 'Headcount', value: data.headcount, icon: Users, to: '/admin/hr/employees', footer: `${formatNumber(Number(data.faculty))} faculty · ${formatNumber(Number(data.staff))} staff` },
-        { label: 'On leave today', value: Number(data.onLeaveToday) || 0, icon: CalendarOff, to: '/admin/hr/leave', footer: `${formatNumber(Number(alerts.pendingLeave) || 0)} requests awaiting review` },
+        { label: 'Headcount', value: data.headcount, icon: Users, to: '/admin/hr/employees', footer: `${formatNumber(Number(data.faculty))} faculty, ${formatNumber(Number(data.staff))} staff` },
+        { label: 'On leave today', value: Number(data.onLeaveToday) || 0, icon: CalendarOff, to: '/admin/hr/leave', footer: `${formatNumber(Number(alerts.pendingLeave) || 0)} requests to review` },
         { label: 'Open vacancies', value: data.vacancies?.total ?? 0, icon: BriefcaseBusiness, to: '/admin/hr/recruitment', footer: `${formatNumber(Number(data.vacancies?.positions) || 0)} posts advertised` },
-        { label: 'Last payroll', value: data.payroll ? rupees(data.payroll.netTotal) : '—', icon: Wallet, to: '/admin/hr/payroll', footer: data.payroll ? `${monthName(data.payroll.month)} · ${data.payroll.status} · ${data.payroll.employeeCount} paid` : 'No payroll run yet' },
+        { label: 'Last payroll', value: data.payroll ? rupees(data.payroll.netTotal) : '—', icon: Wallet, to: '/admin/hr/payroll', footer: data.payroll ? `${monthName(data.payroll.month)}, ${data.payroll.employeeCount} paid` : 'No payroll run yet' },
       ]} />
 
       <OverviewGrid>
         <Primary>
           <RankedPanel
             title="Headcount by department"
-            description="Active and on-leave employees"
             empty="No employees yet."
             measures={[
-              { value: 'total', label: 'All', valueLabel: 'employees', rows: () => (data.byDepartment ?? []).map((row) => ({ label: row.name, value: Number(row.total), hint: row.code })) },
-              { value: 'faculty', label: 'Faculty', valueLabel: 'faculty', rows: () => (data.byDepartment ?? []).filter((row) => Number(row.faculty) > 0).map((row) => ({ label: row.name, value: Number(row.faculty), hint: row.code })) },
+              { value: 'total', label: 'All', valueLabel: 'employees', rows: () => (data.byDepartment ?? []).map((row) => ({ label: row.name, value: Number(row.total) })) },
+              { value: 'faculty', label: 'Faculty', valueLabel: 'faculty', rows: () => (data.byDepartment ?? []).filter((row) => Number(row.faculty) > 0).map((row) => ({ label: row.name, value: Number(row.faculty) })) },
             ]}
           />
         </Primary>
@@ -87,13 +86,13 @@ export default function HrDashboardPage() {
           <OverviewPanel title="Needs attention" description={alertCount ? `${alertCount} item${alertCount === 1 ? '' : 's'}` : 'All clear'}>
             <ul className="space-y-1">
               {Number(alerts.pendingLeave) > 0 && (
-                <AlertRow to="/admin/hr/leave" icon={CalendarClock} title={`${alerts.pendingLeave} leave request${Number(alerts.pendingLeave) === 1 ? '' : 's'} to review`} detail="Check balance and class cover before deciding" />
+                <AlertRow to="/admin/hr/leave" icon={CalendarClock} title={`${alerts.pendingLeave} leave request${Number(alerts.pendingLeave) === 1 ? '' : 's'} to review`} />
               )}
               {(alerts.contracts ?? []).map((contract) => (
-                <AlertRow key={contract.id} to={`/admin/hr/employees/${contract.employeeId}`} icon={AlertTriangle} title={`${contract.fullName} — contract ends in ${contract.daysLeft} days`} detail={`${contract.contractType.replace('_', ' ')} · ends ${formatDate(contract.endsOn)}`} />
+                <AlertRow key={contract.id} to={`/admin/hr/employees/${contract.employeeId}`} icon={AlertTriangle} title={`${contract.fullName}, contract ends in ${contract.daysLeft} days`} detail={formatDate(contract.endsOn)} />
               ))}
               {(alerts.onboarding ?? []).map((item) => (
-                <AlertRow key={item.id} to="/admin/hr/onboarding" icon={ClipboardCheck} title={`${item.fullName} — onboarding open ${item.days} days`} detail={`${plural(item.openItems, 'checklist item')} outstanding`} />
+                <AlertRow key={item.id} to="/admin/hr/onboarding" icon={ClipboardCheck} title={`${item.fullName}, joining for ${item.days} days`} detail={`${plural(item.openItems, 'step')} left`} />
               ))}
               {!alertCount && <li className="py-8 text-center text-sm text-ink-500">Nothing needs attention.</li>}
             </ul>
@@ -102,10 +101,10 @@ export default function HrDashboardPage() {
       </OverviewGrid>
 
       <OverviewGrid split>
-        <OverviewPanel title="Faculty by cadre" description="Teaching designations and their BPS grade">
+        <OverviewPanel title="Faculty by cadre">
           <MixBar unit="faculty members" parts={(data.cadre ?? []).map((row) => ({ label: `${row.title}${row.bpsGrade ? ` · ${row.bpsGrade}` : ''}`, value: Number(row.total) }))} />
         </OverviewPanel>
-        <OverviewPanel title="Upcoming joiners" description="New hires still joining or onboarding"
+        <OverviewPanel title="Upcoming joiners"
           action={<Link to="/admin/hr/onboarding" className="shrink-0 text-sm font-semibold text-brand-700 hover:text-brand-800">Onboarding</Link>}>
           {(data.joiners ?? []).length ? (
             <ul className="space-y-1">
@@ -130,8 +129,8 @@ function AlertRow({ to, icon: Icon, title, detail }) {
   return (
     <li>
       <Link to={to} className="group flex items-start gap-3 rounded-xl p-2 transition hover:bg-ink-50">
-        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-warning-50 text-warning-700"><Icon className="size-4" aria-hidden="true" /></span>
-        <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-medium text-ink-900">{title}</span><span className="block text-xs text-ink-500">{detail}</span></span>
+        <Icon className="mt-0.5 size-4 shrink-0 text-ink-500" aria-hidden="true" />
+        <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-medium text-ink-900">{title}</span>{detail && <span className="block text-xs text-ink-500">{detail}</span>}</span>
         <ArrowRight className="mt-1 size-4 shrink-0 text-ink-300 group-hover:text-brand-600" aria-hidden="true" />
       </Link>
     </li>

@@ -92,7 +92,7 @@ function ImportDialog({ open, onOpenChange }) {
   const submit = () => run.mutate({ fileName: fileName || `pasted-${new Date().toISOString().slice(0, 10)}.csv`, channel, bankAccountId: bankAccountId ? Number(bankAccountId) : undefined, lines: parsed.lines },
     { onSuccess: (result) => { toast.success(`${plural(result.lineCount, 'line')}: ${result.matched} matched, ${result.suggested} suggested, ${result.unmatched} unmatched, ${result.duplicate} duplicate`); setText(''); setFileName(''); onOpenChange(false); }, onError: (error) => toast.error(error.message) });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="Import settlement file" className="max-w-3xl" description="CSV with columns date, reference (consumer number or bank reference), amount and optionally description. Re-importing the same file is safe — repeats are marked duplicate."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="Import settlement file" className="max-w-3xl" description="A CSV file with date, reference and amount."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={run.isPending} disabled={!parsed.lines.length} onClick={submit}>Import {plural(parsed.lines.length, 'line')} · {rupees(parsed.lines.reduce((sum, line) => sum + line.amount, 0))}</Button></>}>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">

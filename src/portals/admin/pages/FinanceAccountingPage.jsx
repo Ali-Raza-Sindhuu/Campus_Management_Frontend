@@ -80,7 +80,7 @@ function JournalDrawer({ id, onClose }) {
           </table>
         </div>
       )}
-      <ActionDialog open={reversing} onOpenChange={setReversing} title="Reverse journal?" description="Posts a mirror entry dated today. The original stays for the audit trail."
+      <ActionDialog open={reversing} onOpenChange={setReversing} title="Reverse journal?" description="An opposite entry is posted today. The original stays."
         footer={<><Button variant="secondary" onClick={() => setReversing(false)}>Cancel</Button><Button variant="danger" loading={reverse.isPending} disabled={reason.trim().length < 5} onClick={() => reverse.mutate({ id: data.id, reason }, { onSuccess: () => { toast.success('Journal reversed'); setReversing(false); setReason(''); }, onError: (error) => toast.error(error.message) })}>Reverse</Button></>}>
         <Field label="Reason" required>{(field) => <Textarea id={field.id} rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />}</Field>
       </ActionDialog>
@@ -154,7 +154,7 @@ function AccountDialog({ open, onOpenChange, parents }) {
   const save = useFinanceMutation(createAccount);
   const [form, setForm] = useState({ code: '', name: '', accountType: 'expense', parentId: '', isPostable: true });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="New ledger account" description="Codes: 1xxx assets, 2xxx liabilities, 3xxx equity, 4xxx revenue, 5xxx expenses."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="New ledger account" description="1 assets, 2 liabilities, 3 equity, 4 revenue, 5 expenses"
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={save.isPending} disabled={!/^\d{4,6}$/.test(form.code) || !form.name} onClick={() => save.mutate({ ...form, parentId: form.parentId ? Number(form.parentId) : undefined }, { onSuccess: () => { toast.success('Account created'); onOpenChange(false); }, onError: (error) => toast.error(error.message) })}>Create</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Code" required>{(field) => <Input id={field.id} inputMode="numeric" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value.replace(/\D/g, '') })} placeholder="5150" />}</Field>

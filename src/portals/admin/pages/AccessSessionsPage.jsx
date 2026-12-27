@@ -23,7 +23,7 @@ export default function AccessSessionsPage() {
   const people = new Set(sessions.map((row) => row.userId)).size;
   return (
     <div>
-      <PageHeader title="Sessions" description={query.data ? `${people} ${people === 1 ? 'person' : 'people'} signed in on ${sessions.length} ${sessions.length === 1 ? 'device' : 'devices'}. A session ends by itself after ${idleMinutes.admin} idle minutes in the admin portal, ${idleMinutes.student} in the others, and always after ${absoluteHours} hours.` : 'Everyone signed in right now.'} />
+      <PageHeader title="Sessions" description={query.data ? `${people} ${people === 1 ? 'person' : 'people'} signed in on ${sessions.length} ${sessions.length === 1 ? 'device' : 'devices'}.` : undefined} />
       <TableCard>
         <TableToolbar actions={<SegmentedControl label="Portal" size="sm" value={portal} onChange={setPortal} items={[{ value: '', label: 'All' }, ...Object.entries(PORTAL).map(([value, label]) => ({ value, label }))]} />}><SearchInput value={q} onChange={setQ} placeholder="Name, username or IP" /></TableToolbar>
         <DataTable caption="Live sessions" rows={query.data?.sessions} loading={query.isLoading} error={query.error} onRetry={query.refetch} paginate defaultPageSize={20}

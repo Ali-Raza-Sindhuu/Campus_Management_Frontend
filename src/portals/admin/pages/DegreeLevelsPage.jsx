@@ -8,7 +8,7 @@ import { GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react';
 import { zodResolver, applyServerErrors } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useAdminDegreeLevels, useDegreeLevelMutations } from '@/features/academic/queries';
-import { Badge, Button, EmptyState, PageHeader, QueryState, Skeleton } from '@/shared/ui';
+import { Button, EmptyState, PageHeader, QueryState, Skeleton } from '@/shared/ui';
 import { RowActions } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
@@ -80,20 +80,19 @@ function LevelCard({ level, onEdit, onDelete }) {
   return (
     <article className="flex flex-col rounded-xl border border-ink-200 bg-white p-5 transition hover:border-ink-300">
       <header className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><GraduationCap className="size-5" aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink-900" title={level.name}>{level.name}</h2>
-          <p className="text-[13px] text-ink-500"><span className="font-semibold text-brand-700">{level.code}</span> · {level.hecLevel ? `HEC level ${level.hecLevel}` : 'No HEC level set'}</p>
+          <p className="text-[13px] text-ink-500">{level.code}, {level.hecLevel ? `HEC level ${level.hecLevel}` : 'no HEC level set'}</p>
         </div>
         <RowActions label={`Actions for ${level.code}`} items={[
           { label: 'Edit', icon: Pencil, onSelect: onEdit },
           { label: 'Delete', icon: Trash2, danger: true, onSelect: onDelete },
         ]} />
       </header>
-      <dl className="mt-4 grid grid-cols-3 divide-x divide-ink-100 rounded-lg bg-ink-25 py-2.5 text-center">
-        <div><dt className="text-xs font-medium text-ink-700">Duration</dt><dd className="text-sm font-normal text-ink-900">{level.minYears === level.maxYears ? level.minYears : `${level.minYears}–${level.maxYears}`} yrs</dd></div>
-        <div><dt className="text-xs font-medium text-ink-700">Min. credits</dt><dd className="text-sm font-normal text-ink-900">{level.minCreditHours}</dd></div>
-        <div><dt className="text-xs font-medium text-ink-700">Students</dt><dd className="text-sm font-normal text-ink-900">{level.studentCount}</dd></div>
+      <dl className="mt-4 grid grid-cols-3 gap-3">
+        <div><dt className="text-[12.5px] text-ink-500">Duration</dt><dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">{level.minYears === level.maxYears ? level.minYears : `${level.minYears}–${level.maxYears}`} yrs</dd></div>
+        <div><dt className="text-[12.5px] text-ink-500">Min. credits</dt><dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">{level.minCreditHours}</dd></div>
+        <div><dt className="text-[12.5px] text-ink-500">Students</dt><dd className="mt-0.5 font-display text-lg font-semibold tabular-nums text-ink-900">{level.studentCount}</dd></div>
       </dl>
       <div className="mt-4 flex-1">
         <p className="mb-2 text-xs font-medium text-ink-500">{level.programCount} {level.programCount === 1 ? 'programme' : 'programmes'}</p>
@@ -113,7 +112,7 @@ function LevelCard({ level, onEdit, onDelete }) {
       </div>
       {level.programCount > 0 && (
         <Link to={`/admin/academic/programs?filter[level]=${encodeURIComponent(level.code)}`} className="mt-4 text-[13px] font-medium text-brand-700 hover:underline">
-          View {level.code} programmes →
+          View {level.code} programmes
         </Link>
       )}
     </article>
@@ -159,10 +158,6 @@ export default function DegreeLevelsPage() {
         {(levels) =>
           levels.length ? (
             <>
-              <div className="mb-4 flex flex-wrap gap-2 text-[13px] text-ink-500">
-                <Badge>{levels.length} levels</Badge>
-                <Badge>{levels.reduce((sum, level) => sum + level.programCount, 0)} programmes</Badge>
-              </div>
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {levels.map((level) => (
                   <LevelCard key={level.id} level={level} onEdit={() => setForm({ open: true, level })} onDelete={() => setDeleting(level)} />
@@ -178,7 +173,6 @@ export default function DegreeLevelsPage() {
         open={form.open}
         onOpenChange={(open) => !open && close()}
         title={form.level ? `Edit ${form.level.code}` : 'Add degree level'}
-        description="Programmes at this level must fit these rules."
         footer={({ requestClose }) => (
           <div className="flex gap-2">
             <Button variant="secondary" onClick={requestClose}>Cancel</Button>

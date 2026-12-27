@@ -76,7 +76,7 @@ function EventForm({ event, terms, onSave }) {
 }
 /** Local calendar day as YYYY-MM-DD. toISOString() would shift to UTC and show every event a day early in Pakistan (UTC+5). */
 const localKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const CHIP_TONE = { holiday: 'bg-success-50 text-success-700', exam: 'bg-brand-50 text-brand-700', deadline: 'bg-warning-50 text-warning-700', registration: 'bg-ink-100 text-ink-700', event: 'bg-ink-100 text-ink-700' };
+const CHIP_TONE = { holiday: 'bg-ink-100 text-ink-700', exam: 'bg-side-active text-side-strong', deadline: 'bg-side-900 text-side-strong', registration: 'bg-ink-100 text-ink-700', event: 'bg-ink-100 text-ink-700' };
 
 export default function AcademicCalendarAdminPage() {
   const navigate = useNavigate();
@@ -296,7 +296,7 @@ export default function AcademicCalendarAdminPage() {
         open={Boolean(deleting)}
         onOpenChange={(open) => !open && setDeleting(null)}
         title={`Delete ${deleting?.title}?`}
-        description="This calendar event will be removed from the internal and public calendars."
+        description="It is removed from the website too."
         confirmLabel="Delete event"
         confirmText={deleting?.title}
         loading={mutations.remove.isPending}

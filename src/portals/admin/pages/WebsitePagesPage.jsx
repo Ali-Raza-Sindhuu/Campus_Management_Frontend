@@ -20,7 +20,7 @@ export default function WebsitePagesPage() {
       <PageHeader title="Pages" actions={hasPermission(me, 'content.pages.create') && <Button onClick={() => setAdding(true)}><Plus className="size-4" />New page</Button>} />
       <QueryState query={query}>
         {(pages) => (pages.length ? (
-          <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs">
+          <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-white">
             {pages.map((page) => (
               <li key={page.id} className="relative flex items-center gap-4 p-4 transition hover:bg-ink-50 focus-within:bg-ink-50">
                 <div className="h-14 w-24 shrink-0 overflow-hidden rounded-lg max-sm:hidden"><Photo src={page.heroImageUrl} /></div>

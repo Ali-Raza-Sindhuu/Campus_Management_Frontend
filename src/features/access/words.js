@@ -55,14 +55,14 @@ const VERB = {
   create: 'created', update: 'changed', delete: 'deleted', approve: 'approved', reject: 'rejected', publish: 'published', submit: 'submitted', submitted: 'submitted', return: 'returned', export: 'exported', issue: 'issued', run: 'ran', reopened: 'reopened', request: 'requested', register: 'registered', import: 'imported',
   controller_approve: 'gave Controller approval to', allocate_room: 'gave a room to', apply_pay_package: 'set the pay package of', generate_seating: 'made the seating of', clearance_item: 'updated', marks_update: 'entered marks for', status_change: 'changed the status of', lock: 'locked',
   open: 'opened', decide: 'decided', place_hold: 'placed', register_override: 'registered with an override', assign_invigilator: 'assigned an invigilator to', generate_date_sheet: 'made the date sheet of', publish_date_sheet: 'published the date sheet of', reissue: 'reissued',
-  photo_upload: 'uploaded the photo of', start_clearance: 'started', update_contact: 'updated the contact details of', override_standing: 'changed the standing of', close: 'closed', cancel: 'cancelled', archive: 'archived', restore: 'restored', void: 'voided', post: 'posted', pay: 'paid', verify: 'verified', calculate: 'calculated', renew: 'renewed', release_hold: 'released', activate: 'activated', assign: 'assigned', transition: 'moved',
+  photo_upload: 'uploaded the photo of', photo_delete: 'removed the photo of', start_clearance: 'started', update_contact: 'updated the contact details of', override_standing: 'changed the standing of', close: 'closed', cancel: 'cancelled', archive: 'archived', restore: 'restored', void: 'voided', post: 'posted', pay: 'paid', verify: 'verified', calculate: 'calculated', renew: 'renewed', release_hold: 'released', activate: 'activated', assign: 'assigned', transition: 'moved',
 };
 const NO_OBJECT = ['login', 'logout', 'login_failed', 'password_change'];
 /** "published section result 22" */
 export function auditSentence({ action, entityType, entityId }) {
   const verb = VERB[action] ?? sentence(action).toLowerCase();
   if (NO_OBJECT.includes(action)) return verb;
-  return `${verb}${VERB[action] ? ' ' : ' · '}${sentence(entityType).toLowerCase()}${entityId ? ` ${entityId}` : ''}`;
+  return `${verb}${VERB[action] ? ' ' : ', '}${sentence(entityType).toLowerCase()}${entityId ? ` ${entityId}` : ''}`;
 }
 /** The action alone, for a history list: "Changed the roles". */
 export const auditVerb = (action) => sentence((VERB[action] ?? action).replace(/ (of|to|for)$/, ''));

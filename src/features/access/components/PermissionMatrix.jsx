@@ -21,7 +21,7 @@ export function PermissionMatrix({ catalogue, value, onChange, held, compareWith
   const toggle = (list, on) => onChange(togglePermissions(value, list.filter(mayChange), on, codes));
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-ink-200 bg-white lg:grid-cols-[248px_minmax(0,1fr)]">
       <div className="border-b border-ink-200 bg-ink-25 p-3 lg:border-b-0 lg:border-r">
         <label className="relative block">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />

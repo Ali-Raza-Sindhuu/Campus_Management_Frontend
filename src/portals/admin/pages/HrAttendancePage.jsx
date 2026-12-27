@@ -11,9 +11,9 @@ import { formatDate, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const CELL = {
-  present: { label: 'P', className: 'bg-success-50 text-success-700' },
-  late: { label: 'L', className: 'bg-warning-50 text-warning-700' },
-  absent: { label: 'A', className: 'bg-danger-50 text-danger-700' },
+  present: { label: 'P', className: 'text-ink-500' },
+  late: { label: 'L', className: 'bg-ink-100 font-semibold text-warning-700' },
+  absent: { label: 'A', className: 'bg-brand-600 font-semibold text-white' },
   on_leave: { label: 'Lv', className: 'bg-info-50 text-info-700' },
 };
 const shiftMonth = (month, by) => { const d = new Date(`${month}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + by); return d.toISOString().slice(0, 7); };

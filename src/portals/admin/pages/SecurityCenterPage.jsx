@@ -8,6 +8,7 @@ import { Badge, Button, ConfirmDialog, PageHeader, QueryState } from '@/shared/u
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatNumber, formatTime, humanize } from '@/shared/lib/format';
 import { Panel, Ring } from '../components/Vivid';
+import { ipText } from '@/features/access/words';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 /** A-960 Security center — every security concern of the system on one page (docs/13 A-960). */
@@ -19,12 +20,12 @@ const CONTROL_STATE = {
 };
 
 const EVENT_META = {
-  login: { icon: LogIn, label: 'Signed in', tone: 'text-success-700 bg-success-50' },
-  login_failed: { icon: ShieldAlert, label: 'Failed sign-in', tone: 'text-danger-700 bg-danger-50' },
+  login: { icon: LogIn, label: 'Signed in', tone: 'text-ink-600 bg-ink-100' },
+  login_failed: { icon: ShieldAlert, label: 'Failed to sign in', tone: 'text-side-strong bg-brand-600' },
   logout: { icon: LogOut, label: 'Signed out', tone: 'text-ink-600 bg-ink-100' },
-  password_change: { icon: KeyRound, label: 'Changed password', tone: 'text-brand-700 bg-brand-50' },
-  session_revoke: { icon: UserX, label: 'Session ended', tone: 'text-warning-700 bg-warning-50' },
-  account_unlock: { icon: Unlock, label: 'Account unlocked', tone: 'text-brand-700 bg-brand-50' },
+  password_change: { icon: KeyRound, label: 'Changed password', tone: 'text-ink-600 bg-ink-100' },
+  session_revoke: { icon: UserX, label: 'Ended a session', tone: 'text-ink-600 bg-ink-100' },
+  account_unlock: { icon: Unlock, label: 'Unlocked an account', tone: 'text-ink-600 bg-ink-100' },
 };
 
 const browserOf = (agent = '') => {
@@ -37,13 +38,10 @@ const when = (value) => (value ? `${formatDate(value)} · ${formatTime(value)}` 
 
 function Stat({ icon: Icon, label, value, hint, alert }) {
   return (
-    <div className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
-      <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium text-ink-500">{label}</p>
-        <span className={cn('flex size-9 items-center justify-center rounded-lg', alert ? 'bg-danger-50 text-danger-700' : 'bg-brand-50 text-brand-600')}><Icon className="size-[18px]" aria-hidden="true" /></span>
-      </div>
-      <p className="mt-2 font-display text-[28px] font-semibold leading-none tabular-nums text-ink-900">{formatNumber(value)}</p>
-      {hint && <p className="mt-2 text-[13px] text-ink-500">{hint}</p>}
+    <div className="stat-card px-5 py-4">
+      <p className="flex items-center justify-between gap-3 text-[13px] text-ink-500">{label}<Icon className="stat-icon size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" /></p>
+      <p className={cn('mt-1 font-display text-[28px] font-semibold leading-9 tabular-nums', alert ? 'text-danger-700' : 'text-ink-900')}>{formatNumber(value)}</p>
+      {hint && <p className="mt-0.5 text-[12.5px] text-ink-500">{hint}</p>}
     </div>
   );
 }
@@ -83,7 +81,7 @@ function Controls({ controls }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 md:grid-cols-2">
       {areas.map((area) => (
         <div key={area}>
-          <p className="mb-2 text-[11px] font-semibold text-ink-500">{area}</p>
+          <p className="mb-2 text-[13px] font-medium text-ink-500">{area}</p>
           <ul className="divide-y divide-ink-100 rounded-xl border border-ink-200">
             {controls.filter((control) => control.area === area).map((control) => {
               const state = CONTROL_STATE[control.status] ?? CONTROL_STATE.planned;
@@ -92,7 +90,7 @@ function Controls({ controls }) {
                 <li key={control.key} className="flex gap-3 px-4 py-3">
                   <Icon className={cn('mt-0.5 size-[18px] shrink-0', state.className)} aria-label={state.label} />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-ink-900">{control.title}</p>
+                    <p className="text-[13.5px] font-medium text-ink-900">{control.title}</p>
                     <p className="mt-0.5 text-[13px] leading-5 text-ink-500">{control.detail}</p>
                     {control.hint && <p className="mt-1 text-[13px] text-warning-700">{control.hint}</p>}
                   </div>
@@ -130,8 +128,8 @@ export default function SecurityCenterPage() {
   return (
     <div>
       <PageHeader
-        breadcrumbs={[{ label: 'Access control' }, { label: 'Security center' }]}
-        title="Security center"
+        breadcrumbs={[{ label: 'Security & access' }]}
+        title="Security"
         actions={<Button variant="secondary" onClick={() => query.refetch()} loading={query.isFetching}>Refresh</Button>}
       />
       <QueryState query={query}>
@@ -163,10 +161,10 @@ export default function SecurityCenterPage() {
                   </div>
                 </section>
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-                  <Stat icon={Monitor} label="Active sessions" value={data.stats.activeSessions} hint="Signed in across all portals" />
-                  <Stat icon={ShieldAlert} label="Failed sign-ins (24 h)" value={data.stats.failed24h} hint="Wrong password or unknown account" alert={data.stats.failed24h > 20} />
-                  <Stat icon={Lock} label="Locked accounts" value={data.stats.lockedAccounts} hint="Locked for 15 min after 5 failures" alert={data.stats.lockedAccounts > 0} />
-                  <Stat icon={KeyRound} label="Must change password" value={data.stats.mustChange} hint="New or reset accounts" />
+                  <Stat icon={Monitor} label="Active sessions" value={data.stats.activeSessions} />
+                  <Stat icon={ShieldAlert} label="Failed sign-ins today" value={data.stats.failed24h} alert={data.stats.failed24h > 20} />
+                  <Stat icon={Lock} label="Locked accounts" value={data.stats.lockedAccounts} hint={data.stats.lockedAccounts > 0 ? 'Open again after 15 minutes' : undefined} alert={data.stats.lockedAccounts > 0} />
+                  <Stat icon={KeyRound} label="Must change password" value={data.stats.mustChange} />
                 </div>
               </div>
 
@@ -182,7 +180,7 @@ export default function SecurityCenterPage() {
                       {data.failedByIp.map((row) => (
                         <li key={row.ip ?? 'unknown'} className="flex items-center gap-3">
                           <span className="flex size-8 items-center justify-center rounded-lg bg-ink-100 text-ink-600"><Globe className="size-4" /></span>
-                          <div className="min-w-0 flex-1"><p className="truncate font-mono text-[13px] text-ink-900">{row.ip ?? 'Unknown'}</p><p className="text-xs text-ink-500">Last {formatTime(row.lastAttempt)}</p></div>
+                          <div className="min-w-0 flex-1"><p className="truncate font-mono text-[13px] text-ink-900">{ipText(row.ip)}</p><p className="text-xs text-ink-500">Last {formatTime(row.lastAttempt)}</p></div>
                           <Badge intent={row.attempts >= 10 ? 'danger' : 'warning'}>{row.attempts} failed</Badge>
                         </li>
                       ))}
@@ -206,7 +204,7 @@ export default function SecurityCenterPage() {
                           <span className="flex size-9 items-center justify-center rounded-lg bg-ink-100 text-ink-600"><Monitor className="size-4" /></span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-ink-900">{session.fullName} <span className="font-normal text-ink-500">· {humanize(session.portal)} portal</span></p>
-                            <p className="truncate text-xs text-ink-500">{browserOf(session.userAgent)} · <span className="font-mono">{session.ip ?? '—'}</span> · last seen {when(session.lastSeenAt)}</p>
+                            <p className="truncate text-xs text-ink-500">{browserOf(session.userAgent)} · <span className="font-mono">{ipText(session.ip)}</span> · last seen {when(session.lastSeenAt)}</p>
                           </div>
                           {hasPermission(me, 'access.sessions.delete') && <Button variant="ghost" size="sm" onClick={() => setEnding(session)}>End</Button>}
                         </li>
@@ -248,8 +246,8 @@ export default function SecurityCenterPage() {
                           <li key={event.id} className="relative flex gap-3">
                             <span className={cn('relative z-[1] flex size-8 shrink-0 items-center justify-center rounded-full ring-4 ring-white', meta.tone)}><Icon className="size-4" aria-hidden="true" /></span>
                             <div className="min-w-0 pt-1">
-                              <p className="text-sm text-ink-900"><span className="font-semibold">{event.actorName ?? 'Unknown user'}</span> — {meta.label.toLowerCase()}</p>
-                              <p className="text-xs text-ink-500">{when(event.createdAt)} · {browserOf(event.userAgent)} · <span className="font-mono">{event.ip ?? '—'}</span></p>
+                              <p className="text-sm text-ink-900"><span className="font-medium">{event.actorName ?? 'Unknown user'}</span> {meta.label.toLowerCase()}</p>
+                              <p className="text-xs text-ink-500">{when(event.createdAt)} · {browserOf(event.userAgent)} · <span className="font-mono">{ipText(event.ip)}</span></p>
                             </div>
                           </li>
                         );

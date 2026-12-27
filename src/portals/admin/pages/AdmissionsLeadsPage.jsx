@@ -211,7 +211,7 @@ export default function AdmissionsLeadsPage() {
         ) : leads.error ? (
           <div className="p-6 text-danger-700">{leads.error.message}</div>
         ) : (
-          <div className="grid min-h-72 grid-flow-col auto-cols-[minmax(210px,1fr)] gap-3 overflow-x-auto p-3">
+          <div className="grid min-h-72 grid-flow-col auto-cols-[minmax(182px,1fr)] gap-3 overflow-x-auto p-3">
             {statuses.map((status) => (
               <section key={status} className="rounded-xl bg-ink-50 p-2.5">
                 <h2 className="mb-3 flex items-center justify-between text-sm font-semibold">

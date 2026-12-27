@@ -49,7 +49,7 @@ export default function RegistrationAttendancePage() {
 
   return (
     <div>
-      <PageHeader title="Attendance & eligibility" description={`Below ${rules.minPercent}% a student may not sit the final exam. From ${rules.minPercent - rules.condonePercent}% the Registrar may condone once with a reason; below that is short attendance (SA). Exams reads this list.`}
+      <PageHeader title="Attendance & eligibility"
         actions={<TermSelect terms={terms} value={termId} onChange={setPicked} />} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Eligible" value={counts.eligible ?? '—'} foot={`${rules.minPercent}% or more`} icon={CalendarCheck2} />

@@ -176,7 +176,7 @@ export default function AdmissionsOffersPage() {
         title="Offers & enrollment"
       />
 
-      <section className="rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
+      <section className="rounded-2xl border border-ink-200 bg-white p-4">
         <h2 className="font-display text-base font-semibold text-ink-900">Issue offers</h2>
         <div className="mt-3 grid items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
           <Select
@@ -212,7 +212,7 @@ export default function AdmissionsOffersPage() {
         </div>
       </section>
 
-      <section className="mt-5 overflow-hidden rounded-lg border border-ink-200 bg-white shadow-xs">
+      <section className="mt-5 overflow-hidden rounded-2xl border border-ink-200 bg-white">
         <TableToolbar
           actions={
             <Select
@@ -246,7 +246,7 @@ export default function AdmissionsOffersPage() {
       </section>
 
       {ledgerId && (
-        <section className="mt-5 rounded-lg border border-ink-200 bg-white p-4 shadow-xs">
+        <section className="mt-5 rounded-2xl border border-ink-200 bg-white p-4">
           <h2 className="font-display text-base font-semibold text-ink-900">Seat ledger</h2>
           {ledger.error ? (
             <p className="mt-2 text-sm text-danger-700">{ledger.error.message}</p>

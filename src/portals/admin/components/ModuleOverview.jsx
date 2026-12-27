@@ -175,7 +175,7 @@ export function RankedList({ items, empty = 'Nothing to show yet.', valueLabel, 
  * single measure the buttons are not drawn. Replaces the old grouped column charts, which forced the
  * reader to decode a legend before they could compare two faculties.
  */
-export function RankedPanel({ title, description, measures, empty, className, action }) {
+export function RankedPanel({ title, description, measures, empty, className, action, limit }) {
   const [measure, setMeasure] = useState(measures[0].value);
   const active = measures.find((item) => item.value === measure) ?? measures[0];
   const rows = [...active.rows()].sort((a, b) => (Number(b.value) || 0) - (Number(a.value) || 0));
@@ -199,7 +199,7 @@ export function RankedPanel({ title, description, measures, empty, className, ac
         </div>
       )}
     >
-      <RankedList items={rows} valueLabel={active.valueLabel} empty={empty} />
+      <RankedList items={rows} valueLabel={active.valueLabel} empty={empty} limit={limit} />
     </OverviewPanel>
   );
 }

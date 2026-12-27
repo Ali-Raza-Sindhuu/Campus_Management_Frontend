@@ -86,7 +86,7 @@ function ChecklistDrawer({ employeeId, summary, onClose }) {
         </ul>
       )}
       <ActionDialog open={Boolean(account)} onOpenChange={(value) => !value && setAccount(null)} title="Portal account created"
-        description="Give these details to the employee in person. The temporary password is shown only once and must be changed at first sign-in."
+        description="Give these to the employee in person. The password is shown only once."
         footer={<Button onClick={() => setAccount(null)}>Done</Button>}>
         {account && <dl className="space-y-2 rounded-xl bg-ink-50 p-4 text-sm"><div className="flex justify-between"><dt className="text-ink-500">Sign-in</dt><dd className="font-mono font-semibold">{account.username}</dd></div><div className="flex justify-between"><dt className="text-ink-500">Temporary password</dt><dd className="font-mono font-semibold">{account.initialPassword}</dd></div></dl>}
       </ActionDialog>

@@ -35,7 +35,7 @@ function RoleTable({ title, roles, totals, empty, className }) {
     <section className={className}>
       <h2 className="mb-3 text-[15px] font-semibold text-ink-900">{title}</h2>
       {!roles.length ? <p className="rounded-2xl border border-dashed border-ink-300 px-6 py-8 text-center text-[13.5px] text-ink-500">{empty}</p> : (
-        <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs">
+        <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-white">
           {roles.map((role) => (
             <li key={role.id} onClick={() => navigate(`/admin/access/roles/${role.id}`)} className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 px-5 py-3.5 transition hover:bg-ink-25 lg:grid-cols-[minmax(0,1fr)_auto_120px_80px]">
               <span className="min-w-0"><Link to={`/admin/access/roles/${role.id}`} onClick={(event) => event.stopPropagation()} className="font-medium text-ink-900 hover:text-brand-700">{role.name}</Link>{role.status !== 'active' && <Badge className="ml-2">Disabled</Badge>}<span className="block truncate text-[13px] text-ink-500">{role.description}</span></span>

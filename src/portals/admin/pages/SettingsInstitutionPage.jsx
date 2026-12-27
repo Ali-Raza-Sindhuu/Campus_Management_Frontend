@@ -27,7 +27,7 @@ export default function SettingsInstitutionPage() {
 /** One card with its own Save: each part has its own version, so two people can work on different parts. */
 function Part({ title, description, canEdit, changed, save, onSave, onReset, children }) {
   return (
-    <form noValidate className="rounded-2xl border border-ink-200 bg-white shadow-xs" onSubmit={(event) => { event.preventDefault(); save.mutate(onSave(), { onSuccess: () => toast.success('Saved'), onError: (error) => toast.error(error.errors?.length ? 'Some fields need your attention.' : error.message) }); }}>
+    <form noValidate className="rounded-2xl border border-ink-200 bg-white" onSubmit={(event) => { event.preventDefault(); save.mutate(onSave(), { onSuccess: () => toast.success('Saved'), onError: (error) => toast.error(error.errors?.length ? 'Some fields need your attention.' : error.message) }); }}>
       <fieldset disabled={!canEdit} className="p-5 sm:p-7">{title ? <FormSection title={title} description={description}>{children}</FormSection> : children}</fieldset>
       {canEdit && changed && <div className="sticky bottom-0 flex justify-end gap-2 rounded-b-2xl border-t border-ink-200 bg-ink-50 px-5 py-3"><Button type="button" variant="secondary" onClick={onReset}>Undo changes</Button><Button type="submit" loading={save.isPending}>Save</Button></div>}
     </form>

@@ -14,7 +14,7 @@ export default function SettingsNumbersPage() {
         {(items) => (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-2">
             {[...new Set(items.map((item) => item.module))].map((module) => (
-              <section key={module} className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs">
+              <section key={module} className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
                 <h2 className="border-b border-ink-100 px-5 py-3.5 text-[15px] font-semibold text-ink-900">{module}</h2>
                 <ul className="divide-y divide-ink-100">{items.filter((item) => item.module === module).map((item) => (
                   <li key={item.name} className="grid gap-x-6 gap-y-1 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto]">

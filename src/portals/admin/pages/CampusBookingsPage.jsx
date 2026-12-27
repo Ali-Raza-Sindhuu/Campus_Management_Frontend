@@ -165,7 +165,7 @@ function Conflicts({ query, me }) {
   return (
     <QueryState query={query}>
       {(data) => (data.classes.length + data.bookings.length ? (
-        <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs">
+        <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-white">
           {data.classes.map((slot) => <li key={`c${slot.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div><p className="font-medium text-ink-900">{slot.courseCode} {slot.courseTitle}, section {slot.sectionCode}</p><p className="text-[13px] text-ink-600">Every {DAYS[slot.dayOfWeek - 1]}, {clock(slot.startTime)} to {clock(slot.endTime)}, {slot.enrolled} students. <span className="font-mono">{slot.roomCode}</span> is closed.</p></div><Button variant="secondary" asChild><Link to={"/admin/academic/timetable"}>Change the class</Link></Button></li>)}
           {data.bookings.map((booking) => <li key={`b${booking.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div><p className="font-medium text-ink-900">{booking.title}</p><p className="text-[13px] text-ink-600">{formatDate(booking.startsAt)}, {formatTime(booking.startsAt)} to {formatTime(booking.endsAt)}. <span className="font-mono">{booking.roomCode}</span> is closed.</p></div>{booking.isManual ? can && <Button variant="secondary" onClick={() => setMoving(booking)}>Move to another room</Button> : <Button variant="secondary" asChild><Link to="/admin/exams/schedule">Change the exam</Link></Button>}</li>)}
           {moving && <MoveDialog booking={moving} onClose={() => setMoving(null)} />}

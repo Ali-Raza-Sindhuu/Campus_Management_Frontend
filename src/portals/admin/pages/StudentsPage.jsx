@@ -73,7 +73,7 @@ export default function StudentsPage() {
             <FilterSelect label="Standing" value={params.standing} onChange={(standing) => update({ standing })} options={STANDINGS.map((value) => ({ value, label: value === 'deans_list' ? "Dean's list" : humanize(value) }))} allLabel="All" />
             <FilterSelect label="Holds" value={params.holds} onChange={(holds) => update({ holds })} options={[{ value: '1', label: 'Has holds' }]} allLabel="Any" />
           </div>}>
-          <SearchInput value={search} onChange={setSearch} placeholder="Name, reg no, father name or email…" />
+          <SearchInput value={search} onChange={setSearch} placeholder="Name or reg no" />
         </TableToolbar>
         <DataTable caption="Students" columns={columns} rows={students.data?.items ?? []} loading={students.isLoading} error={students.error} onRetry={students.refetch}
           onRowClick={(row) => navigate(`/admin/students/${row.id}`)} filtered={chips.length > 0 || Boolean(params.search)} onClearFilters={() => { setSearch(''); update({ search: '', programId: '', batchId: '', status: '', standing: '', holds: '' }); }}

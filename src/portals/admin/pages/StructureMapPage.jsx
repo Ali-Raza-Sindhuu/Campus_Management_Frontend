@@ -68,7 +68,7 @@ function DepartmentRow({ department }) {
 function FacultyCard({ faculty, open, onToggle }) {
   const programCount = faculty.departments.reduce((sum, department) => sum + department.programs.length, 0);
   return (
-    <section className="rounded-2xl border border-ink-200 bg-white shadow-xs">
+    <section className="rounded-2xl border border-ink-200 bg-white">
       <button type="button" onClick={onToggle} aria-expanded={open}
         className="flex w-full items-center gap-4 rounded-2xl px-5 py-4 text-left transition hover:bg-ink-50/60 focus-visible:shadow-focus focus-visible:outline-none">
         <span className="flex h-9 min-w-12 items-center justify-center rounded-lg bg-brand-50 px-2 text-[12px] font-bold text-brand-700">{faculty.code}</span>
@@ -191,7 +191,7 @@ export default function StructureMapPage() {
         </div>
 
         <aside className="space-y-4 xl:sticky xl:top-[calc(var(--app-chrome-h,64px)+16px)] xl:self-start">
-          <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+          <section className="rounded-2xl border border-ink-200 bg-white p-5">
             <h2 className="text-[15px] font-semibold text-ink-900">Data checks</h2>
             {isLoading ? <Skeleton className="mt-4 h-24" /> : data.issues.length === 0
               ? <p className="mt-4 text-[13px] text-success-700">Everything is in place.</p>
@@ -206,7 +206,7 @@ export default function StructureMapPage() {
                 </ul>
               )}
           </section>
-          <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+          <section className="rounded-2xl border border-ink-200 bg-white p-5">
             <h2 className="text-[15px] font-semibold text-ink-900">What the marks mean</h2>
             <ul className="mt-3 space-y-2 text-[13px] text-ink-700">
               {[['active', 'Active'], ['draft', 'Draft'], ['suspended', 'Suspended'], ['inactive', 'Inactive or discontinued']].map(([status, label]) => (

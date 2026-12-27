@@ -42,7 +42,7 @@ function Invoice({ invoice }) {
     { key: 'paidOn', header: 'Paid on', cell: (row) => formatDate(row.paidOn) },
     { key: 'method', header: 'Method', cell: (row) => <span>{methodLabel(row.method)}<span className="block font-mono text-[11.5px] text-ink-500">{row.bankReference}</span></span> },
     { key: 'allocated', header: 'Applied', align: 'right', cell: (row) => <Money value={row.allocated} sub={Number(row.lateFee) ? `+ late fee ${rupees(row.lateFee)}` : undefined} /> },
-    { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} /><span className="block text-[11.5px] text-ink-500">{row.recordedByName}{row.verifiedByName ? ` → ${row.verifiedByName}` : ''}</span></span> },
+    { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} /><span className="block text-[11.5px] text-ink-500">{row.recordedByName}{row.verifiedByName ? `, verified by ${row.verifiedByName}` : ''}</span></span> },
   ];
   return (
     <div className="space-y-5">

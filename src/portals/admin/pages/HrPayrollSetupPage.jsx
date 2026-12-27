@@ -49,7 +49,7 @@ function Scales({ data, onEdit }) {
   ];
   return (
     <TableCard>
-      <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><p className="text-[13px] text-ink-500">Federal Basic Pay Scales 2026 (Finance Division, effective 1 July 2026). Basic pay = minimum + increment × stage, capped at the maximum.</p><Button size="sm" onClick={() => onEdit(null)}><Plus className="size-4" />Add scale</Button></div>
+      <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><p className="text-[13px] text-ink-500">Federal Basic Pay Scales 2026</p><Button size="sm" onClick={() => onEdit(null)}><Plus className="size-4" />Add scale</Button></div>
       <DataTable caption="Pay scales" columns={columns} rows={data.scales} />
     </TableCard>
   );

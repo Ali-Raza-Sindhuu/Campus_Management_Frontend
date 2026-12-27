@@ -1,12 +1,13 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, BadgeCheck, CalendarClock, FileStack, HandCoins, Landmark, ReceiptText, Wallet } from 'lucide-react';
+import { AlertTriangle, CalendarClock, FileStack, HandCoins, Landmark, ReceiptText, Wallet } from 'lucide-react';
 import { useFinanceLookups, useFinanceOverview } from '@/features/finance/queries';
-import { Section, Tile, rupees, methodLabel } from '@/features/finance/components/FinanceUi';
-import { Button, EmptyState, PageHeader, QueryState, Skeleton } from '@/shared/ui';
+import { Section, rupees, methodLabel } from '@/features/finance/components/FinanceUi';
+import { Button, EmptyState, QueryState, Skeleton } from '@/shared/ui';
 import { FilterSelect } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, plural } from '@/shared/lib/format';
+import { formatDate, formatNumber, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
+import { Masthead, MetricRow } from '../components/ModuleOverview';
 
 /** A-601 Finance overview — docs/13 §10.0: KPIs for the term, weekly collections, ageing, programmes, needs attention. */
 export default function FinanceOverviewPage() {
@@ -16,11 +17,12 @@ export default function FinanceOverviewPage() {
   const lookups = useFinanceLookups();
   const overview = useFinanceOverview(termId);
   return (
-    <div className="space-y-5">
-      <PageHeader title="Finance overview"
+    <div className="space-y-4">
+      <Masthead title="Finance" photo="finance"
+        facts={overview.data ? [{ label: 'collected of what was billed', value: `${Number(overview.data.collectionRate).toFixed(1)}%` }, { label: overview.data.invoices === 1 ? 'invoice' : 'invoices', value: formatNumber(overview.data.invoices) }] : undefined}
         actions={<>
-          <FilterSelect label="Term" value={termId ?? String(overview.data?.term?.id ?? '')} onChange={(value) => setParams(value ? { term: value } : {})} allLabel="Current term"
-            options={(lookups.data?.terms ?? []).map((term) => ({ value: String(term.id), label: `${term.code} · ${term.name}` }))} />
+          <FilterSelect label="Term" value={termId ?? String(overview.data?.term?.id ?? '')} onChange={(value) => setParams(value ? { term: value } : {})} required
+            options={(lookups.data?.terms ?? []).map((term) => ({ value: String(term.id), label: `${term.code}, ${term.name}` }))} />
           <Button asChild><Link to="/admin/finance/invoices?bill=1"><FileStack className="size-4" />Bill a term</Link></Button>
         </>} />
       <QueryState query={overview} loading={<Skeleton className="h-[640px] rounded-xl" />}>{(data) => <Overview data={data} />}</QueryState>
@@ -36,15 +38,14 @@ function Overview({ data }) {
   const attentionCount = attention.payments.length + attention.refunds.length + attention.drafts.length + (data.expiringVouchers ? 1 : 0);
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Tile label={`Billed · ${data.term?.code ?? 'term'}`} value={rupees(data.billed)} foot={`${plural(data.invoices, 'invoice')}`} icon={ReceiptText} />
-        <Tile label="Collected" value={rupees(data.collected)} foot="Verified payments only" icon={Wallet} />
-        <Tile label="Outstanding" value={rupees(data.outstanding)} foot={`${rupees(data.overdue)} past due`} icon={AlertTriangle} tone={Number(data.overdue) > 0 ? 'warn' : 'default'} />
-        <Tile label="Collection rate" value={`${Number(data.collectionRate).toFixed(1)}%`} foot="Collected ÷ billed" icon={BadgeCheck} />
-        <Tile label="Waiting for verification" value={data.pendingVerification.n} foot={rupees(data.pendingVerification.amount)} icon={HandCoins} tone={data.pendingVerification.n ? 'warn' : 'default'} />
-      </div>
+      <MetricRow items={[
+        { label: `Billed in ${data.term?.code ?? 'this term'}`, value: rupees(data.billed), icon: ReceiptText, to: '/admin/finance/invoices' },
+        { label: 'Collected', value: rupees(data.collected), icon: Wallet, to: '/admin/finance/payments' },
+        { label: 'Outstanding', value: rupees(data.outstanding), icon: AlertTriangle, footer: Number(data.overdue) > 0 ? `${rupees(data.overdue)} is past due` : 'Nothing past due', to: '/admin/finance/reports?report=defaulters' },
+        { label: 'To verify', value: data.pendingVerification.n, icon: HandCoins, footer: data.pendingVerification.n ? rupees(data.pendingVerification.amount) : 'All payments verified', to: '/admin/finance/payments?status=pending_verification' },
+      ]} />
 
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <Section title="Collections by week">
           {data.weekly.length === 0 ? <p className="text-sm text-ink-500">No payments in the last eight weeks.</p> : (
             <ol className="flex h-48 items-end gap-3" aria-label="Collections by week">
@@ -60,7 +61,7 @@ function Overview({ data }) {
         </Section>
         <Section title="Receivables ageing">
           <div className="flex h-3 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
-            {data.aging.map((row, index) => <span key={row.bucket} className={cn(['bg-success-700', 'bg-warning-200', 'bg-warning-700', 'bg-danger-200', 'bg-danger-700'][index] ?? 'bg-ink-400')} style={{ width: `${(Number(row.amount) / agingTotal) * 100}%` }} />)}
+            {data.aging.map((row, index) => <span key={row.bucket} className={cn(['bg-ink-200', 'bg-ink-400', 'bg-ink-600', 'bg-ink-800', 'bg-brand-600'][index] ?? 'bg-ink-400')} style={{ width: `${(Number(row.amount) / agingTotal) * 100}%` }} />)}
           </div>
           <table className="mt-4 w-full text-[13px]">
             <caption className="sr-only">Receivables ageing</caption>
@@ -69,12 +70,12 @@ function Overview({ data }) {
               {data.aging.map((row) => <tr key={row.bucket}><th scope="row" className="py-2 text-left font-normal text-ink-700">{row.bucket === 'Not due' ? 'Not yet due' : `${row.bucket} days`}</th><td className="py-2 text-right text-ink-500">{row.invoices} inv.</td><td className="py-2 text-right font-medium tabular-nums text-ink-900">{rupees(row.amount)}</td></tr>)}
             </tbody>
           </table>
-          <Link to="/admin/finance/reports?report=defaulters" className="mt-3 inline-block text-[13px] font-medium text-brand-700 hover:underline">Defaulters and holds →</Link>
+          <Link to="/admin/finance/reports?report=defaulters" className="mt-3 inline-block text-[13px] font-medium text-brand-700 hover:underline">See who owes</Link>
         </Section>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <Section title="Billed and collected by programme" description={`${data.term?.name ?? 'Term'} invoices.`}>
+      <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+        <Section title="Billed and collected by programme" >
           {data.programmes.length === 0 ? <EmptyState icon={FileStack} title="Nothing billed for this term" description="Use Bill a term to issue the semester vouchers." /> : (
             <ul className="space-y-4">
               {data.programmes.map((row) => (

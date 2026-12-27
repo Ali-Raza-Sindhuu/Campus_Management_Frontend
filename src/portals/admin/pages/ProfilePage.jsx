@@ -81,7 +81,7 @@ export default function ProfilePage() {
   return (
     <>
       <PageHeader title="My profile" breadcrumbs={[{ label: 'Dashboard', to: '/admin' }, { label: 'My profile' }]} />
-      <div className="mb-6 flex items-center gap-5 rounded-xl border border-ink-200 bg-white p-6 shadow-xs">
+      <div className="mb-6 flex items-center gap-5 rounded-2xl border border-ink-200 bg-white p-6">
         <Avatar name={me.user.fullName} size="lg" />
         <div>
           <p className="font-display text-xl font-semibold">{me.user.fullName}</p>
@@ -95,7 +95,7 @@ export default function ProfilePage() {
             className={cn('-mb-px border-b-2 px-1 pb-3 text-sm font-semibold transition', tab === value ? 'border-brand-600 text-brand-700' : 'border-transparent text-ink-500 hover:text-ink-800')}>{label}</button>
         ))}
       </div>
-      <div className="rounded-xl border border-ink-200 bg-white p-6 shadow-xs">
+      <div className="rounded-2xl border border-ink-200 bg-white p-6">
         {tab === 'profile' && (
           <dl className="divide-y divide-ink-100">
             <Row label="Full name">{me.user.fullName}</Row>

@@ -36,7 +36,7 @@ export function UseBar({ value, className }) {
 export function BuildingSection({ building, onAddRooms }) {
   const floors = [...building.floors].sort((a, b) => b.level - a.level);
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
       <ol>
         {floors.map((floor) => {
           const rooms = building.rooms.filter((room) => Number(room.floorId) === Number(floor.id));

@@ -135,7 +135,7 @@ export default function TermsPage() {
         {isLoading && <Skeleton className="h-64 rounded-2xl" />}
         {!isLoading && !years.length && <EmptyState icon={CalendarRange} title="No academic years yet" description="Add the first year, then its fall and spring terms." action={<Button onClick={() => setForm({ kind: 'year' })}><Plus className="size-4" aria-hidden="true" />Add year</Button>} />}
         {years.map((year) => (
-          <section key={year.id} className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs" aria-label={`Academic year ${year.code}`}>
+          <section key={year.id} className="rounded-2xl border border-ink-200 bg-white p-5" aria-label={`Academic year ${year.code}`}>
             <header className="flex flex-wrap items-center gap-3">
               <h2 className="text-[17px] font-semibold text-ink-900">{year.code}</h2>
               <StatusBadge status={year.status} />

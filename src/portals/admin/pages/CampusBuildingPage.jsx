@@ -41,7 +41,7 @@ function Building({ building }) {
           ]} />
         </>} />
 
-      <div className="mb-8 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-xs lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mb-8 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-ink-200 bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="aspect-[16/9] lg:aspect-auto lg:min-h-[240px]"><BuildingPhoto src={building.photoUrl} name={building.name} /></div>
         <dl className="grid content-center gap-x-8 gap-y-4 p-6 sm:grid-cols-2">{facts.map(([label, value]) => <div key={label}><dt className="text-[12.5px] text-ink-500">{label}</dt><dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-ink-900">{value}</dd></div>)}</dl>
       </div>
@@ -52,12 +52,12 @@ function Building({ building }) {
       </section>
 
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+        <section className="rounded-2xl border border-ink-200 bg-white p-5">
           <h2 className="text-[15px] font-semibold text-ink-900">When it is busy</h2>
           <p className="mb-3 text-[13px] text-ink-500">{building.term ? `Rooms with a class, ${building.term.name}. ${plural(building.teachingRooms, 'teaching room')} in all.` : 'No timetable yet.'}</p>
           {building.teachingRooms > 0 && Object.keys(building.heat).length > 0 ? <UseHeatmap heat={building.heat} rooms={building.teachingRooms} /> : <p className="text-[13.5px] text-ink-600">No classes are timetabled here.</p>}
         </section>
-        <section className="rounded-2xl border border-ink-200 bg-white p-5 shadow-xs">
+        <section className="rounded-2xl border border-ink-200 bg-white p-5">
           <div className="mb-2 flex items-center justify-between gap-3"><h2 className="text-[15px] font-semibold text-ink-900">Open maintenance</h2>{can('campus.maintenance.create') && <Button size="sm" variant="ghost" onClick={() => setOpen({ kind: 'ticket' })}>New request</Button>}</div>
           {building.tickets.length ? <ul className="divide-y divide-ink-100">{building.tickets.map((ticket) => <li key={ticket.id} className="flex items-center justify-between gap-3 py-2.5"><Link to={`/admin/campus/maintenance?ticket=${ticket.id}`} className="min-w-0"><span className="block truncate text-[14px] font-medium text-ink-900 hover:text-brand-700">{ticket.title}</span><span className="text-[12.5px] text-ink-500">{ticket.roomCode ?? 'Whole building'}, {ticket.ticketNo}</span></Link><State words={PRIORITY} value={ticket.priority} /></li>)}</ul> : <p className="text-[13.5px] text-ink-600">Nothing is waiting for repair.</p>}
         </section>

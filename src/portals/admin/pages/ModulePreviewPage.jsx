@@ -55,7 +55,7 @@ export default function ModulePreviewPage() {
     <>
       <PageHeader title={item.label} description={item.summary} breadcrumbs={[{ label: item.group }, { label: item.label }]} badge={<Badge intent="warning" dot>In design</Badge>} />
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
-        <section className="rounded-xl border border-ink-200 bg-white p-6 shadow-xs" aria-label="Layout preview">
+        <section className="rounded-2xl border border-ink-200 bg-white p-6" aria-label="Layout preview">
           <div className="mb-5 flex items-center gap-2 text-sm font-semibold text-ink-700"><LayoutTemplate className="size-4 text-ink-400" aria-hidden="true" />Layout preview · {item.template}</div>
           <div aria-hidden="true"><TemplateSketch template={item.template} /></div>
           {item.workflow && (
@@ -75,7 +75,7 @@ export default function ModulePreviewPage() {
           )}
         </section>
         <aside className="space-y-4">
-          <div className="rounded-xl border border-ink-200 bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-ink-200 bg-white p-5">
             <span className="flex size-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><Icon className="size-5" aria-hidden="true" /></span>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-ink-500">Spec</dt><dd className="font-mono font-semibold">{item.id}</dd></div>
@@ -88,7 +88,7 @@ export default function ModulePreviewPage() {
             <Construction className="size-5 shrink-0" aria-hidden="true" />
             <p>This module is designed and specified but not built yet. Its tables and API arrive in {item.phase}; until then this page shows the planned layout.</p>
           </div>
-          <div className="rounded-xl border border-ink-200 bg-white p-5 text-sm text-ink-600 shadow-xs">
+          <div className="rounded-2xl border border-ink-200 bg-white p-5 text-sm text-ink-600">
             <p className="flex items-center gap-2 font-semibold text-ink-800"><ListFilter className="size-4" aria-hidden="true" />Every list page includes</p>
             <ul className="mt-2 space-y-1.5"><li>Search, filters and saved URL state</li><li>Sortable columns with a column picker</li><li>Bulk actions and CSV/Excel export</li><li>Audit trail on every change</li></ul>
             <p className="mt-3 flex items-center gap-2 text-xs text-ink-500"><Columns3 className="size-3.5" aria-hidden="true" />Specified in docs/13-PAGES_ADMIN.md</p>

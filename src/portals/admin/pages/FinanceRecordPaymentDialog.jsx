@@ -39,7 +39,7 @@ export default function RecordPaymentDialog({ open, onOpenChange, preset = null 
   const submit = () => save.mutate({ idempotencyKey: key, allocations, amount: principal + lateFee, method: form.method, bankReference: form.bankReference || undefined, bankAccountId: form.bankAccountId ? Number(form.bankAccountId) : undefined, paidOn: form.paidOn, waiveLateFee: form.waiveLateFee, notes: form.notes || undefined },
     { onSuccess: (payment) => { toast.success(`${payment.receiptNo} recorded — another person must verify it`); onOpenChange(false); }, onError: (error) => toast.error(error.message) });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="Record payment" className="max-w-3xl" description="For stamped bank copies, cheques and cash brought to the Finance office. Online 1Bill / Kuickpay payments arrive through Reconciliation."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="Record payment" className="max-w-3xl"
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={save.isPending} disabled={!allocations.length || (needsRef && !form.bankReference.trim()) || !form.paidOn} onClick={submit}>Record {rupees(principal + lateFee)}</Button></>}>
       <div className="space-y-5">
         {payer ? (

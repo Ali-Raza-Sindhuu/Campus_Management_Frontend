@@ -74,7 +74,7 @@ function Activity({ days, from, to, onPick }) {
   const all = Array.from({ length: 30 }, (_, index) => { const day = new Date(today - (29 - index) * 86_400_000).toISOString().slice(0, 10); return { day, n: byDay[day] ?? 0 }; });
   const max = Math.max(...all.map((row) => row.n), 1);
   return (
-    <section className="mb-6 rounded-2xl border border-ink-200 bg-white px-5 pb-4 pt-4 shadow-xs" aria-label="Entries in the last 30 days">
+    <section className="mb-6 rounded-2xl border border-ink-200 bg-white px-5 pb-4 pt-4" aria-label="Entries in the last 30 days">
       <p className="text-[13px] text-ink-600"><span className="font-semibold tabular-nums text-ink-900">{formatNumber(all.reduce((sum, row) => sum + row.n, 0))}</span> entries in the last 30 days. Choose a day to see it.</p>
       <div className="mt-3 flex h-20 items-end gap-1">
         {all.map((row) => <button key={row.day} type="button" disabled={!row.n} onClick={() => onPick(row.day)} aria-label={`${formatDate(row.day)}: ${row.n} entries`} title={`${formatDate(row.day)}: ${row.n}`} className="group flex h-full flex-1 items-end">
@@ -94,7 +94,7 @@ function Entry({ id, onClose, onOpen, onFilter }) {
   const diff = row ? auditDiff(row.before, row.after) : [];
   const both = row?.before && row?.after;
   return (
-    <aside className="rounded-2xl border border-ink-200 bg-white shadow-xs xl:sticky xl:top-32 xl:max-h-[calc(100vh-9rem)] xl:overflow-y-auto" aria-label="Entry">
+    <aside className="rounded-2xl border border-ink-200 bg-white xl:sticky xl:top-32 xl:max-h-[calc(100vh-9rem)] xl:overflow-y-auto" aria-label="Entry">
       <QueryState query={query}>{row && <>
         <header className="flex items-start gap-3 border-b border-ink-100 px-5 py-4">
           <Avatar name={row.actorName ?? 'System'} />

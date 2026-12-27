@@ -6,6 +6,7 @@ import { useAdminDepartment, useDepartmentActivity } from '@/features/academic/q
 import { PageHeader, Button, StatusBadge, Badge, Card, EmptyState } from '@/shared/ui';
 import { DescriptionList } from '@/shared/ui/DescriptionList';
 import { Tabs } from '@/shared/ui/Tabs';
+import { auditVerb } from '@/features/access/words';
 import { Skeleton } from '@/shared/ui/States';
 import { formatDateTime } from '@/shared/lib/format';
 
@@ -87,8 +88,7 @@ function ActivityTab({ id }) {
         <li key={entry.id} className="flex gap-4 rounded-lg border border-ink-100 bg-ink-25 px-4 py-3">
           <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-ink-500 shadow-xs"><User className="size-4" aria-hidden="true" /></span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-ink-900">{entry.actorName ?? 'System'} <span className="font-normal text-ink-500">{entry.action}</span></p>
-            {entry.after && <pre className="mt-1 text-xs text-ink-500">{JSON.stringify(entry.after, null, 2)}</pre>}
+            <p className="text-sm font-medium text-ink-900">{entry.actorName ?? 'System'} <span className="font-normal text-ink-500">{auditVerb(entry.action).toLowerCase()} this department</span></p>
             <time className="mt-1 block text-xs text-ink-400" dateTime={entry.createdAt}>{formatDateTime(entry.createdAt)}</time>
           </div>
         </li>
@@ -103,7 +103,7 @@ export default function DepartmentDetailPage() {
   useDocumentTitle(dept ? `${dept.code} — Department` : 'Department');
   const [tab, setTab] = useState('overview');
 
-  if (isLoading) return <div className="space-y-6 p-8">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-24" />)}</div>;
+  if (isLoading) return <div className="space-y-4">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-24" />)}</div>;
   if (error) return <div className="p-8 text-center text-sm text-danger-700">{error.message}</div>;
   if (!dept) return null;
 
@@ -121,7 +121,6 @@ export default function DepartmentDetailPage() {
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Departments', to: '/admin/academic/departments' }, { label: dept.code }]}
         title={dept.name}
         badge={<StatusBadge status={dept.status} />}
-        description={dept.summary}
         actions={<Link to={`/admin/academic/departments?search=${dept.code}`}><Button variant="secondary"><Pencil className="size-4" aria-hidden="true" />Edit</Button></Link>}
       />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -130,7 +129,7 @@ export default function DepartmentDetailPage() {
         <StatMini label="Rooms" value={dept.rooms?.length ?? 0} />
         <StatMini label="Faculty" value={dept.facultyCode} />
       </div>
-      <div className="mt-8 rounded-xl border border-ink-200 bg-white p-6 shadow-sm">
+      <div className="mt-4 rounded-2xl border border-ink-200 bg-white p-5">
         <Tabs value={tab} onValueChange={setTab} tabs={tabs} label="Department sections" />
       </div>
     </div>
@@ -139,9 +138,9 @@ export default function DepartmentDetailPage() {
 
 function StatMini({ label, value }) {
   return (
-    <div className="rounded-lg border border-ink-200 bg-white px-4 py-3 shadow-sm">
-      <p className="text-xs text-ink-500">{label}</p>
-      <p className="mt-0.5 text-lg font-semibold text-ink-900">{value}</p>
+    <div className="stat-card px-5 py-3.5">
+      <p className="text-[13px] text-ink-500">{label}</p>
+      <p className="mt-0.5 font-display text-2xl font-semibold tabular-nums text-ink-900">{value}</p>
     </div>
   );
 }

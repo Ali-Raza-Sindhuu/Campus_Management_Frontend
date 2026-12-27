@@ -429,7 +429,7 @@ The product owner asked for simple colours, dark where it helps, and an elegant 
 
 - **No gradients, glows, dot grids, tinted cards or coloured shadows.** A surface has one colour from edge to edge. Text over a photograph sits on a graphite panel, or on a photo darkened evenly by one flat layer (`bg-night-950/60`).
 - `brand-50`, `brand-100` and `brand-200` are neutral greys now (the names stay so callers keep working). Crimson appears as solid fills and as text, never as a pale pink area.
-- Green, amber and red appear only as status. The gold accent is retired from the shells.
+- Green, amber and red appear only as status: a dot, an icon or the words. The pale fills (`success-50`, `warning-50`, `danger-50`, `gold-100` and their borders) are the same neutral grey as `brand-50`. The gold accent is retired from the shells.
 - White text on a crimson, red, green or graphite fill stays white in both themes (`--text-color-white`, `--background-color-*` in `tokens.css`).
 
 ### 12.2 Cards and figures

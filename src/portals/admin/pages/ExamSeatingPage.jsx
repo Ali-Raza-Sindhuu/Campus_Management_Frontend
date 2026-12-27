@@ -138,7 +138,7 @@ function AddRoomDialog({ open, onOpenChange, paper, taken, remaining }) {
   const choose = (roomId) => { const room = (rooms.data ?? []).find((row) => String(row.id) === roomId); setForm({ roomId, seats: room ? String(Math.min(room.examCapacity, remaining || paper.enrolled)) : '' }); };
   const submit = () => save.mutate({ id: paper.id, body: { roomId: Number(form.roomId), seatsAllocated: Number(form.seats) } }, { onSuccess: () => { toast.success('Room booked for this paper'); onOpenChange(false); }, onError: (error) => toast.error(error.errors?.[0]?.message ?? error.message) });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="Add exam room" description="The room is booked for the length of the paper. A room that is already booked at that time is refused."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="Add exam room"
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button onClick={submit} loading={save.isPending} disabled={!form.roomId || !(Number(form.seats) > 0)}>Book room</Button></>}>
       <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
         <Field label="Room" required>{(field) => <Select id={field.id} value={form.roomId} onChange={(event) => choose(event.target.value)}><option value="">Choose a room</option>{(rooms.data ?? []).filter((row) => !taken.includes(Number(row.id))).map((row) => <option key={row.id} value={String(row.id)}>{row.code} · {row.name ?? humanize(row.roomType)} · {row.examCapacity} seats</option>)}</Select>}</Field>

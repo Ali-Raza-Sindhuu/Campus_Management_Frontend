@@ -44,7 +44,7 @@ function Awards() {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" />Award scholarship</Button>}><p className="text-[13px] text-ink-500">Approver must not be the person who applied it to a voucher; awards apply to vouchers issued after approval.</p></TableToolbar>
+      <TableToolbar actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" />Award scholarship</Button>}><span /></TableToolbar>
       <DataTable caption="Awards" columns={columns} rows={awards.data ?? []} loading={awards.isLoading} error={awards.error} onRetry={awards.refetch} paginate
         rowActions={(row) => row.status === 'active' && [{ label: 'End award', icon: Square, danger: true, onSelect: () => setEnding(row) }]}
         empty={<EmptyState icon={Award} title="No awards yet" description="Award from an application or directly." />} />
@@ -75,7 +75,7 @@ function AwardDialog({ open, onOpenChange, application = null }) {
     ? review.mutate({ id: application.id, decision: 'approve', version: application.version, ...body }, { onSuccess: () => { toast.success('Scholarship awarded'); onOpenChange(false); }, onError: (error) => toast.error(error.message) })
     : create.mutate({ schemeId: Number(form.schemeId), studentId: student.id, ...body }, { onSuccess: () => { toast.success('Scholarship awarded'); onOpenChange(false); }, onError: (error) => toast.error(error.message) }));
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title={application ? `Award ${application.schemeName}` : 'Award scholarship'} description="Applies to the chosen terms' vouchers as a concession on tuition."
+    <ActionDialog open={open} onOpenChange={onOpenChange} title={application ? `Award ${application.schemeName}` : 'Award scholarship'}
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={create.isPending || review.isPending} disabled={!student || !form.schemeId || !form.termFromId || !form.termToId || (ward && !form.employeeId)} onClick={submit}>Award</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         {student ? <div className="flex items-center justify-between rounded-lg bg-ink-50 px-3 py-2 text-[13px] sm:col-span-2"><span><span className="font-semibold">{student.name}</span> · <span className="font-mono">{student.reference}</span></span>{!application && <Button variant="ghost" size="sm" onClick={() => setStudent(null)}>Change</Button>}</div> : (
@@ -128,7 +128,7 @@ function Schemes() {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<Button onClick={() => setEditing({})}><Plus className="size-4" />New scheme</Button>}><p className="text-[13px] text-ink-500">Public schemes are listed on the website's Scholarships page.</p></TableToolbar>
+      <TableToolbar actions={<Button onClick={() => setEditing({})}><Plus className="size-4" />New scheme</Button>}><span /></TableToolbar>
       <DataTable caption="Schemes" columns={columns} rows={schemes.data ?? []} loading={schemes.isLoading} error={schemes.error} onRetry={schemes.refetch} onRowClick={setEditing}
         rowActions={(row) => [{ label: 'Edit', icon: Pencil, onSelect: () => setEditing(row) }]} />
       <SchemeDialog scheme={editing} onClose={() => setEditing(null)} />
