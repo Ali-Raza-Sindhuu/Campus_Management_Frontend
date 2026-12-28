@@ -50,7 +50,7 @@ function Requests() {
           columns={[
             { key: 'typeName', header: 'Letter', cell: (row) => <span><span className="font-medium text-ink-900">{row.typeName}</span><span className="block font-mono text-[11.5px] text-ink-500">{row.letterNo}</span></span> },
             { key: 'fullName', header: 'Student', cell: (row) => <StudentCell id={row.studentId} name={row.fullName} registrationNo={row.registrationNo} hint={row.programCode} /> },
-            { key: 'purpose', header: 'Purpose', cell: (row) => <span className="line-clamp-2 max-w-64">{row.purpose}</span> },
+            { key: 'purpose', header: 'Purpose', cell: (row) => <span className="line-clamp-2 w-44 whitespace-normal" title={row.purpose}>{row.purpose}</span> },
             { key: 'createdAt', header: 'Asked', cell: (row) => <span className="whitespace-nowrap">{formatDate(row.createdAt)}</span> },
             { key: 'fee', header: 'Fee', cell: (row) => <Fee fee={row.fee} /> },
             { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },

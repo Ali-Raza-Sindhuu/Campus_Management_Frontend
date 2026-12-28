@@ -26,9 +26,9 @@ export default function SupportTicketsPage() {
     <div>
       <PageHeader title="Support tickets" />
       <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 px-3 py-2 xl:flex-nowrap">
           <div role="group" aria-label="Tickets shown" className="flex gap-1 overflow-x-auto">{TABS.map(([value, name]) => <button key={value} type="button" aria-pressed={status === value} onClick={() => set({ status: value, open: '' })} className={cn('shrink-0 rounded-lg px-3 py-1.5 text-[13.5px] transition focus-visible:shadow-focus focus-visible:outline-none', status === value ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-600 hover:bg-ink-50')}>{name}{query.data?.counts[value] ? <span className="ml-1.5 tabular-nums text-ink-500">{query.data.counts[value]}</span> : null}</button>)}</div>
-          <div className="flex flex-wrap items-center gap-3"><Checkbox label="Only mine" checked={own} onChange={(event) => setOwn(event.target.checked)} />{offices.length > 1 && <FilterSelect label="Office" value={category} onChange={(value) => set({ office: value, open: '' })} options={offices} />}<SearchInput value={search} onChange={setSearch} placeholder="Student, subject or number" /></div>
+          <div className="flex flex-wrap items-center gap-3 xl:flex-nowrap"><Checkbox className="shrink-0" label="Only mine" checked={own} onChange={(event) => setOwn(event.target.checked)} />{offices.length > 1 && <FilterSelect label="Office" value={category} onChange={(value) => set({ office: value, open: '' })} options={offices} />}<SearchInput value={search} onChange={setSearch} placeholder="Student, subject or number" className="w-full sm:w-60" /></div>
         </div>
         <QueryState query={query}>{({ tickets }) => (tickets.length || open ? (
           <div className="grid grid-cols-[minmax(0,1fr)] lg:min-h-[480px] lg:grid-cols-[340px_minmax(0,1fr)]">

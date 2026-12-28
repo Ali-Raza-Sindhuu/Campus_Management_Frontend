@@ -246,7 +246,7 @@ const GROUPS = {
   Facilities: ['A-101', 'A-105', 'A-110'], 'Campus operations': ['A-108', 'A-109'],
   Billing: ['A-602', 'A-603', 'A-604', 'A-614', 'A-605'], 'Student aid': ['A-606', 'A-608', 'A-607'], Accounting: ['A-609', 'A-610', 'A-611', 'A-613'],
   People: ['A-702', 'A-703', 'A-706', 'A-707', 'A-713'], 'Time & leave': ['A-708', 'A-709'], Development: ['A-711', 'A-712'],
-  Content: ['A-901', 'A-902', 'A-903'], Communication: ['A-911'],
+  Content: ['A-901', 'A-902', 'A-903'],
   Settings: ['A-951', 'A-952', 'A-953', 'A-954'], Accounts: ['A-961', 'A-964'], 'Roles & permissions': ['A-962', 'A-963'],
 };
 const groupOfPage = Object.fromEntries(Object.entries(GROUPS).flatMap(([label, ids]) => ids.map((id) => [id, label])));
