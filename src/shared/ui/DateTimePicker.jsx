@@ -1,7 +1,8 @@
-import { forwardRef, useMemo, useState } from 'react';
+import { forwardRef, useMemo, useRef, useState } from 'react';
 import { format, isValid } from 'date-fns';
 import { Calendar as CalendarIcon, Clock } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
+import { formatDate } from '@/shared/lib/format';
 import { Calendar } from './Calendar';
 import { Select } from './Field';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
@@ -48,6 +49,10 @@ function toLocalDateTimeString(dateObj) {
  * Carries the picked value in the form. When the date is required and empty the browser stops the form here and says so;
  * a `type="hidden"` input is never checked, so an empty date used to reach the page's own code.
  */
+/** The calendar is not a real input: this tells the form around it that something was edited ("Unsaved changes" in the Drawer). */
+const tellForm = (box) => box.current?.dispatchEvent(new Event('input', { bubbles: true }));
+const outside = (min, max) => [...(min ? [{ before: new Date(`${String(min).slice(0, 10)}T00:00:00`) }] : []), ...(max ? [{ after: new Date(`${String(max).slice(0, 10)}T00:00:00`) }] : [])];
+
 const FormValue = ({ name, value, required }) => (name || required ? (
   <input type="text" name={name} value={value ?? ''} required={required} onChange={() => {}} tabIndex={-1} aria-hidden="true" className="pointer-events-none absolute bottom-0 left-6 size-px opacity-0" />
 ) : null);
@@ -68,6 +73,8 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
     disabled,
     required,
     invalid,
+    min,
+    max,
     placeholder = 'Pick a date',
     showSummary = false,
     className,
@@ -79,6 +86,7 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
   const isControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState(() => defaultValue ?? '');
   const [open, setOpen] = useState(false);
+  const box = useRef(null);
 
   const rawValue = isControlled ? value : uncontrolledValue;
   const parsed = useMemo(() => parseDateTimeValue(rawValue), [rawValue]);
@@ -96,6 +104,7 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
 
   const emit = (nextDateObj) => {
     const nextString = toLocalDateTimeString(nextDateObj);
+    tellForm(box);
     if (!isControlled) {
       setUncontrolledValue(nextString);
     }
@@ -123,9 +132,9 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
   };
 
   return (
-    <div className={cn('relative flex flex-col gap-2', className)}>
+    <div ref={box} className={cn('relative flex flex-col gap-2', className)}>
       <FormValue name={name} value={rawValue} required={required} />
-      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+      <div className="flex flex-wrap items-center gap-2">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <button
@@ -146,16 +155,18 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
             >
               <CalendarIcon className="size-4 shrink-0 text-ink-500" aria-hidden="true" />
               <span className="truncate">
-                {parts.date ? format(parts.date, 'PPP') : placeholder}
+                {parts.date ? formatDate(parts.date) : placeholder}
               </span>
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-fit p-2" align="start">
+          <PopoverContent className="max-h-(--radix-popover-content-available-height) w-fit overflow-y-auto p-2" align="start" collisionPadding={8}>
             <Calendar
               mode="single"
               selected={parts.date}
               onSelect={handleDateSelect}
-              defaultMonth={parts.date}
+              required={required}
+              disabled={outside(min, max)}
+              defaultMonth={parts.date ?? (min ? new Date(`${String(min).slice(0, 10)}T00:00:00`) : undefined)}
             />
           </PopoverContent>
         </Popover>
@@ -216,12 +227,13 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
 
 /** Calendar-only picker for date fields that do not need a time value. */
 export const DatePicker = forwardRef(function DatePicker(
-  { value, defaultValue, onChange, onValueChange, name, id, disabled, required, invalid, placeholder = 'Pick a date', aroundYear, className, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy },
+  { value, defaultValue, onChange, onValueChange, name, id, disabled, required, invalid, min, max, placeholder = 'Pick a date', aroundYear, className, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy },
   ref,
 ) {
   const isControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = useState(() => defaultValue ?? '');
   const [open, setOpen] = useState(false);
+  const box = useRef(null);
   const rawValue = isControlled ? value : uncontrolledValue;
   const parsed = useMemo(() => {
     if (!rawValue) return undefined;
@@ -231,13 +243,14 @@ export const DatePicker = forwardRef(function DatePicker(
 
   const emit = (nextDate) => {
     const nextValue = nextDate ? format(nextDate, 'yyyy-MM-dd') : '';
+    tellForm(box);
     if (!isControlled) setUncontrolledValue(nextValue);
     onValueChange?.(nextValue);
     onChange?.({ target: { value: nextValue, name }, currentTarget: { value: nextValue, name } });
   };
 
   return (
-    <div className={cn('relative w-full', className)}>
+    <div ref={box} className={cn('relative h-9 w-full', className)}>
       <FormValue name={name} value={rawValue} required={required} />
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -250,17 +263,17 @@ export const DatePicker = forwardRef(function DatePicker(
             aria-describedby={ariaDescribedBy}
             aria-invalid={invalid || undefined}
             className={cn(
-              'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-white px-3 text-left text-sm shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
+              'flex h-full w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-white px-3 text-left text-sm shadow-xs transition hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500',
               invalid ? 'border-danger-700 focus:border-danger-700' : 'border-ink-300',
               !parsed && 'text-ink-400',
             )}
           >
-            <span className="truncate">{parsed ? format(parsed, 'PPP') : placeholder}</span>
+            <span className="truncate">{parsed ? formatDate(parsed) : placeholder}</span>
             <CalendarIcon className="size-4 shrink-0 text-ink-500" aria-hidden="true" />
           </button>
         </PopoverTrigger>
-        <PopoverContent className="w-fit p-2" align="start">
-          <Calendar mode="single" selected={parsed} onSelect={(nextDate) => { emit(nextDate); setOpen(false); }} defaultMonth={parsed} aroundYear={aroundYear} />
+        <PopoverContent className="max-h-(--radix-popover-content-available-height) w-fit overflow-y-auto p-2" align="start" collisionPadding={8}>
+          <Calendar mode="single" selected={parsed} onSelect={(nextDate) => { emit(nextDate); setOpen(false); }} required={required} disabled={outside(min, max)} defaultMonth={parsed ?? (min && !aroundYear ? new Date(`${min}T00:00:00`) : undefined)} aroundYear={aroundYear} />
         </PopoverContent>
       </Popover>
     </div>

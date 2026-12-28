@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CheckCheck, Eye, PiggyBank, Plus, ReceiptText, Store, Trash2 } from 'lucide-react';
-import { useAccounts, useBills, useBudgets, useFinanceMutation, useFiscalYears, useVendors } from '@/features/finance/queries';
+import { useAccounts, useBills, useBudgets, useCostCenters, useFinanceMutation, useFiscalYears, usePurchaseOrder, useVendors } from '@/features/finance/queries';
 import { approveBill, approveBudget, createBill, createBudget, createVendor } from '@/features/finance/api';
 import { ActionDialog, Money, rupees, today } from '@/features/finance/components/FinanceUi';
 import { FinanceBillDrawer } from './FinanceBillDrawer';
@@ -103,7 +103,7 @@ function Bills({ title }) {
   const columns = [
     { key: 'billNo', header: 'Bill', cell: (row) => <span><span className="block font-mono text-[12.5px] text-ink-900">{row.billNo}</span><span className="block text-[11.5px] text-ink-500">{formatDate(row.billDate)}{row.dueDate ? ` · due ${formatDate(row.dueDate)}` : ''}</span></span> },
     { key: 'vendorName', header: 'Vendor', cell: (row) => <span>{row.vendorName}<span className="block font-mono text-[11.5px] text-ink-500">{row.vendorCode}</span></span> },
-    { key: 'description', header: 'For', cell: (row) => <span className="line-clamp-2 max-w-72 text-[12.5px]">{row.description}</span> },
+    { key: 'description', header: 'For', cell: (row) => <span className="block max-w-72 whitespace-normal text-[12.5px]"><span className="line-clamp-2">{row.description}</span>{(row.orderNo || row.costCenterName) && <span className="block text-ink-500">{[row.orderNo, row.costCenterName].filter(Boolean).join(', ')}</span>}</span> },
     { key: 'total', header: 'Total', align: 'right', cell: (row) => <Money value={row.total} sub={row.status === 'partially_paid' ? `${rupees(row.balance)} open` : Number(row.tax) ? `incl. tax ${rupees(row.tax)}` : undefined} /> },
     { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} /><span className="block text-[11.5px] text-ink-500">{row.createdByName}{row.approvedByName ? `, approved by ${row.approvedByName}` : ''}</span></span> },
   ];
@@ -114,35 +114,47 @@ function Bills({ title }) {
       <DataTable caption="Vendor bills" columns={columns} rows={bills.data ?? []} loading={bills.isLoading} error={bills.error} onRetry={bills.refetch} paginate onRowClick={(row) => openBill(row.id)}
         rowActions={(row) => [{ label: 'Open', icon: Eye, onSelect: () => openBill(row.id) }, row.status === 'draft' && { can: 'finance.vendors.update', label: 'Approve and book', icon: CheckCheck, onSelect: () => approve.mutate(row.id, { onSuccess: () => toast.success('Bill approved and booked'), onError: (error) => toast.error(error.message) }) }].filter(Boolean)}
         empty={<EmptyState icon={ReceiptText} title="No bills" description="Enter supplier invoices to track what the university owes." />} />
-      <BillDialog open={adding} onOpenChange={setAdding} />
+      <BillDialog open={adding || Boolean(params.get('order'))} orderId={params.get('order')} onOpenChange={(value) => { setAdding(value); if (!value && params.get('order')) openBill(null); }} />
       <FinanceBillDrawer id={params.get('bill')} onClose={() => openBill(null)} />
     </TableCard>
     </>
   );
 }
 
-function BillDialog({ open, onOpenChange }) {
+/** `orderId`: the bill is filled from the goods that arrived on this purchase order (F27). */
+function BillDialog({ open, orderId, onOpenChange }) {
+  const centers = useCostCenters(); const { data: order } = usePurchaseOrder(orderId);
   const vendors = useVendors();
   const accounts = useAccounts();
   const save = useFinanceMutation(createBill);
   const blankLine = { description: '', amount: '', expenseAccountId: '' };
-  const blank = { vendorId: '', billNo: '', billDate: today(), dueDate: '', description: '', tax: '', lines: [blankLine] };
+  const blank = { vendorId: '', billNo: '', billDate: today(), dueDate: '', description: '', tax: '', costCenterId: '', lines: [blankLine] };
   const [form, setForm] = useState(blank);
+  useEffect(() => {
+    if (!order || !open) return;
+    const cents = (value) => Math.round(value * 100) / 100;
+    // After a first bill only the rest is open: one line, as the parts already billed are not known by item.
+    const arrived = order.billed > 0 ? [{ description: `${order.description}, rest`, receivedQty: 1, unitPrice: cents((order.billable * order.subtotal) / order.total), expenseAccountId: order.lines[0].expenseAccountId }] : order.lines.filter((line) => line.receivedQty > 0);
+    const value = arrived.reduce((sum, line) => sum + line.receivedQty * line.unitPrice, 0);
+    setForm({ ...blank, vendorId: String(order.vendorId), description: order.description, costCenterId: order.costCenterId ? String(order.costCenterId) : '', tax: order.tax ? String(cents((order.tax * value) / order.subtotal)) : '',
+      lines: arrived.map((line) => ({ description: line.description, amount: String(cents(line.receivedQty * line.unitPrice)), expenseAccountId: line.expenseAccountId ? String(line.expenseAccountId) : '' })) });
+  }, [order?.id, order?.version, open]); // eslint-disable-line react-hooks/exhaustive-deps
   const expense = (accounts.data ?? []).filter((row) => row.accountType === 'expense' && row.isPostable);
   const lines = form.lines.filter((line) => line.description && Number(line.amount) > 0);
   const subtotal = lines.reduce((sum, line) => sum + Number(line.amount), 0);
   const setLine = (index, key, value) => setForm({ ...form, lines: form.lines.map((line, i) => (i === index ? { ...line, [key]: value } : line)) });
   return (
-    <ActionDialog open={open} onOpenChange={onOpenChange} title="New vendor bill" className="max-w-3xl"
+    <ActionDialog open={open} onOpenChange={onOpenChange} title="New vendor bill" description={order ? `${order.orderNo}, ${rupees(order.billable)} to bill` : undefined} className="max-w-3xl"
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={save.isPending} disabled={!form.vendorId || !form.billNo || form.description.trim().length < 3 || !lines.length}
-        onClick={() => save.mutate({ vendorId: Number(form.vendorId), billNo: form.billNo, billDate: form.billDate, dueDate: form.dueDate || undefined, description: form.description, tax: Number(form.tax) || 0, lines: lines.map((line) => ({ description: line.description, amount: Number(line.amount), expenseAccountId: line.expenseAccountId ? Number(line.expenseAccountId) : undefined })) },
+        onClick={() => save.mutate({ vendorId: Number(form.vendorId), purchaseOrderId: orderId ? Number(orderId) : undefined, costCenterId: form.costCenterId ? Number(form.costCenterId) : undefined, billNo: form.billNo, billDate: form.billDate, dueDate: form.dueDate || undefined, description: form.description, tax: Number(form.tax) || 0, lines: lines.map((line) => ({ description: line.description, amount: Number(line.amount), expenseAccountId: line.expenseAccountId ? Number(line.expenseAccountId) : undefined })) },
           { onSuccess: () => { toast.success('Bill saved as draft'); setForm(blank); onOpenChange(false); }, onError: (error) => toast.error(error.message) })}>Save · {rupees(subtotal + (Number(form.tax) || 0))}</Button></>}>
       <div className="grid gap-4 sm:grid-cols-4">
-        <Field label="Vendor" required className="sm:col-span-2">{(field) => <Select id={field.id} value={form.vendorId} onChange={(event) => setForm({ ...form, vendorId: event.target.value })}><option value="">Choose</option>{(vendors.data ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.name}</option>)}</Select>}</Field>
+        <Field label="Vendor" required className="sm:col-span-2">{(field) => <Select id={field.id} value={form.vendorId} disabled={Boolean(orderId)} onChange={(event) => setForm({ ...form, vendorId: event.target.value })}><option value="">Choose</option>{(vendors.data ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.name}</option>)}</Select>}</Field>
         <Field label="Bill no." required>{(field) => <Input id={field.id} value={form.billNo} onChange={(event) => setForm({ ...form, billNo: event.target.value })} />}</Field>
         <Field label="Bill date" required>{(field) => <Input id={field.id} type="date" value={form.billDate} onChange={(event) => setForm({ ...form, billDate: event.target.value })} />}</Field>
-        <Field label="Description" required className="sm:col-span-3">{(field) => <Textarea id={field.id} rows={1} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />}</Field>
+        <Field label="Description" required className="sm:col-span-2">{(field) => <Textarea id={field.id} rows={1} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />}</Field>
         <Field label="Due date">{(field) => <Input id={field.id} type="date" value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} />}</Field>
+        <Field label="Cost centre">{(field) => <Select id={field.id} value={form.costCenterId} onChange={(event) => setForm({ ...form, costCenterId: event.target.value })}><option value="">None</option>{(centers.data ?? []).filter((row) => row.status === 'active').map((row) => <option key={row.id} value={String(row.id)}>{row.name}</option>)}</Select>}</Field>
       </div>
       <div className="mt-4 space-y-2">
         {form.lines.map((line, index) => (

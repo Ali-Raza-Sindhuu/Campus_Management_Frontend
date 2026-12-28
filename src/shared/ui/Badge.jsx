@@ -11,9 +11,9 @@ const dots = { success: 'bg-success-700', info: 'bg-ink-800', warning: 'bg-warni
 
 /** Status → intent map (single list for the whole app) — docs/10 §6. */
 const STATUS_INTENT = {
-  success: ['active', 'approved', 'published', 'paid', 'verified', 'enrolled', 'open', 'available', 'confirmed', 'completed', 'present', 'passed', 'cleared', 'hired', 'posted', 'accepted', 'resolved', 'eligible', 'offer_accepted', 'fee_paid', 'results_published'],
+  success: ['active', 'approved', 'published', 'paid', 'verified', 'enrolled', 'open', 'available', 'confirmed', 'completed', 'present', 'passed', 'cleared', 'hired', 'posted', 'accepted', 'received', 'resolved', 'eligible', 'offer_accepted', 'fee_paid', 'results_published'],
   info: ['submitted', 'under_scrutiny', 'in_progress', 'registration', 'scheduled', 'issued', 'offered', 'offer', 'current', 'reserved', 'on_loan', 'contacted', 'interested', 'applied'],
-  warning: ['draft', 'pending', 'pending_verification', 'partially_paid', 'on_leave', 'probation', 'planned', 'under_construction', 'under_maintenance', 'under_renovation', 'waitlisted', 'correction_requested', 'late', 'new', 'unpaid', 'waitlist'],
+  warning: ['draft', 'pending', 'pending_verification', 'partially_paid', 'partly_received', 'on_leave', 'probation', 'planned', 'under_construction', 'under_maintenance', 'under_renovation', 'waitlisted', 'correction_requested', 'late', 'new', 'unpaid', 'waitlist'],
   danger: ['rejected', 'overdue', 'suspended', 'dismissed', 'absent', 'failed', 'cancelled', 'revoked', 'expired', 'lost', 'terminated', 'locked', 'ineligible', 'offer_declined', 'offer_expired'],
   neutral: ['archived', 'retired', 'closed', 'graduated', 'inactive', 'withdrawn', 'vacated', 'void'],
 };

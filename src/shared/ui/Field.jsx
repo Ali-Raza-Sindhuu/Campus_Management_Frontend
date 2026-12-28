@@ -1,4 +1,4 @@
-import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Children, Suspense, forwardRef, isValidElement, lazy, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { AlertCircle, Check, ChevronDown, Upload } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
@@ -31,7 +31,13 @@ export function Field({ label, required, helper, error, className, children }) {
 const controlBase = 'w-full rounded-lg border bg-white px-3 text-sm text-ink-900 transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-500';
 const controlState = (invalid) => (invalid ? 'border-danger-700 focus:border-danger-700 focus:shadow-[0_0_0_3px_rgb(180_35_24/0.15)]' : 'border-ink-300');
 
+// The calendar is loaded with the first form that has a date in it.
+const DATE_PICKERS = { date: lazy(() => import('./DateTimePicker').then((ui) => ({ default: ui.DatePicker }))), 'datetime-local': lazy(() => import('./DateTimePicker').then((ui) => ({ default: ui.DateTimePicker }))) };
+
+/** A date is always picked and shown as "28 Dec 2026" (docs/10 §5.2): the browser's own box shows day and month in the order of the computer. */
 export const Input = forwardRef(function Input({ invalid, describedBy, className, ...props }, ref) {
+  const Picker = DATE_PICKERS[props.type];
+  if (Picker) return <Suspense fallback={<div className={cn('h-9 w-full rounded-lg border border-ink-300 bg-white', className)} />}><Picker ref={ref} invalid={invalid} aria-describedby={describedBy} className={className} {...props} /></Suspense>;
   return <input ref={ref} aria-invalid={invalid || undefined} aria-describedby={describedBy} className={cn(controlBase, 'h-9', controlState(invalid), className)} {...props} />;
 });
 

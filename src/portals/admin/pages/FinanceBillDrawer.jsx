@@ -6,6 +6,7 @@ import { approveBill, cancelBill, payBill } from '@/features/finance/api';
 import { ActionDialog, Facts, Section, methodLabel, rupees, today } from '@/features/finance/components/FinanceUi';
 import { Button, Drawer, Field, Input, Select, StatusBadge } from '@/shared/ui';
 import { hasPermission, useMe } from '@/features/identity/queries';
+import { PageLink } from '@/shared/ui/PageLink';
 import { formatDate } from '@/shared/lib/format';
 
 const line = (label, value, strong) => <div className={`flex justify-between py-1 ${strong ? 'border-t border-ink-200 pt-2 font-semibold' : ''}`}><dt className={strong ? undefined : 'text-ink-500'}>{label}</dt><dd className="tabular-nums">{rupees(value)}</dd></div>;
@@ -30,7 +31,7 @@ export function FinanceBillDrawer({ id, onClose }) {
       {bill && (
         <div className="space-y-6">
           <div className="flex items-start justify-between gap-4"><p className="text-[14px] text-ink-800">{bill.description}</p><StatusBadge status={bill.status} /></div>
-          <Facts items={[['Due', bill.dueDate ? formatDate(bill.dueDate) : '—'], ['Entered by', bill.createdByName], ['Approved by', bill.approvedByName ?? 'Waiting for another person']]} />
+          <Facts items={[['Due', bill.dueDate ? formatDate(bill.dueDate) : '—'], ['Entered by', bill.createdByName], ['Approved by', bill.approvedByName ?? 'Waiting for another person'], ...(bill.costCenterName ? [['Cost centre', bill.costCenterName]] : []), ...(bill.orderNo ? [['Purchase order', <PageLink key="order" can="finance.vendors.view" to={`/admin/finance/purchase-orders?order=${bill.purchaseOrderId}`} className="text-brand-700 hover:underline">{bill.orderNo}</PageLink>]] : [])]} />
           <Section title="Lines">
             <table className="stack-rows w-full text-[13px]">
               <thead className="border-b border-ink-200 text-left text-ink-500"><tr><th className="py-2 font-medium">For</th><th className="py-2 font-medium">Account</th><th className="py-2 text-right font-medium">Amount</th></tr></thead>

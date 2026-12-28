@@ -36,6 +36,9 @@ export const useJournals = (params = {}) => q(['journals', params], (signal) => 
 export const useJournal = (id) => q(['journal', String(id)], (signal) => api.getJournal(id, signal), { enabled: Boolean(id) });
 export const useBudgets = () => q(['budgets'], api.listBudgets);
 export const useVendors = () => q(['vendors'], api.listVendors);
+export const useCostCenters = () => q(['cost-centers'], api.listCostCenters);
+export const usePurchaseOrders = () => q(['purchase-orders'], api.listPurchaseOrders);
+export const usePurchaseOrder = (id) => q(['purchase-order', String(id)], (signal) => api.getPurchaseOrder(id, signal), { enabled: Boolean(id) });
 export const useBills = () => q(['bills'], api.listBills);
 export const useBill = (id) => q(['bill', String(id)], (signal) => api.getBill(id, signal), { enabled: Boolean(id) });
 export const useFinanceReport = (name, params = {}) => q(['report', name, params], (signal) => api.fetchReport(name, params, signal), { placeholderData: keepPreviousData });

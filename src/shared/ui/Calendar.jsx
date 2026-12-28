@@ -75,7 +75,7 @@ export function Calendar({ className, classNames, showOutsideDays = true, month:
       className="p-0"
       classNames={{
         months: 'relative flex flex-col gap-4 sm:flex-row',
-        month: 'space-y-3',
+        month: 'space-y-1',
         month_caption: 'hidden',
         caption_label: 'hidden',
         nav: 'hidden',
@@ -86,11 +86,11 @@ export function Calendar({ className, classNames, showOutsideDays = true, month:
         month_grid: 'w-full border-collapse',
         weekdays: 'flex',
         weekday: 'w-9 pb-1 text-center text-xs font-medium text-ink-500',
-        weeks: 'space-y-1',
+        weeks: 'space-y-0.5',
         week: 'flex w-full',
-        day: 'relative size-9 p-0 text-center text-sm',
+        day: 'relative h-8 w-9 p-0 text-center text-sm',
         day_button:
-          'inline-flex size-9 cursor-pointer items-center justify-center rounded-md font-normal text-ink-800 transition hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus',
+          'inline-flex h-8 w-9 cursor-pointer items-center justify-center rounded-md font-normal text-ink-800 transition hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus',
         selected:
           '[&>button]:bg-brand-600 [&>button]:font-semibold [&>button]:text-night-0 [&>button]:hover:bg-brand-700 [&>button]:hover:text-night-0',
         today: '[&>button]:bg-brand-50 [&>button]:font-semibold [&>button]:text-brand-700',

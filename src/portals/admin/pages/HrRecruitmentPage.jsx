@@ -116,7 +116,7 @@ function CandidateDrawer({ application, vacancy, onClose }) {
     onSuccess: () => { toast.success(done); setForm({}); setRejecting(false); }, onError: (error) => toast.error(error.message),
   });
   return (
-    <Drawer open onOpenChange={(value) => !value && onClose()} title={application.fullName} size="preview" formTitle="Candidate" formHint={application.referenceNo}
+    <Drawer open onOpenChange={(value) => !value && onClose()} title={application.fullName} size="preview" saved={move.isSuccess && move.submittedAt} formTitle="Candidate" formHint={application.referenceNo}
       description={`${vacancy.title} · in ${application.stage} for ${plural(application.daysInStage, 'day')}`}
       footer={({ requestClose }) => <Button variant="secondary" onClick={requestClose}>Close</Button>}>
       <div className="space-y-6">
@@ -223,7 +223,7 @@ function HireDialog({ application, open, onOpenChange }) {
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={hire.isPending} disabled={!form.fatherName || !form.dob || !form.gender} onClick={submit}>Create employee</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Father’s name" required>{(field) => <Input id={field.id} value={form.fatherName} onChange={set('fatherName')} />}</Field>
-        <Field label="Date of birth" required>{(field) => <Input id={field.id} type="date" value={form.dob} onChange={set('dob')} />}</Field>
+        <Field label="Date of birth" required>{(field) => <Input id={field.id} type="date" aroundYear={new Date().getFullYear() - 35} value={form.dob} onChange={set('dob')} />}</Field>
         <Field label="Gender" required>{(field) => <Select id={field.id} value={form.gender} onChange={set('gender')}><option value="">Choose</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></Select>}</Field>
         <Field label="Pay scale">{(field) => <Select id={field.id} value={form.payScaleId} onChange={set('payScaleId')}><option value="">Not set</option>{(lookups.data?.payScales ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.code}</option>)}</Select>}</Field>
       </div>

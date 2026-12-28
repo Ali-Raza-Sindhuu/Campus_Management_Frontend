@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
-import { BookOpenCheck, CalendarRange, Landmark, Lock, LockOpen, Plus, Trash2, Undo2 } from 'lucide-react';
-import { useAccounts, useFinanceMutation, useFiscalYears, useJournal, useJournals } from '@/features/finance/queries';
-import { createAccount, createFiscalYear, createJournal, deleteJournal, postJournal, reverseJournal, setPeriod } from '@/features/finance/api';
+import { BookOpenCheck, CalendarRange, Landmark, Lock, LockOpen, Pencil, Plus, Target, Trash2, Undo2 } from 'lucide-react';
+import { useLookupDepartments } from '@/features/academic/queries';
+import { useAccounts, useCostCenters, useFinanceMutation, useFiscalYears, useJournal, useJournals } from '@/features/finance/queries';
+import { createAccount, createFiscalYear, createJournal, deleteJournal, postJournal, reverseJournal, saveCostCenter, setPeriod } from '@/features/finance/api';
 import { ActionDialog, Facts, Section, rupees, today } from '@/features/finance/components/FinanceUi';
 import { Badge, Button, Checkbox, Drawer, EmptyState, Field, Input, PageHeader, SegmentedControl, Select, StatusBadge, Tabs, Textarea } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
@@ -23,7 +24,7 @@ export default function FinanceAccountingPage() {
     <div>
       <PageHeader title="Accounting" />
       <Tabs label="Accounting sections" value={params.get('tab') ?? 'journals'} onValueChange={(tab) => set({ tab, journal: '' })}
-        tabs={[{ value: 'journals', label: 'Journals', content: <Journals openId={params.get('journal')} setOpen={(id) => set({ journal: id })} /> }, { value: 'accounts', label: 'Chart of accounts', content: <Accounts /> }, { value: 'periods', label: 'Fiscal years', content: <Periods /> }]} />
+        tabs={[{ value: 'journals', label: 'Journals', content: <Journals openId={params.get('journal')} setOpen={(id) => set({ journal: id })} /> }, { value: 'accounts', label: 'Chart of accounts', content: <Accounts /> }, { value: 'periods', label: 'Fiscal years', content: <Periods /> }, { value: 'centers', label: 'Cost centres', content: <CostCenters /> }]} />
     </div>
   );
 }
@@ -92,7 +93,8 @@ function JournalDrawer({ id, onClose }) {
 function JournalForm({ open, onOpenChange }) {
   const accounts = useAccounts();
   const postable = (accounts.data ?? []).filter((row) => row.isPostable && row.status === 'active');
-  const blank = { accountId: '', debit: '', credit: '', memo: '' };
+  const centers = useCostCenters(); const openCenters = (centers.data ?? []).filter((row) => row.status === 'active');
+  const blank = { accountId: '', debit: '', credit: '', memo: '', costCenterId: '' };
   const [form, setForm] = useState({ entryDate: today(), narration: '', lines: [blank, blank] });
   const save = useFinanceMutation(createJournal);
   const debit = form.lines.reduce((sum, line) => sum + (Number(line.debit) || 0), 0);
@@ -103,28 +105,70 @@ function JournalForm({ open, onOpenChange }) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange} title="Manual journal" formTitle="Journal" formHint="Saved as draft" size="wide" description="For adjustments, opening balances and expenses outside vendor bills. Another person posts it."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button loading={save.isPending} disabled={difference !== 0 || lines.length < 2 || form.narration.trim().length < 3}
-        onClick={() => save.mutate({ entryDate: form.entryDate, narration: form.narration, lines: lines.map((line) => ({ accountId: Number(line.accountId), debit: Number(line.debit) || 0, credit: Number(line.credit) || 0, memo: line.memo || undefined })) }, { onSuccess: () => { toast.success('Journal saved as draft'); setForm({ entryDate: today(), narration: '', lines: [blank, blank] }); onOpenChange(false); }, onError: (error) => toast.error(error.message) })}>Save draft</Button></>}>
+        onClick={() => save.mutate({ entryDate: form.entryDate, narration: form.narration, lines: lines.map((line) => ({ accountId: Number(line.accountId), debit: Number(line.debit) || 0, credit: Number(line.credit) || 0, memo: line.memo || undefined, costCenterId: line.costCenterId ? Number(line.costCenterId) : undefined })) }, { onSuccess: () => { toast.success('Journal saved as draft'); setForm({ entryDate: today(), narration: '', lines: [blank, blank] }); onOpenChange(false); }, onError: (error) => toast.error(error.message) })}>Save draft</Button></>}>
       <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
         <Field label="Date" required>{(field) => <Input id={field.id} type="date" value={form.entryDate} onChange={(event) => setForm({ ...form, entryDate: event.target.value })} />}</Field>
         <Field label="Narration" required>{(field) => <Input id={field.id} value={form.narration} onChange={(event) => setForm({ ...form, narration: event.target.value })} placeholder="e.g. Opening balance — HBL fee collection account" />}</Field>
       </div>
       <div className="mt-5 overflow-hidden rounded-lg border border-ink-200">
         <table className="w-full text-[13px]">
-          <thead className="bg-ink-50 text-left text-ink-500"><tr><th className="px-3 py-2 font-medium">Account</th><th className="px-3 py-2 font-medium">Memo</th><th className="w-36 px-3 py-2 text-right font-medium">Debit</th><th className="w-36 px-3 py-2 text-right font-medium">Credit</th><th className="w-10" /></tr></thead>
+          <thead className="bg-ink-50 text-left text-ink-500"><tr><th className="px-3 py-2 font-medium">Account</th><th className="px-3 py-2 font-medium">Cost centre</th><th className="px-3 py-2 font-medium">Memo</th><th className="w-36 px-3 py-2 text-right font-medium">Debit</th><th className="w-36 px-3 py-2 text-right font-medium">Credit</th><th className="w-10" /></tr></thead>
           <tbody className="divide-y divide-ink-100">{form.lines.map((line, index) => (
             <tr key={index}>
               <td className="px-3 py-1.5"><Select aria-label={`Account ${index + 1}`} value={line.accountId} onChange={(event) => setLine(index, 'accountId', event.target.value)}><option value="">Choose account</option>{postable.map((row) => <option key={row.id} value={String(row.id)}>{row.code} · {row.name}</option>)}</Select></td>
+              <td className="px-3 py-1.5"><Select aria-label={`Cost centre ${index + 1}`} value={line.costCenterId} onChange={(event) => setLine(index, 'costCenterId', event.target.value)}><option value="">None</option>{openCenters.map((row) => <option key={row.id} value={String(row.id)}>{row.name}</option>)}</Select></td>
               <td className="px-3 py-1.5"><Input aria-label={`Memo ${index + 1}`} value={line.memo} onChange={(event) => setLine(index, 'memo', event.target.value)} /></td>
               <td className="px-3 py-1.5"><Input aria-label={`Debit ${index + 1}`} type="number" min="0" className="text-right" value={line.debit} onChange={(event) => setLine(index, 'debit', event.target.value)} /></td>
               <td className="px-3 py-1.5"><Input aria-label={`Credit ${index + 1}`} type="number" min="0" className="text-right" value={line.credit} onChange={(event) => setLine(index, 'credit', event.target.value)} /></td>
               <td className="px-1">{form.lines.length > 2 && <Button variant="ghost" size="icon-sm" aria-label="Remove line" onClick={() => setForm({ ...form, lines: form.lines.filter((_, i) => i !== index) })}><Trash2 /></Button>}</td>
             </tr>
           ))}</tbody>
-          <tfoot className="bg-ink-50 font-semibold"><tr><td className="px-3 py-2" colSpan={2}>{difference === 0 ? <span className="text-success-700">Balanced</span> : <span className="text-danger-700">Difference {rupees(Math.abs(difference))}</span>}</td><td className="px-3 py-2 text-right tabular-nums">{rupees(debit)}</td><td className="px-3 py-2 text-right tabular-nums">{rupees(credit)}</td><td /></tr></tfoot>
+          <tfoot className="bg-ink-50 font-semibold"><tr><td className="px-3 py-2" colSpan={3}>{difference === 0 ? <span className="text-success-700">Balanced</span> : <span className="text-danger-700">Difference {rupees(Math.abs(difference))}</span>}</td><td className="px-3 py-2 text-right tabular-nums">{rupees(debit)}</td><td className="px-3 py-2 text-right tabular-nums">{rupees(credit)}</td><td /></tr></tfoot>
         </table>
       </div>
       <Button variant="secondary" size="sm" className="mt-2" onClick={() => setForm({ ...form, lines: [...form.lines, blank] })}><Plus />Add line</Button>
     </Drawer>
+  );
+}
+
+/** F28: who spends. Spent is the current fiscal year, read from the posted expense lines. */
+function CostCenters() {
+  const centers = useCostCenters();
+  const [editing, setEditing] = useState(null);
+  const columns = [
+    { key: 'name', header: 'Cost centre', cell: (row) => <span><span className="block font-medium text-ink-900">{row.name}</span><span className="font-mono text-[11.5px] text-ink-500">{row.code}</span></span> },
+    { key: 'departmentName', header: 'Department', cell: (row) => row.departmentName ?? '—' },
+    { key: 'spent', header: 'Spent this year', align: 'right', cell: (row) => <span className="font-medium tabular-nums">{rupees(row.spent)}</span> },
+    { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
+  ];
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end"><Button can="finance.accounts.create" onClick={() => setEditing({})}><Plus className="size-4" />New cost centre</Button></div>
+      <TableCard>
+        <DataTable caption="Cost centres" columns={columns} rows={centers.data ?? []} loading={centers.isLoading} error={centers.error} onRetry={centers.refetch}
+          rowActions={(row) => [{ can: 'finance.accounts.update', label: 'Edit', icon: Pencil, onSelect: () => setEditing(row) }]}
+          empty={<EmptyState icon={Target} title="No cost centres" description="Add one for each office that spends money." />} />
+      </TableCard>
+      {editing && <CostCenterDialog center={editing} onClose={() => setEditing(null)} />}
+    </div>
+  );
+}
+
+function CostCenterDialog({ center, onClose }) {
+  const departments = useLookupDepartments(); const save = useFinanceMutation(saveCostCenter);
+  const [form, setForm] = useState({ code: center.code ?? '', name: center.name ?? '', departmentId: center.departmentId ? String(center.departmentId) : '', status: center.status ?? 'active' });
+  const errors = Object.fromEntries((save.error?.errors ?? []).map((row) => [row.path, row.message]));
+  const submit = () => save.mutate({ id: center.id, code: form.code, name: form.name, departmentId: form.departmentId ? Number(form.departmentId) : null, status: form.status }, { onSuccess: () => { toast.success('Cost centre saved'); onClose(); }, onError: (error) => { if (!error.errors?.length) toast.error(error.message); } });
+  return (
+    <ActionDialog open onOpenChange={(value) => !value && onClose()} title={center.id ? 'Edit cost centre' : 'New cost centre'}
+      footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={save.isPending} disabled={form.code.length < 2 || form.name.trim().length < 2} onClick={submit}>Save</Button></>}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Code" required error={errors.code}>{(field) => <Input id={field.id} value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value.toUpperCase() })} placeholder="CC-LIB" maxLength={30} />}</Field>
+        <Field label="Name" required error={errors.name}>{(field) => <Input id={field.id} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />}</Field>
+        <Field label="Department">{(field) => <Select id={field.id} value={form.departmentId} onChange={(event) => setForm({ ...form, departmentId: event.target.value })}><option value="">None</option>{(departments.data ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.name}</option>)}</Select>}</Field>
+        <div className="flex items-end pb-2"><Checkbox label="In use" checked={form.status === 'active'} onChange={(event) => setForm({ ...form, status: event.target.checked ? 'active' : 'inactive' })} /></div>
+      </div>
+    </ActionDialog>
   );
 }
 

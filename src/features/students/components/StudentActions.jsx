@@ -46,7 +46,7 @@ export function EditStudentDrawer({ student, open, onOpenChange }) {
             <Field label="Full name" required>{(field) => <Input id={field.id} value={form.fullName} onChange={(event) => set({ fullName: event.target.value })} />}</Field>
             <Field label="Father’s name" required>{(field) => <Input id={field.id} value={form.fatherName} onChange={(event) => set({ fatherName: event.target.value })} />}</Field>
             <Field label="CNIC / B-form" helper={student.cnicMasked ? `On record: ${student.cnicMasked}. Leave blank to keep it.` : 'Not on record'}>{(field) => <Input id={field.id} value={form.cnic} placeholder="35202-1234567-1" onChange={(event) => set({ cnic: event.target.value })} />}</Field>
-            <Field label="Date of birth">{(field) => <Input id={field.id} type="date" value={form.dob} onChange={(event) => set({ dob: event.target.value })} />}</Field>
+            <Field label="Date of birth">{(field) => <Input id={field.id} type="date" aroundYear={new Date().getFullYear() - 20} value={form.dob} onChange={(event) => set({ dob: event.target.value })} />}</Field>
             <Field label="Gender">{(field) => <Select id={field.id} value={form.gender} onChange={(event) => set({ gender: event.target.value })}><option value="">Not stated</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></Select>}</Field>
             <Field label="Blood group">{(field) => <Select id={field.id} value={form.bloodGroup} onChange={(event) => set({ bloodGroup: event.target.value })}><option value="">Unknown</option>{['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((group) => <option key={group}>{group}</option>)}</Select>}</Field>
           </div>

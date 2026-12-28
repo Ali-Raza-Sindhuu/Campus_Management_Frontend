@@ -126,6 +126,7 @@ const FinanceScholarshipsPage = lazy(() => import('./pages/FinanceScholarshipsPa
 const FinanceFinesPage = lazy(() => import('./pages/FinanceFinesPage'));
 const FinanceRefundsPage = lazy(() => import('./pages/FinanceRefundsPage'));
 const FinanceAccountingPage = lazy(() => import('./pages/FinanceAccountingPage'));
+const FinancePurchaseOrdersPage = lazy(() => import('./pages/FinancePurchaseOrdersPage'));
 const FinancePayablesPage = lazy(() => import('./pages/FinancePayablesPage'));
 const FinanceReportsPage = lazy(() => import('./pages/FinanceReportsPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
@@ -227,6 +228,7 @@ export default function AdminPortal() {
         { path: 'finance/accounting', element: <FinanceAccountingPage /> }, // A-609
         { path: 'finance/budgets', element: <FinancePayablesPage section="budgets" /> }, // A-610
         { path: 'finance/vendors', element: <FinancePayablesPage section="vendors" /> }, // A-611
+        { path: 'finance/purchase-orders', element: <FinancePurchaseOrdersPage /> }, // A-615
         { path: 'finance/bills', element: <FinancePayablesPage section="bills" /> }, // A-613
         { path: 'finance/reports', element: <FinanceReportsPage /> }, // A-612
         { path: 'hr', element: <HrDashboardPage /> },

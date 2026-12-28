@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams, useRoutes, useSearchParams } from 'react-router-dom';
 import { Printer } from 'lucide-react';
-import { useApplicantVoucher, useReceiptPrint, useStudentAccount, useVoucherPrint } from '@/features/finance/queries';
+import { useApplicantVoucher, usePurchaseOrder, useReceiptPrint, useStudentAccount, useVoucherPrint } from '@/features/finance/queries';
 import { AccountStatement, Receipt, TEMPLATES } from '@/features/finance/components/VoucherTemplates';
 import { VOUCHER_TEMPLATES } from '@/features/finance/components/FinanceUi';
 import { useExamInvigilators, useExamSeats, useExamSessions, useExamSlips, useStudentSlip, useStudentTranscript, useTranscript } from '@/features/exams/queries';
@@ -11,6 +11,7 @@ import { documentUrl } from '@/features/applicant/api';
 import { EntrySlipDoc } from '@/features/applicant/EntrySlipDoc';
 import { useMyApplication } from '@/features/applicant/queries';
 import { useLetterPrint } from '@/features/letters/api';
+import { PurchaseOrderDoc } from '@/features/finance/components/PurchaseOrderDoc';
 import { LetterDoc } from '@/features/letters/LetterDoc';
 import { SiteDoc } from '@/features/settings/SiteDoc';
 import { useInstitution } from '@/features/settings/queries';
@@ -27,6 +28,7 @@ import '@/styles/print.css';
  *   /print/receipt/:paymentId[?as=student] · /print/statement/:studentId · /print/id-card/:studentId (docs/13 ST13)
  *   Exams (docs/13 §9.0): /print/transcript/:id · /print/my-transcript · /print/slip (own) · /print/slips?termId&batchCode · /print/door-list/:sessionId?termId
  *   /print/letter/:id[?as=student] (ST25)
+ *   /print/purchase-order/:id (A-615)
  *   /print/entry-slip/:id (applicant's own, AD19) · /print/voucher/:voucherNo?as=applicant
  * Applicants arrive from the tracker with { applicationNo, cnic } in router state (never in the URL).
  */
@@ -49,6 +51,7 @@ export default function PrintPortal() {
     { path: 'door-list/:sessionId', element: <DoorListPrint /> },
     { path: 'entry-slip/:id', element: <EntrySlipPrint /> },
     { path: 'letter/:id', element: <LetterPrint /> },
+    { path: 'purchase-order/:id', element: <OrderPrint /> },
     { path: '*', element: <Problem message="Unknown document." /> },
   ]);
   return <div className="print-doc min-h-screen bg-ink-100 pb-10 print:bg-white print:pb-0">{element}</div>;
@@ -110,6 +113,11 @@ function EntrySlipPrint() {
   const photo = app?.documents.find((row) => row.code === 'PHOTO' && row.hasFile);
   if (app && !app.tests.length) return <Problem message="Your roll-number slip is not published yet." />;
   return <ExamSheets title="Roll-number slip" query={query}>{(waiting.length ? waiting : app?.tests.slice(0, 1) ?? []).map((test) => <Sheet key={test.rollNo}><SiteDoc as={EntrySlipDoc} app={app} test={test} photoUrl={photo && documentUrl(app.publicId, photo)} /></Sheet>)}</ExamSheets>;
+}
+
+function OrderPrint() {
+  const query = usePurchaseOrder(useParams().id);
+  return <ExamSheets title={query.data ? `Purchase order ${query.data.orderNo}` : 'Purchase order'} query={query}><Sheet><SiteDoc as={PurchaseOrderDoc} order={query.data} /></Sheet></ExamSheets>;
 }
 
 function LetterPrint() {

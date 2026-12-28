@@ -662,6 +662,8 @@ Sources: QAU / UoP / UHE / IIU / Ibadat fee vouchers (3 copies, 1Bill, Kuickpay)
 | F24 | Every write is audited; money is DECIMAL(14,2) PKR. |
 | F25 | **Vendor bills (v5.8):** draft → approved by a **different user** than the one who entered it (books Dr expense / Cr 2150) → paid in one or more payments (Dr 2150 / Cr the chosen bank account's ledger account), never more than the open balance. The **approver cannot pay**. A draft can be cancelled; its number can then be used again. |
 | F26 | **Budgets (v5.8):** one budget per expense account and fiscal year. *Spent* is read live from the posted journals of that account inside the year, so bills, payroll and manual journals all count. Over 100% is shown in red; it warns and does not block. |
+| F27 | **Purchase orders:** draft → approved by a **different user** than the writer → goods received, in one or more parts, never more than ordered → vendor bill. A draft can be changed; a draft or an approved order without received goods can be cancelled. A bill entered on an order has the same vendor, and all bills together are never more than the goods that arrived with their share of the tax. |
+| F28 | **Cost centres** say who spends, next to the account that says for what. A purchase order, a vendor bill and each line of a manual journal can carry one. Approving a bill puts its centre on the expense lines. *Spent* is read live from the posted expense lines of the current fiscal year. An inactive centre keeps its history and cannot be chosen again. |
 
 **Voucher templates (print `/print/voucher/:voucherNo?template=`).**
 
@@ -688,9 +690,9 @@ Each template prints: institution, collection bank account(s), voucher/consumer 
 **A-606 Scholarships** · tabs: Schemes · Applications (review → award with term range) · Awards (student, scheme, terms, value, employee link for ward awards, status, end).
 **A-607 Fines** · LIST · add / waive / invoice.
 **A-608 Refunds** · LIST · request form (student, invoice, amount; shows refundable and schedule %) → approve → pay.
-**A-609 Accounting** · tabs: Journals (draft/posted/reversed, source; post, reverse) → journal form GRID with live difference · Chart of accounts (tree by type) · Fiscal years & periods (open/close) · Bank accounts.
+**A-609 Accounting** · tabs: Journals (draft/posted/reversed, source; post, reverse) → journal form GRID with live difference · Chart of accounts (tree by type) · Fiscal years & periods (open/close) · Bank accounts · Cost centres (code, name, department, spent this year; F28).
 **A-610 Budgets** · per fiscal year and expense account, with spent; approve by another user (F26).
-**A-611 Vendors** · vendors with open payable. **A-613 Vendor bills** · bills (lines, tax) → approve → pay (F25); row opens the bill with its lines and payments.
+**A-611 Vendors** · vendors with open payable. **A-613 Vendor bills** · bills (lines, tax) → approve → pay (F25); row opens the bill with its lines and payments. **A-615 Purchase orders** `/admin/finance/purchase-orders` · LIST with form and detail · approve, receive goods, print (`/print/purchase-order/:id`), *Enter bill* (opens a new bill filled from what arrived) (F27).
 **A-612 Finance reports** · Trial balance · Income statement · Balance sheet · Aging · Defaulters (→ place holds) · Collections · Scholarships.
 
 **Data-entry rehearsal (manager demo).**
