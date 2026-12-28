@@ -6,7 +6,7 @@ import { studentWords } from '@/features/registration/components/RegistrationUi'
 import { DaySchedule, FigureCard, changeFrom } from '@/portals/shared/HomeParts';
 import { PortalNotFound } from '@/portals/shared/NotFound';
 import { PortalSidebar } from '@/portals/shared/PortalSidebar';
-import { nowInPakistan } from '@/portals/shared/kit';
+import { nextHour, nowInPakistan } from '@/portals/shared/kit';
 import { termOfToday } from '@/portals/teacher/pages/TeachingPages';
 import { BookOpen } from 'lucide-react';
 
@@ -17,6 +17,13 @@ describe('Student and teacher portals (docs/14 v5.0)', () => {
     expect(initials('Ayesha Siddiqui')).toBe('AS');
     expect(initials('Dr.')).toBe('D');
     expect(initials(undefined)).toBe('');
+  });
+
+  it('opens a booking on the next working hour, never on one already past', () => {
+    expect(nextHour({ date: '2026-12-28', minutes: 9 * 60 + 5, weekday: 1 })).toEqual({ date: '2026-12-28', startTime: '10:00', endTime: '11:00' });
+    expect(nextHour({ date: '2026-12-28', minutes: 6 * 60, weekday: 1 }).startTime).toBe('09:00');
+    expect(nextHour({ date: '2026-12-28', minutes: 17 * 60 + 10, weekday: 1 })).toEqual({ date: '2026-12-29', startTime: '09:00', endTime: '10:00' });
+    expect(nextHour({ date: '2027-01-02', minutes: 19 * 60, weekday: 6 }).date).toBe('2027-01-04');
   });
 
   it('opens on the term that contains today, never on a later one (TR14)', () => {

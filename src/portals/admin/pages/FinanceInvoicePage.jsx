@@ -117,7 +117,7 @@ function SplitDialog({ open, onClose, invoice }) {
   const sum = rows.reduce((total, row) => total + (Number(row.amount) || 0), 0);
   const choose = (n) => { setCount(n); setRows(make(n)); };
   return (
-    <ActionDialog open={open} onOpenChange={(value) => !value && onClose()} title="Split into instalments" description="The current voucher is voided and one voucher per instalment is issued. Only before any payment (F9)."
+    <ActionDialog open={open} onOpenChange={(value) => !value && onClose()} title="Split into instalments" description="The current voucher is voided and one voucher per instalment is issued. Only before any payment."
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={split.isPending} disabled={Math.round(sum) !== Math.round(Number(invoice.balance))}
         onClick={() => split.mutate({ id: invoice.id, version: invoice.version, installments: rows.map((row) => ({ amount: Number(row.amount), dueDate: row.dueDate })) }, { onSuccess: () => { toast.success(`${count} instalment vouchers issued`); onClose(); }, onError: (error) => toast.error(error.message) })}>Issue {count} vouchers</Button></>}>
       <div className="mb-4 flex gap-2">{[2, 3, 4].map((n) => <Button key={n} size="sm" variant={count === n ? 'primary' : 'secondary'} onClick={() => choose(n)}>{n} instalments</Button>)}</div>

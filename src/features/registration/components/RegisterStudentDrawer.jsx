@@ -37,7 +37,7 @@ export function RegisterStudentDrawer({ open, onOpenChange, termId, termCode, ca
   const needsOverride = failing.length > 0 && failing.every((item) => ['PREREQUISITE_MISSING', 'CREDIT_LIMIT'].includes(item.code));
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} title="Register student" description={`Term ${termCode ?? ''} · every rule is checked by the server; one failing course means nothing is saved.`} size="wide"
+    <Drawer open={open} onOpenChange={onOpenChange} title="Register student" description={`Term ${termCode ?? ''}. If one course cannot be taken, nothing is saved.`} size="wide"
       footer={<>
         <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
         <Button variant="secondary" onClick={runCheck} disabled={!student || !picked.length || (wantsOverride && override.reason.trim().length < 10)} loading={check.isPending}>Check</Button>
@@ -47,7 +47,7 @@ export function RegisterStudentDrawer({ open, onOpenChange, termId, termCode, ca
         <StudentPicker value={student} onChange={(value) => { setStudent(value); setPicked([]); }} />
         {student && (
           <div>
-            <p className="mb-2 text-[13px] font-medium text-ink-700">Sections offered in {termCode} <span className="font-normal text-ink-500">(this student’s batch first; any course of their curriculum may be chosen)</span></p>
+            <p className="mb-2 text-[13px] font-medium text-ink-700">Sections offered in {termCode}</p>
             <ul className="max-h-80 divide-y divide-ink-100 overflow-y-auto rounded-lg border border-ink-200">
               {(sections.data ?? []).map((row) => {
                 const checked = result?.sections?.find((item) => Number(item.sectionId) === Number(row.sectionId));
@@ -80,7 +80,7 @@ export function RegisterStudentDrawer({ open, onOpenChange, termId, termCode, ca
         )}
         {canOverride && student && (needsOverride || wantsOverride) && (
           <fieldset className="space-y-3 rounded-lg border border-warning-200 bg-warning-50 p-4">
-            <legend className="flex items-center gap-1.5 px-1 text-[13px] font-semibold text-warning-700"><ShieldCheck className="size-4" aria-hidden="true" />Registrar override (RG16)</legend>
+            <legend className="flex items-center gap-1.5 px-1 text-[13px] font-semibold text-warning-700"><ShieldCheck className="size-4" aria-hidden="true" />Registrar override</legend>
             <p className="text-[12.5px] text-ink-700">Waives only the prerequisite or the credit limit. Activation, holds, clashes and seats are never waived. Saved on the enrolment and in the audit log.</p>
             <Checkbox label="Waive missing prerequisites" checked={override.prerequisite} onChange={(event) => setOverride({ ...override, prerequisite: event.target.checked })} />
             <Checkbox label="Allow above the credit limit" checked={override.creditLoad} onChange={(event) => setOverride({ ...override, creditLoad: event.target.checked })} />

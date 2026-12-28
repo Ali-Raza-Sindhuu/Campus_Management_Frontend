@@ -8,6 +8,14 @@ import { cn } from '@/shared/lib/cn';
 const PK_OFFSET = 5 * 3_600_000;
 /** Pakistan calendar date and minutes since midnight, whatever the time zone of the device. */
 export const nowInPakistan = () => { const at = new Date(Date.now() + PK_OFFSET).toISOString(); return { date: at.slice(0, 10), minutes: Number(at.slice(11, 13)) * 60 + Number(at.slice(14, 16)), weekday: ((new Date(at).getUTCDay() + 6) % 7) + 1 }; };
+/** The next full working hour, so a booking form never opens on a time that is already past. After 5 PM it is 9 AM on the next working day. */
+export function nextHour({ date, minutes, weekday } = nowInPakistan()) {
+  const hour = Math.max(9, Math.floor(minutes / 60) + 1);
+  const time = (value) => `${String(value).padStart(2, '0')}:00`;
+  if (hour <= 17 && weekday !== 7) return { date, startTime: time(hour), endTime: time(hour + 1) };
+  const next = new Date(Date.parse(`${date}T00:00:00Z`) + (weekday === 6 ? 2 : 1) * 86_400_000);
+  return { date: next.toISOString().slice(0, 10), startTime: '09:00', endTime: '10:00' };
+}
 export const minutesOf = (value) => { const [h, m] = String(value ?? '0:0').split(':'); return Number(h) * 60 + Number(m); };
 /** "08:30" → "8:30 AM" */
 export const clock = (value) => { if (!value) return '—'; const total = minutesOf(value); const h = Math.floor(total / 60); return `${h % 12 || 12}:${String(total % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };

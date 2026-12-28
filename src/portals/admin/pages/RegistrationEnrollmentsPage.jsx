@@ -61,7 +61,7 @@ export default function RegistrationEnrollmentsPage() {
         </>} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Tile label="Registered students" value={k.registeredStudents ?? '—'} foot={`${k.activated ?? 0} activated · ${k.notYetRegistered ?? 0} not yet registered`} icon={Users} />
-        <Tile label="Under 12 credits" value={k.underLoad ?? '—'} foot="Warning only (RG7)" icon={TriangleAlert} tone={k.underLoad ? 'warn' : 'default'} />
+        <Tile label="Under 12 credits" value={k.underLoad ?? '—'} foot="They can still study" icon={TriangleAlert} tone={k.underLoad ? 'warn' : 'default'} />
         <Tile label="Repeat / improvement" value={k.repeats ?? '—'} foot={`${k.provisional ?? 0} with a prerequisite still in progress`} icon={BookCheck} />
         <Tile label="Registrar overrides" value={k.overrides ?? '—'} foot={k.mode === 'withdraw' ? `Withdrawal (W) until ${formatDate(k.withdrawUntil)}` : k.mode === 'closed' ? 'Changes closed for this term' : 'Changes are drops (no record)'} icon={ShieldCheck} />
       </div>

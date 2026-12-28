@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, DoorOpen, Plus, Printer } from 'lucide-react';
 import { bookRoom, cancelBooking, requestLeave, useFreeRooms, useLeaveBalances, useMyAttendance, useMyBookings, useMyLeave, usePayslip, usePayslips, useTeacherMutation, useTeacherProfile } from '@/features/teaching/api';
 import { ActionDialog, Section } from '@/features/hr/components/HrUi';
-import { DAYS, Fact, Ring, clock, nowInPakistan } from '@/portals/shared/kit';
+import { DAYS, Fact, Ring, clock, nextHour, nowInPakistan } from '@/portals/shared/kit';
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, Field, Input, PageHeader, Select, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { cn } from '@/shared/lib/cn';
@@ -126,7 +126,7 @@ const PURPOSE = { makeup: 'Makeup class', extra_class: 'Extra class', meeting: '
 export function RoomBookingPage() {
   useDocumentTitle('Room booking');
   const today = nowInPakistan().date;
-  const [form, setForm] = useState({ date: today, startTime: '14:00', endTime: '15:00', capacity: 30 });
+  const [form, setForm] = useState(() => ({ ...nextHour(), capacity: 30 }));
   const [query, setQuery] = useState(null);
   const [room, setRoom] = useState(null);
   const [details, setDetails] = useState({ purpose: 'makeup', title: '' });

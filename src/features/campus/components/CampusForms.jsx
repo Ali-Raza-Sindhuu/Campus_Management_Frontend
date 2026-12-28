@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { Button, Checkbox, Drawer, Field, FormSection, Input, Select, Textarea } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { humanize } from '@/shared/lib/format';
-import { nowInPakistan } from '@/portals/shared/kit';
+import { nextHour, nowInPakistan } from '@/portals/shared/kit';
 import { addRooms, addTicket, bookRoom, fieldErrors, saveBuilding, saveRoom, useCampusLookups, useCampusMutation, useFreeRooms } from '../admin';
 import { BOOKING_TYPES, bookingWord, plural, PRIORITY, TICKET_CATEGORY } from '../words';
 import { BuildingPhoto, RoomPicker } from './CampusUi';
@@ -21,7 +21,7 @@ const Page = ({ id, title, description, label, saving, onClose, children, ...res
   <Drawer open onOpenChange={(open) => !open && onClose()} title={title} description={description} {...rest}
     footer={({ requestClose }) => <><Button type="button" variant="secondary" onClick={() => requestClose(false)}>Cancel</Button><Button type="submit" form={id} loading={saving}>{label}</Button></>}>{children}</Drawer>
 );
-const Options = ({ list, empty, text = (row) => row.name }) => <>{empty !== undefined && <option value="">{empty}</option>}{(list ?? []).map((row) => <option key={row.id} value={String(row.id)}>{text(row)}</option>)}</>;
+const options = (list, empty, text = (row) => row.name) => <>{empty !== undefined && <option value="">{empty}</option>}{(list ?? []).map((row) => <option key={row.id} value={String(row.id)}>{text(row)}</option>)}</>;
 
 export function BuildingForm({ building, onClose, onSaved }) {
   const { data: lookups } = useCampusLookups();
@@ -38,7 +38,7 @@ export function BuildingForm({ building, onClose, onSaved }) {
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Type" required error={errors.buildingType}>{(field) => <Select {...field} {...bind('buildingType')}>{(lookups?.buildingTypes ?? [form.buildingType]).map((type) => <option key={type} value={type}>{humanize(type)}</option>)}</Select>}</Field>
-            <Field label="Looked after by" error={errors.managedByDepartmentId}>{(field) => <Select {...field} value={String(form.managedByDepartmentId)} onChange={bind('managedByDepartmentId').onChange}><Options list={lookups?.departments} empty="No department" /></Select>}</Field>
+            <Field label="Looked after by" error={errors.managedByDepartmentId}>{(field) => <Select {...field} value={String(form.managedByDepartmentId)} onChange={bind('managedByDepartmentId').onChange}>{options(lookups?.departments, 'No department')}</Select>}</Field>
             {form.buildingType === 'hostel' && <Field label="For" error={errors.genderRestriction}>{(field) => <Select {...field} {...bind('genderRestriction')}><option value="none">Everyone</option><option value="male">Men</option><option value="female">Women</option></Select>}</Field>}
           </div>
         </FormSection>
@@ -69,7 +69,7 @@ function SeatFields({ form, bind, check, errors, lookups }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       <Field label="Room type" required error={errors.roomType}>{(field) => <Select {...field} {...bind('roomType')}>{(lookups?.roomTypes ?? [form.roomType]).map((type) => <option key={type} value={type}>{humanize(type)}</option>)}</Select>}</Field>
-      <Field label="Department that owns it" error={errors.ownerDepartmentId}>{(field) => <Select {...field} value={String(form.ownerDepartmentId)} onChange={bind('ownerDepartmentId').onChange}><Options list={lookups?.departments} empty="Shared" /></Select>}</Field>
+      <Field label="Department that owns it" error={errors.ownerDepartmentId}>{(field) => <Select {...field} value={String(form.ownerDepartmentId)} onChange={bind('ownerDepartmentId').onChange}>{options(lookups?.departments, 'Shared')}</Select>}</Field>
       <Field label="Seats" required error={errors.capacity}>{(field) => <Input {...field} type="number" min={1} {...bind('capacity')} required />}</Field>
       <Field label="Seats in an exam" error={errors.examCapacity} helper="With space between students. 0 means no exams here.">{(field) => <Input {...field} type="number" min={0} {...bind('examCapacity')} />}</Field>
       <Checkbox label="Can be booked" {...check('isBookable')} />
@@ -92,8 +92,8 @@ export function RoomForm({ room, buildingId, floorId, onClose, onSaved }) {
         <FormSection title="Place" description={room ? 'The code is on doors and slips, so the place stays the same.' : 'The code is made from the building, floor and number.'}>
           {room ? <p className="text-[14px] text-ink-800"><span className="font-mono font-semibold">{room.code}</span>, {room.floorName}, {room.buildingName}</p> : (
             <div className="grid gap-5 sm:grid-cols-3">
-              <Field label="Building" required error={errors.buildingId}>{(field) => <Select {...field} value={String(form.buildingId)} onChange={(event) => patch({ buildingId: event.target.value, floorId: '' })} required><Options list={lookups?.buildings} empty="Choose" /></Select>}</Field>
-              <Field label="Floor" required error={errors.floorId}>{(field) => <Select {...field} value={String(form.floorId)} onChange={bind('floorId').onChange} disabled={!building} required><Options list={lookups?.floors.filter((row) => Number(row.buildingId) === Number(form.buildingId))} empty="Choose" /></Select>}</Field>
+              <Field label="Building" required error={errors.buildingId}>{(field) => <Select {...field} value={String(form.buildingId)} onChange={(event) => patch({ buildingId: event.target.value, floorId: '' })} required>{options(lookups?.buildings, 'Choose')}</Select>}</Field>
+              <Field label="Floor" required error={errors.floorId}>{(field) => <Select {...field} value={String(form.floorId)} onChange={bind('floorId').onChange} disabled={!building} required>{options(lookups?.floors.filter((row) => Number(row.buildingId) === Number(form.buildingId)), 'Choose')}</Select>}</Field>
               <Field label="Number" required error={errors.number} helper={building && floor && form.number ? `Code: ${building.code}-${floor.level < 0 ? `B${-floor.level}` : floor.level}-${form.number}` : 'For example 101'}>{(field) => <Input {...field} {...bind('number')} maxLength={10} className="font-mono" required />}</Field>
             </div>
           )}
@@ -147,7 +147,7 @@ export function BulkRooms({ building, floor, onClose }) {
 }
 
 export function BookingForm({ start, onClose }) {
-  const { form, patch, bind, errors, save, submit } = useForm({ roomId: '', roomLabel: '', date: nowInPakistan().date, startTime: '09:00', endTime: '10:00', bookingType: 'meeting', title: '', repeatUntil: '', people: '', ...start }, bookRoom);
+  const { form, patch, bind, errors, save, submit } = useForm({ roomId: '', roomLabel: '', ...nextHour(), bookingType: 'meeting', title: '', repeatUntil: '', people: '', ...start }, bookRoom);
   const ready = form.date && form.startTime && form.endTime > form.startTime;
   const free = useFreeRooms({ date: form.date, startTime: form.startTime, endTime: form.endTime, capacity: form.people || 1 }, Boolean(ready));
   const picked = free.data?.find((room) => Number(room.id) === Number(form.roomId));
@@ -196,7 +196,7 @@ export function TicketForm({ start, onClose }) {
         <FormSection title="Where">
           {start?.placeLabel ? <p className="text-[14px] font-medium text-ink-900">{start.placeLabel}</p> : <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Room" error={errors.roomId}>{(field) => <RoomPicker {...field} value={form.roomId || null} onChange={(id) => patch({ roomId: id ?? '', ...(id ? { buildingId: '' } : { blocksRoom: false }) })} />}</Field>
-            <Field label="Or building" error={errors.buildingId}>{(field) => <Select {...field} value={String(form.buildingId)} onChange={bind('buildingId').onChange} disabled={Boolean(form.roomId)}><Options list={lookups?.buildings} empty="Choose" /></Select>}</Field>
+            <Field label="Or building" error={errors.buildingId}>{(field) => <Select {...field} value={String(form.buildingId)} onChange={bind('buildingId').onChange} disabled={Boolean(form.roomId)}>{options(lookups?.buildings, 'Choose')}</Select>}</Field>
           </div>}
         </FormSection>
         <FormSection title="Problem">
@@ -208,7 +208,7 @@ export function TicketForm({ start, onClose }) {
           <Field label="Details" error={errors.description}>{(field) => <Textarea {...field} {...bind('description')} maxLength={2000} />}</Field>
           {form.roomId && <Checkbox label="Close the room until this is fixed. It opens again when you resolve the request." {...check('blocksRoom')} />}
         </FormSection>
-        <FormSection title="Who does it"><Field label="Person" error={errors.assignedEmployeeId} helper="Can be chosen later.">{(field) => <Select {...field} {...bind('assignedEmployeeId')}><Options list={lookups?.employees} empty="Not decided" text={(row) => `${row.fullName} (${row.employeeNo})`} /></Select>}</Field></FormSection>
+        <FormSection title="Who does it"><Field label="Person" error={errors.assignedEmployeeId} helper="Can be chosen later.">{(field) => <Select {...field} {...bind('assignedEmployeeId')}>{options(lookups?.employees, 'Not decided', (row) => `${row.fullName} (${row.employeeNo})`)}</Select>}</Field></FormSection>
       </form>
     </Page>
   );

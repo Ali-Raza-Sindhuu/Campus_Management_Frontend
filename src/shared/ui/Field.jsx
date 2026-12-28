@@ -59,6 +59,9 @@ function extractSelectOptions(children) {
     }
     if (child.props?.children) {
       options.push(...extractSelectOptions(child.props.children));
+    } else if (typeof child.type === 'function' && import.meta.env.DEV) {
+      // The list is read from the <option> elements; a component's own output is not seen here and the list stays empty.
+      console.error(`Select: write the options as {${child.type.name || 'options'}(…)}, not as a component.`);
     }
   });
   return options;

@@ -21,9 +21,9 @@ describe('Registration UI helpers (docs/13 §6.0)', () => {
     expect(screen.getByRole('meter', { name: 'Credit load' }).getAttribute('aria-valuenow')).toBe('21');
     expect(screen.getByText('Above your limit of 18 credits.')).toBeTruthy();
   });
-  it('lists failed rules with their codes', () => {
+  it('lists failed rules in words, without the rule number', () => {
     render(<RuleChecks checks={[{ rule: 'RG4', ok: false, message: 'Missing: CS-201' }, { rule: 'RG9', ok: true, message: '3 seats left' }]} />);
     expect(screen.getByText('Missing: CS-201').className).toContain('text-danger-700');
-    expect(screen.getByText('RG4')).toBeTruthy();
+    expect(screen.queryByText(/RG4/)).toBeNull();
   });
 });

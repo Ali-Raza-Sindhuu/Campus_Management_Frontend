@@ -39,7 +39,7 @@ export function RuleChecks({ checks = [], compact = false, forStudent = false })
         return (
           <li key={`${item.rule}-${index}`} className="flex items-start gap-1.5">
             <Icon className={cn('mt-0.5 size-3.5 shrink-0', !item.ok ? 'text-danger-700' : item.provisional || item.waived ? 'text-warning-700' : 'text-success-700')} aria-hidden="true" />
-            <span className={cn(!item.ok ? 'text-danger-700' : 'text-ink-700')}>{forStudent ? studentWords(item) : <><span className="font-mono text-[11px] text-ink-500">{item.rule}</span> {item.message}</>}</span>
+            <span className={cn(!item.ok ? 'text-danger-700' : 'text-ink-700')}>{forStudent ? studentWords(item) : item.message}</span>
           </li>
         );
       })}

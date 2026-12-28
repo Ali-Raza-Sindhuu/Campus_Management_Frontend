@@ -27,7 +27,7 @@ export function BulkRegisterWizard({ open, onOpenChange, termId, termCode, batch
   const body = { termId: Number(termId), batchSectionId: Number(batchSectionId), sectionIds: picked };
   const step = result ? 3 : batchSectionId ? 2 : 1;
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} title="Bulk register a batch" description={`Term ${termCode ?? ''} · each student is fully registered or skipped with the reasons (RG15).`} size="wide"
+    <Drawer open={open} onOpenChange={onOpenChange} title="Bulk register a batch" description={`Term ${termCode ?? ''}. A student who cannot take every course is skipped, with the reason.`} size="wide"
       footer={<>
         <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
         <Button variant="secondary" disabled={!batchSectionId || !picked.length} loading={preview.isPending} onClick={() => preview.mutate(body, { onSuccess: setResult, onError: (error) => toast.error(error.message) })}>Preview</Button>
