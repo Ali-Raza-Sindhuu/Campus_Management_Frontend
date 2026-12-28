@@ -34,7 +34,7 @@ function Journals({ openId, setOpen }) {
   const columns = [
     { key: 'entryNo', header: 'Entry', cell: (row) => <span><span className="block font-mono text-[12.5px] text-ink-900">{row.entryNo}</span><span className="block text-[11.5px] text-ink-500">{formatDate(row.entryDate)} · {row.periodCode}</span></span> },
     { key: 'narration', header: 'Narration', cell: (row) => <span className="line-clamp-2 max-w-[28rem]">{row.narration}</span> },
-    { key: 'sourceType', header: 'Source', cell: (row) => <Badge intent={['payroll_run', 'separation'].includes(row.sourceType) ? 'brand' : 'neutral'}>{SOURCE[row.sourceType] ?? humanize(row.sourceType)}</Badge> },
+    { key: 'sourceType', header: 'Source', cell: (row) => <Badge intent={['payroll_run', 'separation'].includes(row.sourceType) ? 'brand' : 'neutral'}>{SOURCE[row.sourceType ?? 'manual'] ?? humanize(row.sourceType)}</Badge> },
     { key: 'debitTotal', header: 'Amount', align: 'right', cell: (row) => <span className="tabular-nums">{rupees(row.debitTotal)}</span> },
     { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} />{row.postedByName && <span className="block text-[11.5px] text-ink-500">{row.postedByName}</span>}</span> },
   ];

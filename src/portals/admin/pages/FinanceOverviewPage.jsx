@@ -5,7 +5,7 @@ import { Section, rupees, methodLabel } from '@/features/finance/components/Fina
 import { Button, EmptyState, QueryState, Skeleton } from '@/shared/ui';
 import { FilterSelect } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatNumber, plural } from '@/shared/lib/format';
+import { formatDate, formatNumber, humanize, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import { Masthead, MetricRow } from '../components/ModuleOverview';
 
@@ -94,7 +94,7 @@ function Overview({ data }) {
             <ul className="divide-y divide-ink-100 text-[13px]">
               {attention.payments.map((row) => <Item key={`p${row.id}`} icon={HandCoins} to="/admin/finance/payments?status=pending_verification" title={`Verify ${row.receiptNo} · ${rupees(row.amount)}`} hint={`${row.payerName ?? '—'} · ${methodLabel(row.method)} · recorded by ${row.recordedByName}`} />)}
               {attention.refunds.map((row) => <Item key={`r${row.id}`} icon={Wallet} to="/admin/finance/refunds" title={`Refund ${rupees(row.amount)} · ${row.status}`} hint={row.payerName} />)}
-              {attention.drafts.map((row) => <Item key={`j${row.id}`} icon={Landmark} to={`/admin/finance/accounting?journal=${row.id}`} title={`Post journal · ${row.narration}`} hint={`Draft from ${row.sourceType === 'payroll_run' ? 'HR payroll' : row.sourceType === 'separation' ? 'HR final settlement' : row.sourceType} · ${formatDate(row.entryDate)}`} />)}
+              {attention.drafts.map((row) => <Item key={`j${row.id}`} icon={Landmark} to={`/admin/finance/accounting?journal=${row.id}`} title={`Post journal · ${row.narration}`} hint={`Draft${row.sourceType ? ` from ${row.sourceType === 'payroll_run' ? 'HR payroll' : row.sourceType === 'separation' ? 'HR final settlement' : humanize(row.sourceType).toLowerCase()}` : ', written by hand'} · ${formatDate(row.entryDate)}`} />)}
               {data.expiringVouchers > 0 && <Item icon={CalendarClock} to="/admin/finance/invoices?status=unpaid" title={`${plural(data.expiringVouchers, 'voucher')} ${data.expiringVouchers === 1 ? 'expires' : 'expire'} this week`} hint="Reissue with a new due date if the student needs more time." />}
             </ul>
           )}
