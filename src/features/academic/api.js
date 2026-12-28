@@ -128,6 +128,8 @@ export const deleteOffering = (id) => del(`admin/academic/course-offerings/${id}
 export const cancelClassSection = (id) => post(`admin/academic/class-sections/${id}/cancel`);
 export const deleteClassSection = (id) => del(`admin/academic/class-sections/${id}`);
 export const listTeachingPeriods = (signal) => get('admin/academic/teaching-periods', undefined, signal);
+export const createTeachingPeriod = (body) => post('admin/academic/teaching-periods', body);
+export const deleteTeachingPeriod = (id) => del(`admin/academic/teaching-periods/${id}`);
 
 /* ── Admin — A-225/A-226/A-227 scheduling ──────────────────────────── */
 export const listClassSections = (params, signal) => getPage('admin/academic/class-sections', params, signal);

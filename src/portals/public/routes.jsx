@@ -2,6 +2,8 @@ import { lazyPage } from '@/app/lazyPage';
 import { PublicShell } from './components/PublicShell';
 
 const page = lazyPage;
+const BusRoutes = page(() => import('./components/CampusServices').then((file) => ({ default: file.BusRoutes })));
+const HostelCharges = page(() => import('./components/CampusServices').then((file) => ({ default: file.HostelCharges })));
 const HomePage = page(() => import('./pages/HomePage'));
 const AboutPage = page(() => import('./pages/AboutPage'));
 const LeadershipPage = page(() => import('./pages/LeadershipPage'));
@@ -57,8 +59,8 @@ export const publicRoutes = {
     { path: 'admissions/international', element: <CmsPage key="international" slug="international-students" breadcrumbs={admissions} /> },
     { path: 'campus/facilities', element: <CampusFacilitiesPage /> },
     { path: 'campus/life', element: <CmsPage key="life" slug="campus-life" /> },
-    { path: 'campus/hostel', element: <CmsPage key="hostel" slug="hostel" breadcrumbs={campus} /> },
-    { path: 'campus/transport', element: <CmsPage key="transport" slug="transport" breadcrumbs={campus} /> },
+    { path: 'campus/hostel', element: <CmsPage key="hostel" slug="hostel" breadcrumbs={campus} live={<HostelCharges />} /> },
+    { path: 'campus/transport', element: <CmsPage key="transport" slug="transport" breadcrumbs={campus} live={<BusRoutes />} /> },
     { path: 'research', element: <CmsPage key="research" slug="research" /> },
     { path: 'privacy', element: <CmsPage key="privacy" slug="privacy" /> },
     { path: 'terms', element: <CmsPage key="terms" slug="terms" /> },

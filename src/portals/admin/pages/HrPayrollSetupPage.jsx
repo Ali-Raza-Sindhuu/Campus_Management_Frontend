@@ -3,9 +3,11 @@ import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
 import { useHrLookups, useHrMutation, usePayrollSetup } from '@/features/hr/queries';
 import { applyPayPackage, createLoan, createTaxSlab, savePayScale } from '@/features/hr/api';
+import { EmployeePartsDialog, SalaryPartDialog, SalaryParts } from '@/features/hr/components/PayParts';
 import { ActionDialog, EmployeeCell, Section, rupees, today, typeLabel } from '@/features/hr/components/HrUi';
 import { Badge, Button, EmptyState, Field, Input, PageHeader, QueryState, Select, Skeleton, StatusBadge, Tabs } from '@/shared/ui';
 import { DataTable, TableCard } from '@/shared/ui/DataTable';
+import { hasPermission, useMe } from '@/features/identity/queries';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { formatDate } from '@/shared/lib/format';
 
@@ -15,6 +17,8 @@ const pct = (rate) => `${(Number(rate) * 100).toFixed(Number(rate) * 100 % 1 ? 1
 export default function HrPayrollSetupPage() {
   useDocumentTitle('Pay setup');
   const setup = usePayrollSetup();
+  const { data: me } = useMe();
+  const can = (code) => hasPermission(me, code);
   const [dialog, setDialog] = useState(null);
   return (
     <div>
@@ -22,14 +26,16 @@ export default function HrPayrollSetupPage() {
       <QueryState query={setup} loading={<Skeleton className="h-96 rounded-xl" />}>{(data) => (
         <Tabs label="Pay setup" tabs={[
           { value: 'scales', label: 'Pay scales', count: data.scales.length, content: <Scales data={data} onEdit={(scale) => setDialog({ kind: 'scale', scale })} /> },
-          { value: 'structures', label: 'Employee pay', count: data.employees.length, content: <Structures data={data} onApply={(employee) => setDialog({ kind: 'package', employee })} /> },
-          { value: 'components', label: 'Components', count: data.components.length, content: <Components data={data} /> },
+          { value: 'structures', label: 'Employee pay', count: data.employees.length, content: <Structures data={data} onApply={(employee) => setDialog({ kind: 'package', employee })} onParts={(employee) => setDialog({ kind: 'parts', employee, parts: data.components })} /> },
+          { value: 'components', label: 'Salary parts', count: data.components.length, content: <SalaryParts parts={data.components} canAdd={can('hr.setup.create')} canEdit={can('hr.setup.update')} onOpen={(part) => setDialog({ kind: 'part', part })} /> },
           { value: 'tax', label: 'Tax slabs', content: <TaxSlabs data={data} onAdd={() => setDialog({ kind: 'slab' })} /> },
           { value: 'loans', label: 'Loans', count: data.loans.length, content: <Loans data={data} onAdd={() => setDialog({ kind: 'loan' })} /> },
         ]} />
       )}</QueryState>
       {dialog?.kind === 'scale' && <ScaleDialog scale={dialog.scale} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'package' && <PackageDialog employee={dialog.employee} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'part' && <SalaryPartDialog part={dialog.part} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'parts' && <EmployeePartsDialog employee={dialog.employee} parts={dialog.parts} canAdd={can('hr.salary-structures.create')} canEnd={can('hr.salary-structures.update')} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'slab' && <SlabDialog onClose={() => setDialog(null)} />}
       {dialog?.kind === 'loan' && <LoanDialog onClose={() => setDialog(null)} />}
     </div>
@@ -55,27 +61,17 @@ function Scales({ data, onEdit }) {
   );
 }
 
-function Structures({ data, onApply }) {
+function Structures({ data, onApply, onParts }) {
   const columns = [
     { key: 'fullName', header: 'Employee', cell: (row) => <EmployeeCell id={row.id} name={row.fullName} no={row.employeeNo} /> },
     { key: 'employmentType', header: 'Type', cell: (row) => typeLabel(row.employmentType) },
     { key: 'payScaleCode', header: 'Scale · stage', cell: (row) => (row.payScaleCode ? `${row.payScaleCode} · ${row.payStage}` : <span className="text-ink-400">Not set</span>) },
     { key: 'basicPay', header: 'Basic pay', align: 'right', cell: (row) => rupees(row.basicPay) },
-    { key: 'components', header: 'Components', align: 'right', cell: (row) => (Number(row.components) ? row.components : <Badge intent="warning">None</Badge>) },
+    { key: 'components', header: 'Salary parts', align: 'right', cell: (row) => (Number(row.components) ? <Button size="sm" variant="ghost" aria-label={`Salary parts of ${row.fullName}`} onClick={() => onParts(row)}>{row.components} parts</Button> : <Badge intent="warning">None</Badge>) },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
     { key: 'apply', header: '', cell: (row) => <Button size="sm" variant={Number(row.components) ? 'ghost' : 'soft'} onClick={() => onApply(row)}>Apply package</Button> },
   ];
   return <TableCard><DataTable caption="Employee pay" columns={columns} rows={data.employees} paginate defaultPageSize={15} /></TableCard>;
-}
-
-function Components({ data }) {
-  return (
-    <Section title="Salary components">
-      <ul className="divide-y divide-ink-100">{data.components.map((row) => (
-        <li key={row.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm"><span className="w-28 font-mono text-[13px] font-semibold text-ink-900">{row.code}</span><span className="flex-1 text-ink-700">{row.name}</span>
-          <Badge intent={row.componentType === 'deduction' ? 'danger' : 'success'}>{row.componentType}</Badge><span className="w-36 text-right text-[12.5px] text-ink-500">{row.calculation === 'percent' ? `% of ${row.baseCode ?? 'basic'}` : 'fixed amount'}</span><span className="w-20 text-right text-[12.5px] text-ink-500">{row.taxable ? 'taxable' : 'exempt'}</span></li>))}</ul>
-    </Section>
-  );
 }
 
 function TaxSlabs({ data, onAdd }) {

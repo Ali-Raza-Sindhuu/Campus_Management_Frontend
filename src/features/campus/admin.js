@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, get, post, request } from '@/shared/api/httpClient';
 
-/** Campus & Facilities — backend `/admin/campus/*` (docs/13 §3.0, CA1–CA10). */
+/** Campus & Facilities — backend `/admin/campus/*` (docs/13 §3.0, CA1–CA11). */
 const root = 'admin/campus';
 const put = (path, body) => request(path, { method: 'PUT', body });
 const read = (key, path, params, options) => ({ queryKey: ['campus', key, params ?? null], queryFn: ({ signal }) => get(`${root}/${path}`, params, signal), ...options });
@@ -22,6 +22,11 @@ export const useMaintenance = (params) => useQuery(read('maintenance', 'maintena
 export const useAssets = (params) => useQuery(paged('assets', 'assets', params));
 export const useAsset = (id) => useQuery(read(`asset-${id}`, `assets/${id}`, undefined, { enabled: Boolean(id) }));
 
+/** `kind`: asset-categories or features (CA11). */
+export const useCampusList = (kind) => useQuery(read(kind, kind));
+export const addListEntry = ({ kind, ...body }) => post(`${root}/${kind}`, body);
+export const renameListEntry = ({ kind, id, name }) => put(`${root}/${kind}/${id}`, { name });
+export const deleteListEntry = ({ kind, id }) => del(`${root}/${kind}/${id}`);
 export const saveBuilding = ({ id, ...body }) => (id ? put(`${root}/buildings/${id}`, body) : post(`${root}/buildings`, body));
 export const setBuildingStatus = ({ id, status }) => post(`${root}/buildings/${id}/status`, { status });
 export const deleteBuilding = (id) => del(`${root}/buildings/${id}`);

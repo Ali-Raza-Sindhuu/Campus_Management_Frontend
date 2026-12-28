@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { CalendarDays, Plus } from 'lucide-react';
 import { defaultTerm } from '@/features/registration/components/RegistrationUi';
 import { LockNote } from '@/features/academic/components/LockNote';
+import { PeriodsDialog } from '@/features/academic/components/PeriodsDialog';
 import { SlotForm } from '@/features/academic/components/SlotForm';
 import { TimetableBoard } from '@/features/academic/components/TimetableBoard';
 import { useAdminClassSections, useLookupDepartments, useSchedulingMutations, useTeachingPeriods, useTermLookup, useTimetable, useTimetableValidation } from '@/features/academic/queries';
@@ -35,6 +36,7 @@ export default function TimetablePage() {
   const sections = useAdminClassSections({ page: 1, pageSize: 100, sort: 'course', 'filter[termId]': termId }).data?.items ?? [];
   const { createSlot, removeSlot, publishTimetable } = useSchedulingMutations();
   const [placing, setPlacing] = useState(null);
+  const [editingPeriods, setEditingPeriods] = useState(false);
   const [removing, setRemoving] = useState(null);
 
   const all = timetable.data ?? [];
@@ -58,6 +60,7 @@ export default function TimetablePage() {
         title="Timetable"
         actions={<>
           {!open && <LockNote term={term} />}
+          {hasPermission(me, 'academic.timetable.update') && <Button variant="ghost" onClick={() => setEditingPeriods(true)}>Class periods</Button>}
           {canPlace && <Button variant="secondary" onClick={() => setPlacing({})}><Plus className="size-4" />Place a class</Button>}
           {check && !check.published && check.sectionCount > 0 && hasPermission(me, 'academic.timetable.publish') && <Button disabled={!check.valid} title={check.valid ? undefined : 'Place every section first'} loading={publishTimetable.isPending} onClick={publish}>Publish</Button>}
         </>}
@@ -106,6 +109,7 @@ export default function TimetablePage() {
       >
         {placing && <SlotForm sections={toPlace} periods={periods} start={placing} onSave={save} />}
       </Drawer>
+      {editingPeriods && <PeriodsDialog periods={periods} onClose={() => setEditingPeriods(false)} />}
       <ConfirmDialog open={Boolean(removing)} onOpenChange={(next) => !next && setRemoving(null)} loading={removeSlot.isPending} onConfirm={remove}
         title={removing ? `Remove ${removing.courseCode} ${removing.sectionCode}?` : ''} confirmLabel="Remove"
         description={removing && `${DAYS[removing.dayOfWeek - 1]}, ${hhmm(removing.startTime)} in ${removing.roomCode}.${check?.published ? ' The timetable goes back to unpublished.' : ''}`} />

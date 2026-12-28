@@ -50,6 +50,11 @@ export const hireCandidate = (id, body) => data(post(`admin/hr/applications/${id
 
 export const fetchPayrollSetup = (signal) => get('admin/hr/payroll/setup', undefined, signal);
 export const savePayScale = ({ id, code, ...body }) => data(id ? put(`admin/hr/payroll/pay-scales/${id}`, body) : post('admin/hr/payroll/pay-scales', { code, ...body }));
+export const createSalaryPart = (body) => data(post('admin/hr/payroll/salary-components', body));
+export const updateSalaryPart = (id, body) => data(put(`admin/hr/payroll/salary-components/${id}`, body));
+export const fetchEmployeeParts = (id, signal) => get(`admin/hr/employees/${id}/salary-parts`, undefined, signal);
+export const giveSalaryPart = (body) => data(post('admin/hr/payroll/salary-structures', body));
+export const endSalaryPart = ({ id, endsOn }) => data(post(`admin/hr/payroll/salary-structures/${id}/end`, { endsOn }));
 export const createTaxSlab = (body) => data(post('admin/hr/payroll/tax-slabs', body));
 export const createLoan = (body) => data(post('admin/hr/payroll/loans', body));
 export const listPayrollRuns = (signal) => get('admin/hr/payroll-runs', undefined, signal);

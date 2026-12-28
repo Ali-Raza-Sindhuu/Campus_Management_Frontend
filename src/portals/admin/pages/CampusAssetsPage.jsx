@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Boxes, Plus } from 'lucide-react';
 import { addAssets, moveAsset, saveAsset, useAsset, useAssets, useCampusLookups, useCampusMutation } from '@/features/campus/admin';
+import { CampusListDialog } from '@/features/campus/components/CampusListDialog';
 import { TicketForm, useForm } from '@/features/campus/components/CampusForms';
 import { RoomPicker, State } from '@/features/campus/components/CampusUi';
 import { ASSET_STATUS } from '@/features/campus/words';
@@ -24,12 +25,12 @@ export default function CampusAssetsPage() {
   const [params, setParams, active] = useListParams({ page: 1, pageSize: 20, asset: '', ...CLEAR });
   const { asset, ...filters } = params;
   const assets = useAssets(filters);
-  const [form, setForm] = useState(null); const [ticket, setTicket] = useState(null);
+  const [form, setForm] = useState(null); const [ticket, setTicket] = useState(null); const [categories, setCategories] = useState(false);
   const summary = assets.data?.summary; const canEdit = hasPermission(me, 'campus.assets.update');
   const tiles = [['Items', formatNumber(summary?.total), null], ['Bought for', formatMoney(summary?.value), null], ['Under repair', formatNumber(summary?.underRepair), { status: 'under_repair' }], ['Warranty ends within 60 days', formatNumber(summary?.warrantyEnding), { warranty: 'ending' }]];
   return (
     <div>
-      <PageHeader title="Assets" actions={hasPermission(me, 'campus.assets.create') && <Button onClick={() => setForm({})}><Plus className="size-4" />Add items</Button>} />
+      <PageHeader title="Assets" actions={<>{canEdit && <Button variant="secondary" onClick={() => setCategories(true)}>Categories</Button>}{hasPermission(me, 'campus.assets.create') && <Button onClick={() => setForm({})}><Plus className="size-4" />Add items</Button>}</>} />
       <dl className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map(([label, value, filter]) => { const on = filter && Object.entries(filter).every(([key, item]) => params[key] === item); const Tag = filter ? 'button' : 'div'; return (
           <Tag key={label} {...(filter ? { type: 'button', 'aria-pressed': on, onClick: () => setParams(on ? Object.fromEntries(Object.keys(filter).map((key) => [key, ''])) : filter) } : {})} className={cn('stat-card px-5 py-3.5 text-left focus-visible:shadow-focus focus-visible:outline-none', on && '!border-ink-900')}><dt className="text-[13px] text-ink-600">{label}</dt><dd className="mt-1 text-[21px] font-semibold tabular-nums text-ink-900">{summary ? value : <Skeleton className="h-7 w-16" />}</dd></Tag>
@@ -56,6 +57,7 @@ export default function CampusAssetsPage() {
         <TablePagination meta={assets.data?.meta} onPageChange={(page) => setParams({ page })} onPageSizeChange={(pageSize) => setParams({ pageSize })} />
       </TableCard>
       {asset && !form && !ticket && <AssetDialog id={asset} canEdit={canEdit} canReport={hasPermission(me, 'campus.maintenance.create')} onEdit={setForm} onReport={setTicket} onClose={() => setParams({ asset: '' })} />}
+      {categories && <CampusListDialog kind="asset-categories" canAdd={hasPermission(me, 'campus.assets.create')} canEdit={canEdit} canDelete={hasPermission(me, 'campus.assets.delete')} onClose={() => setCategories(false)} />}
       {form && <AssetForm asset={form.id ? form : null} lookups={lookups} onClose={() => setForm(null)} />}
       {ticket && <TicketForm start={{ assetId: ticket.id, roomId: ticket.roomId ?? '', placeLabel: `${ticket.assetTag}, ${ticket.name}${ticket.roomCode ? `, in ${ticket.roomCode}` : ''}`, category: 'other' }} onClose={() => setTicket(null)} />}
     </div>

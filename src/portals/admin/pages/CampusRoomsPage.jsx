@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Accessibility, DoorOpen, Plus } from 'lucide-react';
 import { useCampusLookups, useCampusRooms } from '@/features/campus/admin';
+import { CampusListDialog } from '@/features/campus/components/CampusListDialog';
 import { RoomForm } from '@/features/campus/components/CampusForms';
 import { State, UseBar } from '@/features/campus/components/CampusUi';
 import { roomIcon, ROOM_STATUS } from '@/features/campus/words';
@@ -23,12 +24,14 @@ export default function CampusRoomsPage() {
   const rooms = useCampusRooms(params);
   const { data: lookups } = useCampusLookups();
   const [adding, setAdding] = useState(false);
+  const [features, setFeatures] = useState(false);
   const summary = rooms.data?.summary;
   const views = [['', 'All rooms', summary?.total], ['teaching', 'Teaching rooms', summary?.teachingRooms]];
   const options = (list) => (list ?? []).map((row) => ({ value: String(row.id), label: row.name }));
   return (
     <div>
-      <PageHeader title="Rooms" actions={hasPermission(me, 'campus.rooms.create') && <Button onClick={() => setAdding(true)}><Plus className="size-4" />New room</Button>} />
+      <PageHeader title="Rooms" actions={<>{hasPermission(me, 'campus.rooms.update') && <Button variant="secondary" onClick={() => setFeatures(true)}>Features</Button>}{hasPermission(me, 'campus.rooms.create') && <Button onClick={() => setAdding(true)}><Plus className="size-4" />New room</Button>}</>} />
+      {features && <CampusListDialog kind="features" canAdd={hasPermission(me, 'campus.rooms.create')} canEdit={hasPermission(me, 'campus.rooms.update')} canDelete={hasPermission(me, 'campus.rooms.delete')} onClose={() => setFeatures(false)} />}
       <TableCard>
         <div className="flex gap-1 overflow-x-auto border-b border-ink-200 px-3 pt-2" role="group" aria-label="Rooms shown">
           {[...views, ['closed', 'Not available', summary?.closed]].map(([value, label, count]) => {

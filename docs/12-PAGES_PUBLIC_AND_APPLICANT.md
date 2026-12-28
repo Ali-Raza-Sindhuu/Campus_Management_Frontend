@@ -55,8 +55,8 @@ Tabs/anchors: History & milestones (vertical timeline) · Vision, mission, value
 ## P-05 Campus `/campus`
 - `/campus/facilities`: filter chips by building type; cards of **public buildings** (photo, name, type, floors, key facilities from room features: "12 labs · 3 lecture halls"); click → dialog/gallery with description and map pin.
 - `/campus/life`: societies, sports, events gallery (CMS page).
-- `/campus/hostel`: hostel buildings (gender), room types & fee plans, apply info (students apply in portal).
-- `/campus/transport`: routes list with stops (accordion), timings, fares.
+- `/campus/hostel`: CMS page with, after its first block, the **live halls** (name, free beds, charge for each kind of room) from `GET /public/hostels`. Students apply in the portal.
+- `/campus/transport`: CMS page with, after its first block, the **live routes** (accordion: stops with pick-up times, fare) from `GET /public/transport/routes`. Prices and routes are never typed in the CMS text.
 - `/campus/map`: interactive map (lat/long of buildings) with list on the left.
 
 ## P-06 Research `/research`

@@ -166,8 +166,10 @@ export const useTimetable = (params) => useQuery({ queryKey: adminKeys.timetable
 export const useTimetableValidation = (termId) => useQuery({ queryKey: adminKeys.timetableValidation(termId), queryFn: ({ signal }) => api.validateTimetable(termId, signal), enabled: Boolean(termId) });
 export const useWorkload = (termId) => useQuery({ queryKey: adminKeys.workload(termId), queryFn: ({ signal }) => api.fetchWorkload(termId, signal), enabled: Boolean(termId) });
 export function useSchedulingMutations() {
-  const invalidate = useInvalidate(['admin','academic','class-sections'], ['admin','academic','timetable'], ['admin','academic','timetable-validation'], ['admin','academic','workload'], ['admin','academic','course-offerings']);
+  const invalidate = useInvalidate(['admin','academic','class-sections'], ['admin','academic','timetable'], ['admin','academic','timetable-validation'], ['admin','academic','workload'], ['admin','academic','course-offerings'], ['admin','academic','teaching-periods']);
   return {
+    createPeriod: useMutation({ mutationFn: api.createTeachingPeriod, onSuccess: invalidate }),
+    removePeriod: useMutation({ mutationFn: api.deleteTeachingPeriod, onSuccess: invalidate }),
     createSection: useMutation({ mutationFn: api.createClassSection, onSuccess: invalidate }),
     updateSection: useMutation({ mutationFn: ({ id, body }) => api.updateClassSection(id, body), onSuccess: invalidate }),
     cancelSection: useMutation({ mutationFn: api.cancelClassSection, onSuccess: invalidate }),

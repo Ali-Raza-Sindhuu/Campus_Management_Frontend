@@ -148,6 +148,7 @@ A room is used by weekly **classes** (inside the teaching dates of a term), by *
 | CA8 | A building is deleted only without rooms, and closed only when no current class or coming booking uses it. |
 | CA9 | A maintenance request may close its room at once. The room opens again when the last such request is resolved. Starting needs a person, resolving needs *what was done*. |
 | CA10 | Asset tags are given by the system (`ITE-0001`) and never reused. Every move is kept. Disposed is final. |
+| CA11 | Asset categories (three letters, the start of every tag) and room features are short lists. The code never changes, the name can. An entry in use is not deleted (409 `IN_USE`). |
 
 **Use** of a teaching room = weekly class hours ÷ 48.
 
@@ -192,7 +193,7 @@ A room is used by weekly **classes** (inside the teaching dates of a term), by *
 - Cols: Ticket no · Room/Building · Category · Priority (badge) · Reported by · Assigned to · Age · Status
 - Form (Drawer): Room* · Asset · Category* · Priority* (low/medium/high/urgent) · Description* · Photos · Assign to (employee)
 
-**A-110 Assets** `/admin/campus/assets` · LIST · Cols: Asset tag · Name · Category · Location (room) · Custodian · Purchase date · Cost · Warranty · Status · Actions: Add, Move (dialog: to room, reason), Dispose, Print tag (barcode). Setup: Asset categories (Drawer CRUD), Features (Drawer CRUD).
+**A-110 Assets** `/admin/campus/assets` · LIST · Cols: Asset tag · Name · Category · Location (room) · Custodian · Purchase date · Cost · Warranty · Status · Actions: Add, Move (dialog: to room, reason), Dispose, Print tag (barcode). Setup: **Categories** opens the list of asset categories; on A-105 **Features** opens the list of room features (CA11).
 
 ---
 
@@ -348,7 +349,7 @@ rooms are checked against the timetable itself until the Campus module consumes 
 | S12 | A newly assigned instructor must be free at all the section's times | API 409 |
 | S13 | Cancel a section (no registered students; frees slots); delete only a planned, empty, unscheduled one | API 409 |
 | S14 | Slots go in active teaching rooms (classroom, lecture hall, seminar room, lab, computer lab); lab slots in labs; the room seats the section | API 422; room picker lists only free, fitting rooms by building |
-| S15 | Slots follow the bell schedule (P1 08:00–09:20 … P6 15:30–16:50), Monday to Saturday | API 422; From/To period pickers |
+| S15 | Slots follow the bell schedule (P1 08:00–09:20 … P6 15:30–16:50), Monday to Saturday. Periods are added on A-226 (**Class periods**), never overlap, and one is deleted only while no class of a running or coming term begins or ends with it | API 422 / 409; From/To period pickers |
 | S16 | No overlap with the same section, the room, the instructor or the batch section | API 409 with the clashing course |
 | S17 | Weekly contact time (HEC): 50 minutes per theory credit, 150 per lab credit — 3(3-0) needs two 80-minute periods, 4(3-1) adds a double lab period; validation lists sections below that | Validation report; "x of y h" per section |
 | S18 | Publishing needs every live section scheduled; any slot change afterwards unpublishes; no changes from exams on | API 409 |
@@ -752,6 +753,7 @@ Each template prints: institution, collection bank account(s), voucher/consumer 
 | HR18 | Appraisal: one per employee per open cycle; reviewer ≠ employee; scores 1–5 for Teaching, Research, Service, Conduct; overall = average. While the cycle is open a teacher writes a **self-assessment** in the portal (what was achieved, plans, support needed); the reviewer sees it while scoring. The teacher sees the review only after it is approved. *Close cycle* is refused while a review waits for approval. |
 | HR19 | Separation completes only when every office clearance (Academic, Finance, IT, Library, HR) is cleared **and** the employee has no current class sections, no batch advisorship, no head-of-department post and no active loan. Completion suspends the portal account and revokes sessions. |
 | HR20 | Final settlement = unpaid salary days to the last working day + earned-leave encashment (balance × basic ÷ 30) − outstanding loans; shown before completion. |
+| HR21 | **Salary parts:** the standard package gives the parts of HR11; more parts (allowance or deduction, fixed or percent of basic) are added in Pay setup and given to one person from a date, until a date or open-ended, never twice in the same time. Applying a package again leaves these extra parts as they are. A part is taken out of use only when nobody gets it; standard parts always stay. |
 
 **Links to other modules.**
 - **Academic.** Departments and holidays come from Academic. Instructors and batch advisors are HR employees, with the teaching load checked (HR14). Heads and deans are appointed from HR (HR15). Leave review shows affected sections (HR8). Separation is blocked by current sections and advisorships (HR19).
@@ -774,7 +776,7 @@ Each template prints: institution, collection bank account(s), voucher/consumer 
 **A-711 Appraisals** · cycles; reviews table with four criterion scores and overall; new review drawer; approve.
 **A-712 Training** · programmes (capacity used), nominations with approve / reject / complete.
 **A-713 Separations** · list; detail: steps (Requested → Approved → Clearing → Cleared → Completed), impact (sections, advisorships, head post, loans), clearance list, settlement preview, complete.
-**A-710b Pay setup** (`/admin/hr/payroll/setup`, opened from Payroll and HR setup, not a tab) · tabs: BPS-2026 pay scales · employee pay package (scale, stage, allowances; the previous package ends the day before) · components · TY2027 tax slabs · staff loans.
+**A-710b Pay setup** (`/admin/hr/payroll/setup`, opened from Payroll and HR setup, not a tab) · tabs: BPS-2026 pay scales · employee pay package (scale, stage, allowances; the previous package ends the day before; **parts** opens what the person gets, with add and end, HR21) · salary parts (add, edit) · TY2027 tax slabs · staff loans.
 **Routes (v3.0)** · `/admin/hr/employees/:id/edit` reuses A-703 · `/admin/hr/payroll/runs/:runId` is the A-710 run detail · `/admin/hr/separations/:id` is the A-713 detail · `?employeeId=` on Separations pre-fills the start dialog. The HR tabs are Overview · People (Employees, Onboarding, Contracts, Separations) · Recruitment · Time & leave · Payroll · Development (Appraisals, Training) · HR setup; New employee and Pay setup are reached by buttons.
 **A-714 HR setup** · Designations (code, title, category, BPS, minimum qualification, max teaching credit hours) · Leave types (code, name, days/year, carry forward).
 
