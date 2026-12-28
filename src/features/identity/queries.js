@@ -20,6 +20,13 @@ export function useChangePassword() {
   return useMutation({ mutationFn: api.changePassword, onSuccess: (me) => { client.setQueryData(meKey, me); client.invalidateQueries({ queryKey: ['auth', 'sessions'] }); } });
 }
 
+export const useTwoStep = () => useQuery({ queryKey: ['auth', 'two-step'], queryFn: ({ signal }) => api.fetchTwoStep(signal) });
+/** `start` does not refresh the state: its answer holds the key that is shown while the window is open. */
+export function useTwoStepActions() {
+  const client = useQueryClient(); const refresh = () => { client.invalidateQueries({ queryKey: ['auth', 'two-step'] }); client.invalidateQueries({ queryKey: ['auth', 'sessions'] }); };
+  return { start: useMutation({ mutationFn: api.startTwoStep, gcTime: 0 }), confirm: useMutation({ mutationFn: api.confirmTwoStep, onSuccess: refresh, gcTime: 0 }), renew: useMutation({ mutationFn: api.renewSpareCodes, onSuccess: refresh, gcTime: 0 }), stop: useMutation({ mutationFn: api.stopTwoStep, onSuccess: refresh }) };
+}
+
 export const useSessions = () => useQuery({ queryKey: ['auth', 'sessions'], queryFn: ({ signal }) => api.fetchSessions(signal) });
 
 export function useRevokeSession() {

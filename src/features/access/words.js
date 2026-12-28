@@ -51,7 +51,7 @@ export function togglePermissions(selected, codes, on, catalogue) {
 }
 
 const VERB = {
-  login: 'signed in', logout: 'signed out', login_failed: 'failed to sign in', password_change: 'changed their password', password_reset: 'reset the password of', session_revoke: 'ended', account_unlock: 'unlocked', account_disable: 'disabled', account_enable: 'enabled', role_assign: 'changed the roles of',
+  login: 'signed in', logout: 'signed out', login_failed: 'failed to sign in', password_change: 'changed their password', two_step_on: 'switched on two-step sign-in', two_step_off: 'switched off two-step sign-in', two_step_codes: 'made new spare codes', password_reset: 'reset the password of', session_revoke: 'ended', account_unlock: 'unlocked', account_disable: 'disabled', account_enable: 'enabled', role_assign: 'changed the roles of',
   create: 'created', update: 'changed', delete: 'deleted', approve: 'approved', reject: 'rejected', publish: 'published', submit: 'submitted', submitted: 'submitted', return: 'returned', export: 'exported', issue: 'issued', run: 'ran', reopened: 'reopened', request: 'requested', register: 'registered', import: 'imported',
   controller_approve: 'gave Controller approval to', allocate_room: 'gave a room to', apply_pay_package: 'set the pay package of', generate_seating: 'made the seating of', clearance_item: 'updated', marks_update: 'entered marks for', status_change: 'changed the status of', lock: 'locked',
   open: 'opened', decide: 'decided', place_hold: 'placed', register_override: 'registered with an override', assign_invigilator: 'assigned an invigilator to', generate_date_sheet: 'made the date sheet of', publish_date_sheet: 'published the date sheet of', reissue: 'reissued',

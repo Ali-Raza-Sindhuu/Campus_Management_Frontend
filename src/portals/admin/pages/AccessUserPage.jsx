@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { Check, KeyRound, LogOut, Pencil, Plus, ShieldCheck, Trash2, Unlock, X } from 'lucide-react';
-import { endSession, endUserSessions, resetPassword, setUserRoles, setUserStatus, unlockUser, updateUser, useAccessMutation, useRoleScopes, useRoles, useUser } from '@/features/access/api';
+import { endSession, endUserSessions, removeTwoStep, resetPassword, setUserRoles, setUserStatus, unlockUser, updateUser, useAccessMutation, useRoleScopes, useRoles, useUser } from '@/features/access/api';
 import { ago, auditSentence, ipText, roleRowProblem, suggestedScopes } from '@/features/access/words';
 import { AccountState, Avatar, Device, TemporaryPasswordDialog, roleDates } from '@/features/access/components/AccessUi';
 import { hasPermission, useMe } from '@/features/identity/queries';
@@ -30,7 +30,7 @@ function Account({ user }) {
   const [dialog, setDialog] = useState(null);
   const [password, setPassword] = useState(null);
   const options = { onError: (error) => toast.error(error.message) };
-  const status = useAccessMutation(setUserStatus); const reset = useAccessMutation(resetPassword); const unlock = useAccessMutation(unlockUser); const endAll = useAccessMutation(endUserSessions); const endOne = useAccessMutation(endSession);
+  const status = useAccessMutation(setUserStatus); const reset = useAccessMutation(resetPassword); const stepOff = useAccessMutation(removeTwoStep); const unlock = useAccessMutation(unlockUser); const endAll = useAccessMutation(endUserSessions); const endOne = useAccessMutation(endSession);
   const self = me?.user?.username === user.username;
   const canManage = hasPermission(me, 'access.users.manage') && !self;
   const canEnd = hasPermission(me, 'access.sessions.delete');
@@ -76,6 +76,7 @@ function Account({ user }) {
               {user.employeeId && <Line label="Employee"><PageLink can="hr.employees.view" to={`/admin/hr/employees/${user.employeeId}`} className="font-medium text-brand-700">{user.employeeNo}</PageLink><span className="block text-[12.5px] text-ink-500">{[user.designation, user.departmentName].filter(Boolean).join(', ')}</span></Line>}
               {user.studentId && <Line label="Student"><PageLink can="students.students.view" to={`/admin/students/${user.studentId}`} className="font-medium text-brand-700">{user.registrationNo}</PageLink></Line>}
               <Line label="Can open">{user.status !== 'active' ? 'Nothing while disabled' : user.portals.length ? user.portals.map((portal) => PORTAL[portal]).join(', ') : 'No portal yet'}</Line>
+              <Line label="Two-step sign-in">{user.hasTwoStep ? <span className="flex flex-wrap items-center gap-2">On{canManage && !self && <Button size="sm" variant="secondary" onClick={() => setDialog('step')}>Switch off</Button>}</span> : 'Off'}</Line>
               <Line label="Last sign-in">{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Never'}</Line>
               <Line label="Created">{formatDate(user.createdAt)}{user.createdByName && <span className="block text-[12.5px] text-ink-500">by {user.createdByName}</span>}</Line>
             </dl>
@@ -87,6 +88,7 @@ function Account({ user }) {
       </div>
 
       {dialog === 'edit' && <EditDetails user={user} onClose={() => setDialog(null)} />}
+      <ConfirmDialog open={dialog === 'step'} onOpenChange={() => setDialog(null)} title={`Switch off two-step sign-in of ${user.fullName}?`} description="Do this when the phone is lost, after you checked who is asking. Then the password alone opens the account, and they are signed out everywhere." confirmLabel="Switch off" loading={stepOff.isPending} onConfirm={() => stepOff.mutate(user.id, { ...options, onSuccess: () => { toast.success('Two-step sign-in is off'); setDialog(null); } })} />
       <ConfirmDialog open={dialog === 'reset'} onOpenChange={() => setDialog(null)} title={`Reset the password of ${user.fullName}?`} description="Their current password stops working, they are signed out everywhere, and you get a temporary password to give them." confirmLabel="Reset password" loading={reset.isPending}
         onConfirm={() => reset.mutate(user.id, { onSuccess: ({ data }) => { setDialog(null); setPassword(data); }, onError: (error) => { setDialog(null); toast.error(error.message); } })} />
       <TemporaryPasswordDialog result={password} onClose={() => setPassword(null)} />

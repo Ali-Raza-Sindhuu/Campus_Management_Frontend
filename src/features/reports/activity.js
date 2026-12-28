@@ -1,6 +1,6 @@
 /** Turns an audit row into a sentence: "verified a payment", never a bare "Verify". */
 const SENTENCES = {
-  login: 'signed in', logout: 'signed out', login_failed: 'failed to sign in', password_change: 'changed their password', password_reset: 'reset a password',
+  login: 'signed in', logout: 'signed out', login_failed: 'failed to sign in', password_change: 'changed their password', two_step_on: 'switched on two-step sign-in', two_step_off: 'switched off two-step sign-in', two_step_codes: 'made new spare codes', password_reset: 'reset a password',
   session_revoke: 'ended a session', role_assign: 'changed the roles of a user', account_unlock: 'unlocked an account', account_disable: 'disabled an account', account_enable: 'enabled an account',
   generate_date_sheet: 'generated a date sheet', publish_date_sheet: 'published a date sheet', generate_seating: 'generated a seating plan',
   allocate_room: 'allocated an exam room', release_room: 'released an exam room', assign_invigilator: 'assigned an invigilator', remove_invigilator: 'removed an invigilator',

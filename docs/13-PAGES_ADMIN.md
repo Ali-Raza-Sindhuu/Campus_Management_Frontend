@@ -963,6 +963,9 @@ Access has three layers: **account** (can sign in) → **role** (a named set of 
 | SE7 | In a custom role every action includes "See" of the same record. A person adds or removes only permissions they hold, and never edits a role they hold themselves (except a Super Admin). |
 | SE8 | A role in use cannot be deleted. A role outside its dates, or disabled, gives nothing. |
 | SE9 | Sessions past the idle limit are not listed as live. Your own session ends with Sign out. |
+| SE10 | Two-step sign-in: after the password the 6 digits of an authenticator app (RFC 6238). A code works once; five wrong codes lock the account like wrong passwords. Everyone switches it on for themselves (profile, or "Change password" menu in the student and teacher portals). |
+| SE11 | Switching it on needs the password and one correct code, ends the other sessions and shows 8 spare codes once. A spare code works once in place of the app. The key is stored encrypted, the spare codes only as a hash. |
+| SE12 | For a lost phone the IT office switches it off on the user page (`access.users.manage`, rule SE2). A password reset does not switch it off. |
 | SE10 | The audit log is read-only. Passwords, tokens, CNIC and account numbers are masked in the page and the export; every export is itself logged; cells that look like formulas are written as text. |
 
 **Role scope (v4.2, 2026-12-23).** A role can reach the whole university or one part of it. PeopleSoft and Workday tie a role to an organization in the same way, and OWASP asks for "closed unless allowed". The other option was to read the HOD from HR and check approvals only; it left every list open, so it was not chosen.

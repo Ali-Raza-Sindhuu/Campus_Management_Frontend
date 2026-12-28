@@ -24,6 +24,7 @@ export const updateUser = ({ id, ...body }) => put(`${root}/users/${id}`, body);
 export const setUserRoles = ({ id, roles }) => put(`${root}/users/${id}/roles`, { roles });
 export const setUserStatus = ({ id, ...body }) => post(`${root}/users/${id}/status`, body);
 export const resetPassword = (id) => post(`${root}/users/${id}/reset-password`);
+export const removeTwoStep = (id) => post(`admin/access/users/${id}/two-step-off`);
 export const unlockUser = (id) => post(`admin/security/users/${id}/unlock`);
 export const endUserSessions = (id) => post(`${root}/users/${id}/end-sessions`);
 export const endSession = (id) => del(`admin/security/sessions/${id}`);

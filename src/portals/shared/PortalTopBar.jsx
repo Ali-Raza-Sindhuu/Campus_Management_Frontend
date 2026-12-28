@@ -46,7 +46,7 @@ function AccountMenu({ me, portal, home, identity, photo, dark, onTheme }) {
           <div className="px-2.5 py-2"><p className="truncate text-sm font-semibold text-ink-900">{me.user.fullName}</p><p className="truncate text-[12.5px] text-ink-500">{identity ?? me.user.email}</p></div>
           <DropdownMenu.Separator className="my-1 h-px bg-ink-100" />
           <DropdownMenu.Item className={item} onSelect={() => navigate(`${home}/profile`)}><UserRound />My profile</DropdownMenu.Item>
-          <DropdownMenu.Item className={item} onSelect={() => navigate(`${home}/change-password`)}><KeyRound />Change password</DropdownMenu.Item>
+          <DropdownMenu.Item className={item} onSelect={() => navigate(`${home}/change-password`)}><KeyRound />Password and sign-in</DropdownMenu.Item>
           <DropdownMenu.Item className={cn(item, 'sm:hidden')} onSelect={onTheme}>{dark ? <Sun /> : <Moon />}{dark ? 'Light theme' : 'Dark theme'}</DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-ink-100" />
           <DropdownMenu.Item className={cn(item, 'text-danger-700 [&_svg]:text-danger-700')} onSelect={signOut}><LogOut />Sign out</DropdownMenu.Item>

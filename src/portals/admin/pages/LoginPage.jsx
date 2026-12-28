@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { AlertCircle, Eye, EyeOff, Lock, UserRound } from 'lucide-react';
 import { useInstitution } from '@/features/settings/queries';
 import { useLogin, useMe } from '@/features/identity/queries';
+import { CodeStep, needsCode } from '@/features/identity/components/TwoStep';
 import { Button, Checkbox, Dialog, Field, Input } from '@/shared/ui';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -30,22 +31,23 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const { register, handleSubmit, setError, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { identifier: '', password: '', remember: false } });
+  const [codeStep, setCodeStep] = useState(false);
+  const { register, handleSubmit, setError, getValues, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { identifier: '', password: '', remember: false } });
 
   if (me.data?.portals?.includes('admin') && !login.isPending) return <Navigate to={me.data.user.mustChangePassword ? '/admin/change-password' : safeNext(params.get('next'))} replace />;
 
-  const onSubmit = (values) => login.mutate({ ...values, portal: 'admin' }, {
+  const onSubmit = (values, code) => login.mutate({ ...values, portal: 'admin', ...(typeof code === 'string' ? { code } : {}) }, {
     onSuccess: (result) => navigate(result.user.mustChangePassword ? '/admin/change-password' : safeNext(params.get('next')), { replace: true }),
-    onError: (error) => applyServerErrors(error, setError),
+    onError: (error) => { if (needsCode(error)) setCodeStep(true); else { setCodeStep(false); applyServerErrors(error, setError); } },
   });
   const trackCaps = (event) => setCapsLock(event.getModifierState?.('CapsLock') ?? false);
-  const serverError = login.error && !login.error.errors?.some((item) => item.path) ? login.error : null;
+  const serverError = login.error && !needsCode(login.error) && !login.error.errors?.some((item) => item.path) ? login.error : null;
   const denied = params.get('denied') === '1';
 
   return (
     <AuthLayout>
-      <h1 className="text-[32px] font-semibold tracking-tight text-ink-900">Welcome back</h1>
-      <p className="mt-2 text-[15px] text-ink-500">Sign in to the administration portal.</p>
+      <h1 className="text-[32px] font-semibold tracking-tight text-ink-900">{codeStep ? 'One more step' : 'Welcome back'}</h1>
+      <p className="mt-2 text-[15px] text-ink-500">{codeStep ? 'Your password is correct.' : 'Sign in to the administration portal.'}</p>
 
       {(serverError || denied) && (
         <div role="alert" className="mt-6 flex gap-3 rounded-lg border border-danger-200 bg-danger-50 p-3.5 text-sm text-danger-700">
@@ -54,7 +56,8 @@ export default function LoginPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
+      {codeStep && <div className="mt-8"><CodeStep login={login} send={(code) => onSubmit(getValues(), code)} onBack={() => { login.reset(); setCodeStep(false); }} /></div>}
+      <form onSubmit={handleSubmit((values) => onSubmit(values))} noValidate className={codeStep ? 'hidden' : 'mt-8 space-y-5'}>
         <Field label="Username or email" error={errors.identifier?.message}>
           {(field) => (
             <div className="relative">

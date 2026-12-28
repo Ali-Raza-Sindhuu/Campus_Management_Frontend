@@ -9,6 +9,7 @@ import { formatDate, formatTime, humanize } from '@/shared/lib/format';
 import { applyServerErrors, zodResolver } from '@/shared/lib/forms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Avatar } from '../components/Brand';
+import { TwoStep } from '@/features/identity/components/TwoStep';
 import { PasswordStrength } from '@/features/identity/components/PasswordStrength';
 import { passwordSchema } from '@/features/identity/password';
 
@@ -108,6 +109,7 @@ export default function ProfilePage() {
         )}
         {tab === 'security' && (
           <div className="grid gap-10 xl:grid-cols-[1fr_1.3fr]">
+            <section className="border-b border-ink-100 pb-8 xl:col-span-2"><h2 className="mb-4 text-base font-semibold">Two-step sign-in</h2><TwoStep /></section>
             <section><h2 className="text-base font-semibold">Change password</h2><p className="mb-5 mt-1 text-sm text-ink-500">Changing your password signs out your other sessions.</p><ChangePasswordForm /></section>
             <section><h2 className="text-base font-semibold">Active sessions</h2><p className="mb-5 mt-1 text-sm text-ink-500">Devices currently signed in to your account.</p><Sessions /></section>
           </div>
