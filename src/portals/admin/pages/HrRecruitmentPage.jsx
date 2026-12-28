@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { BriefcaseBusiness, CalendarClock, ExternalLink, GraduationCap, Mail, Phone, Plus, Star, UserPlus } from 'lucide-react';
+import { BriefcaseBusiness, CalendarClock, Copy, ExternalLink, GraduationCap, Link as LinkIcon, Mail, Phone, Plus, Star, UserPlus } from 'lucide-react';
 import { useHrLookups, useHrMutation, useHrVacancies, usePipeline } from '@/features/hr/queries';
-import { hireCandidate, moveApplication, saveVacancy, setVacancyStatus } from '@/features/hr/api';
+import { createOfferLink, hireCandidate, moveApplication, saveVacancy, setVacancyStatus } from '@/features/hr/api';
 import { ActionDialog, Avatar, Section, rupees, typeLabel } from '@/features/hr/components/HrUi';
 import { Badge, Button, Drawer, EmptyState, Field, Input, PageHeader, Select, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, TableCard } from '@/shared/ui/DataTable';
@@ -165,11 +165,47 @@ function CandidateDrawer({ application, vacancy, onClose }) {
             <div className="mt-3 flex justify-end gap-2"><Button variant="secondary" onClick={() => setRejecting(false)}>Cancel</Button><Button variant="danger" loading={move.isPending} onClick={() => send({ stage: 'rejected', reason: form.reason }, 'Candidate rejected')}>Reject candidate</Button></div>
           </div>
         )}
-        {application.stage === 'offered' && <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-50 px-4 py-3"><p className="text-[13.5px] text-brand-800">Offer accepted? Hire creates the employee record in onboarding.</p><Button can="hr.employees.create" onClick={() => setHiring(true)}><UserPlus className="size-4" />Hire</Button></div>}
+        {application.stage === 'offered' && <OfferBox key={application.id} application={application} onHire={() => setHiring(true)} />}
         {application.stage === 'hired' && application.employeeId && <Button can="hr.employees.view" asChild variant="secondary"><Link to={`/admin/hr/employees/${application.employeeId}`}>Open employee record</Link></Button>}
       </div>
       <HireDialog application={application} open={hiring} onOpenChange={setHiring} />
     </Drawer>
+  );
+}
+
+const inDays = (count) => { const date = new Date(); date.setDate(date.getDate() + count); return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
+const OFFER_TEXT = {
+  open: (row) => `Waiting for the answer until ${formatDate(row.offerReplyBy)}.`,
+  accepted: (row) => `Accepted on ${formatDate(row.offerDecidedAt)}. Hire creates the employee record.`,
+};
+
+/** HR22: the private link a candidate answers. It is shown once; a new link closes the old one. */
+function OfferBox({ application, onHire }) {
+  const [replyBy, setReplyBy] = useState(() => { const week = inDays(7); const joining = String(application.offeredJoiningDate).slice(0, 10); return week < joining ? week : joining; });
+  const [link, setLink] = useState('');
+  const make = useHrMutation((body) => createOfferLink(application.id, body));
+  const accepted = application.offerStatus === 'accepted';
+  const create = () => make.mutate({ replyBy }, { onSuccess: ({ path }) => setLink(`${window.location.origin}${path}`), onError: (error) => toast.error(error.message) });
+  const copy = async () => { try { await navigator.clipboard.writeText(link); toast.success('Copied'); } catch { toast.error('Copy did not work. Select the link instead.'); } };
+  return (
+    <div className="rounded-xl border border-ink-200 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div><p className="text-sm font-semibold text-ink-900">Offer</p><p className="mt-0.5 text-[13.5px] text-ink-600">{OFFER_TEXT[application.offerStatus]?.(application) ?? 'Send the candidate a private link to answer.'}</p></div>
+        <Button can="hr.employees.create" variant={accepted ? 'primary' : 'secondary'} onClick={onHire}><UserPlus className="size-4" />Hire</Button>
+      </div>
+      {!accepted && !link && (
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <Field label="Reply by" className="w-52">{(field) => <Input id={field.id} type="date" value={replyBy} onChange={(event) => setReplyBy(event.target.value)} />}</Field>
+          <Button can="hr.recruitment.update" loading={make.isPending} disabled={!replyBy} onClick={create}><LinkIcon className="size-4" />{application.offerStatus === 'open' ? 'New link' : 'Create link'}</Button>
+        </div>
+      )}
+      {link && (
+        <div className="mt-4">
+          <Field label="Link for the candidate" helper="Shown only once. Copy it now.">{(field) => <Input id={field.id} readOnly value={link} onFocus={(event) => event.target.select()} />}</Field>
+          <Button className="mt-3" onClick={copy}><Copy className="size-4" />Copy link</Button>
+        </div>
+      )}
+    </div>
   );
 }
 

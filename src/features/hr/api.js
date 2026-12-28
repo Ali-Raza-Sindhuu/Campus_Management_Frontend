@@ -6,6 +6,10 @@ export const fetchVacancy = (slug, signal) => get(`public/careers/vacancies/${en
 /** formData must contain the CV under the "cv" key. */
 export const applyForVacancy = ({ slug, formData }) => request(`public/careers/vacancies/${encodeURIComponent(slug)}/applications`, { method: 'POST', body: formData });
 
+/** Offer link of a candidate (HR22): the token goes in the body, never in the address of a request. */
+export const fetchJobOffer = (token) => post('public/careers/offer', { token }).then((answer) => answer.data);
+export const answerJobOffer = (token, body) => post('public/careers/offer/decision', { token, ...body }).then((answer) => answer.data);
+
 // Admin HR v3 — backend docs/03 §5 "HR v3", frontend docs/13 §11.0.
 const data = async (promise) => (await promise).data;
 const put = (path, body) => request(path, { method: 'PUT', body });
@@ -44,6 +48,7 @@ export const markDayPresent = (body) => data(post('admin/hr/attendance/mark-pres
 export const listHrVacancies = (signal) => get('admin/hr/vacancies', undefined, signal);
 export const saveVacancy = ({ id, ...body }) => data(id ? put(`admin/hr/vacancies/${id}`, body) : post('admin/hr/vacancies', body));
 export const setVacancyStatus = (id, status) => data(post(`admin/hr/vacancies/${id}/status`, { status }));
+export const createOfferLink = (id, body) => data(post(`admin/hr/applications/${id}/offer-link`, body));
 export const fetchPipeline = (id, signal) => get(`admin/hr/vacancies/${id}/pipeline`, undefined, signal);
 export const moveApplication = (id, body) => data(post(`admin/hr/applications/${id}/move`, body));
 export const hireCandidate = (id, body) => data(post(`admin/hr/applications/${id}/hire`, body));

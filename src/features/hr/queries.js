@@ -3,6 +3,11 @@ import * as api from './api';
 
 // Public careers.
 export const useVacancies = (params = {}) => useQuery({ queryKey: ['public', 'vacancies', params], queryFn: ({ signal }) => api.fetchVacancies(params, signal), placeholderData: keepPreviousData });
+export const useJobOffer = (token) => useQuery({ queryKey: ['public', 'job-offer', token], queryFn: () => api.fetchJobOffer(token), retry: false });
+export function useJobOfferAnswer(token) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: (body) => api.answerJobOffer(token, body), onSuccess: (offer) => client.setQueryData(['public', 'job-offer', token], offer) });
+}
 export const useVacancy = (slug) => useQuery({ queryKey: ['public', 'vacancy', slug], queryFn: ({ signal }) => api.fetchVacancy(slug, signal) });
 export const useApplyForVacancy = () => useMutation({ mutationFn: api.applyForVacancy });
 

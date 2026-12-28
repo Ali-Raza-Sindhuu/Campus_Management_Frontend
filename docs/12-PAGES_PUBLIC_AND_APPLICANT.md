@@ -66,7 +66,7 @@ CMS page: research centres, publications highlights (from employee publications 
 `/news` (CardGrid, filter type news/notice, pagination) → `/news/:slug` (cover, title, date, body, share buttons, related) · `/events` (EventList upcoming/past tabs) → `/events/:slug` (date, time, venue room/building, map, add to calendar).
 
 ## P-08 Careers
-`/careers` list of published vacancies (department, type, closing date, badge "Closes in 3 days" warning) → `/careers/:id` (description, requirements, apply form: name, email, phone, CNIC, highest qualification, experience years, CV upload PDF ≤ 5 MB, cover letter) → confirmation. `/careers/offers/:token` offer decision page (offer summary, Accept/Decline with reason).
+`/careers` list of published vacancies (department, type, closing date, badge "Closes in 3 days" warning) → `/careers/:id` (description, requirements, apply form: name, email, phone, CNIC, highest qualification, experience years, CV upload PDF ≤ 5 MB, cover letter) → confirmation. `/careers/offers/:token` offer decision page (offer summary, Accept/Decline with reason; rule HR22 in docs/13). It is not linked from anywhere and not for search engines. API: `POST /public/careers/offer` `{token}` and `POST /public/careers/offer/decision` `{token, decision, reason?}`: the token travels in the body so it never reaches a server log.
 
 ## P-09 Library `/library`
 OPAC search: query + filters (type, subject, year) → results list (cover, title, authors, year, availability "3 of 5 available"); item detail dialog with copies & location. Opening hours, rules.

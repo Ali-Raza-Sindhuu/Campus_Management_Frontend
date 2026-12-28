@@ -40,6 +40,7 @@ const ApplicantApplication = applicant('ApplicantApplicationPage');
 const ApplicantCorrect = applicant('ApplicantCorrectPage');
 const ApplicantAccount = applicant('ApplicantAccountPages', 'ApplicantAccountPage');
 const ApplicantPassword = applicant('ApplicantAccountPages', 'ApplicantPasswordPage');
+const JobOfferPage = page(() => import('./pages/JobOfferPage'));
 const VerifyLetterPage = page(() => import('./pages/VerifyLetterPage'));
 const NotFoundPage = page(() => import('./pages/NotFoundPage'));
 
@@ -83,6 +84,7 @@ export const publicRoutes = {
     { path: 'events', element: <EventsPage /> },
     { path: 'events/:slug', element: <PostDetailPage /> },
     { path: 'careers', element: <CareersPage /> },
+    { path: 'careers/offers/:token', element: <JobOfferPage /> },
     { path: 'careers/:slug', element: <VacancyDetailPage /> },
     { path: 'library', element: <LibraryPage /> },
     { path: 'contact', element: <ContactPage /> },
