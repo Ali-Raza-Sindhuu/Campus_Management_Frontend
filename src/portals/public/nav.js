@@ -19,6 +19,7 @@ export const mainNav = [
       { label: 'Eligibility criteria', to: '/admissions/eligibility' },
       { label: 'Fee structure', to: '/admissions/fee-structure' },
       { label: 'Scholarships', to: '/admissions/scholarships' },
+      { label: 'Entry test results', to: '/admissions/results' },
       { label: 'International students', to: '/admissions/international' },
       { label: 'Ask admissions', to: '/admissions/inquiry' },
     ],
@@ -47,9 +48,9 @@ export const mainNav = [
   { label: 'Careers', to: '/careers' },
 ];
 
-/** Portals (admin, student, teacher) are never linked from the public site: they live at their own URLs. */
+/** Portals (admin, student, teacher) are never linked from the public site: they live at their own URLs. The applicant account belongs to the site. */
 export const footerColumns = [
   { title: 'University', links: [['About', '/about'], ['Leadership', '/about/leadership'], ['Research', '/research'], ['Careers', '/careers'], ['News', '/news']] },
   { title: 'Academics', links: [['Programmes', '/academics/programs'], ['Faculties', '/academics/faculties'], ['Departments', '/academics/departments'], ['Academic calendar', '/academics/calendar'], ['Library', '/library']] },
-  { title: 'Admissions', links: [['How to apply', '/admissions'], ['Eligibility', '/admissions/eligibility'], ['Fee structure', '/admissions/fee-structure'], ['Scholarships', '/admissions/scholarships'], ['FAQs', '/faqs']] },
+  { title: 'Admissions', links: [['How to apply', '/admissions'], ['Eligibility', '/admissions/eligibility'], ['Fee structure', '/admissions/fee-structure'], ['Scholarships', '/admissions/scholarships'], ['Test results', '/admissions/results'], ['FAQs', '/faqs']] },
 ];

@@ -98,7 +98,7 @@ export const payBill = ({ id, ...body }) => data(post(`${F}/bills/${id}/pay`, bo
 export const fetchReport = (name, params, signal) => get(`${F}/reports/${name}`, params, signal);
 
 // Print data (A-603 print route) for staff and for the student portal (S-08).
-export const fetchVoucherPrint = (voucherNo, scope, signal) => get(scope === 'student' ? `student/finance/vouchers/${encodeURIComponent(voucherNo)}/print` : `${F}/vouchers/${encodeURIComponent(voucherNo)}/print`, undefined, signal);
+export const fetchVoucherPrint = (voucherNo, scope, signal) => get(scope === 'applicant-portal' ? `applicant/vouchers/${encodeURIComponent(voucherNo)}` : scope === 'student' ? `student/finance/vouchers/${encodeURIComponent(voucherNo)}/print` : `${F}/vouchers/${encodeURIComponent(voucherNo)}/print`, undefined, signal);
 export const fetchReceiptPrint = (paymentId, scope, signal) => get(scope === 'student' ? `student/finance/payments/${paymentId}/receipt` : `${F}/payments/${paymentId}/receipt`, undefined, signal);
 
 // Student portal S-08.

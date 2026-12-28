@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { Printer, Search } from 'lucide-react';
-import { useTrackApplication } from '@/features/admissions/queries';
+import { useRaiseComplaint, useTrackApplication } from '@/features/admissions/queries';
 import { formatCnic } from '@/features/admissions/schemas';
 import { ApplicationTimeline, applicationStatusLabel } from '@/features/admissions/components/ApplicationTimeline';
 import { Badge, Button, Field, Input, Skeleton } from '@/shared/ui';
@@ -26,6 +26,7 @@ export default function TrackApplicationPage() {
   const [submitted, setSubmitted] = useState(null);
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { applicationNo: params.get('no') ?? '', cnic: '' } });
   const query = useTrackApplication(submitted);
+  const raise = useRaiseComplaint(submitted);
   const onSubmit = (values) => {
     const applicationNo = values.applicationNo.trim().toUpperCase();
     setSubmitted({ applicationNo, cnic: values.cnic });
@@ -47,7 +48,7 @@ export default function TrackApplicationPage() {
                 onChange={(event) => { event.target.value = formatCnic(event.target.value); cnic.onChange(event); }} />}
             </Field>
             <Button type="submit" variant="public-cta" className="w-full" loading={query.isFetching}><Search aria-hidden="true" />Find application</Button>
-            <p className="text-center text-[13px] text-ink-500">No application yet? <Link to="/apply" className="font-medium text-brand-700 hover:underline">Apply online</Link></p>
+            <p className="text-center text-[13px] text-ink-500">Have a password? <Link to="/apply/login" className="font-medium text-brand-700 hover:underline">Open your account</Link></p>
           </form>
 
           <div className="min-w-0">
@@ -91,7 +92,7 @@ export default function TrackApplicationPage() {
                     <p className="mt-3 text-[12.5px] text-ink-500">Print the voucher and pay at any listed bank branch, or through 1Bill / Kuickpay using the consumer number. Payments show here once Finance confirms them (usually the next working day).</p>
                   </section>
                 )}
-                <ApplicationComplaints key={query.data.applicationNo} identity={submitted} complaints={query.data.grievances ?? []} />
+                <ApplicationComplaints key={query.data.applicationNo} raise={raise} complaints={query.data.grievances ?? []} />
               </article>
             )}
           </div>

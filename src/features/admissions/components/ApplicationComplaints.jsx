@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { useRaiseComplaint } from '@/features/admissions/queries';
 import { GRIEVANCE_CATEGORIES } from '@/features/admissions/schemas';
 import { Badge, Button, Field, Select, Textarea } from '@/shared/ui';
 import { formatDate } from '@/shared/lib/format';
 
 const label = (value) => GRIEVANCE_CATEGORIES.find((row) => row.value === value)?.label ?? value;
 
-/** Complaints of one application on the public tracking page — docs/13 AD15. `identity` = the number and CNIC that opened it. */
-export function ApplicationComplaints({ identity, complaints }) {
-  const raise = useRaiseComplaint(identity);
+/** Complaints of one application — docs/13 AD15. `raise` is the mutation that sends one: from the tracking page or the applicant's account. */
+export function ApplicationComplaints({ raise, complaints, className = 'mt-7 border-t border-ink-100 pt-5' }) {
   const [writing, setWriting] = useState(false);
   const [form, setForm] = useState({ category: '', description: '' });
   const send = (event) => {
@@ -20,7 +18,7 @@ export function ApplicationComplaints({ identity, complaints }) {
     });
   };
   return (
-    <section className="mt-7 border-t border-ink-100 pt-5">
+    <section className={className}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-[14px] font-semibold text-ink-900">Complaints</h3>
         {!writing && <Button variant="secondary" size="sm" onClick={() => setWriting(true)}>Write a complaint</Button>}

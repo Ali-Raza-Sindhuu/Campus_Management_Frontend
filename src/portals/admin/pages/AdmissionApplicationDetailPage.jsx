@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowRight, Building2, Check, CircleCheck, CircleX, FileCheck2, Globe2 } from 'lucide-react';
+import { ArrowRight, Building2, Check, CircleCheck, CircleX, ExternalLink, FileCheck2, Globe2, KeyRound } from 'lucide-react';
 import { useAdmissionApplication, useApplicationMutations } from '@/features/admissions/queries';
+import { applicationDocumentUrl, createPortalPassword } from '@/features/admissions/api';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button, ErrorState, PageHeader, Skeleton, StatusBadge, Tabs, usePrompt } from '@/shared/ui';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -84,6 +85,15 @@ export default function AdmissionApplicationDetailPage() {
   const withNote = async (action, { title, description, label, submitLabel, defaultValue = '', danger = false, required = true, message }) => {
     const values = await ask({ title, description, submitLabel, danger, fields: [{ name: 'note', label, type: 'textarea', required, defaultValue }] });
     if (values) await run(action, { note: values.note.trim() }, message);
+  };
+  /** AD16 — a walk-in applicant, or one who forgot the password. */
+  const givePassword = async () => {
+    const sure = await ask({ title: 'Create a one-time password?', description: `For ${app.personal.email}. The old password stops working and the applicant must choose a new one at the first sign-in.`, submitLabel: 'Create password' });
+    if (!sure) return;
+    try {
+      const account = await createPortalPassword(id);
+      await ask({ title: 'One-time password', description: 'It is shown only now. Give it to the applicant in person.', submitLabel: 'Done', cancelLabel: false, fields: [{ name: 'email', label: 'Email', type: 'info', defaultValue: account.email }, { name: 'password', label: 'Password', type: 'info', defaultValue: account.password }] });
+    } catch (error) { toast.error(error.message); }
   };
   const reviewDoc = async (doc, status) => {
     let remark = null;
@@ -194,10 +204,11 @@ export default function AdmissionApplicationDetailPage() {
                 <FileCheck2 className={doc.status === 'verified' ? 'size-5 shrink-0 text-success-700' : 'size-5 shrink-0 text-ink-400'} aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-ink-900">{doc.documentName}{doc.isMandatory ? <span className="ml-1 text-brand-600" title="Required">*</span> : null}</p>
-                  <p className="truncate text-xs text-ink-500">{doc.remarks ? doc.remarks : doc.status === 'verified' ? 'Original checked' : doc.originalName ?? 'Original to be shown at the counter'}</p>
+                  <p className="truncate text-xs text-ink-500">{doc.remarks ? doc.remarks : doc.status === 'verified' ? 'Original checked' : doc.originalName ?? 'Not uploaded; the original can be shown at the counter'}</p>
                 </div>
-                <StatusBadge status={doc.status} />
+                <StatusBadge status={doc.status} label={doc.status === 'pending' && doc.fileId ? 'Uploaded' : undefined} />
                 <div className="flex gap-1.5">
+                  {doc.fileId && <Button asChild size="sm" variant="ghost"><a href={applicationDocumentUrl(id, doc)} target="_blank" rel="noreferrer"><ExternalLink aria-hidden="true" />Open</a></Button>}
                   <Button can="admissions.scrutiny.update" size="sm" variant="ghost" onClick={() => reviewDoc(doc, 'rejected')} disabled={mutations.verifyDocument.isPending || app.status === 'enrolled'}><CircleX aria-hidden="true" />Reject</Button>
                   <Button can="admissions.scrutiny.update" size="sm" variant={doc.status === 'verified' ? 'secondary' : 'soft'} onClick={() => reviewDoc(doc, 'verified')} disabled={doc.status === 'verified' || mutations.verifyDocument.isPending}><Check aria-hidden="true" />{doc.status === 'verified' ? 'Verified' : 'Verify'}</Button>
                 </div>
@@ -339,6 +350,7 @@ export default function AdmissionApplicationDetailPage() {
               <div className="flex justify-between gap-3"><dt className="text-ink-500">1st preference</dt><dd className="text-ink-900">{app.preferences[0]?.programCode ?? '—'}</dd></div>
               {app.challans?.length > 0 && <div className="flex justify-between gap-3"><dt className="text-ink-500">Total billed</dt><dd className="text-ink-900 tabular-nums">{formatMoney(app.challans.reduce((sum, row) => sum + Number(row.amount), 0))}</dd></div>}
             </dl>
+            <Button can="admissions.applications.update" variant="secondary" size="sm" className="mt-4 w-full" onClick={givePassword}><KeyRound aria-hidden="true" />Applicant password</Button>
           </section>
         </aside>
       </div>

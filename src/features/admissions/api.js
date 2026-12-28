@@ -1,4 +1,4 @@
-import { del, get, getPage, patch, post, request } from '@/shared/api/httpClient';
+import { API_BASE_URL, del, get, getPage, patch, post, request } from '@/shared/api/httpClient';
 
 export const fetchOpenCycles = (signal) => get('public/admissions/open-cycles', undefined, signal);
 export const fetchEligibility = (signal) => get('public/admissions/eligibility', undefined, signal);
@@ -23,6 +23,8 @@ export const getApplication = (id, signal) => get(`admin/admissions/applications
 export const applicationAction = (id, action, body = {}) => post(`admin/admissions/applications/${id}/${action}`, body);
 export const payChallan = (id, body) => post(`admin/admissions/challans/${id}/pay`, body);
 export const verifyApplicationDocument = (id, docId, body) => post(`admin/admissions/applications/${id}/documents/${docId}/verify`, body);
+export const applicationDocumentUrl = (id, document) => `${API_BASE_URL}/admin/admissions/applications/${id}/documents/${document.id}/file?v=${document.version}`;
+export const createPortalPassword = (id) => post(`admin/admissions/applications/${id}/portal-password`).then((response) => response.data);
 export const listTestSessions = (params, signal) => get('admin/admissions/test-sessions',params,signal);
 export const getTestSession = (id,signal) => get(`admin/admissions/test-sessions/${id}`,undefined,signal);
 export const createTestSession = (body) => post('admin/admissions/test-sessions',body);

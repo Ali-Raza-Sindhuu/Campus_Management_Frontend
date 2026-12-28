@@ -1,4 +1,5 @@
 import { lazyPage } from '@/app/lazyPage';
+import { ApplicantShell } from './applicant/ApplicantShell';
 import { PublicShell } from './components/PublicShell';
 
 const page = lazyPage;
@@ -31,6 +32,14 @@ const ContactPage = page(() => import('./pages/ContactPage'));
 const FaqsPage = page(() => import('./pages/FaqsPage'));
 const ApplyPage = page(() => import('./pages/ApplyPage'));
 const TrackApplicationPage = page(() => import('./pages/TrackApplicationPage'));
+const AdmissionResultsPage = page(() => import('./pages/AdmissionResultsPage'));
+const applicant = (file, name = 'default') => page(() => import(`./applicant/${file}.jsx`).then((module) => ({ default: module[name] })));
+const ApplicantLogin = applicant('ApplicantLoginPage');
+const ApplicantHome = applicant('ApplicantHomePage');
+const ApplicantApplication = applicant('ApplicantApplicationPage');
+const ApplicantCorrect = applicant('ApplicantCorrectPage');
+const ApplicantAccount = applicant('ApplicantAccountPages', 'ApplicantAccountPage');
+const ApplicantPassword = applicant('ApplicantAccountPages', 'ApplicantPasswordPage');
 const NotFoundPage = page(() => import('./pages/NotFoundPage'));
 
 const campus = [{ label: 'Campus Life', to: '/campus/life' }];
@@ -56,6 +65,7 @@ export const publicRoutes = {
     { path: 'admissions/fee-structure', element: <FeeStructurePage /> },
     { path: 'admissions/scholarships', element: <ScholarshipsPage /> },
     { path: 'admissions/inquiry', element: <InquiryPage /> },
+    { path: 'admissions/results', element: <AdmissionResultsPage /> },
     { path: 'admissions/international', element: <CmsPage key="international" slug="international-students" breadcrumbs={admissions} /> },
     { path: 'campus/facilities', element: <CampusFacilitiesPage /> },
     { path: 'campus/life', element: <CmsPage key="life" slug="campus-life" /> },
@@ -77,6 +87,14 @@ export const publicRoutes = {
     { path: 'faqs', element: <FaqsPage /> },
     { path: 'apply', element: <ApplyPage /> },
     { path: 'apply/track', element: <TrackApplicationPage /> },
+    { path: 'apply/login', element: <ApplicantLogin /> },
+    { element: <ApplicantShell />, children: [
+      { path: 'apply/home', element: <ApplicantHome /> },
+      { path: 'apply/account', element: <ApplicantAccount /> },
+      { path: 'apply/password', element: <ApplicantPassword /> },
+      { path: 'apply/applications/:id', element: <ApplicantApplication /> },
+      { path: 'apply/applications/:id/edit', element: <ApplicantCorrect /> },
+    ] },
     { path: '*', element: <NotFoundPage /> },
   ],
 };

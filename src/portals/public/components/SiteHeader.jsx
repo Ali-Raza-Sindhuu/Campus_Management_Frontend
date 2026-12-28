@@ -34,7 +34,7 @@ function AcademicsMega({ onNavigate }) {
   );
 }
 
-const navLink = 'flex h-[72px] items-center gap-1 whitespace-nowrap border-b-[3px] border-transparent px-3 pt-[3px] text-[14.5px] font-semibold text-ink-800 transition-colors hover:text-brand-600 focus-visible:outline-none focus-visible:shadow-focus';
+const navLink = 'flex h-[72px] items-center gap-1 whitespace-nowrap border-b-[3px] border-transparent px-2.5 pt-[3px] text-[14.5px] font-semibold text-ink-800 transition-colors hover:text-brand-600 focus-visible:outline-none focus-visible:shadow-focus';
 
 function DesktopNav() {
   const [open, setOpen] = useState(null);
@@ -127,6 +127,7 @@ function MobileNav({ open, onClose }) {
         </nav>
         <div className="border-t border-ink-200 p-5">
           <Button asChild variant="public-cta" size="lg" className="w-full"><Link to="/admissions" onClick={onClose}>Apply now</Link></Button>
+          <Button asChild variant="public-outline" size="lg" className="mt-3 w-full"><Link to="/apply/home" onClick={onClose}>My application</Link></Button>
         </div>
       </div>
     </div>
@@ -140,10 +141,11 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-ink-200 bg-white">
-        <div className="container-page flex h-[72px] items-center justify-between gap-6">
+        <div className="container-page flex h-[72px] items-center justify-between gap-4">
           <Logo />
           <DesktopNav />
           <div className="flex items-center gap-2">
+            <Link to="/apply/home" className="hidden whitespace-nowrap px-2 text-[14px] font-semibold text-ink-800 hover:text-brand-600 xl:block">My application</Link>
             <Button asChild variant="public-cta" size="md" className="hidden h-10 px-5 text-[14px] sm:inline-flex"><Link to="/admissions">Apply now</Link></Button>
             <Button variant="ghost" size="icon-md" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu /></Button>
           </div>

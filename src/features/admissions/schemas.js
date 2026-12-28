@@ -56,6 +56,15 @@ export const onlineApplicationSchema = applicationSchema.extend({
   website: z.string().optional(), // honeypot — real people never see or fill it
 }).refine((values) => values.password === values.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] });
 
+/** A signed-in applicant already has a password (AD16). */
+export const signedInApplicationSchema = applicationSchema.extend({
+  consent: z.literal(true, { errorMap: () => ({ message: 'Please confirm the declaration' }) }),
+  website: z.string().optional(),
+});
+
+/** AD18 — the CNIC, the email and the programmes are fixed. */
+export const correctionSchema = applicationSchema.omit({ cycleId: true, preferences: true });
+
 export const walkInSchema = applicationSchema.extend({
   feeStatus: z.enum(['paid', 'unpaid']),
   feeReference: z.string().trim().max(80).optional().default(''),

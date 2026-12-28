@@ -7,6 +7,9 @@ import { VOUCHER_TEMPLATES } from '@/features/finance/components/FinanceUi';
 import { useExamInvigilators, useExamSeats, useExamSessions, useExamSlips, useStudentSlip, useStudentTranscript, useTranscript } from '@/features/exams/queries';
 import { examPhotoUrl } from '@/features/exams/api';
 import { DoorListDoc, SlipDoc, TranscriptDoc } from '@/features/exams/components/ExamDocuments';
+import { documentUrl } from '@/features/applicant/api';
+import { EntrySlipDoc } from '@/features/applicant/EntrySlipDoc';
+import { useMyApplication } from '@/features/applicant/queries';
 import { SiteDoc } from '@/features/settings/SiteDoc';
 import { useInstitution } from '@/features/settings/queries';
 import { ownPhotoUrl } from '@/features/students/api';
@@ -21,6 +24,7 @@ import '@/styles/print.css';
  *   /print/voucher/:voucherNo?template=bank3|bank4|digital|statement|compact[&as=student]
  *   /print/receipt/:paymentId[?as=student] · /print/statement/:studentId · /print/id-card/:studentId (docs/13 ST13)
  *   Exams (docs/13 §9.0): /print/transcript/:id · /print/my-transcript · /print/slip (own) · /print/slips?termId&batchCode · /print/door-list/:sessionId?termId
+ *   /print/entry-slip/:id (applicant's own, AD19) · /print/voucher/:voucherNo?as=applicant
  * Applicants arrive from the tracker with { applicationNo, cnic } in router state (never in the URL).
  */
 export default function PrintPortal() {
@@ -40,6 +44,7 @@ export default function PrintPortal() {
     { path: 'slip', element: <OwnSlipPrint /> },
     { path: 'slips', element: <SlipsPrint /> },
     { path: 'door-list/:sessionId', element: <DoorListPrint /> },
+    { path: 'entry-slip/:id', element: <EntrySlipPrint /> },
     { path: '*', element: <Problem message="Unknown document." /> },
   ]);
   return <div className="print-doc min-h-screen bg-ink-100 pb-10 print:bg-white print:pb-0">{element}</div>;
@@ -93,6 +98,16 @@ function DoorListPrint() {
   return <ExamSheets title={paper ? `Door list · ${paper.courseCode} · Sec ${paper.sectionCode}` : 'Door list'} query={query}>{rooms.map((room) => <Sheet key={room}><SiteDoc as={DoorListDoc} paper={paper} room={room} seats={(seats.data ?? []).filter((row) => row.roomCode === room)} staff={(duties.data ?? []).filter((row) => row.roomCode === room)} /></Sheet>)}</ExamSheets>;
 }
 
+/** The applicant's own slip (AD19): one sheet for each published test that is still ahead, else the last one. */
+function EntrySlipPrint() {
+  const query = useMyApplication(useParams().id);
+  const app = query.data;
+  const waiting = app?.tests.filter((test) => !test.isPublished) ?? [];
+  const photo = app?.documents.find((row) => row.code === 'PHOTO' && row.hasFile);
+  if (app && !app.tests.length) return <Problem message="Your roll-number slip is not published yet." />;
+  return <ExamSheets title="Roll-number slip" query={query}>{(waiting.length ? waiting : app?.tests.slice(0, 1) ?? []).map((test) => <Sheet key={test.rollNo}><SiteDoc as={EntrySlipDoc} app={app} test={test} photoUrl={photo && documentUrl(app.publicId, photo)} /></Sheet>)}</ExamSheets>;
+}
+
 function CardPrint() {
   const { studentId } = useParams();
   const query = useCardPrint(studentId);
@@ -118,7 +133,7 @@ function VoucherPrint() {
   const { voucherNo } = useParams();
   const [params, setParams] = useSearchParams();
   const { state } = useLocation();
-  const scope = params.get('as') === 'student' ? 'student' : state?.applicationNo ? 'applicant' : 'admin';
+  const scope = params.get('as') === 'student' ? 'student' : params.get('as') === 'applicant' ? 'applicant-portal' : state?.applicationNo ? 'applicant' : 'admin';
   const staff = useVoucherPrint(voucherNo, scope);
   const applicant = useApplicantVoucher();
   const [requested, setRequested] = useState(false);

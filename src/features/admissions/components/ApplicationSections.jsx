@@ -30,15 +30,17 @@ export function FormSection({ title, description, children, className }) {
 
 const errorOf = (errors, name) => get(errors, name)?.message;
 
-export function TextField({ name, label, required, className, helper, transform, type, ...props }) {
-  const { register, formState: { errors } } = useFormContext();
-  const registered = register(name);
+export function TextField({ name, label, required, className, helper, transform, type, inputProps, ...props }) {
+  const { register, control, formState: { errors } } = useFormContext();
+  const registered = type === 'date' ? null : register(name);
   return (
     <Field label={label} required={required} error={errorOf(errors, name)} helper={helper} className={className}>
       {(field) => type === 'date' ? (
-        <DatePicker id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} name={registered.name} onBlur={registered.onBlur} ref={registered.ref} onChange={registered.onChange} {...props} />
+        <Controller control={control} name={name} render={({ field: date }) => (
+          <DatePicker id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} name={date.name} ref={date.ref} onBlur={date.onBlur} value={date.value ?? ''} onChange={date.onChange} {...props} />
+        )} />
       ) : (
-        <Input id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} {...props} {...registered}
+        <Input id={field.id} aria-describedby={field.describedBy} invalid={field.invalid} {...props} {...inputProps} {...registered}
           onChange={transform ? (event) => { event.target.value = transform(event.target.value); registered.onChange(event); } : registered.onChange} />
       )}
     </Field>
@@ -62,17 +64,19 @@ export function SelectField({ name, label, required, className, placeholder = 'S
   );
 }
 
-export function PersonalSection() {
+/** `locked`: names of fields the applicant may read but not change (AD18). */
+export function PersonalSection({ locked = [] }) {
   const { register } = useFormContext();
+  const fixed = (name) => (locked.includes(name) ? { readOnly: true, tabIndex: -1, className: 'bg-ink-50 text-ink-600' } : {});
   return (
     <FormSection title="Applicant">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="personal.fullName" label="Full name" required autoComplete="name" className="sm:col-span-2" />
-        <TextField name="personal.cnic" label="CNIC / B-form" required inputMode="numeric" placeholder="00000-0000000-0" transform={formatCnic} />
+        <TextField name="personal.cnic" label="CNIC / B-form" required inputMode="numeric" placeholder="00000-0000000-0" transform={formatCnic} inputProps={fixed('cnic')} />
         <TextField name="personal.dateOfBirth" label="Date of birth" required type="date" aroundYear={new Date().getFullYear() - 18} />
         <SelectField name="personal.gender" label="Gender" required options={GENDERS} placeholder="Choose" />
         <TextField name="personal.city" label="City" required autoComplete="address-level2" />
-        <TextField name="personal.email" label="Email" required type="email" autoComplete="email" />
+        <TextField name="personal.email" label="Email" required type="email" autoComplete="email" inputProps={fixed('email')} />
         <TextField name="personal.phone" label="Mobile number" required type="tel" autoComplete="tel" placeholder="0300-1234567" />
         <AddressField />
         <Checkbox className="sm:col-span-2" label="I am an international / overseas applicant" {...register('isInternational')} />
