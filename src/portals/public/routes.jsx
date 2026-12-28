@@ -40,6 +40,7 @@ const ApplicantApplication = applicant('ApplicantApplicationPage');
 const ApplicantCorrect = applicant('ApplicantCorrectPage');
 const ApplicantAccount = applicant('ApplicantAccountPages', 'ApplicantAccountPage');
 const ApplicantPassword = applicant('ApplicantAccountPages', 'ApplicantPasswordPage');
+const CampusMapPage = page(() => import('./pages/CampusMapPage'));
 const JobOfferPage = page(() => import('./pages/JobOfferPage'));
 const VerifyLetterPage = page(() => import('./pages/VerifyLetterPage'));
 const NotFoundPage = page(() => import('./pages/NotFoundPage'));
@@ -71,6 +72,7 @@ export const publicRoutes = {
     { path: 'admissions/results', element: <AdmissionResultsPage /> },
     { path: 'admissions/international', element: <CmsPage key="international" slug="international-students" breadcrumbs={admissions} /> },
     { path: 'campus/facilities', element: <CampusFacilitiesPage /> },
+    { path: 'campus/map', element: <CampusMapPage /> },
     { path: 'campus/life', element: <CmsPage key="life" slug="campus-life" /> },
     { path: 'campus/hostel', element: <CmsPage key="hostel" slug="hostel" breadcrumbs={campus} live={<HostelCharges />} /> },
     { path: 'campus/transport', element: <CmsPage key="transport" slug="transport" breadcrumbs={campus} live={<BusRoutes />} /> },

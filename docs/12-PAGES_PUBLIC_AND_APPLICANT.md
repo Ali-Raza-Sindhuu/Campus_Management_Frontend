@@ -57,7 +57,7 @@ Tabs/anchors: History & milestones (vertical timeline) · Vision, mission, value
 - `/campus/life`: societies, sports, events gallery (CMS page).
 - `/campus/hostel`: CMS page with, after its first block, the **live halls** (name, free beds, charge for each kind of room) from `GET /public/hostels`. Students apply in the portal.
 - `/campus/transport`: CMS page with, after its first block, the **live routes** (accordion: stops with pick-up times, fare) from `GET /public/transport/routes`. Prices and routes are never typed in the CMS text.
-- `/campus/map`: interactive map (lat/long of buildings) with list on the left.
+- `/campus/map[?building=CODE]`: own drawing of the campus from the coordinates and covered area of the public buildings (no map service, `features/campus/campusMap.js`), numbered like the list on the left. The chosen building shows its photo, floors, rooms and *Directions* (opens Google Maps with the coordinates). On wide screens the plan may be turned; the arrow shows north. Buildings without coordinates are left out.
 
 ## P-06 Research `/research`
 CMS page: research centres, publications highlights (from employee publications flagged public), ORIC contact.

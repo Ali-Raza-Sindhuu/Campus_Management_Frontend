@@ -30,6 +30,7 @@ export const mainNav = [
     children: [
       { label: 'Campus life', to: '/campus/life' },
       { label: 'Facilities', to: '/campus/facilities' },
+      { label: 'Campus map', to: '/campus/map' },
       { label: 'Hostels', to: '/campus/hostel' },
       { label: 'Transport', to: '/campus/transport' },
       { label: 'Library', to: '/library' },

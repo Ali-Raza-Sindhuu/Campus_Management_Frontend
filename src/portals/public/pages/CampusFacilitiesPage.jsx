@@ -1,5 +1,5 @@
-import { useSearchParams } from 'react-router-dom';
-import { Building2, CalendarClock, Layers, Users } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Building2, CalendarClock, Layers, MapPin, Users } from 'lucide-react';
 import { useBuildings } from '@/features/campus/queries';
 import { Badge, CardGridSkeleton, ErrorState } from '@/shared/ui';
 import { CoverArt, PageHero, Section } from '@/shared/ui/public';
@@ -46,6 +46,7 @@ export default function CampusFacilitiesPage() {
                 <div className="flex flex-1 flex-col p-5">
                   <p className="font-mono text-xs font-semibold text-brand-600">{building.code}</p>
                   <h2 className="mt-1 text-lg font-semibold">{building.name}</h2>
+                  {building.latitude && <Link to={`/campus/map?building=${building.code}`} className="mt-1 inline-flex items-center gap-1.5 self-start text-[14.5px] font-semibold text-brand-700 hover:underline"><MapPin className="size-4" aria-hidden="true" />On the map</Link>}
                   <p className="mt-2 line-clamp-3 text-[15px] text-ink-500">{building.description}</p>
                   <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-600">
                     <div className="flex items-center gap-1.5"><Layers className="size-4 text-ink-400" aria-hidden="true" /><dt className="sr-only">Floors</dt><dd>{building.totalFloors} floors</dd></div>
