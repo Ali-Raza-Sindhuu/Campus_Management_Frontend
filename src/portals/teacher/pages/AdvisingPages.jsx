@@ -21,14 +21,14 @@ const concerns = (row) => [row.holds > 0 && `${row.holds} ${row.holds === 1 ? 'h
 export function AdviseesPage() {
   useDocumentTitle('Advisees');
   const [params, setParams] = useSearchParams();
-  const view = ['requests', 'theses'].includes(params.get('view')) ? params.get('view') : 'students';
+  const view = ['requests', 'projects'].includes(params.get('view')) ? params.get('view') : 'students';
   const requests = useAdvisingRequests();
   const waiting = (requests.data ?? []).filter((row) => row.status === 'pending' && row.advisorStatus === 'pending').length;
   return (
     <>
       <PageHeader title="Advisees"
-        actions={<SegmentedControl label="View" value={view} onChange={(value) => setParams(value === 'students' ? {} : { view: value }, { replace: true })} items={[{ value: 'students', label: 'Students' }, { value: 'requests', label: `Course requests${waiting ? ` (${waiting})` : ''}` }, { value: 'theses', label: 'Theses' }]} />} />
-      {view === 'students' && <Students />}{view === 'requests' && <Requests query={requests} />}{view === 'theses' && <Theses />}
+        actions={<SegmentedControl label="View" value={view} onChange={(value) => setParams(value === 'students' ? {} : { view: value }, { replace: true })} items={[{ value: 'students', label: 'Students' }, { value: 'requests', label: `Course requests${waiting ? ` (${waiting})` : ''}` }, { value: 'projects', label: 'Final projects' }]} />} />
+      {view === 'students' && <Students />}{view === 'requests' && <Requests query={requests} />}{view === 'projects' && <Projects />}
     </>
   );
 }
@@ -92,12 +92,12 @@ function Requests({ query }) {
   );
 }
 
-function Theses() {
+function Projects() {
   const { data, error, refetch, isLoading } = useSupervisions();
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (isLoading) return <Skeleton className="h-40 rounded-2xl" />;
-  if (!data.length) return <EmptyState title="No thesis or project students" description="Supervisions are recorded by your department." />;
-  return <ul className="space-y-3">{data.map((row) => <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-ink-200"><span><span className="block text-[15px] font-semibold text-ink-900">{row.title}</span><span className="text-[13px] text-ink-600">{row.fullName} · {row.registrationNo} · {Number(row.isMain) ? 'Main supervisor' : 'Co-supervisor'}</span></span><StatusBadge status={row.status} /></li>)}</ul>;
+  if (!data.length) return <EmptyState title="No project students" description="The academic office records who supervises a project." />;
+  return <ul className="space-y-3">{data.map((row) => <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-ink-200"><span><span className="block text-[15px] font-semibold text-ink-900">{row.title}</span><span className="text-[13px] text-ink-600">{row.fullName} · {row.registrationNo} · {Number(row.isMain) ? 'Main supervisor' : 'Second supervisor'}</span></span><StatusBadge status={row.status} /></li>)}</ul>;
 }
 
 /** Advisee profile: record so far, this term's courses and what is blocking them. */

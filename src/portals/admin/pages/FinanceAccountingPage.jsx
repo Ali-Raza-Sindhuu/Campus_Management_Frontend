@@ -11,7 +11,7 @@ import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { formatDate, humanize, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
-const SOURCE = { invoice: 'Invoice', invoice_cancel: 'Invoice cancelled', payment: 'Receipt', payment_reversal: 'Receipt reversed', payroll_run: 'HR payroll', separation: 'HR final settlement', refund: 'Refund', bill: 'Vendor bill', manual: 'Manual', reversal: 'Reversal' };
+const SOURCE = { invoice: 'Invoice', invoice_cancel: 'Invoice cancelled', payment: 'Receipt', payment_reversal: 'Receipt reversed', payroll_run: 'HR payroll', separation: 'HR final settlement', refund: 'Refund', bill: 'Vendor bill', bill_payment: 'Vendor payment', manual: 'Manual', reversal: 'Reversal', journal_reversal: 'Reversal' };
 
 /** A-609 Accounting — docs/13 §10.0 F21–F22: journals (draft → posted by another person → reversed), chart of accounts, fiscal periods. */
 export default function FinanceAccountingPage() {

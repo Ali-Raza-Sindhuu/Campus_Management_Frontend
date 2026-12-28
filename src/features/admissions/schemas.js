@@ -88,3 +88,9 @@ export function toApplicationBody(values) {
   const { confirmPassword: _confirm, website, ...body } = values;
   return website ? { ...body, website } : body;
 }
+
+/** AD15 — what an applicant's complaint is about. Same values as the API. */
+export const GRIEVANCE_CATEGORIES = [
+  { value: 'eligibility', label: 'Eligibility' }, { value: 'documents', label: 'Documents' }, { value: 'fee', label: 'Fee' }, { value: 'test', label: 'Entry test' },
+  { value: 'interview', label: 'Interview' }, { value: 'merit', label: 'Merit list' }, { value: 'offer', label: 'Offer' }, { value: 'other', label: 'Something else' },
+];

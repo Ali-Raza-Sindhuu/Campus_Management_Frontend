@@ -43,10 +43,13 @@ export const issueOffers = (body) => post('admin/admissions/offers/issue',body);
 export const fetchSeatLedger = (id,signal) => get(`admin/admissions/cycle-programs/${id}/seat-ledger`,undefined,signal);
 export const updateOffer = (id,action,body={}) => post(`admin/admissions/offers/${id}/${action}`,body);
 export const listGrievances = (params,signal) => get('admin/admissions/grievances',params,signal);
+export const recordGrievance = (body) => post('admin/admissions/grievances', body);
 export const respondGrievance = (id,body) => patch(`admin/admissions/grievances/${id}`,body);
 
 // Intake — one form, two channels (docs/12 P-04 online, docs/13 A-305 walk-in).
 export const fetchApplyOptions = (signal) => get('public/admissions/apply-options', undefined, signal);
 export const submitOnlineApplication = async (body) => (await post('public/admissions/applications', body)).data;
-export const trackApplication = (params, signal) => get('public/admissions/applications/track', params, signal);
+// POST: the CNIC must not appear in an address (AD14).
+export const trackApplication = (body, signal) => request('public/admissions/applications/track', { method: 'POST', body, signal }).then((response) => response.data);
+export const raiseComplaint = (body) => post('public/admissions/applications/complaints', body);
 export const createWalkInApplication = async (body) => (await post('admin/admissions/applications/walk-in', body)).data;

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Award, GraduationCap, Plus, Star } from 'lucide-react';
 import { useGrowth, useHrLookups, useHrMutation } from '@/features/hr/queries';
-import { approveAppraisal, createAppraisalCycle, createTrainingProgram, nominateEmployee, setNominationStatus, submitAppraisal } from '@/features/hr/api';
+import { approveAppraisal, closeAppraisalCycle, createAppraisalCycle, createTrainingProgram, nominateEmployee, setNominationStatus, submitAppraisal } from '@/features/hr/api';
 import { ActionDialog, EmployeeCell, Progress, rupees, today } from '@/features/hr/components/HrUi';
 import { Badge, Button, Card, EmptyState, Field, FilterSelect, Input, PageHeader, QueryState, Select, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
@@ -27,6 +27,7 @@ function Appraisals({ data }) {
   const [cycleId, setCycleId] = useState(String(data.cycles.find((cycle) => cycle.status === 'open')?.id ?? data.cycles[0]?.id ?? ''));
   const [dialog, setDialog] = useState(null);
   const approve = useHrMutation(({ id, version }) => approveAppraisal(id, version));
+  const close = useHrMutation(closeAppraisalCycle);
   const rows = data.appraisals.filter((row) => !cycleId || String(row.cycleId) === cycleId);
   const columns = [
     { key: 'fullName', header: 'Employee', cell: (row) => <EmployeeCell id={row.employeeId} name={row.fullName} no={row.employeeNo} /> },
@@ -40,26 +41,27 @@ function Appraisals({ data }) {
   return (
     <div>
       <PageHeader title="Appraisals"
-        actions={<><Button variant="secondary" onClick={() => setDialog('cycle')}>New cycle</Button><Button onClick={() => setDialog('review')} disabled={!cycle || cycle.status !== 'open'}><Plus className="size-4" />New review</Button></>} />
+        actions={<>{cycle?.status === 'open' && <Button variant="secondary" loading={close.isPending} onClick={() => close.mutate(cycle.id, { onSuccess: () => toast.success('Cycle closed'), onError: fail })}>Close cycle</Button>}<Button variant="secondary" onClick={() => setDialog('cycle')}>New cycle</Button><Button onClick={() => setDialog('review')} disabled={!cycle || cycle.status !== 'open'}><Plus className="size-4" />New review</Button></>} />
       <TableCard>
         <TableToolbar actions={<FilterSelect label="Cycle" value={cycleId} onChange={setCycleId} options={data.cycles.map((row) => ({ value: String(row.id), label: `${row.code} · ${row.status}` }))} allLabel="All cycles" />}>
           {cycle ? <p className="text-[13px] text-ink-600">{cycle.name} · {formatDate(cycle.startsOn)} – {formatDate(cycle.endsOn)}</p> : <span />}
         </TableToolbar>
         <DataTable caption="Appraisals" columns={columns} rows={rows} empty={<EmptyState icon={Award} title="No reviews in this cycle" description="Add a review for each employee." />} />
       </TableCard>
-      {dialog === 'review' && <ReviewDialog cycle={cycle} onClose={() => setDialog(null)} />}
+      {dialog === 'review' && <ReviewDialog cycle={cycle} selfAssessments={data.selfAssessments ?? []} onClose={() => setDialog(null)} />}
       {dialog === 'cycle' && <CycleDialog onClose={() => setDialog(null)} />}
     </div>
   );
 }
 
-function ReviewDialog({ cycle, onClose }) {
+function ReviewDialog({ cycle, selfAssessments, onClose }) {
   const lookups = useHrLookups();
   const [form, setForm] = useState({ employeeId: '', reviewerEmployeeId: '', comments: '', outcome: '', ...Object.fromEntries(CRITERIA.map((key) => [key, 3])) });
   const save = useHrMutation(submitAppraisal);
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
   const overall = CRITERIA.reduce((sum, key) => sum + Number(form[key]), 0) / CRITERIA.length;
   const employees = lookups.data?.employees ?? [];
+  const self = selfAssessments.find((row) => String(row.cycleId) === String(cycle.id) && String(row.employeeId) === form.employeeId);
   return (
     <ActionDialog open onOpenChange={(open) => !open && onClose()} title={`New review · ${cycle.code}`} description="The reviewer cannot review themselves, and each employee has one review per cycle."
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={save.isPending} disabled={!form.employeeId || !form.reviewerEmployeeId} onClick={() => save.mutate({ cycleId: cycle.id, employeeId: Number(form.employeeId), reviewerEmployeeId: Number(form.reviewerEmployeeId), scores: CRITERIA.map((criterion) => ({ criterion, rating: Number(form[criterion]) })), comments: form.comments || undefined, outcome: form.outcome || undefined }, { onSuccess: () => { toast.success('Review submitted for approval'); onClose(); }, onError: fail })}>Submit review</Button></>}>
@@ -67,6 +69,11 @@ function ReviewDialog({ cycle, onClose }) {
         <Field label="Employee" required>{(field) => <Select id={field.id} value={form.employeeId} onChange={set('employeeId')}><option value="">Choose</option>{employees.map((row) => <option key={row.id} value={String(row.id)}>{row.fullName}</option>)}</Select>}</Field>
         <Field label="Reviewer" required>{(field) => <Select id={field.id} value={form.reviewerEmployeeId} onChange={set('reviewerEmployeeId')}><option value="">Choose</option>{employees.filter((row) => String(row.id) !== form.employeeId).map((row) => <option key={row.id} value={String(row.id)}>{row.fullName}</option>)}</Select>}</Field>
       </div>
+      {self && (
+        <dl className="mt-5 space-y-3 rounded-xl bg-ink-50 p-4 text-[13.5px]">
+          {[['Achieved this year', self.achievements], ['Plans', self.plans], ['Support needed', self.supportNeeded]].filter(([, text]) => text).map(([label, text]) => <div key={label}><dt className="font-medium text-ink-900">{label}</dt><dd className="mt-0.5 whitespace-pre-line text-ink-700">{text}</dd></div>)}
+        </dl>
+      )}
       <fieldset className="mt-5 space-y-3">
         <legend className="text-[13.5px] font-medium text-ink-900">Ratings (1 = poor, 5 = outstanding)</legend>
         {CRITERIA.map((criterion) => (

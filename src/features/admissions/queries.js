@@ -81,6 +81,11 @@ export function useApplicationMutations() {
     payChallan:useMutation({mutationFn:({id,body})=>api.payChallan(id,body),onSuccess:invalidate}),
   };
 }
+/** AD15 — a complaint from the public tracking page; the tracked application is read again. */
+export function useRaiseComplaint(identity) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: (body) => api.raiseComplaint({ ...identity, ...body }), onSuccess: () => client.invalidateQueries({ queryKey: ['public', 'track'] }) });
+}
 export function useAdmissionsOperations() {
   const invalidate=useInvalidate(['admin','admissions']);
   return {
@@ -97,6 +102,7 @@ export function useAdmissionsOperations() {
     issue:useMutation({mutationFn:api.issueOffers,onSuccess:invalidate}),
     payChallan:useMutation({mutationFn:({id,body})=>api.payChallan(id,body),onSuccess:invalidate}),
     offerAction:useMutation({mutationFn:({id,action,body})=>api.updateOffer(id,action,body),onSuccess:invalidate}),
+    recordGrievance:useMutation({mutationFn:api.recordGrievance,onSuccess:invalidate}),
     respondGrievance:useMutation({mutationFn:({id,body})=>api.respondGrievance(id,body),onSuccess:invalidate}),
   };
 }

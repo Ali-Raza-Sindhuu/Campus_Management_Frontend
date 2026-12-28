@@ -64,7 +64,8 @@ export const issueTranscript = (body) => post(`${base}/transcripts/issue`, body)
 export const degreeAudits = (signal) => get(`${base}/degree-audits`, undefined, signal);
 export const runDegreeAudit = (body) => post(`${base}/degree-audits/run`, body);
 export const convocations = (signal) => get(`${base}/convocations`, undefined, signal);
-export const createConvocation = (body) => post(`${base}/convocations`, body);
+export const saveConvocation = ({ id, ...body }) => (id ? put(`${base}/convocations/${id}`, body) : post(`${base}/convocations`, body));
+export const closeConvocation = ({ id, action }) => post(`${base}/convocations/${id}/${action}`);
 export const eligibleGraduates = (signal) => get(`${base}/eligible-graduates`, undefined, signal);
 export const conferrals = (convocationId, signal) => get(`${base}/degree-conferrals`, convocationId ? { convocationId } : undefined, signal);
 export const conferDegree = (body) => post(`${base}/degree-conferrals`, body);

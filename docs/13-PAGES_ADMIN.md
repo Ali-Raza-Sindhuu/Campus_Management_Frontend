@@ -144,7 +144,7 @@ A room is used by weekly **classes** (inside the teaching dates of a term), by *
 | CA4 | Exam seats ≤ seats. Seats cannot go below the enrolment of a class that meets there. |
 | CA5 | Closing a room shows the classes and bookings that then need another room and asks for confirmation. They are listed under *Needs a room* until moved. |
 | CA6 | A booking never overlaps a class or another booking. A weekly booking (up to 26 weeks) is saved for all weeks or none. |
-| CA7 | Only manual bookings are moved or cancelled here. Exam and test bookings change in their own module. |
+| CA7 | Only manual bookings are moved or cancelled here. Exam, entry-test, interview and convocation bookings change in their own module, but they are taken through the same check (CA6), so they never meet a class. |
 | CA8 | A building is deleted only without rooms, and closed only when no current class or coming booking uses it. |
 | CA9 | A maintenance request may close its room at once. The room opens again when the last such request is resolved. Starting needs a person, resolving needs *what was done*. |
 | CA10 | Asset tags are given by the system (`ITE-0001`) and never reused. Every move is kept. Disposed is final. |
@@ -449,13 +449,14 @@ Setup ─► Inquiry ─► Application ─► Processing fee ─► Scrutiny �
 | AD5 | Marking a challan paid needs the payment date, bank or counter, and a reference. It is one-way, and a second attempt is 409. The application's `fee_status` follows the processing challan. |
 | AD6 | **Mark eligible** requires: processing fee paid, every mandatory document verified, and at least one preference meeting its eligibility rule set (minimum % per qualification level). The API returns the per-preference check (`eligibility: [{rule, required, actual, met}]`). |
 | AD7 | Request correction → `correction_requested`. **Resubmit** (applicant via office) → `submitted`. **Withdraw** is allowed from any status before `enrolled`, releases any held seat and revokes a live offer. |
-| AD8 | Test allocation takes eligible applicants who have a preference that requires a test. Venue rooms come from Campus with exam capacity, and they are booked in `room_bookings` with no overlaps. |
+| AD8 | Test allocation takes eligible applicants who have a preference that requires a test. Venue rooms come from Campus with exam capacity, and they are booked through Campus (CA6): no overlap with a class or another booking. |
 | AD9 | A merit list ranks eligible applicants for one programme and quota. If the programme requires a test, only applicants who sat the test and have **published** results are ranked; if it requires an interview, only those with a **scored** interview. **Choices are kept in order (v5.8):** an applicant is ranked for a second or third choice only after a published list of every higher choice left them without an offer, or when that higher choice has no seat left. |
 | AD10 | Round N fills **free seats only**: quota seats − held − confirmed. Applicants beyond the free seats (up to the same number again) are `waitlist`. |
 | AD11 | Offers come only from a published list, with an expiry date. Each offer generates an **admission-fee challan** `AF-<cycle>-<00001>` (the cycle's admission fee, due at expiry). |
 | AD12 | An offer past its expiry that is still `issued` becomes `expired`, and its seat is released (lazy sweep on every offer read). |
 | AD13 | Admission challan paid on an accepted offer → offer `fee_paid`. **Confirm enrollment** needs `fee_paid`, mandatory documents verified and the intake batch (AD2). It writes the handoff, and the **Students module** creates the student, the registration number and a batch-section seat in the same transaction. |
 | AD14 | The applicant never sees internal notes or reviewer names. Tracking needs both the application number and the CNIC, and the CNIC never appears in a URL. |
+| AD15 | **Complaints (v5.8):** an applicant writes one on the public tracking page (application number and CNIC), or the counter records it. At most 3 are open for one application. *Save answer* puts it in review, *Resolve* needs an answer. The applicant sees the answer on the tracking page, never the internal note. |
 
 **Page changes (Dribbble references in `docs/design-reference/admissions/`).**
 - **A-305 Application detail**: a chevron **stage tracker** under the header (Applied → Fee → Scrutiny → Eligible → Assessment → Merit → Offer → Enrolled) shows "N days in stage" on the current step (ref 01, Fuček "ATS Candidates"). A right-hand **summary rail** holds the next step, challans with *Mark paid*, and key facts. The tabs are Personal · Academics · Preferences (with an eligibility ✓/✗ per rule) · Documents · Assessment · Decision (merit lists + offers) · Timeline. *Mark eligible* stays disabled until the processing fee is paid. Actions follow status: Start scrutiny, Request correction, Resubmit, Mark eligible/ineligible, Withdraw.
@@ -479,7 +480,7 @@ Setup ─► Inquiry ─► Application ─► Processing fee ─► Scrutiny �
 **A-309 Merit lists** · LIST of runs per programme/quota · **Run merit** (Wizard: programme → quota → formula preview → computed ranking table with aggregate breakdown → save draft) · Publish (confirm "visible to applicants") · Detail table: Position, Application, Aggregate, components, Decision.
 **A-310 Offers** · LIST · Cols: Offer no · Applicant · Programme · Quota · Issued · Expires (countdown) · Fee status · Status · Actions: Issue offers from merit (bulk), Revoke, Extend expiry, **Confirm enrollment** (checks applicant acceptance, Finance-paid fee and verified required docs → writes a durable SIS enrollment handoff linked to programme, intake term and matching batch) · Seat ledger panel per programme (seats total/held/confirmed/available, waitlist). Student account provisioning is completed by SIS when that module is available.
 **A-311 Leads** · BOARD (New → Contacted → Interested → Applied → Lost) + LIST · Form: name, email, phone, programme, source, assigned to, notes; activity log.
-**A-312 Grievances** · LIST · detail with response form (public response + internal note) and resolve.
+**A-312 Grievances** · LIST by status with a response form (public response + internal note) and resolve · *New grievance* for the counter (application number, category, description) (AD15).
 
 ## 8. Students — SIS (`students.*`)
 
@@ -518,6 +519,7 @@ All limits live in the setting **`academic.regulations`** (A-954), shared with R
 | ST15 | **Import** (A-411): CSV with header row. It validates every row first (required fields, formats, programme/batch/term codes, duplicate registration no., email or CNIC in the file or the database) and **commits nothing if any row fails**. Commit creates the account, student, primary guardian, status history and activated `student_terms` up to `currentSemester`, plus a legacy summary (CGPA, earned credits) flagged `imported`. It returns one-time initial passwords (must change at first sign-in). Maximum 1,000 rows. |
 | ST16 | **Edit** (A-403): personal, contact and guardian fields, with a version check. Programme and batch change only through a transfer, status only through ST4 actions. All edits are audited. |
 | ST17 | **Student 360** (A-402) reads from the owning modules and never copies: enrolments and results (Registration/Exams), attendance, Finance summary (billed, received, outstanding, holds), the Admissions application link, status and standing history. |
+| ST19 | **Final projects (v5.8):** one running project or thesis for each active student, with a title, a main supervisor and an optional second supervisor (active teachers, two different people). `proposed` → `active` → `completed`; a proposed or active one can be cancelled, and then a new one can start. Title and supervisors change only while it runs. The supervisors see it in the teacher portal (*Advisees → Final projects*) and the student under *My courses*. |
 | ST18 | **Student portal**: profile with contact edit (phone, personal email, address, emergency contact); requests (freeze for a term, withdraw, readmit, transfer); start graduation clearance; see own holds and standing. |
 | ST19 | **Photo** (added 2026-12-22): JPG / PNG / WEBP up to 4 MB, checked by its bytes. Stored as a **private** file (never under `/media`) and streamed with `no-store` only to staff with `students.students.view` and to the student. Replacing or removing deletes the old file. Shown on A-402, the printed ID card and S-17; the student cannot change it. |
 
@@ -529,6 +531,7 @@ All limits live in the setting **`academic.regulations`** (A-954), shared with R
 - **A-407 Discipline** · LIST · Open case (Drawer) → Decide (committee, decision, penalty with its fields) → Reinstate (suspensions) → Close.
 - **A-408 ID cards** · LIST · Issue / Reissue (reason) · Print card (`/print/id-card/:studentId`).
 - **A-409 Clearance** · LIST of requests with progress → detail drawer with office items (Clear / Not applicable / Pending with remarks). The finance item shows the live balance.
+- **A-413 Final projects** · LIST (student, title, supervisors, status), search and status filter · *New project* and *Edit* dialog (student, title, supervisor with the number of projects already running, second supervisor) · row actions Approve, Complete, Cancel (ST19). Permission `students.projects.*`.
 - **A-411 Import students** · WIZARD: download template → paste or upload CSV → validation table (row errors) → commit → report with initial passwords (Copy CSV).
 - **A-412 Term activation** · choose term (+ programme, batch) → preview eligible / skipped with reasons → Activate.
 - **A-405** is merged into A-404 (tabs; `/admin/students/transfers` opens the Transfers tab). **A-410 Student requests (letters)** is not built in this round.
@@ -569,7 +572,7 @@ All limits live in the setting **`academic.regulations`** (A-954), shared with R
 | EX12 | **Grade change.** Only on a published result, within `gradeChangeDays` of publication, with a reason (10+ characters). HOD of the course's department → Controller (RS8); the requester cannot approve (403 `SELF_APPROVAL`). On approval the grade, GPA and standing are recomputed; the old grade stays in the request. |
 | EX13 | **Transcript.** All terms and attempts, with SGPA/CGPA, W, SA and R marks. Blocked by a hold on `transcript` (423 `HOLD_BLOCKS`). A **final** transcript only after the degree is conferred, otherwise provisional. Numbered `TR-YYYY-00000001`, with a stored snapshot. |
 | EX14 | **Degree audit.** Every required course passed, each elective group's minimum credits, total earned credits ≥ the curriculum total, CGPA ≥ `minGraduationCgpa`, no hold on `degree`. Each unmet item is listed. |
-| EX15 | **Convocation.** A degree is conferred only with a current eligible audit and a completed graduation clearance (Students A-409). The degree number is generated (`NBU-BSCS-2026-0001`), the student becomes `graduated`, and the conferral is audited. |
+| EX15 | **Convocation.** A degree is conferred only with a current eligible audit and a completed graduation clearance (Students A-409). The degree number is generated (`NBU-BSCS-2026-0001`), the student becomes `graduated`, and the conferral is audited. **Life of a convocation (v5.8):** planning books the venue in Campus from 08:00 to 18:00 (CA6). While planned, title and venue can change; the date only until the first degree is conferred, because it is printed on the degree. *Complete* is possible from the date on and closes conferrals. *Cancel* is possible only without conferred degrees and frees the venue. |
 
 **A-501 Date sheet** · LIST grouped by day · term and exam type · **Generate** (Drawer: dates, slots, duration → preview with clashes and heavy days → save) · Add session · Publish all / Cancel · paper-per-day warnings.
 **A-502 Seating & invigilation** · session picker → room allocations (capacity bars) → **Generate seating** (allowed students only) → seat list per room, print door list (`/print/door-list/:sessionId`) · invigilators per room (add, remove) · release a room.
@@ -643,6 +646,8 @@ Sources: QAU / UoP / UHE / IIU / Ibadat fee vouchers (3 copies, 1Bill, Kuickpay)
 | F22 | Journals post only into open periods and must balance; closing a period blocks posting into it. |
 | F23 | Students see their vouchers, payments and statement in the portal and print vouchers; applicants print the processing voucher from the tracker. |
 | F24 | Every write is audited; money is DECIMAL(14,2) PKR. |
+| F25 | **Vendor bills (v5.8):** draft → approved by a **different user** than the one who entered it (books Dr expense / Cr 2150) → paid in one or more payments (Dr 2150 / Cr the chosen bank account's ledger account), never more than the open balance. The **approver cannot pay**. A draft can be cancelled; its number can then be used again. |
+| F26 | **Budgets (v5.8):** one budget per expense account and fiscal year. *Spent* is read live from the posted journals of that account inside the year, so bills, payroll and manual journals all count. Over 100% is shown in red; it warns and does not block. |
 
 **Voucher templates (print `/print/voucher/:voucherNo?template=`).**
 
@@ -670,8 +675,8 @@ Each template prints: institution, collection bank account(s), voucher/consumer 
 **A-607 Fines** · LIST · add / waive / invoice.
 **A-608 Refunds** · LIST · request form (student, invoice, amount; shows refundable and schedule %) → approve → pay.
 **A-609 Accounting** · tabs: Journals (draft/posted/reversed, source; post, reverse) → journal form GRID with live difference · Chart of accounts (tree by type) · Fiscal years & periods (open/close) · Bank accounts.
-**A-610 Budgets** · per fiscal year budget with spent; approve by another user.
-**A-611 Vendors & bills** · vendors; bills (lines, tax) → approve.
+**A-610 Budgets** · per fiscal year and expense account, with spent; approve by another user (F26).
+**A-611 Vendors** · vendors with open payable. **A-613 Vendor bills** · bills (lines, tax) → approve → pay (F25); row opens the bill with its lines and payments.
 **A-612 Finance reports** · Trial balance · Income statement · Balance sheet · Aging · Defaulters (→ place holds) · Collections · Scholarships.
 
 **Data-entry rehearsal (manager demo).**
@@ -744,7 +749,7 @@ Each template prints: institution, collection bank account(s), voucher/consumer 
 | HR15 | **Head of department / dean** is appointed from HR: the employee must be active faculty of that department (dean: of a department in that faculty). Academic shows the appointed name. |
 | HR16 | Recruitment stages move forward only (Applied → Shortlisted → Interview → Selected → Offered → Hired); Reject from any stage before Hired. Interview needs a date; Selected needs a panel score (0–10); Offered needs salary + joining date; **Hire creates the employee (onboarding)** and is capped at the vacancy's positions, after which the vacancy closes. |
 | HR17 | One active contract per employee; fixed-term and visiting contracts need an end date; **visiting contracts ≤ 6 months**; contracts ending within 60 days are flagged. |
-| HR18 | Appraisal: one per employee per open cycle; reviewer ≠ employee; scores 1–5 for Teaching, Research, Service, Conduct; overall = average. |
+| HR18 | Appraisal: one per employee per open cycle; reviewer ≠ employee; scores 1–5 for Teaching, Research, Service, Conduct; overall = average. While the cycle is open a teacher writes a **self-assessment** in the portal (what was achieved, plans, support needed); the reviewer sees it while scoring. The teacher sees the review only after it is approved. *Close cycle* is refused while a review waits for approval. |
 | HR19 | Separation completes only when every office clearance (Academic, Finance, IT, Library, HR) is cleared **and** the employee has no current class sections, no batch advisorship, no head-of-department post and no active loan. Completion suspends the portal account and revokes sessions. |
 | HR20 | Final settlement = unpaid salary days to the last working day + earned-leave encashment (balance × basic ÷ 30) − outstanding loans; shown before completion. |
 

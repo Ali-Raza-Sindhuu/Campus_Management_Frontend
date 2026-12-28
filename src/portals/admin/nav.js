@@ -100,6 +100,7 @@ export const adminNav = [
           page('A-406', 'Holds', '/admin/students/holds', 'students.holds.view', 'P2', 'List', 'Finance, library and discipline holds that block registration or results.', { status: 'live' }),
           page('A-407', 'Discipline cases', '/admin/students/discipline', 'students.discipline-cases.view', 'P2', 'List', 'Cases, hearings and outcomes.', { status: 'live' }),
           page('A-408', 'ID cards', '/admin/students/id-cards', 'students.id-cards.view', 'P2', 'List', 'Print and reissue student ID cards.', { status: 'live' }),
+          page('A-413', 'Final projects', '/admin/students/projects', 'students.projects.view', 'P2', 'List', 'Final year projects and theses with their supervisors.', { status: 'live' }),
           page('A-409', 'Clearance', '/admin/students/clearance', 'students.clearance.view', 'P2', 'List', 'Departmental clearance before degree issue.', { status: 'live' }),
         ],
       },

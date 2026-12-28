@@ -91,7 +91,10 @@ export const listVendors = (signal) => get(`${F}/vendors`, undefined, signal);
 export const createVendor = (body) => data(post(`${F}/vendors`, body));
 export const listBills = (signal) => get(`${F}/bills`, undefined, signal);
 export const createBill = (body) => data(post(`${F}/bills`, body));
+export const getBill = (id, signal) => get(`${F}/bills/${id}`, undefined, signal);
 export const approveBill = (id) => data(post(`${F}/bills/${id}/approve`));
+export const cancelBill = (id) => data(post(`${F}/bills/${id}/cancel`));
+export const payBill = ({ id, ...body }) => data(post(`${F}/bills/${id}/pay`, body));
 export const fetchReport = (name, params, signal) => get(`${F}/reports/${name}`, params, signal);
 
 // Print data (A-603 print route) for staff and for the student portal (S-08).

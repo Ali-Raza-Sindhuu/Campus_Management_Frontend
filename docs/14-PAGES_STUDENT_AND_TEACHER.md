@@ -11,7 +11,7 @@ This part is the current state. The tables below are the full plan; where they d
 
 **Student:** Dashboard, Timetable (.ics), Notices (*University* and *My courses*), My courses and course page, Attendance (class by class, leave requests), Assessments, Exam slip, Results, Library, Hostel, Transport, Course registration, Fees, My requests, Profile, Change password. Clearance is in My requests, scholarships are in Fees. **Not built:** S-16 support tickets.
 
-**Teacher:** Dashboard, Timetable (.ics), Announcements, My sections and section workspace (roster, attendance, gradebook, notices), Attendance, Results, Advisees (with add/drop advice), Leave, My attendance, Payslips, Room booking, Library, Profile, Change password. **Not built:** T-09 supervisions, T-13 appraisal.
+**Teacher:** Dashboard, Timetable (.ics), Announcements, My sections and section workspace (roster, attendance, gradebook, notices), Attendance, Results, Advisees (with add/drop advice), Leave, My attendance, Payslips, Room booking, Library, Profile, Change password. Final projects are a tab of Advisees, Appraisal is under My work.
 
 | Rule | |
 |---|---|
@@ -114,11 +114,11 @@ SELF-SERVICE Leave · My attendance · Payslips · Appraisal · Room booking
 | T-06 | `/teacher/results` | Result submission | Table of own sections: status (draft/submitted/returned/approved/published), deadline countdown, action |
 | T-07 | `/teacher/advisees` | Advisees | Table: student, reg no, semester, CGPA, credits, standing, holds, attendance risk flag → advisee profile (academic summary, enrolled courses, notes) |
 | T-08 | `/teacher/add-drop` | Add/drop approvals | Advisor queue: student, action, course, reason, impact (credits after) · Approve / Reject with comment |
-| T-09 | `/teacher/supervisions` | Supervisions | Thesis/project students, title, milestones, status |
+| T-09 | `/teacher/advisees?view=projects` | Final projects | Projects and theses the teacher supervises: title, student, main or second supervisor, status (docs/13 ST19) |
 | T-10 | `/teacher/leave` | Leave | Balances (cards per leave type) · Apply (Drawer: type*, from*, to*, half day, reason*, attachment, substitute arrangement for classes in range — lists affected sections) · Requests history with status |
 | T-11 | `/teacher/attendance-record` | My attendance | Month calendar of own staff attendance (present/late/leave/absent) |
 | T-12 | `/teacher/payslips` | Payslips | List by month (gross, deductions, net) → payslip view + PDF download; annual tax summary |
-| T-13 | `/teacher/appraisal` | Appraisal | Current cycle self-assessment form, past appraisals |
+| T-13 | `/teacher/appraisal` | Appraisal | Self-assessment for the open cycle (editable until the review is written), approved reviews with scores and comments (docs/13 HR18) |
 | T-14 | `/teacher/room-booking` | Room booking | Search free rooms (date, time, capacity, features) → request booking (extra class, makeup, meeting) → my requests |
 | T-15 | `/teacher/announcements` · `/teacher/profile` | — | As student portal; profile shows employee no, department, designation, office room, qualifications (read-only, changes via HR) |
 

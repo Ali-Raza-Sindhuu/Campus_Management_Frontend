@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from './api';
 
 /** Students queries — every admin key lives under ['admin', 'students'] so one invalidation refreshes them all. */
@@ -8,6 +8,9 @@ export const useStudents = (params = {}) => useQuery({ queryKey: [...key, 'list'
 export const useStudentSummary = () => useQuery({ queryKey: [...key, 'summary'], queryFn: ({ signal }) => api.studentSummary(signal) });
 export const useStudentLookups = () => useQuery({ queryKey: [...key, 'lookups'], queryFn: ({ signal }) => api.studentLookups(signal), staleTime: 300_000 });
 export const useStudent = (id) => useQuery({ queryKey: [...key, 'detail', String(id)], queryFn: ({ signal }) => api.getStudent(id, signal), enabled: Boolean(id) });
+export const useProjects = (params) => useQuery({ queryKey: [...key, 'projects', params], queryFn: ({ signal }) => api.listProjects(params, signal), placeholderData: keepPreviousData });
+export const useProjectSupervisors = (enabled) => useQuery({ queryKey: [...key, 'project-supervisors'], queryFn: ({ signal }) => api.listProjectSupervisors(signal), enabled });
+export const useOwnProject = () => useQuery({ queryKey: ['student', 'project'], queryFn: ({ signal }) => api.fetchOwnProject(signal) });
 export const useHolds = (active) => useQuery({ queryKey: [...key, 'holds', active], queryFn: ({ signal }) => api.listHolds(active ? { active: 1 } : undefined, signal) });
 export const useStatusRequests = (status) => useQuery({ queryKey: [...key, 'status-requests', status], queryFn: ({ signal }) => api.listStatusRequests(status ? { status } : undefined, signal) });
 export const useTransfers = (status) => useQuery({ queryKey: [...key, 'transfers', status], queryFn: ({ signal }) => api.listTransfers(status ? { status } : undefined, signal) });

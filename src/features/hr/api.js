@@ -59,6 +59,7 @@ export const payrollAction = (id, action, body) => data(post(`admin/hr/payroll-r
 
 export const fetchGrowth = (signal) => get('admin/hr/growth', undefined, signal);
 export const createAppraisalCycle = (body) => data(post('admin/hr/appraisal-cycles', body));
+export const closeAppraisalCycle = (id) => data(post(`admin/hr/appraisal-cycles/${id}/close`));
 export const submitAppraisal = (body) => data(post('admin/hr/appraisals', body));
 export const approveAppraisal = (id, version) => data(post(`admin/hr/appraisals/${id}/approve`, { version }));
 export const createTrainingProgram = (body) => data(post('admin/hr/training-programs', body));

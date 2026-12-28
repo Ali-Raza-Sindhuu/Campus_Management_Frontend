@@ -2,6 +2,7 @@ import { API_BASE_URL, del, get, getPage, patch as patchRaw, post as postRaw, re
 
 /** Mutations resolve to the envelope's `data` (the created / updated record). */
 const post = (path, body) => postRaw(path, body).then((response) => response.data);
+const put = (path, body) => request(path, { method: 'PUT', body }).then((response) => response.data);
 const patch = (path, body) => patchRaw(path, body).then((response) => response.data);
 
 /** Students (SIS) API — backend docs/03 §Students v3.2; rules docs/13 §8.0 (ST1–ST18). */
@@ -24,6 +25,12 @@ export const removePhoto = ({ id }) => del(`admin/students/${id}/photo`).then((r
 
 // Holds
 export const listHolds = (params, signal) => get('admin/students/holds', params, signal);
+// A-413 final projects (ST19)
+export const listProjects = (params, signal) => get('admin/students/projects', params, signal);
+export const listProjectSupervisors = (signal) => get('admin/students/projects/supervisors', undefined, signal);
+export const saveProject = ({ id, ...body }) => (id ? put(`admin/students/projects/${id}`, { ...body, studentId: undefined }) : post('admin/students/projects', body));
+export const moveProject = ({ id, action }) => post(`admin/students/projects/${id}/${action}`);
+export const fetchOwnProject = (signal) => get('student/project', undefined, signal);
 export const placeHold = ({ id, ...body }) => post(`admin/students/${id}/holds`, body);
 export const releaseHold = ({ id, ...body }) => post(`admin/students/holds/${id}/release`, body);
 

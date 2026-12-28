@@ -24,6 +24,8 @@ export const useAdvisingRequests = () => useTeacher(['advising-requests'], 'advi
 export const useSupervisions = () => useTeacher(['supervisions'], 'supervisions');
 export const useFreeRooms = (params) => useTeacher(['rooms'], 'rooms/free', params, { enabled: Boolean(params), retry: false });
 export const useMyBookings = () => useTeacher(['bookings'], 'room-bookings');
+export const useMyAppraisal = () => useTeacher(['appraisal'], 'appraisal');
+export const saveSelfAssessment = (body) => put('teacher/appraisal', body);
 export const usePayslips = () => useTeacher(['payslips'], 'payslips');
 export const usePayslip = (id) => useTeacher(['payslips', id], `payslips/${id}`);
 export const useMyAttendance = (month) => useTeacher(['my-attendance'], 'my-attendance', { month });

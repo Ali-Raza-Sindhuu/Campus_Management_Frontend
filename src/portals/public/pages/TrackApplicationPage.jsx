@@ -10,6 +10,7 @@ import { Badge, Button, Field, Input, Skeleton } from '@/shared/ui';
 import { PageHero, Section } from '@/shared/ui/public';
 import { zodResolver } from '@/shared/lib/forms';
 import { formatDate } from '@/shared/lib/format';
+import { ApplicationComplaints } from '@/features/admissions/components/ApplicationComplaints';
 import { ChallanList } from '@/features/admissions/components/ChallanList';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
@@ -18,7 +19,7 @@ const schema = z.object({
   cnic: z.string().trim().regex(/^\d{5}-\d{7}-\d$/, 'Use the format 00000-0000000-0'),
 });
 
-/** P-04b Track application — application number + CNIC → status and public timeline. The CNIC is sent in the query only to the API, never placed in the page URL. */
+/** P-04b Track application — application number + CNIC → status and public timeline. The CNIC is sent in the request body, never in an address. */
 export default function TrackApplicationPage() {
   useDocumentTitle('Track application');
   const [params, setParams] = useSearchParams();
@@ -90,6 +91,7 @@ export default function TrackApplicationPage() {
                     <p className="mt-3 text-[12.5px] text-ink-500">Print the voucher and pay at any listed bank branch, or through 1Bill / Kuickpay using the consumer number. Payments show here once Finance confirms them (usually the next working day).</p>
                   </section>
                 )}
+                <ApplicationComplaints key={query.data.applicationNo} identity={submitted} complaints={query.data.grievances ?? []} />
               </article>
             )}
           </div>

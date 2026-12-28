@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CheckCheck, PiggyBank, Plus, ReceiptText, Store, Trash2 } from 'lucide-react';
+import { CheckCheck, Eye, PiggyBank, Plus, ReceiptText, Store, Trash2 } from 'lucide-react';
 import { useAccounts, useBills, useBudgets, useFinanceMutation, useFiscalYears, useVendors } from '@/features/finance/queries';
 import { approveBill, approveBudget, createBill, createBudget, createVendor } from '@/features/finance/api';
 import { ActionDialog, Money, rupees, today } from '@/features/finance/components/FinanceUi';
+import { FinanceBillDrawer } from './FinanceBillDrawer';
 import { Button, EmptyState, Field, Input, PageHeader, Select, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, TableCard } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -15,7 +17,7 @@ const COPY = {
   bills: { title: 'Vendor bills', id: 'A-613' },
 };
 
-/** A-610 Budgets · A-611 Vendors · A-613 Bills — docs/13 §10.0 F22 (accounts payable, SoD on approval). */
+/** A-610 Budgets · A-611 Vendors · A-613 Bills — docs/13 §10.0 F25, F26. */
 export default function FinancePayablesPage({ section = 'bills' }) {
   useDocumentTitle(COPY[section].title);
   const Page = section === 'budgets' ? Budgets : section === 'vendors' ? Vendors : Bills;
@@ -28,11 +30,12 @@ function Budgets({ title }) {
   const approve = useFinanceMutation(approveBudget);
   const save = useFinanceMutation(createBudget);
   const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ fiscalYearId: '', name: '', amount: '' });
+  const accounts = useAccounts();
+  const [form, setForm] = useState({ fiscalYearId: '', expenseAccountId: '', name: '', amount: '' });
   const columns = [
-    { key: 'name', header: 'Budget', cell: (row) => <span><span className="block font-medium text-ink-900">{row.name}</span><span className="block text-[12px] text-ink-500">{row.fiscalYearCode}{row.departmentName ? ` · ${row.departmentName}` : ''}</span></span> },
-    { key: 'amount', header: 'Budget', align: 'right', cell: (row) => <Money value={row.amount} /> },
-    { key: 'spent', header: 'Spent', align: 'right', cell: (row) => <Money value={row.spent} sub={Number(row.amount) ? `${Math.round((Number(row.spent) / Number(row.amount)) * 100)}%` : undefined} tone={Number(row.spent) > Number(row.amount) ? 'danger' : undefined} /> },
+    { key: 'name', header: 'Budget', cell: (row) => <span><span className="block font-medium text-ink-900">{row.name}</span><span className="block text-[12px] text-ink-500">{row.fiscalYearCode}{row.accountCode ? ` · ${row.accountCode} ${row.accountName}` : ''}</span></span> },
+    { key: 'amount', header: 'Amount', align: 'right', cell: (row) => <Money value={row.amount} /> },
+    { key: 'spent', header: 'Spent', align: 'right', cell: (row) => <Money value={row.spent} sub={row.spent !== null && Number(row.amount) ? `${Math.round((Number(row.spent) / Number(row.amount)) * 100)}%` : undefined} tone={Number(row.spent) > Number(row.amount) ? 'danger' : undefined} /> },
     { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} /><span className="block text-[11.5px] text-ink-500">by {row.createdByName}</span></span> },
   ];
   return (
@@ -43,9 +46,10 @@ function Budgets({ title }) {
         rowActions={(row) => row.status === 'draft' && [{ label: 'Approve', icon: CheckCheck, onSelect: () => approve.mutate({ id: row.id, version: row.version }, { onSuccess: () => toast.success('Budget approved'), onError: (error) => toast.error(error.message) }) }]}
         empty={<EmptyState icon={PiggyBank} title="No budgets" description="Create the fiscal-year budget lines." />} />
       <ActionDialog open={adding} onOpenChange={setAdding} title="New budget"
-        footer={<><Button variant="secondary" onClick={() => setAdding(false)}>Cancel</Button><Button loading={save.isPending} disabled={!form.fiscalYearId || !form.name || !(Number(form.amount) > 0)} onClick={() => save.mutate({ fiscalYearId: Number(form.fiscalYearId), name: form.name, amount: Number(form.amount) }, { onSuccess: () => { toast.success('Budget saved as draft'); setAdding(false); setForm({ fiscalYearId: '', name: '', amount: '' }); }, onError: (error) => toast.error(error.message) })}>Save draft</Button></>}>
-        <div className="grid gap-4 sm:grid-cols-3">
+        footer={<><Button variant="secondary" onClick={() => setAdding(false)}>Cancel</Button><Button loading={save.isPending} disabled={!form.fiscalYearId || !form.expenseAccountId || !form.name || !(Number(form.amount) > 0)} onClick={() => save.mutate({ fiscalYearId: Number(form.fiscalYearId), expenseAccountId: Number(form.expenseAccountId), name: form.name, amount: Number(form.amount) }, { onSuccess: () => { toast.success('Budget saved as draft'); setAdding(false); setForm({ fiscalYearId: '', name: '', amount: '' }); }, onError: (error) => toast.error(error.message) })}>Save draft</Button></>}>
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Fiscal year" required>{(field) => <Select id={field.id} value={form.fiscalYearId} onChange={(event) => setForm({ ...form, fiscalYearId: event.target.value })}><option value="">Choose</option>{(years.data ?? []).map((row) => <option key={row.id} value={String(row.id)}>{row.code}</option>)}</Select>}</Field>
+          <Field label="Expense account" required>{(field) => <Select id={field.id} value={form.expenseAccountId} onChange={(event) => setForm({ ...form, expenseAccountId: event.target.value })}><option value="">Choose</option>{(accounts.data ?? []).filter((row) => row.accountType === 'expense' && row.isPostable).map((row) => <option key={row.id} value={String(row.id)}>{row.code} · {row.name}</option>)}</Select>}</Field>
           <Field label="Name" required>{(field) => <Input id={field.id} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Utilities" />}</Field>
           <Field label="Amount (PKR)" required>{(field) => <Input id={field.id} type="number" min="1" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />}</Field>
         </div>
@@ -92,23 +96,26 @@ function Vendors({ title }) {
 
 function Bills({ title }) {
   const bills = useBills();
+  const [params, setParams] = useSearchParams();
+  const openBill = (id) => setParams(id ? { bill: String(id) } : {}, { replace: true });
   const approve = useFinanceMutation(approveBill);
   const [adding, setAdding] = useState(false);
   const columns = [
     { key: 'billNo', header: 'Bill', cell: (row) => <span><span className="block font-mono text-[12.5px] text-ink-900">{row.billNo}</span><span className="block text-[11.5px] text-ink-500">{formatDate(row.billDate)}{row.dueDate ? ` · due ${formatDate(row.dueDate)}` : ''}</span></span> },
     { key: 'vendorName', header: 'Vendor', cell: (row) => <span>{row.vendorName}<span className="block font-mono text-[11.5px] text-ink-500">{row.vendorCode}</span></span> },
     { key: 'description', header: 'For', cell: (row) => <span className="line-clamp-2 max-w-72 text-[12.5px]">{row.description}</span> },
-    { key: 'total', header: 'Total', align: 'right', cell: (row) => <Money value={row.total} sub={Number(row.tax) ? `incl. tax ${rupees(row.tax)}` : undefined} /> },
+    { key: 'total', header: 'Total', align: 'right', cell: (row) => <Money value={row.total} sub={row.status === 'partially_paid' ? `${rupees(row.balance)} open` : Number(row.tax) ? `incl. tax ${rupees(row.tax)}` : undefined} /> },
     { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} /><span className="block text-[11.5px] text-ink-500">{row.createdByName}{row.approvedByName ? `, approved by ${row.approvedByName}` : ''}</span></span> },
   ];
   return (
     <>
     <PageHeader title={title} actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" />New bill</Button>} />
     <TableCard>
-      <DataTable caption="Vendor bills" columns={columns} rows={bills.data ?? []} loading={bills.isLoading} error={bills.error} onRetry={bills.refetch} paginate
-        rowActions={(row) => row.status === 'draft' && [{ label: 'Approve and book', icon: CheckCheck, onSelect: () => approve.mutate(row.id, { onSuccess: () => toast.success('Bill approved and booked'), onError: (error) => toast.error(error.message) }) }]}
+      <DataTable caption="Vendor bills" columns={columns} rows={bills.data ?? []} loading={bills.isLoading} error={bills.error} onRetry={bills.refetch} paginate onRowClick={(row) => openBill(row.id)}
+        rowActions={(row) => [{ label: 'Open', icon: Eye, onSelect: () => openBill(row.id) }, row.status === 'draft' && { label: 'Approve and book', icon: CheckCheck, onSelect: () => approve.mutate(row.id, { onSuccess: () => toast.success('Bill approved and booked'), onError: (error) => toast.error(error.message) }) }].filter(Boolean)}
         empty={<EmptyState icon={ReceiptText} title="No bills" description="Enter supplier invoices to track what the university owes." />} />
       <BillDialog open={adding} onOpenChange={setAdding} />
+      <FinanceBillDrawer id={params.get('bill')} onClose={() => openBill(null)} />
     </TableCard>
     </>
   );

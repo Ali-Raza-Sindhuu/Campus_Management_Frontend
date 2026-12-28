@@ -37,6 +37,7 @@ export const useJournal = (id) => q(['journal', String(id)], (signal) => api.get
 export const useBudgets = () => q(['budgets'], api.listBudgets);
 export const useVendors = () => q(['vendors'], api.listVendors);
 export const useBills = () => q(['bills'], api.listBills);
+export const useBill = (id) => q(['bill', String(id)], (signal) => api.getBill(id, signal), { enabled: Boolean(id) });
 export const useFinanceReport = (name, params = {}) => q(['report', name, params], (signal) => api.fetchReport(name, params, signal), { placeholderData: keepPreviousData });
 export const useVoucherPrint = (voucherNo, scope) => useQuery({ queryKey: ['print', 'voucher', scope, voucherNo], queryFn: ({ signal }) => api.fetchVoucherPrint(voucherNo, scope, signal), enabled: Boolean(voucherNo) && scope !== 'applicant' });
 export const useReceiptPrint = (paymentId, scope) => useQuery({ queryKey: ['print', 'receipt', scope, paymentId], queryFn: ({ signal }) => api.fetchReceiptPrint(paymentId, scope, signal), enabled: Boolean(paymentId) });

@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { useRoutes } from 'react-router-dom';
-import { Banknote, BookOpen, BriefcaseBusiness, CalendarCheck, CalendarDays, ClipboardCheck, DoorOpen, GraduationCap, LayoutDashboard, Library as LibraryIcon, Megaphone, Palmtree, UsersRound } from 'lucide-react';
+import { Award, Banknote, BookOpen, BriefcaseBusiness, CalendarCheck, CalendarDays, ClipboardCheck, DoorOpen, GraduationCap, LayoutDashboard, Library as LibraryIcon, Megaphone, Palmtree, UsersRound } from 'lucide-react';
 import { PortalLogin, RequirePortal } from '@/portals/shared/PortalAuth';
 import { PortalNotFound } from '@/portals/shared/NotFound';
 import { PortalPasswordPage } from '@/portals/shared/PortalPasswordPage';
@@ -32,7 +32,7 @@ function Shell() {
     ] },
     { title: 'My work', icon: BriefcaseBusiness, items: [
       { label: 'Leave', to: '/teacher/leave', icon: Palmtree }, { label: 'My attendance', to: '/teacher/attendance-record', icon: CalendarCheck },
-      { label: 'Payslips', to: '/teacher/payslips', icon: Banknote }, { label: 'Room booking', to: '/teacher/room-booking', icon: DoorOpen },
+      { label: 'Payslips', to: '/teacher/payslips', icon: Banknote }, { label: 'Appraisal', to: '/teacher/appraisal', icon: Award }, { label: 'Room booking', to: '/teacher/room-booking', icon: DoorOpen },
       { label: 'Library', to: '/teacher/library', icon: LibraryIcon },
     ] },
   ];
@@ -59,6 +59,7 @@ export default function TeacherPortal() {
         { path: 'leave', element: page(own, 'LeavePage') },
         { path: 'attendance-record', element: page(own, 'AttendanceRecordPage') },
         { path: 'payslips', element: page(own, 'PayslipsPage') },
+        { path: 'appraisal', element: page(() => import('./pages/AppraisalPage'), 'AppraisalPage') },
         { path: 'room-booking', element: page(own, 'RoomBookingPage') },
         { path: 'announcements', element: <Announcements portal="teacher" /> },
         { path: 'library', element: <Library portal="teacher" /> },
