@@ -842,6 +842,7 @@ A hostel is a building of type *hostel*; its rooms are the campus rooms of type 
 | HS6 | A term is billed once for each resident, by room size (`hostel_charges`), as an invoice with a voucher. Bills already issued do not change with the charges. |
 | HS7 | An incident names a real student or none, and closes with what was done. |
 | HS8 | The hostel office can clear a student only after they have left the bed and paid their hostel bills. |
+| HS9 | A warden given for one hostel works only there (RS11). |
 
 **Pages built:** A-811 hostels `/admin/hostel` → bed map by floor with charges and incidents · A-812 `/admin/hostel/applications` with Applications and Residents (move, end stay, bill a term).
 
@@ -982,11 +983,12 @@ Access has three layers: **account** (can sign in) → **role** (a named set of 
 | RS8 | The first approval of a result or grade change is made by the HOD of the course's department, not by the Controller. Nobody approves a result they submitted or a section they teach, and nobody decides their own leave. The **Dean** makes the first approval only when no HOD of that department can (none in office, or the HOD taught or submitted it). The Controller can still return or reject. |
 | RS9 | Only a person who holds a permission for the whole university can give it, so nobody gives a wider scope than their own. |
 | RS10 | The Dean role no longer opens finance, payroll, salaries, loans, contracts or the access module. |
+| RS11 | A **Hostel Warden** is given for all hostels or for one. For one hostel: its beds, residents and incidents, and the applications that ask for it or for any hostel. Everything of another hostel answers 404. Charges, term bills, clearance and tickets stay with a warden of all hostels. |
 
 **Form "Change roles":** Role · Department (HOD, required, filled from the HR appointment) or Faculty (Dean, required, filled from the HR appointment) · From · Until (acting HOD).
 **Rehearsal:** 1 Dr. Usman Tariq → HOD of CS. 2 Dr. Zainab Ali → HOD of MATH. 3 Prof. Dr. Saima Qureshi → Dean of FEC. 4 Usman sees only CS students and results. 5 A MATH course result is submitted: Zainab sees it, Usman does not, and its link gives him 404. 6 Zainab approves, the Controller approves and publishes. 7 Saima sees the departments of FEC and no Finance in the menu.
 **Upgrade:** migration 0056 gives existing HOD and Dean roles the scope of the HR appointment. A role without an appointment stays closed, `npm run migrate` prints how many, and the user page asks for the department.
-**Not built:** hostel wardens limited to their hostel, facilities managers limited to a building, scope on custom roles.
+**Not built:** facilities managers limited to a building, scope on custom roles.
 
 **A-961 Users** · LIST with account-type tabs and counts, state and role filters → **user page**: roles with dates, live sessions, recent activity, details, sign-in attempts · New user, Edit, Change roles, Reset password, Disable / Enable, Unlock, End sessions.
 **A-962 Roles** · custom and system roles, each with a strip of 17 bars (share of every module it opens) and its people → **role page**: modules on the left with given/total, the chosen module as record × See/Add/Edit/Delete/Export + Other; search across modules; changed cells are ringed while editing · Copy, Edit, Delete.

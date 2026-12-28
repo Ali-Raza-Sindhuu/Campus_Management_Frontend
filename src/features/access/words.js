@@ -102,6 +102,10 @@ export const suggestedScopes = (user, scope) => (scope === 'department' ? user.h
 
 /** RS1 — what is wrong with one row of the role form, or null. */
 export function roleRowProblem(row, role, rows) {
+  if (role?.optionalScope) {
+    const same = rows.filter((other) => other.roleId === row.roleId);
+    return same.length > 1 && (same.some((other) => !Number(other.scopeId)) || new Set(same.map((other) => Number(other.scopeId))).size < same.length) ? `Choose a different hostel in each row of ${role.name}.` : null;
+  }
   if (!role?.scope) return null;
   if (!Number(row.scopeId)) return `Choose the ${role.scope} for ${role.name}.`;
   return rows.filter((other) => other.roleId === row.roleId && Number(other.scopeId) === Number(row.scopeId)).length > 1 ? `${role.name} is given twice for the same ${role.scope}.` : null;

@@ -107,7 +107,7 @@ function Roles({ user, me, canManage, self }) {
   const rows = draft ?? initial;
   const scopes = useRoleScopes(Boolean(draft));
   const catalogue = new Map((roles.data ?? []).map((role) => [Number(role.id), role]));
-  const free = (roles.data ?? []).filter((role) => role.status === 'active' && (role.scope || !rows.some((row) => row.roleId === Number(role.id))) && (me?.isSuperAdmin || role.code !== 'SUPER_ADMIN'));
+  const free = (roles.data ?? []).filter((role) => role.status === 'active' && (role.scope || role.optionalScope || !rows.some((row) => row.roleId === Number(role.id))) && (me?.isSuperAdmin || role.code !== 'SUPER_ADMIN'));
   const change = (index, patch) => setDraft(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
   const add = (roleId) => {
     const role = catalogue.get(roleId);
@@ -130,6 +130,7 @@ function Roles({ user, me, canManage, self }) {
             <ShieldCheck className="size-5 shrink-0 text-brand-600" aria-hidden="true" />
             <span className="min-w-48 flex-1"><Link to={`/admin/access/roles/${row.roleId}`} className="font-medium text-ink-900 hover:text-brand-700">{role?.name}</Link>{!draft && held?.scopeName && <span className="text-ink-700"> · {held.scopeName}</span>}<span className="block text-[13px] text-ink-500">{role?.description}</span></span>
             {draft ? <span className="flex flex-wrap items-end gap-2">
+              {role?.optionalScope && <Select aria-label={`Hostel of ${role.name}`} value={String(row.scopeId)} onChange={(event) => change(index, { scopeId: Number(event.target.value) || '' })} className="h-9 w-60"><option value="">All hostels</option>{(scopes.data?.hostels ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</Select>}
               {role?.scope && <Select aria-label={`${role.scope === 'department' ? 'Department' : 'Faculty'} of ${role.name}`} value={String(row.scopeId)} onChange={(event) => change(index, { scopeId: Number(event.target.value) || '' })} className="h-9 w-60"><option value="">{role.scope === 'department' ? 'Choose a department' : 'Choose a faculty'}</option>{(options ?? []).map((item) => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</Select>}
               <label className="flex items-center gap-2 text-[12.5px] text-ink-500">From<Input type="date" value={row.validFrom} onChange={(event) => change(index, { validFrom: event.target.value })} className="h-9 w-36" /></label>
               <label className="flex items-center gap-2 text-[12.5px] text-ink-500">Until<Input type="date" value={row.validTo} min={row.validFrom || undefined} onChange={(event) => change(index, { validTo: event.target.value })} className="h-9 w-36" /></label>

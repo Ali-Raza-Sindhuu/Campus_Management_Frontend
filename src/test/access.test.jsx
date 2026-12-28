@@ -63,6 +63,12 @@ describe('scoped roles (RS1)', () => {
     expect(roleRowProblem(cs, hod, [cs, { ...cs }])).toMatch('twice');
     expect(roleRowProblem({ roleId: 9 }, { name: 'Librarian', scope: null }, [])).toBeNull();
   });
+  it('gives a warden all hostels or single ones, not both', () => {
+    const warden = { name: 'Hostel Warden', scope: null, optionalScope: 'building' }; const all = { roleId: 4, scopeId: '' }; const one = { roleId: 4, scopeId: 7 };
+    expect(roleRowProblem(all, warden, [all])).toBeNull();
+    expect(roleRowProblem(one, warden, [one, { roleId: 4, scopeId: 8 }])).toBeNull();
+    expect(roleRowProblem(one, warden, [one, all])).toMatch('different hostel');
+  });
   it('suggests the HR appointment', () => {
     const user = { headOf: [{ id: '3', name: 'CS' }], deanOf: [] };
     expect(suggestedScopes(user, 'department')).toEqual([3]);
