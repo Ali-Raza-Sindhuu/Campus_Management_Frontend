@@ -100,7 +100,7 @@ export const chartCursor = { fill: 'var(--color-ink-100)' };
 export const BAR_RADIUS = [3, 3, 0, 0];
 export const BAR_RADIUS_H = [0, 3, 3, 0];
 
-export function OverviewTooltip({ active, payload, label, labelFormatter }) {
+export function OverviewTooltip({ active, payload, label, labelFormatter, format = formatNumber }) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl border border-ink-200 bg-white px-3 py-2 text-xs shadow-raised">
@@ -110,7 +110,7 @@ export function OverviewTooltip({ active, payload, label, labelFormatter }) {
           <span className="flex items-center gap-1.5">
             <span className="size-2 rounded-full" style={{ background: entry.color }} aria-hidden="true" />{entry.name}
           </span>
-          <strong className="font-semibold tabular-nums text-ink-900">{formatNumber(entry.value)}</strong>
+          <strong className="font-semibold tabular-nums text-ink-900">{format(entry.value)}</strong>
         </div>
       ))}
     </div>

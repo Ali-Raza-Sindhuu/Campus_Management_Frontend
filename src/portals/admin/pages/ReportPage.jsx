@@ -110,7 +110,7 @@ function Chart({ report }) {
         <CartesianGrid {...chartGrid} />
         <XAxis dataKey="label" {...chartAxis} interval="preserveStartEnd" />
         <YAxis {...chartAxis} width={type === 'money' ? 62 : 36} allowDecimals={type !== 'number'} tickFormatter={(number) => new Intl.NumberFormat('en-PK', { notation: 'compact' }).format(number)} />
-        <Tooltip cursor={chartCursor} content={<OverviewTooltip />} />
+        <Tooltip cursor={chartCursor} content={<OverviewTooltip format={(number) => show(number, type)} />} />
         <Bar dataKey="value" name={title} fill="var(--chart-key)" radius={BAR_RADIUS} maxBarSize={44} />
       </BarChart>
     </ChartPanel>
