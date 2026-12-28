@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { del, get, post, request } from '@/shared/api/httpClient';
+import { API_BASE_URL, del, get, post, request } from '@/shared/api/httpClient';
 
 /** Campus & Facilities — backend `/admin/campus/*` (docs/13 §3.0, CA1–CA11). */
 const root = 'admin/campus';
@@ -36,7 +36,17 @@ export const setRoomStatus = ({ id, ...body }) => post(`${root}/rooms/${id}/stat
 export const bookRoom = (body) => post(`${root}/room-bookings`, body);
 export const cancelBooking = ({ id, note }) => post(`${root}/room-bookings/${id}/cancel`, { note });
 export const moveBooking = ({ id, roomId }) => post(`${root}/room-bookings/${id}/move`, { roomId });
-export const addTicket = (body) => post(`${root}/maintenance`, body);
+export const ticketPhotoUrl = (id, photoId) => `${API_BASE_URL}/${root}/maintenance/${id}/photos/${photoId}/file`;
+/** CA12: photos go one by one. `kind` is `photos` (the problem) or `done-photos` (the finished work). */
+export async function addTicketPhotos({ id, kind, files }) {
+  for (const file of files) { const body = new FormData(); body.append('photo', file); await post(`${root}/maintenance/${id}/${kind}`, body); }
+}
+/** The request is kept when a photo fails: `photoError` then says why. */
+export async function addTicket({ photos = [], ...body }) {
+  const saved = await post(`${root}/maintenance`, body);
+  try { await addTicketPhotos({ id: saved.data.id, kind: 'photos', files: photos }); } catch (error) { return { ...saved, photoError: error.message }; }
+  return saved;
+}
 export const updateTicket = ({ id, ...body }) => put(`${root}/maintenance/${id}`, body);
 export const addAssets = (body) => post(`${root}/assets`, body);
 export const saveAsset = ({ id, ...body }) => put(`${root}/assets/${id}`, body);

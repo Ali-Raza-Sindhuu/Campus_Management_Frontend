@@ -149,10 +149,11 @@ A room is used by weekly **classes** (inside the teaching dates of a term), by *
 | CA9 | A maintenance request may close its room at once. The room opens again when the last such request is resolved. Starting needs a person, resolving needs *what was done*. |
 | CA10 | Asset tags are given by the system (`ITE-0001`) and never reused. Every move is kept. Disposed is final. |
 | CA11 | Asset categories (three letters, the start of every tag) and room features are short lists. The code never changes, the name can. An entry in use is not deleted (409 `IN_USE`). |
+| CA12 | A maintenance request can hold up to 4 photos of the problem (added by who may create requests) and up to 4 photos of the finished work (added by who may change them). Photos are private files (JPG, PNG or WEBP, 4 MB). |
 
 **Use** of a teaching room = weekly class hours ÷ 48.
 
-**Pages built:** A-101 photo cards · A-103 building as a cross-section (top floor first, rooms as wide as their seats and as dark as their use), busy hours, open maintenance · A-104 bulk rooms, checked before saving · A-105 rooms · A-107 room with its week · A-108 bookings (day timeline, list, needs a room) · A-109 board · A-110 register with history. **Not built:** floor plans, barcode printing, photos on a request, category setup. The text below is the original plan; this section wins.
+**Pages built:** A-101 photo cards · A-103 building as a cross-section (top floor first, rooms as wide as their seats and as dark as their use), busy hours, open maintenance · A-104 bulk rooms, checked before saving · A-105 rooms · A-107 room with its week · A-108 bookings (day timeline, list, needs a room) · A-109 board · A-110 register with history. **Not built:** floor plans, barcode printing for assets, category setup. The text below is the original plan; this section wins.
 
 **A-101 Buildings** `/admin/campus/buildings` · LIST (card/table toggle; card view shows photo, code, name, type, status, floors, rooms count, utilisation bar)
 - KPIs: Buildings (active), Total rooms, Total teaching seats, Under maintenance rooms

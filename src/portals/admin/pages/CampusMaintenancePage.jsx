@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { DoorClosed, Plus, UserRound, Wrench } from 'lucide-react';
-import { updateTicket, useCampusLookups, useCampusMutation, useMaintenance } from '@/features/campus/admin';
+import { addTicketPhotos, ticketPhotoUrl, updateTicket, useCampusLookups, useCampusMutation, useMaintenance } from '@/features/campus/admin';
 import { TicketForm } from '@/features/campus/components/CampusForms';
+import { PHOTO_LIMIT, PhotoButton, PhotoRow } from '@/features/campus/components/TicketPhotos';
 import { State } from '@/features/campus/components/CampusUi';
 import { plural, PRIORITY, TICKET_CATEGORY, TICKET_STATUS } from '@/features/campus/words';
 import { hasPermission, useMe } from '@/features/identity/queries';
@@ -45,6 +46,7 @@ export default function CampusMaintenancePage() {
                     <li key={ticket.id}>
                       <button type="button" onClick={() => setParams({ ticket: String(ticket.id) })} className={cn('w-full rounded-xl border bg-white p-3.5 text-left shadow-xs transition hover:shadow-raised focus-visible:shadow-focus focus-visible:outline-none', ticket.priority === 'urgent' && status !== 'resolved' ? 'border-danger-200' : 'border-ink-200')}>
                         <span className="flex items-start justify-between gap-2"><span className="text-[14px] font-medium leading-snug text-ink-900">{ticket.title}</span><Icon className="mt-0.5 size-4 shrink-0 text-ink-400" aria-label={work} /></span>
+                        {ticket.photos.length > 0 && <img src={ticketPhotoUrl(ticket.id, ticket.photos[0].id)} alt="" loading="lazy" className="mt-2.5 h-24 w-full rounded-lg object-cover" />}
                         <span className="mt-1 block text-[12.5px] text-ink-600">{ticket.roomCode ? <span className="font-mono">{ticket.roomCode}</span> : ticket.buildingName}</span>
                         {Boolean(ticket.blocksRoom) && status !== 'resolved' && <span className="mt-2 flex items-center gap-1.5 text-[12.5px] font-medium text-warning-700"><DoorClosed className="size-3.5" aria-hidden="true" />Room closed</span>}
                         <span className="mt-3 flex items-center justify-between gap-2"><State words={PRIORITY} value={ticket.priority} /><span className="text-[12px] tabular-nums text-ink-500">{status === 'resolved' ? `took ${age(ticket.ageDays)}` : age(ticket.ageDays)}</span></span>
@@ -67,7 +69,9 @@ export default function CampusMaintenancePage() {
 }
 
 function Ticket({ ticket, people, can, onClose }) {
-  const update = useCampusMutation(updateTicket);
+  const update = useCampusMutation(updateTicket); const addPhotos = useCampusMutation(addTicketPhotos);
+  const problem = ticket.photos.filter((photo) => photo.kind === 'problem'); const after = ticket.photos.filter((photo) => photo.kind === 'done');
+  const upload = (files) => addPhotos.mutate({ id: ticket.id, kind: 'done-photos', files }, { onSuccess: () => toast.success(files.length > 1 ? 'Photos added' : 'Photo added'), onError: (error) => toast.error(error.message) });
   const [form, setForm] = useState({ priority: ticket.priority, assigned: String(ticket.assignedEmployeeId ?? '') });
   const [resolving, setResolving] = useState(false); const [resolution, setResolution] = useState('');
   useEffect(() => { if (!resolving) setResolution(''); }, [resolving]);
@@ -79,12 +83,14 @@ function Ticket({ ticket, people, can, onClose }) {
     <Dialog open onOpenChange={(open) => !open && onClose()} title={ticket.title} description={`${ticket.ticketNo}, ${TICKET_STATUS[ticket.status][0].toLowerCase()}`} className="max-w-xl">
       {ticket.description && <p className="mb-4 whitespace-pre-line text-[14px] text-ink-700">{ticket.description}</p>}
       <dl className="mb-5 divide-y divide-ink-100 border-y border-ink-100">{facts.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2 text-[13.5px]"><dt className="text-ink-500">{label}</dt><dd className="text-right font-medium text-ink-900">{value}</dd></div>)}</dl>
+      {problem.length > 0 && <div className="mb-5"><PhotoRow ticketId={ticket.id} photos={problem} label="Photo of the problem" /></div>}
       {done && <div className="rounded-xl bg-success-50 p-4 text-[14px] text-success-700"><p className="font-semibold">What was done</p><p className="mt-1 whitespace-pre-line">{ticket.resolution}</p></div>}
       {!done && can && !resolving && <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Who does it">{(field) => <Select {...field} value={form.assigned} onChange={(event) => setForm({ ...form, assigned: event.target.value })}><option value="">Nobody yet</option>{people.map((person) => <option key={person.id} value={String(person.id)}>{person.fullName}</option>)}</Select>}</Field>
         <Field label="Priority">{(field) => <Select {...field} value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })}>{Object.entries(PRIORITY).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}</Select>}</Field>
       </div>}
       {resolving && <Field label="What was done" required helper={ticket.blocksRoom ? 'The room opens again when you save.' : undefined}>{(field) => <Textarea {...field} autoFocus value={resolution} onChange={(event) => setResolution(event.target.value)} maxLength={1000} />}</Field>}
+      {(after.length > 0 || (can && (done || ticket.status === 'in_progress'))) && <section className="mt-5 space-y-3"><h3 className="text-[13.5px] font-semibold text-ink-900">Finished work</h3><PhotoRow ticketId={ticket.id} photos={after} label="Photo of the finished work" />{can && <PhotoButton room={PHOTO_LIMIT - after.length} loading={addPhotos.isPending} onPick={upload} />}</section>}
       {can && <div className="mt-6 flex flex-wrap justify-end gap-2">
         {done ? <Button variant="secondary" loading={update.isPending} onClick={() => send({ status: 'open' }, 'Opened again')}>Open again</Button>
           : resolving ? <><Button variant="secondary" onClick={() => setResolving(false)}>Back</Button><Button loading={update.isPending} disabled={resolution.trim().length < 3} onClick={() => send({ status: 'resolved', resolution }, `${ticket.ticketNo} resolved`)}>Mark resolved</Button></>

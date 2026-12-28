@@ -7,6 +7,7 @@ import { nextHour, nowInPakistan } from '@/portals/shared/kit';
 import { addRooms, addTicket, bookRoom, fieldErrors, saveBuilding, saveRoom, useCampusLookups, useCampusMutation, useFreeRooms } from '../admin';
 import { BOOKING_TYPES, bookingWord, plural, PRIORITY, TICKET_CATEGORY } from '../words';
 import { BuildingPhoto, RoomPicker } from './CampusUi';
+import { PhotoDraft } from './TicketPhotos';
 
 /** Local form state with `bind(key)` for inputs and the API's field messages. Null becomes an empty input. */
 export function useForm(initial, mutationFn) {
@@ -189,10 +190,10 @@ export function BookingForm({ start, onClose }) {
 
 export function TicketForm({ start, onClose }) {
   const { data: lookups } = useCampusLookups();
-  const { form, patch, bind, check, errors, save, submit } = useForm({ buildingId: '', roomId: '', assetId: '', category: 'electrical', priority: 'medium', title: '', description: '', blocksRoom: false, assignedEmployeeId: '', ...start }, addTicket);
+  const { form, patch, bind, check, errors, save, submit } = useForm({ buildingId: '', roomId: '', assetId: '', category: 'electrical', priority: 'medium', title: '', description: '', blocksRoom: false, assignedEmployeeId: '', photos: [], ...start }, addTicket);
   return (
     <Page id="ticket-form" title="New maintenance request" label="Add request" saving={save.isPending} onClose={onClose} formTitle="Request">
-      <form id="ticket-form" onSubmit={submit(() => ({ buildingId: form.buildingId, roomId: form.roomId, assetId: form.assetId, category: form.category, priority: form.priority, title: form.title, description: form.description, blocksRoom: Boolean(form.blocksRoom), assignedEmployeeId: form.assignedEmployeeId }), ({ data }) => { toast.success(`${data.ticketNo} added`); onClose(); })}>
+      <form id="ticket-form" onSubmit={submit(() => ({ buildingId: form.buildingId, roomId: form.roomId, assetId: form.assetId, category: form.category, priority: form.priority, title: form.title, description: form.description, blocksRoom: Boolean(form.blocksRoom), assignedEmployeeId: form.assignedEmployeeId, photos: form.photos }), ({ data, photoError }) => { toast.success(`${data.ticketNo} added`); if (photoError) toast.error(`A photo was not saved: ${photoError}`); onClose(); })}>
         <FormSection title="Where">
           {start?.placeLabel ? <p className="text-[14px] font-medium text-ink-900">{start.placeLabel}</p> : <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Room" error={errors.roomId}>{(field) => <RoomPicker {...field} value={form.roomId || null} onChange={(id) => patch({ roomId: id ?? '', ...(id ? { buildingId: '' } : { blocksRoom: false }) })} />}</Field>
@@ -206,6 +207,7 @@ export function TicketForm({ start, onClose }) {
             <Field label="Priority">{(field) => <Select {...field} {...bind('priority')}>{Object.entries(PRIORITY).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}</Select>}</Field>
           </div>
           <Field label="Details" error={errors.description}>{(field) => <Textarea {...field} {...bind('description')} maxLength={2000} />}</Field>
+          <PhotoDraft files={form.photos} onChange={(photos) => patch({ photos })} />
           {form.roomId && <Checkbox label="Close the room until this is fixed. It opens again when you resolve the request." {...check('blocksRoom')} />}
         </FormSection>
         <FormSection title="Who does it"><Field label="Person" error={errors.assignedEmployeeId} helper="Can be chosen later.">{(field) => <Select {...field} {...bind('assignedEmployeeId')}>{options(lookups?.employees, 'Not decided', (row) => `${row.fullName} (${row.employeeNo})`)}</Select>}</Field></FormSection>
