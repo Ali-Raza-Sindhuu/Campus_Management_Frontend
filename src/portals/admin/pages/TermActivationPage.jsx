@@ -15,7 +15,10 @@ export default function TermActivationPage() {
   useDocumentTitle('Term activation');
   const { data: me } = useMe();
   const lookups = useStudentLookups();
-  const [filters, setFilters] = useState({ termId: '', programId: '', batchId: '' });
+  const [picked, setFilters] = useState({ termId: null, programId: '', batchId: '' });
+  // The coming term is the one people activate: it is chosen until another term is picked.
+  const coming = (lookups.data?.terms ?? []).filter((term) => ['planned', 'registration'].includes(term.status)).at(-1);
+  const filters = { ...picked, termId: picked.termId ?? (coming ? String(coming.id) : '') };
   const params = filters.termId ? Object.fromEntries(Object.entries(filters).filter(([, value]) => value).map(([name, value]) => [name, Number(value)])) : null;
   const preview = useActivationPreview(params);
   const activate = useStudentMutation(activateTerm);

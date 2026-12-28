@@ -48,13 +48,12 @@ export default function RegistrationRequestsPage() {
         <DataTable caption="Change requests" rows={requests.data ?? []} loading={requests.isLoading} error={requests.error} onRetry={requests.refetch} paginate defaultPageSize={15}
           columns={[
             { key: 'fullName', header: 'Student', cell: (row) => <StudentCell id={row.studentId} name={row.fullName} registrationNo={row.registrationNo} hint={row.batchCode} /> },
-            { key: 'action', header: 'Action', cell: (row) => <Badge intent={ACTION[row.action][0]}>{ACTION[row.action][1]}</Badge> },
+            { key: 'action', header: 'Request', priority: 1, cell: (row) => <span><Badge intent={ACTION[row.action][0]}>{ACTION[row.action][1]}</Badge><span className="mt-0.5 block text-[11.5px] text-ink-500">{formatDate(row.createdAt)}</span></span> },
             { key: 'courseCode', header: 'Course', cell: (row) => <span className="text-[12.5px]"><span className="font-mono font-semibold">{row.courseCode}</span> · Sec {row.sectionCode}{row.toSectionCode && <> → Sec {row.toSectionCode}</>}<span className="block max-w-56 truncate text-ink-500">{row.courseTitle} · {row.termCode}</span></span> },
             { key: 'reason', header: 'Reason', cell: (row) => <span className="line-clamp-3 min-w-40 max-w-56 text-[12.5px] text-ink-700">{row.reason}</span> },
             { key: 'advisorStatus', header: 'Advisor', cell: (row) => <AdvisorView row={row} /> },
-            { key: 'createdAt', header: 'Submitted', priority: 1, cell: (row) => <span className="text-[12.5px]">{formatDate(row.createdAt)}</span> },
-            { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} />{row.reviewNote && <span className="block max-w-40 truncate text-[11.5px] text-ink-500" title={row.reviewNote}>{row.reviewedByUsername}: {row.reviewNote}</span>}</span> },
-          ]}
+            status !== 'pending' && { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status} />{row.reviewNote && <span className="block max-w-40 truncate text-[11.5px] text-ink-500" title={row.reviewNote}>{row.reviewedByUsername}: {row.reviewNote}</span>}</span> },
+          ].filter(Boolean)}
           rowActions={(row) => row.status === 'pending' && canDecide && [
             { label: 'Approve', icon: Check, onSelect: () => decide(row, 'approve') },
             { label: 'Reject', icon: X, onSelect: () => decide(row, 'reject') },

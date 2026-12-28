@@ -4,13 +4,16 @@ import { toast } from 'sonner';
 import { CheckCircle2, CircleDashed, ClipboardCheck, KeyRound, Lock, MinusCircle, UserPlus } from 'lucide-react';
 import { useHrMutation, useOnboarding, useOnboardingDetail } from '@/features/hr/queries';
 import { activateEmployee, updateOnboardingTask } from '@/features/hr/api';
-import { ActionDialog, Avatar, Progress } from '@/features/hr/components/HrUi';
+import { ActionDialog, Avatar, Progress, today } from '@/features/hr/components/HrUi';
 import { Badge, Button, Card, Drawer, EmptyState, PageHeader, SegmentedControl, Skeleton, StatusBadge } from '@/shared/ui';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { formatDate, plural } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 /** A-706 Onboarding — docs/13 §11.0 (design ref 05: "Day N", % ready, blocked items). HR4 gate. */
+/** Someone who starts next week has not joined yet. */
+const joinWord = (date) => (String(date).slice(0, 10) > today() ? 'joins' : 'joined');
+
 export default function HrOnboardingPage() {
   useDocumentTitle('Onboarding');
   const board = useOnboarding();
@@ -36,7 +39,7 @@ export default function HrOnboardingPage() {
                   </div>
                   <div className="mt-4 flex items-baseline justify-between">
                     <p className="font-display text-2xl font-semibold text-ink-900">{row.day >= 0 ? `Day ${row.day}` : `Joins in ${-row.day} d`}</p>
-                    <p className="text-[12.5px] text-ink-500">joined {formatDate(row.joiningDate)}</p>
+                    <p className="text-[12.5px] text-ink-500">{joinWord(row.joiningDate)} {formatDate(row.joiningDate)}</p>
                   </div>
                   <div className="mt-3"><Progress value={pct} label={`${done} of ${row.taskCount} done`} /></div>
                   <p className={cn('mt-3 flex items-center gap-1.5 text-[12.5px]', Number(row.gateOpenItems) ? 'text-warning-700' : 'text-success-700')}>
@@ -63,7 +66,7 @@ function ChecklistDrawer({ employeeId, summary, onClose }) {
   const setTask = (task, status) => update.mutate({ id: task.id, status, version: task.version }, { onError: (error) => toast.error(error.message) });
   return (
     <Drawer open={Boolean(employeeId)} onOpenChange={(value) => !value && onClose()} title={summary?.fullName ?? 'Onboarding'} size="preview" formTitle="Joining checklist"
-      description={summary ? `${summary.employeeNo} · ${summary.designationTitle} · joined ${formatDate(summary.joiningDate)}` : undefined}
+      description={summary ? `${summary.employeeNo} · ${summary.designationTitle} · ${joinWord(summary.joiningDate)} ${formatDate(summary.joiningDate)}` : undefined}
       footer={({ requestClose }) => <div className="flex gap-2"><Button variant="secondary" onClick={requestClose}>Close</Button>
         {summary && !summary.userId && <Button disabled={!gateOpen} loading={activate.isPending} onClick={() => activate.mutate(undefined, { onSuccess: setAccount, onError: (error) => toast.error(error.message) })}><KeyRound className="size-4" />Activate account</Button>}</div>}>
       {detail.isLoading ? <Skeleton className="h-72 rounded-xl" /> : (
