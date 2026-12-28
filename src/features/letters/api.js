@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { get, post, put } from '@/shared/api/httpClient';
+import { get, post, request } from '@/shared/api/httpClient';
 
 /** Student letters — docs/13 §8.0 ST21–ST25: office `/admin/students/letters`, student `/student/letters`, public check. */
 const key = ['letters'];
@@ -13,7 +13,7 @@ export const useLetterPrint = (id, own) => useQuery({ queryKey: [...key, 'print'
 export const createLetter = (body) => post('admin/students/letters', body);
 export const issueLetter = ({ id, version }) => post(`admin/students/letters/${id}/issue`, { version });
 export const rejectLetter = ({ id, version, note }) => post(`admin/students/letters/${id}/reject`, { version, note });
-export const saveLetterType = ({ id, ...body }) => (id ? put(`admin/students/letter-types/${id}`, body) : post('admin/students/letter-types', body));
+export const saveLetterType = ({ id, ...body }) => (id ? request(`admin/students/letter-types/${id}`, { method: 'PUT', body }) : post('admin/students/letter-types', body));
 export const requestLetter = (body) => post('student/letters', body);
 export const cancelLetter = (publicId) => post(`student/letters/${enc(publicId)}/cancel`, {});
 /** Letters change the money of a student too. */

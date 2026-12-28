@@ -59,6 +59,7 @@ const HostelApplicationsPage = lazy(() => import('./pages/HostelApplicationsPage
 const HostelPage = lazy(() => import('./pages/HostelPage'));
 const TransportPage = lazy(() => import('./pages/TransportPage'));
 const AnnouncementsPage = lazy(() => import('./pages/AnnouncementsPage'));
+const SupportTicketsPage = lazy(() => import('./pages/SupportTicketsPage'));
 const MyAnnouncementsPage = lazy(() => import('@/portals/shared/AnnouncementsPage'));
 const AccessUsersPage = lazy(() => import('./pages/AccessUsersPage'));
 const AccessUserPage = lazy(() => import('./pages/AccessUserPage'));
@@ -272,6 +273,7 @@ export default function AdminPortal() {
         { path: 'hostel/:id', element: <HostelPage /> }, // A-811
         { path: 'transport', element: <TransportPage /> }, // A-821
         { path: 'comms/announcements', element: <AnnouncementsPage /> }, // A-911
+        { path: 'comms/tickets', element: <SupportTicketsPage /> }, // A-913
         { path: 'reports', element: <ReportsPage /> }, // A-921
         { path: 'reports/:key', element: <ReportPage /> }, // A-921
         { path: 'notifications', element: <MyAnnouncementsPage portal="admin" /> }, // A-003

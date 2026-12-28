@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Bell, KeyRound, Lock, LogOut, Menu, Moon, PanelLeft, Search, Sun, UserRound } from 'lucide-react';
 import { hasPermission, useLogout, useMe } from '@/features/identity/queries';
-import { useFeed } from '@/features/comms/api';
+import { useFeed, useNotifications, useReadNotification } from '@/features/comms/api';
 import { formatDateTime } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import { PermissionContext } from '@/shared/lib/permission';
@@ -105,15 +105,16 @@ function ThemeToggle() {
 
 /** The bell shows the announcements for this person (A-003, docs/13 §13.1). */
 function NotificationsMenu() {
-  const { data } = useFeed('admin'); const navigate = useNavigate(); const unread = data?.unread ?? 0;
+  const { data } = useFeed('admin'); const { data: personal } = useNotifications('admin'); const read = useReadNotification('admin'); const navigate = useNavigate(); const unread = (data?.unread ?? 0) + (personal?.unread ?? 0);
+  const items = [...(personal?.items ?? []).map((item) => ({ key: `n${item.id}`, title: item.title, at: item.createdAt, readAt: item.readAt, open: () => { if (!item.readAt) read.mutate(item.id); navigate(item.link ?? '/admin/notifications'); } })), ...(data?.items ?? []).map((item) => ({ key: `a${item.id}`, title: item.title, at: item.publishAt, readAt: item.readAt, open: () => navigate(`/admin/notifications?open=${item.id}`) }))].sort((a, b) => Number(Boolean(a.readAt)) - Number(Boolean(b.readAt)) || new Date(b.at) - new Date(a.at));
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className={cn(iconButton, 'relative')} aria-label={unread ? `Announcements, ${unread} new` : 'Announcements'}><Bell className="size-[18px]" aria-hidden="true" />{unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold tabular-nums text-night-0">{unread > 9 ? '9+' : unread}</span>}</DropdownMenu.Trigger>
+      <DropdownMenu.Trigger className={cn(iconButton, 'relative')} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}><Bell className="size-[18px]" aria-hidden="true" />{unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold tabular-nums text-night-0">{unread > 9 ? '9+' : unread}</span>}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align="end" sideOffset={8} className="z-50 w-[340px] max-w-[calc(100vw-24px)] rounded-lg border border-ink-200 bg-white p-1.5 shadow-overlay data-[state=open]:animate-[fade-in_120ms_ease-out]">
-          <p className="px-2.5 py-2 text-sm font-semibold text-ink-900">Announcements</p>
+          <p className="px-2.5 py-2 text-sm font-semibold text-ink-900">Notifications</p>
           <DropdownMenu.Separator className="my-1 h-px bg-ink-100" />
-          {data?.items.length ? data.items.slice(0, 5).map((item) => <DropdownMenu.Item key={item.id} onSelect={() => navigate(`/admin/notifications?open=${item.id}`)} className="flex cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2.5 outline-none data-[highlighted]:bg-ink-100"><span className={cn('mt-1.5 size-2 shrink-0 rounded-full', item.readAt ? 'bg-transparent' : 'bg-brand-600')} /><span className="min-w-0"><span className="line-clamp-2 text-sm font-medium text-ink-900">{item.title}</span><span className="text-[12.5px] text-ink-500">{formatDateTime(item.publishAt)}</span></span></DropdownMenu.Item>) : <p className="px-2.5 py-6 text-center text-sm text-ink-500">Nothing new for you.</p>}
+          {items.length ? items.slice(0, 6).map((item) => <DropdownMenu.Item key={item.key} onSelect={item.open} className="flex cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2.5 outline-none data-[highlighted]:bg-ink-100"><span className={cn('mt-1.5 size-2 shrink-0 rounded-full', item.readAt ? 'bg-transparent' : 'bg-brand-600')} /><span className="min-w-0"><span className="line-clamp-2 text-sm font-medium text-ink-900">{item.title}</span><span className="text-[12.5px] text-ink-500">{formatDateTime(item.at)}</span></span></DropdownMenu.Item>) : <p className="px-2.5 py-6 text-center text-sm text-ink-500">Nothing new for you.</p>}
           {data?.items.length > 0 && <><DropdownMenu.Separator className="my-1 h-px bg-ink-100" /><DropdownMenu.Item onSelect={() => navigate('/admin/notifications')} className="cursor-pointer rounded-md px-2.5 py-2 text-center text-sm font-medium text-brand-700 outline-none data-[highlighted]:bg-ink-100">See all</DropdownMenu.Item></>}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

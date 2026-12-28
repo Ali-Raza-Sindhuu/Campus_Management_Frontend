@@ -184,6 +184,7 @@ export const adminNav = [
         key: 'comms', label: 'Communication', icon: Megaphone,
         children: [
           page('A-911', 'Announcements', '/admin/comms/announcements', 'comms.announcements.view', 'P5', 'Form', 'Announcements to students and employees, by department, programme and batch.', { status: 'live' }),
+          page('A-913', 'Support tickets', '/admin/comms/tickets', 'comms.tickets.view', 'P5', 'Inbox', 'Questions of students to each office, with answers, internal notes and files.', { status: 'live' }),
         ],
       },
       { id: 'A-921', label: 'Reports', to: '/admin/reports', icon: BarChart3, permission: 'reports.catalogue.view', phase: 'P5', template: 'Catalogue', status: 'live', summary: 'Reports of every module with filters, a chart, Excel, CSV and print.' },
