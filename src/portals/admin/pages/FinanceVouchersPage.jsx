@@ -8,7 +8,7 @@ import { ActionDialog, Money, PayerCell, PrintVoucherMenu, Stepper, rupees, sour
 import { Badge, Button, Checkbox, Drawer, EmptyState, Field, Input, PageHeader, Select, StatusBadge } from '@/shared/ui';
 import { DataTable, FilterSelect, SearchInput, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, plural } from '@/shared/lib/format';
+import { dayFromToday, formatDate, plural } from '@/shared/lib/format';
 
 /** A-603 Vouchers & invoices — docs/13 §10.0 F5–F9: voucher-centric list, Bill a term wizard, ad hoc invoice. */
 export default function FinanceVouchersPage() {
@@ -57,13 +57,11 @@ export default function FinanceVouchersPage() {
   );
 }
 
-const plusDays = (days) => { const date = new Date(); date.setDate(date.getDate() + days); return date.toISOString().slice(0, 10); };
-
 function BillingWizard({ open, onClose }) {
   const navigate = useNavigate();
   const lookups = useFinanceLookups();
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState({ termId: '', batchIds: [], issueDate: today(), dueDate: plusDays(14) });
+  const [form, setForm] = useState({ termId: '', batchIds: [], issueDate: today(), dueDate: dayFromToday(14) });
   const [preview, setPreview] = useState(null);
   const runPreview = useFinanceMutation(previewBilling);
   const generate = useFinanceMutation(generateBilling);
@@ -138,7 +136,7 @@ function AdhocDialog({ open, onOpenChange }) {
   const payers = usePayers(term);
   const create = useFinanceMutation(createInvoice);
   const navigate = useNavigate();
-  const [form, setForm] = useState({ payer: null, termId: '', dueDate: plusDays(14), notes: '', lines: [{ feeHeadId: '', description: '', amount: '' }] });
+  const [form, setForm] = useState({ payer: null, termId: '', dueDate: dayFromToday(14), notes: '', lines: [{ feeHeadId: '', description: '', amount: '' }] });
   const heads = (lookups.data?.feeHeads ?? []).filter((head) => !['CONCESSION', 'TAX_236I', 'LATE_FEE'].includes(head.code));
   const lines = form.lines.filter((line) => line.feeHeadId && Number(line.amount) > 0);
   const submit = () => create.mutate({ payerType: form.payer.payerType, payerId: form.payer.id, termId: form.termId ? Number(form.termId) : null, issueDate: today(), dueDate: form.dueDate, notes: form.notes || undefined,

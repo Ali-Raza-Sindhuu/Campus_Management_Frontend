@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { Receipt } from 'lucide-react';
 import { Button, StatusBadge, usePrompt } from '@/shared/ui';
-import { formatDate, formatMoney } from '@/shared/lib/format';
+import { dayFromToday, formatDate, formatMoney } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 /**
@@ -19,7 +19,7 @@ export function useChallanPayment(mutation) {
       description: `${KIND[challan.kind] ?? 'Fee'} of ${formatMoney(challan.amount)}. This cannot be undone — check the bank stamp or counter receipt first.`,
       submitLabel: 'Mark paid',
       fields: [
-        { name: 'paidOn', label: 'Paid on', type: 'date', required: true, defaultValue: new Date().toISOString().slice(0, 10) },
+        { name: 'paidOn', label: 'Paid on', type: 'date', required: true, defaultValue: dayFromToday() },
         { name: 'paidVia', label: 'Bank branch or counter', required: true, defaultValue: '', helper: 'e.g. HBL Model Town, or "counter"' },
         { name: 'reference', label: 'Transaction / receipt no.', required: true, defaultValue: '' },
       ],

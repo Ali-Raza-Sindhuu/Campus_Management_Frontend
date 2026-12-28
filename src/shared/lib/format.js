@@ -49,3 +49,12 @@ export const filterChipLabel = (key, value, displays = {}) => {
     .replace(/^\w/, (letter) => letter.toUpperCase());
   return `${name}: ${displays[key] ?? value}`;
 };
+
+/** A day as YYYY-MM-DD, counted from today in Pakistan. */
+export const dayFromToday = (days = 0) => new Date(Date.now() + 5 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
+/** The same day some months later; 31 January + 1 month is the last day of February. */
+export function addMonths(iso, months) {
+  const [year, month, day] = iso.split('-').map(Number);
+  const last = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(day, last))).toISOString().slice(0, 10);
+}

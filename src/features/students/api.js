@@ -25,7 +25,7 @@ export const removePhoto = ({ id }) => del(`admin/students/${id}/photo`).then((r
 
 // Holds
 export const listHolds = (params, signal) => get('admin/students/holds', params, signal);
-// A-413 final projects (ST19)
+// A-413 final projects (ST20)
 export const listProjects = (params, signal) => get('admin/students/projects', params, signal);
 export const listProjectSupervisors = (signal) => get('admin/students/projects/supervisors', undefined, signal);
 export const saveProject = ({ id, ...body }) => (id ? put(`admin/students/projects/${id}`, { ...body, studentId: undefined }) : post('admin/students/projects', body));

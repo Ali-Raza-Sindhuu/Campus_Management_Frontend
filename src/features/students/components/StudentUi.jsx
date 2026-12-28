@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Badge, Button, Field, Input } from '@/shared/ui';
 import { humanize } from '@/shared/lib/format';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { hasPermission, useMe } from '@/features/identity/queries';
 import { useStudentSearch } from '../queries';
 
 /** Shared Students UI — docs/13 §8.0. */
@@ -11,7 +12,7 @@ export { ActionDialog, Section, Tile, today } from '@/features/hr/components/HrU
 export const STATUSES = ['active', 'on_leave', 'suspended', 'withdrawn', 'dismissed', 'graduated'];
 export const STANDINGS = ['good', 'probation', 'dismissal_recommended', 'deans_list'];
 export const HOLD_TYPES = ['FINANCE', 'ACADEMIC', 'LIBRARY', 'DISCIPLINE', 'DOCUMENTS', 'HOSTEL'];
-export const HOLD_BLOCKS = ['registration', 'results', 'transcript', 'degree'];
+export const HOLD_BLOCKS = ['registration', 'exams', 'results', 'transcript', 'degree'];
 /** ST4 — what each status may become (mirrors the backend; `graduated` only through Exams). */
 export const TRANSITIONS = { active: ['on_leave', 'suspended', 'withdrawn', 'dismissed'], on_leave: ['active', 'withdrawn'], suspended: ['active', 'dismissed'], withdrawn: ['active'], dismissed: [], graduated: [] };
 
@@ -22,9 +23,11 @@ export function StandingBadge({ standing }) {
 }
 
 export function StudentCell({ id, name, registrationNo, hint }) {
+  const { data: me } = useMe();
+  const canOpen = hasPermission(me, 'students.students.view');
   return (
     <span className="block min-w-0">
-      <Link to={`/admin/students/${id}`} onClick={(event) => event.stopPropagation()} className="font-medium text-ink-900 hover:text-brand-700 hover:underline">{name}</Link>
+      {canOpen ? <Link to={`/admin/students/${id}`} onClick={(event) => event.stopPropagation()} className="font-medium text-ink-900 hover:text-brand-700 hover:underline">{name}</Link> : <span className="font-medium text-ink-900">{name}</span>}
       <span className="block font-mono text-[11.5px] text-ink-500">{registrationNo}{hint ? ` · ${hint}` : ''}</span>
     </span>
   );

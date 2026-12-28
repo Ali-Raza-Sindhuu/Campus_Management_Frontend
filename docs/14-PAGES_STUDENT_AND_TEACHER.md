@@ -114,7 +114,7 @@ SELF-SERVICE Leave · My attendance · Payslips · Appraisal · Room booking
 | T-06 | `/teacher/results` | Result submission | Table of own sections: status (draft/submitted/returned/approved/published), deadline countdown, action |
 | T-07 | `/teacher/advisees` | Advisees | Table: student, reg no, semester, CGPA, credits, standing, holds, attendance risk flag → advisee profile (academic summary, enrolled courses, notes) |
 | T-08 | `/teacher/add-drop` | Add/drop approvals | Advisor queue: student, action, course, reason, impact (credits after) · Approve / Reject with comment |
-| T-09 | `/teacher/advisees?view=projects` | Final projects | Projects and theses the teacher supervises: title, student, main or second supervisor, status (docs/13 ST19) |
+| T-09 | `/teacher/advisees?view=projects` | Final projects | Projects and theses the teacher supervises: title, student, main or second supervisor, status (docs/13 ST20) |
 | T-10 | `/teacher/leave` | Leave | Balances (cards per leave type) · Apply (Drawer: type*, from*, to*, half day, reason*, attachment, substitute arrangement for classes in range — lists affected sections) · Requests history with status |
 | T-11 | `/teacher/attendance-record` | My attendance | Month calendar of own staff attendance (present/late/leave/absent) |
 | T-12 | `/teacher/payslips` | Payslips | List by month (gross, deductions, net) → payslip view + PDF download; annual tax summary |

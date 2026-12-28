@@ -8,7 +8,7 @@ import { ActionDialog, Facts, Money, PrintVoucherMenu, Section, Tile, methodLabe
 import { Badge, Button, Field, Input, PageHeader, QueryState, Skeleton, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, RowActions, TableCard } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatDateTime, humanize, plural } from '@/shared/lib/format';
+import { addMonths, formatDate, formatDateTime, humanize, plural } from '@/shared/lib/format';
 import RecordPaymentDialog from './FinanceRecordPaymentDialog';
 import { RefundRequestDialog } from './FinanceRefundsPage';
 
@@ -106,8 +106,6 @@ function Invoice({ invoice }) {
     </div>
   );
 }
-
-const addMonths = (iso, months) => { const date = new Date(`${iso}T00:00:00`); date.setMonth(date.getMonth() + months); return date.toISOString().slice(0, 10); };
 
 function SplitDialog({ open, onClose, invoice }) {
   const split = useFinanceMutation(splitInstallments);

@@ -15,7 +15,7 @@ import { humanize } from '@/shared/lib/format';
 const STATUSES = ['proposed', 'active', 'completed', 'cancelled'];
 const DONE = { approve: 'Project approved', complete: 'Project completed', cancel: 'Project cancelled' };
 
-/** A-413 Final projects — docs/13 §8.0 ST19: one running project for each student, with its supervisors. */
+/** A-413 Final projects — docs/13 §8.0 ST20: one running project for each student, with its supervisors. */
 export default function StudentProjectsPage() {
   useDocumentTitle('Final projects');
   const { data: me } = useMe();

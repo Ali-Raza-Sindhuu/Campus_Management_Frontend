@@ -7,7 +7,7 @@ import { ActionDialog, Money, Tile, rupees } from '@/features/finance/components
 import { Button, EmptyState, Field, FileInput, Input, PageHeader, SegmentedControl, Select, StatusBadge, Textarea } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, plural } from '@/shared/lib/format';
+import { dayFromToday, formatDate, plural } from '@/shared/lib/format';
 
 const SAMPLE = 'date,reference,amount,description\n2026-12-20,100126000031,114000,KUICKPAY FEE COLLECTION';
 
@@ -89,7 +89,7 @@ function ImportDialog({ open, onOpenChange }) {
   const [bankAccountId, setBankAccountId] = useState('');
   const parsed = text.trim() ? parseStatement(text) : { lines: [], errors: [] };
   const onFile = async (event) => { const file = event.target.files?.[0]; if (!file) return; setFileName(file.name); setText(await file.text()); };
-  const submit = () => run.mutate({ fileName: fileName || `pasted-${new Date().toISOString().slice(0, 10)}.csv`, channel, bankAccountId: bankAccountId ? Number(bankAccountId) : undefined, lines: parsed.lines },
+  const submit = () => run.mutate({ fileName: fileName || `pasted-${dayFromToday()}.csv`, channel, bankAccountId: bankAccountId ? Number(bankAccountId) : undefined, lines: parsed.lines },
     { onSuccess: (result) => { toast.success(`${plural(result.lineCount, 'line')}: ${result.matched} matched, ${result.suggested} suggested, ${result.unmatched} unmatched, ${result.duplicate} duplicate`); setText(''); setFileName(''); onOpenChange(false); }, onError: (error) => toast.error(error.message) });
   return (
     <ActionDialog open={open} onOpenChange={onOpenChange} title="Import settlement file" className="max-w-3xl" description="A CSV file with date, reference and amount."

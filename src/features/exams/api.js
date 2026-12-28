@@ -3,6 +3,7 @@ import { API_BASE_URL, get, request } from '@/shared/api/httpClient';
 /** Exams & results v3.4 — backend docs/03, rules docs/13 §9.0 (EX1–EX15). Writes return the envelope's `data`. */
 const send = (path, method, body) => request(path, { method, body }).then((response) => response.data);
 const post = (path, body) => send(path, 'POST', body);
+const put = (path, body) => send(path, 'PUT', body);
 const base = 'admin/exams';
 
 // Lookups

@@ -60,7 +60,7 @@ function ClearanceDrawer({ id, onClose }) {
                 </div>
                 <StatusBadge status={item.status} label={humanize(item.status)} />
               </div>
-              {canAct && request.status !== 'completed' && (
+              {canAct && item.canMark && request.status !== 'completed' && (
                 <div className="flex flex-wrap items-center gap-2">
                   <Input aria-label={`${item.office} remarks`} className="min-w-48 flex-1" placeholder="Remarks (optional)" value={remarks[item.id] ?? ''} onChange={(event) => setRemarks({ ...remarks, [item.id]: event.target.value })} />
                   <Button size="sm" disabled={item.status === 'cleared' || (item.office === 'finance' && request.financeOutstanding > 0)} onClick={() => act(item, 'cleared')}>Clear</Button>
