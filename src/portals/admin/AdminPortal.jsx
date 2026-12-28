@@ -83,6 +83,7 @@ const AdmissionsOffersPage = lazy(() => import('./pages/AdmissionsOffersPage'));
 const AdmissionsGrievancesPage = lazy(() => import('./pages/AdmissionsGrievancesPage'));
 const StudentsPage = lazy(() => import('./pages/StudentsPage'));
 const StudentProjectsPage = lazy(() => import('./pages/StudentProjectsPage'));
+const StudentLettersPage = lazy(() => import('./pages/StudentLettersPage'));
 const StudentDetailPage = lazy(() => import('./pages/StudentDetailPage'));
 const StudentRequestsPage = lazy(() => import('./pages/StudentRequestsPage'));
 const StudentHoldsPage = lazy(() => import('./pages/StudentHoldsPage'));
@@ -193,6 +194,7 @@ export default function AdminPortal() {
         { path: 'students/discipline', element: <StudentDisciplinePage /> }, // A-407
         { path: 'students/id-cards', element: <StudentIdCardsPage /> }, // A-408
         { path: 'students/projects', element: <StudentProjectsPage /> }, // A-413
+        { path: 'students/letters', element: <StudentLettersPage /> }, // A-410
         { path: 'students/clearance', element: <StudentClearancePage /> }, // A-409
         { path: 'students/:id', element: <StudentDetailPage /> }, // A-402
         // Modules with no overview page: a bare /admin/<module> URL opens the module's first page.

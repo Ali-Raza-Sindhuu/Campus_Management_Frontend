@@ -31,6 +31,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-4 border-t border-side-line py-5 text-[13px] md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {institution?.name ?? 'Northbridge University'}{institution?.hecCode ? `, HEC recognised (${institution.hecCode})` : ''}</p>
           <div className="flex flex-wrap items-center gap-5">
+            <Link to="/verify" className="hover:text-white">Check a letter</Link>
             <Link to="/privacy" className="hover:text-white">Privacy</Link>
             <Link to="/terms" className="hover:text-white">Terms</Link>
             <Link to="/image-credits" className="hover:text-white">Image credits</Link>

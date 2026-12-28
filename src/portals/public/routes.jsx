@@ -40,6 +40,7 @@ const ApplicantApplication = applicant('ApplicantApplicationPage');
 const ApplicantCorrect = applicant('ApplicantCorrectPage');
 const ApplicantAccount = applicant('ApplicantAccountPages', 'ApplicantAccountPage');
 const ApplicantPassword = applicant('ApplicantAccountPages', 'ApplicantPasswordPage');
+const VerifyLetterPage = page(() => import('./pages/VerifyLetterPage'));
 const NotFoundPage = page(() => import('./pages/NotFoundPage'));
 
 const campus = [{ label: 'Campus Life', to: '/campus/life' }];
@@ -50,6 +51,7 @@ export const publicRoutes = {
   element: <PublicShell />,
   children: [
     { index: true, element: <HomePage /> },
+    { path: 'verify', element: <VerifyLetterPage /> },
     { path: 'about', element: <AboutPage /> },
     { path: 'about/leadership', element: <LeadershipPage /> },
     { path: 'academics', element: <ProgramsPage /> },

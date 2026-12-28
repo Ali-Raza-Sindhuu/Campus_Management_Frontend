@@ -528,6 +528,11 @@ All limits live in the setting **`academic.regulations`** (A-954), shared with R
 | ST17 | **Student 360** (A-402) reads from the owning modules and never copies: enrolments and results (Registration/Exams), attendance, Finance summary (billed, received, outstanding, holds), the Admissions application link, status and standing history. |
 | ST20 | **Final projects (v5.8):** one running project or thesis for each active student, with a title, a main supervisor and an optional second supervisor (active teachers, two different people). `proposed` → `active` → `completed`; a proposed or active one can be cancelled, and then a new one can start. Title and supervisors change only while it runs. The supervisors see it in the teacher portal (*Advisees → Final projects*) and the student under *My courses*. |
 | ST18 | **Student portal**: profile with contact edit (phone, personal email, address, emergency contact); requests (freeze for a term, withdraw, readmit, transfer); start graduation clearance; see own holds and standing. |
+| ST21 | **Letters (v5.9):** the Registrar keeps the letter types: name, text, fee, who may ask (student statuses), the hold that stops it and *clean discipline record*. The text may use only the known words (`{{name}}`, `{{registrationNo}}`, `{{programme}}`, `{{cgpa}}` …); an unknown word is refused. |
+| ST22 | A letter is refused when the student's status does not fit, when an open hold stops it, when it shows the CGPA while the results are held (TR16), when a discipline case is not closed (clean record), or when the record lacks a word of the text (for example no degree number). |
+| ST23 | The student asks in the portal, or an officer at the counter. One open request for each letter type. A fee makes a voucher at once (fee head `LETTER`). Taking back or rejecting an unpaid request cancels the voucher; a paid request can only be issued. |
+| ST24 | An officer issues a letter only after the fee is paid. The text is frozen at that moment, so later changes of the record or the wording never change an issued letter. |
+| ST25 | Every printed letter carries its number and an 8-sign code. Anyone can check both together on `/verify`; the number alone shows nothing. |
 | ST19 | **Photo** (added 2026-12-22): JPG / PNG / WEBP up to 4 MB, checked by its bytes. Stored as a **private** file (never under `/media`) and streamed with `no-store` only to staff with `students.students.view` and to the student. Replacing or removing deletes the old file. Shown on A-402, the printed ID card and S-17; the student cannot change it. |
 
 **Pages**
@@ -539,9 +544,10 @@ All limits live in the setting **`academic.regulations`** (A-954), shared with R
 - **A-408 ID cards** · LIST · Issue / Reissue (reason) · Print card (`/print/id-card/:studentId`).
 - **A-409 Clearance** · LIST of requests with progress → detail drawer with office items (Clear / Not applicable / Pending with remarks). The finance item shows the live balance.
 - **A-413 Final projects** · LIST (student, title, supervisors, status), search and status filter · *New project* and *Edit* dialog (student, title, supervisor with the number of projects already running, second supervisor) · row actions Approve, Complete, Cancel (ST20). Permission `students.projects.*`.
+- **A-410 Letters** `/admin/students/letters` · tabs *Requests* and *Letter types*. Requests: LIST (student, letter, purpose, fee, status), search, letter and status filters · *New letter* (student, letter, purpose, addressed to) · a row opens the finished text on paper with **Issue** or **Reject**, or the reason why it cannot be given · Print (`/print/letter/:id`). Letter types: one paper card for each type · editor with the words to insert and the paper beside it. Changing a type needs `students.letters.update`.
 - **A-411 Import students** · WIZARD: download template → paste or upload CSV → validation table (row errors) → commit → report with initial passwords (Copy CSV).
 - **A-412 Term activation** · choose term (+ programme, batch) → preview eligible / skipped with reasons → Activate.
-- **A-405** is merged into A-404 (tabs; `/admin/students/transfers` opens the Transfers tab). **A-410 Student requests (letters)** is not built in this round.
+- **A-405** is merged into A-404 (tabs; `/admin/students/transfers` opens the Transfers tab).
 - **Built 2026-12-22:** every page above is live; the admin shell's group tabs replace back links. Mutations show their result inline (A-401 Add student → A-402 shows the one-time password once; A-411 → password CSV download).
 
 ## 9. Examinations (`exams.*`)
@@ -883,7 +889,28 @@ A hostel is a building of type *hostel*; its rooms are the campus rooms of type 
 **A-903 Banners / FAQs / Leadership / Media library** · LIST + Drawer forms.
 **A-904 Contact messages** `/admin/website/messages` · LIST · `content.contact-messages.view` · Cols: Received · Name · Email · Subject · Status (new/read/replied/archived) · Drawer shows the message, internal note and status actions.
 **A-911 Announcements** · form: title*, body*, audience builder (roles, programmes, batches, departments — shows recipient count), channels (in-app, email), schedule → Send.
-**A-912 Email outbox** · not built and not in the menu: the system sends no email yet. When a mail service is added: LIST (to, template, status, attempts, error) · retry. **A-913 Support tickets** · inbox layout (list left, conversation right).
+### 13.2 Support tickets (v5.9, 2026-12-28)
+
+| Rule | Text |
+|---|---|
+| TK1 | A student writes a ticket about one subject. Each subject belongs to one office, found by a permission: fees `finance.invoices.view`, records `students.students.view`, exams `exams.schedule.view`, library `library.circulation.view`, hostel `hostel.applications.view`, transport `transport.routes.view`, portal and IT `access.users.view`. |
+| TK2 | Staff see and answer only the subjects of their offices. Another ticket does not exist for them (404). Nobody answers their own ticket. |
+| TK3 | `open` waits for the office, `answered` waits for the student, `closed` is finished. A new message of the student opens the ticket again. |
+| TK4 | The first answer takes the ticket. An internal note is for colleagues and never reaches the student. |
+| TK5 | A ticket can be taken, given to another office (then nobody has it), closed and opened again. |
+| TK6 | At most five open tickets for one student. One file (PDF or image) for each message, private, only for the two sides. |
+
+**A-913 Support tickets** `/admin/comms/tickets` · inbox: list left (search, office, open / answered / closed, only mine), conversation right with answer, internal note, file, *Answer and close*, take, move, close. The address keeps the open ticket (`?open=`). Student side: S-16.
+
+### 13.3 Notifications (v5.9, 2026-12-28)
+
+| Rule | Text |
+|---|---|
+| NT1 | A notification is one line for one person in one portal, written by the module that did the work, in the same transaction. A person without a login gets none. |
+| NT2 | Written for: a letter issued or rejected, a ticket answered or closed, a ticket message to the staff member who has it, a status request or transfer decided, a hold placed, clearance complete, a course change decided, class leave decided, a fee voucher, a payment verified or refused, a scholarship decided, marks and results published, the date sheet published, a hostel bed given or refused, a bus seat decided, a reserved book ready, an employee's leave decided. |
+| NT3 | The bell counts unread notifications and announcements together. Opening a notification marks it as read and goes to its page. They are shown for 60 days. |
+
+**A-912 Email outbox** · not built and not in the menu: the system sends no email yet. When a mail service is added: LIST (to, template, status, attempts, error) · retry.
 **A-921 Reports** `/admin/reports` and `/admin/reports/:key` · `reports.catalogue.view` · **built (v5.0).** The first page lists the reports by module; a report opens on its own page with its filters in the URL, one chart, the table with totals, and Excel, CSV and Print.
 
 | Rule | |

@@ -10,6 +10,8 @@ import { DoorListDoc, SlipDoc, TranscriptDoc } from '@/features/exams/components
 import { documentUrl } from '@/features/applicant/api';
 import { EntrySlipDoc } from '@/features/applicant/EntrySlipDoc';
 import { useMyApplication } from '@/features/applicant/queries';
+import { useLetterPrint } from '@/features/letters/api';
+import { LetterDoc } from '@/features/letters/LetterDoc';
 import { SiteDoc } from '@/features/settings/SiteDoc';
 import { useInstitution } from '@/features/settings/queries';
 import { ownPhotoUrl } from '@/features/students/api';
@@ -24,6 +26,7 @@ import '@/styles/print.css';
  *   /print/voucher/:voucherNo?template=bank3|bank4|digital|statement|compact[&as=student]
  *   /print/receipt/:paymentId[?as=student] · /print/statement/:studentId · /print/id-card/:studentId (docs/13 ST13)
  *   Exams (docs/13 §9.0): /print/transcript/:id · /print/my-transcript · /print/slip (own) · /print/slips?termId&batchCode · /print/door-list/:sessionId?termId
+ *   /print/letter/:id[?as=student] (ST25)
  *   /print/entry-slip/:id (applicant's own, AD19) · /print/voucher/:voucherNo?as=applicant
  * Applicants arrive from the tracker with { applicationNo, cnic } in router state (never in the URL).
  */
@@ -45,6 +48,7 @@ export default function PrintPortal() {
     { path: 'slips', element: <SlipsPrint /> },
     { path: 'door-list/:sessionId', element: <DoorListPrint /> },
     { path: 'entry-slip/:id', element: <EntrySlipPrint /> },
+    { path: 'letter/:id', element: <LetterPrint /> },
     { path: '*', element: <Problem message="Unknown document." /> },
   ]);
   return <div className="print-doc min-h-screen bg-ink-100 pb-10 print:bg-white print:pb-0">{element}</div>;
@@ -106,6 +110,12 @@ function EntrySlipPrint() {
   const photo = app?.documents.find((row) => row.code === 'PHOTO' && row.hasFile);
   if (app && !app.tests.length) return <Problem message="Your roll-number slip is not published yet." />;
   return <ExamSheets title="Roll-number slip" query={query}>{(waiting.length ? waiting : app?.tests.slice(0, 1) ?? []).map((test) => <Sheet key={test.rollNo}><SiteDoc as={EntrySlipDoc} app={app} test={test} photoUrl={photo && documentUrl(app.publicId, photo)} /></Sheet>)}</ExamSheets>;
+}
+
+function LetterPrint() {
+  const { id } = useParams(); const [params] = useSearchParams();
+  const query = useLetterPrint(id, params.get('as') === 'student');
+  return <ExamSheets title={query.data ? `${query.data.typeName} ${query.data.letterNo}` : 'Letter'} query={query}><Sheet><SiteDoc as={LetterDoc} data={query.data} /></Sheet></ExamSheets>;
 }
 
 function CardPrint() {

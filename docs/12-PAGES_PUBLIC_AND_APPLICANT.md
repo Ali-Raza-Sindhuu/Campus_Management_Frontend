@@ -72,7 +72,7 @@ CMS page: research centres, publications highlights (from employee publications 
 OPAC search: query + filters (type, subject, year) → results list (cover, title, authors, year, availability "3 of 5 available"); item detail dialog with copies & location. Opening hours, rules.
 
 ## P-10 Other
-`/contact` (form → `contact_messages`, map, department contacts table) · `/faqs` (category tabs + accordion) · `/privacy`, `/terms`, `/image-credits` (CMS pages; image-credits lists photo attribution, seeded by backend `0270-public-images.js`) · `/404` (illustration, search, links home).
+`/contact` (form → `contact_messages`, map, department contacts table) · `/faqs` (category tabs + accordion) · `/privacy`, `/terms`, `/image-credits` (CMS pages; image-credits lists photo attribution, seeded by backend `0270-public-images.js`) · `/verify` (check a printed letter: letter number and 8-sign code → student, programme, date and the text; docs/13 ST25) · `/404` (illustration, search, links home).
 
 ## P-11 Portal logins (public shell links)
 `/admin/login`, `/teacher/login`, `/student/login`, `/apply/login` — auth page template (doc 10 §7.3). Fields: identifier, password, remember me. No reset by email: a forgotten password is replaced by the IT help desk, for applicants by the admissions office. First login → `/…/change-password` (current, new, confirm, strength meter: ≥ 10 chars, upper, lower, digit).

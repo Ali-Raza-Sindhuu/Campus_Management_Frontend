@@ -97,6 +97,7 @@ export const adminNav = [
           page('A-412', 'Term activation', '/admin/students/term-activation', 'students.term-activation.view', 'P2', 'Workflow', 'Activate continuing students for a term before registration; numbers their semester.', { status: 'live' }),
           page('A-411', 'Import students', '/admin/students/import', 'students.imports.create', 'P2', 'Wizard', 'Bring existing students from the previous system with all-or-nothing validation.', { status: 'live' }),
           page('A-404', 'Requests', '/admin/students/status-requests', 'students.status-requests.view', 'P2', 'List', 'Freeze, withdrawal and readmission requests, and programme transfers.', { status: 'live' }),
+          page('A-410', 'Letters', '/admin/students/letters', 'students.letters.view', 'P2', 'List', 'Bonafide, character and other letters: requests, fees, issue and the letter texts.', { status: 'live' }),
           page('A-406', 'Holds', '/admin/students/holds', 'students.holds.view', 'P2', 'List', 'Finance, library and discipline holds that block registration or results.', { status: 'live' }),
           page('A-407', 'Discipline cases', '/admin/students/discipline', 'students.discipline-cases.view', 'P2', 'List', 'Cases, hearings and outcomes.', { status: 'live' }),
           page('A-408', 'ID cards', '/admin/students/id-cards', 'students.id-cards.view', 'P2', 'List', 'Print and reissue student ID cards.', { status: 'live' }),

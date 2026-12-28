@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useRoutes } from 'react-router-dom';
-import { BedDouble, BookOpen, Bus, CalendarDays, CalendarCheck, ClipboardList, GraduationCap, IdCard, LayoutDashboard, Library as LibraryIcon, ListPlus, Megaphone, ScrollText, Wallet } from 'lucide-react';
+import { BedDouble, BookOpen, Bus, CalendarDays, CalendarCheck, ClipboardList, FileText, GraduationCap, IdCard, LayoutDashboard, Library as LibraryIcon, ListPlus, Megaphone, ScrollText, Wallet } from 'lucide-react';
 import { lazyPage } from '@/app/lazyPage';
 import { useFeed } from '@/features/comms/api';
 import { useStudentEnrollments } from '@/features/registration/queries';
@@ -26,6 +26,7 @@ const Exams = lazyPage(() => import('./pages/StudentExamPages'));
 const Library = lazyPage(() => import('@/portals/shared/LibraryPage'));
 const services = (name) => lazyPage(() => import('./pages/StudentServicesPages').then((module) => ({ default: module[name] })));
 const Hostel = services('StudentHostelPage'); const Transport = services('StudentTransportPage');
+const Letters = lazyPage(() => import('./pages/StudentLettersPage'));
 const Finance = lazyPage(() => import('./pages/StudentFinancePage'));
 
 /** The untitled pages stand in the top bar, the titled groups are its menus. `unread`: new announcements, shown next to Notices. */
@@ -41,6 +42,7 @@ const sectionsWith = (unread) => [
   ] },
   { title: 'Office', items: [
     { label: 'Course registration', short: 'Registration', to: '/student/registration', icon: ListPlus }, { label: 'Fees', to: '/student/fees', icon: Wallet }, { label: 'My requests', short: 'Requests', to: '/student/requests', icon: ClipboardList },
+    { label: 'Letters', to: '/student/letters', icon: FileText },
   ] },
 ];
 
@@ -69,7 +71,7 @@ export default function StudentPortal() {
         { path: 'courses', element: <Courses /> }, { path: 'courses/:sectionId', element: <Course /> },
         { path: 'timetable', element: <Timetable /> }, { path: 'attendance', element: <Attendance /> }, { path: 'notices', element: <Notices /> },
         { path: 'registration', element: <Registration /> }, { path: 'assessments', element: <Exams /> }, { path: 'exams', element: <Exams /> }, { path: 'results', element: <Exams /> },
-        { path: 'fees', element: <Finance /> }, { path: 'requests', element: <Requests /> }, { path: 'hostel', element: <Hostel /> }, { path: 'transport', element: <Transport /> }, { path: 'library', element: <Library portal="student" /> }, { path: 'profile', element: <Profile /> },
+        { path: 'fees', element: <Finance /> }, { path: 'requests', element: <Requests /> }, { path: 'letters', element: <Letters /> }, { path: 'hostel', element: <Hostel /> }, { path: 'transport', element: <Transport /> }, { path: 'library', element: <Library portal="student" /> }, { path: 'profile', element: <Profile /> },
         { path: '*', element: <PortalNotFound to="/student" back="Back to the dashboard" /> },
       ],
     },
