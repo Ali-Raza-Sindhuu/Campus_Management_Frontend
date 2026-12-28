@@ -69,7 +69,7 @@ function Line({ item, onPick }) {
   return (
     <Link to={item.to} onClick={onPick} className="flex gap-3 rounded-xl px-3 py-3 transition hover:bg-ink-50 focus-visible:shadow-focus focus-visible:outline-none">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700"><Icon className="size-[18px]" aria-hidden="true" /></span>
-      <span className="min-w-0 flex-1"><span className={cn('block text-[14px] leading-snug text-ink-900', item.fresh ? 'font-semibold' : 'font-medium')}>{item.count ? `${item.count} ${item.title}` : item.title}</span>{item.from && <span className="mt-0.5 block truncate text-[12.5px] text-ink-500">{item.from}{item.at && `, ${formatDate(item.at)}`}</span>}</span>
+      <span className="min-w-0 flex-1"><span className={cn('block text-[14px] leading-snug text-ink-900', item.fresh ? 'font-semibold' : 'font-medium')}>{item.count ? `${item.count} ${item.title}` : item.title}</span>{item.from && <span className="mt-0.5 block truncate text-[12.5px] text-ink-500">{item.at ? `${item.from.replace(/[.\s]+$/, '')}, ${formatDate(item.at)}` : item.from}</span>}</span>
       {item.fresh && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-600" aria-label="New" />}
     </Link>
   );
