@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchBusRoutes, fetchHostels } from '@/features/content/api';
+import { RouteMap } from '@/features/services/RouteMap';
 import { Accordion, Skeleton } from '@/shared/ui';
 import { formatMoney, plural } from '@/shared/lib/format';
 
@@ -30,6 +31,7 @@ export function BusRoutes() {
           </ol>
         ),
       }))} />
+      <RouteMap routes={data} className="mt-8" />
     </section>
   );
 }

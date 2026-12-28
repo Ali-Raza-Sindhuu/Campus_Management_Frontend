@@ -823,8 +823,10 @@ Each template prints: institution, collection bank account(s), voucher/consumer 
 | LB6 | A returned copy is kept three days for the first waiting reader, then passes on. This is worked out when the list is read; no timer runs. |
 | LB7 | A title that was ever lent is never deleted. Accession numbers are one series. |
 | LB8 | The library office can clear a student only without open loans and unpaid library fines. |
+| LB9 | "Fill from ISBN" asks the free public catalogue Open Library. Only the number is sent. A record without an author is refused, nothing is saved by itself, and the form also works without the service. |
+| LB10 | A label holds the call number, the accession number and the barcode (Code 128), 24 on an A4 sheet (70 × 37 mm). |
 
-**Pages built:** A-801 catalogue `/admin/library` and title page (copies, history) · A-802 desk `/admin/library/circulation` with Desk, Loans, Reservations, Limits. A-803 is part of A-802. **Not built:** ISBN lookup.
+**Pages built:** A-801 catalogue `/admin/library` and title page (copies, history) · A-802 desk `/admin/library/circulation` with Desk, Loans, Reservations, Limits. A-803 is part of A-802. Labels print from the title page: `/print/library-labels/:titleId[?copy=ID]`.
 
 ### 12.2 Hostel model, pages and rules (v4.0, 2026-12-23)
 
@@ -855,8 +857,9 @@ A hostel is a building of type *hostel*; its rooms are the campus rooms of type 
 | TP6 | A term is billed once for each rider, at the fare of the route. |
 | TP7 | A route or stop that riders use is not stopped or removed. |
 | TP8 | The transport office can clear a student only without a seat and unpaid transport bills. |
+| TP9 | A stop may have a place: two numbers, or a pasted Google Maps link. The map is our own drawing (stops, straight lines, campus from Settings); no map service is loaded. A stop without a place is left out of it. |
 
-**Pages built:** A-821 `/admin/transport` with Routes, Vehicles (fitness date turns amber 30 days before) and Riders. **Not built:** map points and live position of the bus.
+**Pages built:** A-821 `/admin/transport` with Routes, Vehicles (fitness date turns amber 30 days before) and Riders, and the map of the routes (also on the student and the public transport page). **Not built:** live position of the bus (needs a GPS device in each bus).
 
 ## 13. Website, Communication, Reports
 

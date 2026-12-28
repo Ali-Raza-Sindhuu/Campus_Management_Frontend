@@ -16,6 +16,7 @@ export const useReaders = (q) => useQuery(read(['readers', q], `${root}/readers`
 export const useReader = (type, id) => useQuery(read(['reader', type, String(id)], `${root}/readers/${type}/${id}`, undefined, { enabled: Boolean(type && id) }));
 
 export const saveTitle = ({ id, ...body }) => (id ? request(`${root}/items/${id}`, { method: 'PUT', body }) : post(`${root}/items`, body));
+export const lookupIsbn = (isbn) => get(`${root}/isbn/${encodeURIComponent(isbn)}`);
 export const deleteTitle = (id) => del(`${root}/items/${id}`);
 export const addCopies = ({ id, ...body }) => post(`${root}/items/${id}/copies`, body);
 export const saveCopy = ({ id, ...body }) => patch(`${root}/copies/${id}`, body);

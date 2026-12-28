@@ -17,6 +17,8 @@
 .print-doc .sheet-a5-landscape { width: 210mm; min-height: 148mm; padding: 8mm; }
 .print-doc .sheet-receipt { width: 148mm; min-height: 105mm; padding: 8mm; }
 
+.print-doc .sheet-labels { width: 210mm; min-height: 296mm; padding: 0; display: grid; grid-template-columns: repeat(3, 70mm); grid-auto-rows: 37mm; align-content: start; }
+
 .print-doc .copy { break-inside: avoid; }
 .print-doc .tear { border-top: 1.5px dashed var(--color-ink-400); }
 .print-doc .tear-v { border-left: 1.5px dashed var(--color-ink-400); }
@@ -30,7 +32,9 @@
 
 @page a4-landscape { size: A4 landscape; margin: 7mm; }
 @page a4-portrait { size: A4 portrait; margin: 11mm; }
+@page labels { size: A4 portrait; margin: 0; }
 @page a5-landscape { size: A5 landscape; margin: 7mm; }
 .print-doc .sheet-a4-landscape { page: a4-landscape; }
 .print-doc .sheet-a4-portrait { page: a4-portrait; }
+.print-doc .sheet-labels { page: labels; }
 .print-doc .sheet-a5-landscape, .print-doc .sheet-receipt { page: a5-landscape; }

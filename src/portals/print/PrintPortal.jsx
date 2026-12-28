@@ -11,6 +11,9 @@ import { documentUrl } from '@/features/applicant/api';
 import { EntrySlipDoc } from '@/features/applicant/EntrySlipDoc';
 import { useMyApplication } from '@/features/applicant/queries';
 import { useLetterPrint } from '@/features/letters/api';
+import { plural } from '@/shared/lib/format';
+import { useTitle } from '@/features/library/api';
+import { LabelSheet } from '@/features/library/LabelSheet';
 import { PurchaseOrderDoc } from '@/features/finance/components/PurchaseOrderDoc';
 import { LetterDoc } from '@/features/letters/LetterDoc';
 import { SiteDoc } from '@/features/settings/SiteDoc';
@@ -29,6 +32,7 @@ import '@/styles/print.css';
  *   Exams (docs/13 §9.0): /print/transcript/:id · /print/my-transcript · /print/slip (own) · /print/slips?termId&batchCode · /print/door-list/:sessionId?termId
  *   /print/letter/:id[?as=student] (ST25)
  *   /print/purchase-order/:id (A-615)
+ *   /print/library-labels/:titleId[?copy=ID] (LB10)
  *   /print/entry-slip/:id (applicant's own, AD19) · /print/voucher/:voucherNo?as=applicant
  * Applicants arrive from the tracker with { applicationNo, cnic } in router state (never in the URL).
  */
@@ -51,6 +55,7 @@ export default function PrintPortal() {
     { path: 'door-list/:sessionId', element: <DoorListPrint /> },
     { path: 'entry-slip/:id', element: <EntrySlipPrint /> },
     { path: 'letter/:id', element: <LetterPrint /> },
+    { path: 'library-labels/:titleId', element: <LabelsPrint /> },
     { path: 'purchase-order/:id', element: <OrderPrint /> },
     { path: '*', element: <Problem message="Unknown document." /> },
   ]);
@@ -113,6 +118,14 @@ function EntrySlipPrint() {
   const photo = app?.documents.find((row) => row.code === 'PHOTO' && row.hasFile);
   if (app && !app.tests.length) return <Problem message="Your roll-number slip is not published yet." />;
   return <ExamSheets title="Roll-number slip" query={query}>{(waiting.length ? waiting : app?.tests.slice(0, 1) ?? []).map((test) => <Sheet key={test.rollNo}><SiteDoc as={EntrySlipDoc} app={app} test={test} photoUrl={photo && documentUrl(app.publicId, photo)} /></Sheet>)}</ExamSheets>;
+}
+
+/** LB10: 24 labels on one A4 sheet, 3 across. */
+function LabelsPrint() {
+  const { titleId } = useParams(); const [params] = useSearchParams(); const copy = params.get('copy');
+  const query = useTitle(titleId); const copies = (query.data?.copies ?? []).filter((row) => (copy ? String(row.id) === copy : row.status !== 'withdrawn'));
+  const pages = Array.from({ length: Math.ceil(copies.length / 24) }, (_, index) => copies.slice(index * 24, index * 24 + 24));
+  return <ExamSheets title={query.data ? `Labels, ${plural(copies.length, 'copy', 'copies')}` : 'Labels'} query={query}>{pages.map((rows) => <div key={rows[0].id} className="sheet sheet-labels mb-6 break-after-page last:break-after-auto print:mb-0"><LabelSheet title={query.data} copies={rows} /></div>)}</ExamSheets>;
 }
 
 function OrderPrint() {
