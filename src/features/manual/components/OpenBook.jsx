@@ -16,13 +16,15 @@ export function OpenBook({ module, photo, features, feature, url, canFlows }) {
 
   useEffect(() => { current.current?.scrollIntoView?.({ block: 'nearest' }); }, [feature.id]);
   const onKeyDown = (event) => {
-    if (event.key === 'ArrowRight') turn(at + 1);
-    if (event.key === 'ArrowLeft') turn(at - 1);
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!by) return;
+    event.currentTarget.focus({ preventScroll: true }); // the turned page takes its buttons with it
+    turn(at + by);
   };
 
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <section className="manual-book manual-screen-only" aria-label={`${module} handbook`} onKeyDown={onKeyDown}>
+    <section className="manual-book manual-screen-only" aria-label={`${module} handbook`} tabIndex={-1} onKeyDown={onKeyDown}>
       <div className="manual-left">
         <img src={resolveMediaUrl(photo)} alt="" className="h-20 w-full shrink-0 object-cover" />
         <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3">
@@ -47,7 +49,7 @@ export function OpenBook({ module, photo, features, feature, url, canFlows }) {
             </div>
             <div className="flex gap-2">
               {canFlows && <Button onClick={() => url.go({ feature: feature.id, form: feature.id })}><Play aria-hidden="true" />Show me</Button>}
-              <Button variant="secondary" aria-pressed={steps} onClick={() => setSteps(!steps)}><ListOrdered aria-hidden="true" />Steps</Button>
+              <Button variant={steps ? 'soft' : 'secondary'} aria-pressed={steps} onClick={() => setSteps(!steps)}><ListOrdered aria-hidden="true" />Steps</Button>
               {canFlows && <Button variant="secondary" size="icon-md" asChild><Link to={flowsHref(feature)} aria-label="Open its flow" title="Open its flow"><Route aria-hidden="true" /></Link></Button>}
             </div>
           </header>
