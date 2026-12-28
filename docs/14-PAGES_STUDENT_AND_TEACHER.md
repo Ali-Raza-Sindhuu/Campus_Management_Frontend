@@ -9,7 +9,7 @@
 
 This part is the current state. The tables below are the full plan; where they differ, this part is right. Each portal has its own shell (docs/10 §12.6): students a crimson top bar, teachers a navy rail; both share `PortalFrame` and have a bottom bar on phones.
 
-**Student:** Dashboard, Timetable (.ics), Notices (*University* and *My courses*), My courses and course page, Attendance (class by class, leave requests), Assessments, Exam slip, Results, Library, Hostel, Transport, Course registration, Fees, My requests, Profile, Change password. Clearance is in My requests, scholarships are in Fees. **Not built:** S-16 support tickets.
+**Student:** Dashboard, Timetable (.ics), Notices (*University* and *My courses*), My courses and course page, Attendance (class by class, leave requests), Assessments, Exam slip, Results, Library, Hostel, Transport, Course registration, Fees, My requests, Profile, Change password. Clearance is in My requests, scholarships are in Fees. Letters and Support tickets too.
 
 **Teacher:** Dashboard, Timetable (.ics), Announcements, My sections and section workspace (roster, attendance, gradebook, notices), Attendance, Results, Advisees (with add/drop advice), Leave, My attendance, Payslips, Room booking, Library, Profile, Change password. Final projects are a tab of Advisees, Appraisal is under My work.
 

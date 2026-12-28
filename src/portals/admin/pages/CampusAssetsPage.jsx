@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Boxes, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Boxes, Plus, Printer } from 'lucide-react';
 import { addAssets, moveAsset, saveAsset, useAsset, useAssets, useCampusLookups, useCampusMutation } from '@/features/campus/admin';
 import { CampusListDialog } from '@/features/campus/components/CampusListDialog';
 import { TicketForm, useForm } from '@/features/campus/components/CampusForms';
@@ -30,7 +31,7 @@ export default function CampusAssetsPage() {
   const tiles = [['Items', formatNumber(summary?.total), null], ['Bought for', formatMoney(summary?.value), null], ['Under repair', formatNumber(summary?.underRepair), { status: 'under_repair' }], ['Warranty ends within 60 days', formatNumber(summary?.warrantyEnding), { warranty: 'ending' }]];
   return (
     <div>
-      <PageHeader title="Assets" actions={<>{canEdit && <Button variant="secondary" onClick={() => setCategories(true)}>Categories</Button>}{hasPermission(me, 'campus.assets.create') && <Button onClick={() => setForm({})}><Plus className="size-4" />Add items</Button>}</>} />
+      <PageHeader title="Assets" actions={<>{assets.data?.rows?.length > 0 && <Button asChild variant="secondary"><Link to={`/print/asset-labels?${new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== ''))}`} target="_blank"><Printer className="size-4" />Labels</Link></Button>}{canEdit && <Button variant="secondary" onClick={() => setCategories(true)}>Categories</Button>}{hasPermission(me, 'campus.assets.create') && <Button onClick={() => setForm({})}><Plus className="size-4" />Add items</Button>}</>} />
       <dl className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map(([label, value, filter]) => { const on = filter && Object.entries(filter).every(([key, item]) => params[key] === item); const Tag = filter ? 'button' : 'div'; return (
           <Tag key={label} {...(filter ? { type: 'button', 'aria-pressed': on, onClick: () => setParams(on ? Object.fromEntries(Object.keys(filter).map((key) => [key, ''])) : filter) } : {})} className={cn('stat-card px-5 py-3.5 text-left focus-visible:shadow-focus focus-visible:outline-none', on && '!border-ink-900')}><dt className="text-[13px] text-ink-600">{label}</dt><dd className="mt-1 text-[21px] font-semibold tabular-nums text-ink-900">{summary ? value : <Skeleton className="h-7 w-16" />}</dd></Tag>

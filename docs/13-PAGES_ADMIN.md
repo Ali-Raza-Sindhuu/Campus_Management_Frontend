@@ -153,7 +153,7 @@ A room is used by weekly **classes** (inside the teaching dates of a term), by *
 
 **Use** of a teaching room = weekly class hours ÷ 48.
 
-**Pages built:** A-101 photo cards · A-103 building as a cross-section (top floor first, rooms as wide as their seats and as dark as their use), busy hours, open maintenance · A-104 bulk rooms, checked before saving · A-105 rooms · A-107 room with its week · A-108 bookings (day timeline, list, needs a room) · A-109 board · A-110 register with history. **Not built:** floor plans, barcode printing for assets, category setup. The text below is the original plan; this section wins.
+**Pages built:** A-101 photo cards · A-103 building as a cross-section (top floor first, rooms as wide as their seats and as dark as their use), busy hours, open maintenance · A-104 bulk rooms, checked before saving · A-105 rooms · A-107 room with its week · A-108 bookings (day timeline, list, needs a room) · A-109 board · A-110 register with history. The assets page prints barcode labels (3 × 8 on A4) of the items shown. **Not built:** floor plans. The text below is the original plan; this section wins.
 
 **A-101 Buildings** `/admin/campus/buildings` · LIST (card/table toggle; card view shows photo, code, name, type, status, floors, rooms count, utilisation bar)
 - KPIs: Buildings (active), Total rooms, Total teaching seats, Under maintenance rooms
@@ -890,7 +890,7 @@ A hostel is a building of type *hostel*; its rooms are the campus rooms of type 
 | AN5 | It is never published to nobody; the number of people is shown before publishing. |
 | AN6 | Withdrawing needs a reason, takes it away from everyone at once, and is final. |
 
-**Pages built:** A-911 `/admin/comms/announcements` · A-003 `/admin/notifications` and the bell in the top bar · student *Notices → University* · teacher *Announcements*. Admins need no permission to read what is for them. **Not built:** A-912 and sending by email (the project has no mail service yet), A-913 tickets.
+**Pages built:** A-911 `/admin/comms/announcements` · A-003 `/admin/notifications` and the bell in the top bar · student *Notices → University* · teacher *Announcements*. Admins need no permission to read what is for them. **Not built:** A-912 and sending by email (the project has no mail service yet).
 
 **A-901 Pages** · LIST · page builder: ordered blocks (Hero, Rich text, Image+text, Cards, FAQ, CTA) with live preview pane (desktop/mobile toggle) · SEO fields · Publish.
 **A-902 News & events** · LIST (type filter) · form: type*, title*, slug (auto), excerpt, cover*, body (rich text), event start/end, venue room, audience, publish at.
