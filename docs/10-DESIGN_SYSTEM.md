@@ -347,10 +347,13 @@ Contrast ≥ 4.5:1 text / 3:1 UI · all interactive elements reachable by Tab in
 | Panel filters | A control that changes what a panel shows (period, measure) sits in **that panel's header**, not in the page heading. `PeriodFilter`, or `RankedPanel`'s measure buttons. |
 | Chart theme | Charts use the shared theme from that kit (`chartAxis`, `chartGrid`, `OverviewTooltip`, `SERIES`). **Chart colours are tokens, never hex literals**, so charts follow the dark theme. |
 
-## 11. User manual styles
+## 11. User manual
 
-`src/styles/manual.css` holds the manual's SVG diagram, example table and print styles. It uses colour tokens only and is loaded with the manual page. A4 portrait: diagrams switch to their tall drawing and the portal chrome is hidden.
+`src/styles/manual.css` holds the drawings and the A4 print layout, with colour tokens only. Dark graphite (`side-900`) is the stage for the map, the turntable and the production line; crimson marks the one thing that is active; everything else is quiet.
 
+- **3D** is used once, on the shelf: a cover turns on its left edge. Everything else is flat.
+- **Motion** always shows something moving in the real process: the file, the marker, the pointer. Nothing moves under `prefers-reduced-motion`.
+- **Words**: one sentence beside a picture. Lists of steps open on request.
 
 ## v4.0 — one sidebar, one title, one sign-in (2026-12-26)
 

@@ -948,12 +948,17 @@ Access has three layers: **account** (can sign in) → **role** (a named set of 
 
 ## 15. User manual (`manual.*`)
 
-Sidebar section **Help → User manual**. Written content comes from the API (backend docs/03 §5.6); every example is fictional.
+Sidebar section **Help → User manual**. The manual **shows** before it tells: a picture of the real screen first, one sentence beside it, and the written steps only when the reader opens them. Written content comes from the API (backend docs/03 §5.6); every example is fictional. The page state is in the URL.
 
 | Id | Route | Permission | Page |
 |---|---|---|---|
-| A-981 | `/admin/manual/software-features` | `manual.software-features.view` | Features grouped by module: name, what it does, steps, note. Search, module filter, expand and collapse, Excel, Print, PDF (browser print dialog). |
-| A-982 | `/admin/manual/system-flow` | `manual.system-flow.view` | One SVG map of the 14 modules. A module opens its flows (only with A-983 access). |
-| A-983 | `/admin/manual/modules-flows` | `manual.modules-flows.view` | Module tabs, feature chips, an SVG diagram per feature ("Needed first" and 3 numbered stages with a return arrow). A box opens a read-only example form: purpose, steps, rules, field guide, sample data, **Open live screen** (if permitted). State is in the URL: `?module=&feature=&form=`. |
+| A-981 | `/admin/manual/software-features` | `manual.software-features.view` | **A shelf of handbooks**, one per module, with a photograph on the cover; a cover opens under the pointer and shows its contents. `?module=&feature=` opens the book: contents at the left, a large picture of the real screen at the right, **Show me** and **Steps**. Search shows pictures of the matching screens. Excel, Print and PDF carry the full written list. |
+| A-982 | `/admin/manual/system-flow` | `manual.system-flow.view` | **One map of the 14 modules.** Pointing at a module lights its connections and says what travels on them. Four stories (a new student, a class, a fee, a salary) move a marker from module to module with one sentence each: `?story=`. A module opens its line in A-983. |
+| A-984 | `/admin/manual/production-flow` | `manual.production-flow.view` | **The whole working process from first setup to degree**, 12 stations in 4 phases (once, each intake, each term, at the end). A station shows its photograph, who does the work, one sentence and the screens used. One student's file travels along and gains one entry at every station. Play, previous, next; `?station=`. |
+| A-983 | `/admin/manual/modules-flows` | `manual.modules-flows.view` | **A turntable instead of tabs.** The wheel (drag, scroll, arrow keys or click) sends the track to one module; its features are the stops on the line. The chosen stop shows what is needed first and its 3 stages as pictures of the real screens. A picture opens **Show me**; a name goes to that stop, and the wheel turns if it is in another module. On phones the wheel is a searchable list. State: `?module=&feature=&form=`. |
 
-Print is A4 portrait with the sidebar, top bar and tabs hidden.
+**Show me** (`?form=`, needs `manual.modules-flows.view`): a drawing of the screen fills itself in. A pointer visits every field of the example, presses the button, and the new row appears in the list. Play, pause, previous, next and restart; beside it Steps, Rules and Fields; **Real screen** shows the picture; **Open live screen** if permitted. Under `prefers-reduced-motion` it does not start by itself. Nothing in it can be edited or saved.
+
+**Pictures of screens** are taken from the demo database at 1366 px, content area only, and live with the content in the backend (`modules/manual/screens/<feature id>.webp`). A screen that is empty in the demo data has no picture: its drawing with the sample rows is shown. Take a new picture when a screen changes.
+
+Print is A4 portrait with the sidebar, top bar and controls hidden.

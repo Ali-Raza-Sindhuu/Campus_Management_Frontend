@@ -131,7 +131,10 @@ const HrPayrollSetupPage = lazy(() => import('./pages/HrPayrollSetupPage'));
 const HrGrowthPage = lazy(() => import('./pages/HrGrowthPage'));
 const HrSeparationPage = lazy(() => import('./pages/HrSeparationPage'));
 const HrSetupPage = lazy(() => import('./pages/HrSetupPage'));
-const ManualPage = lazy(() => import('./pages/ManualPage'));
+const ManualFeaturesPage = lazy(() => import('./pages/ManualFeaturesPage'));
+const ManualMapPage = lazy(() => import('./pages/ManualMapPage'));
+const ManualProductionPage = lazy(() => import('./pages/ManualProductionPage'));
+const ManualFlowsPage = lazy(() => import('./pages/ManualFlowsPage'));
 
 const Loader = () => <BrandLoader className="min-h-screen bg-ink-50" label="Opening admin portal" />;
 
@@ -276,9 +279,10 @@ export default function AdminPortal() {
         { path: 'access/sessions', element: <AccessSessionsPage /> },
         { path: 'access/audit-log', element: <AccessAuditPage /> },
         { path: 'manual', element: <Navigate to="/admin/manual/software-features" replace /> },
-        { path: 'manual/software-features', element: <ManualPage key="software-features" slug="software-features" /> }, // A-981
-        { path: 'manual/system-flow', element: <ManualPage key="system-flow" slug="system-flow" /> }, // A-982
-        { path: 'manual/modules-flows', element: <ManualPage key="modules-flows" slug="modules-flows" /> }, // A-983
+        { path: 'manual/software-features', element: <ManualFeaturesPage /> }, // A-981
+        { path: 'manual/system-flow', element: <ManualMapPage /> }, // A-982
+        { path: 'manual/production-flow', element: <ManualProductionPage /> }, // A-984
+        { path: 'manual/modules-flows', element: <ManualFlowsPage /> }, // A-983
         { path: '*', element: <ModulePreviewPage /> },
       ],
     },

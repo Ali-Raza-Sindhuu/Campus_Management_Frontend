@@ -220,6 +220,7 @@ export const adminNav = [
         children: [
           page('A-981', 'Software features', '/admin/manual/software-features', 'manual.software-features.view', 'P5', 'List', 'Every feature of the system, grouped by module.', { status: 'live' }),
           page('A-982', 'System flow', '/admin/manual/system-flow', 'manual.system-flow.view', 'P5', 'Map', 'How the modules connect.', { status: 'live' }),
+          page('A-984', 'Production flow', '/admin/manual/production-flow', 'manual.production-flow.view', 'P5', 'Map', 'The whole working process from first setup to degree.', { status: 'live' }),
           page('A-983', 'Modules flows', '/admin/manual/modules-flows', 'manual.modules-flows.view', 'P5', 'Map', 'The steps of each feature, with example forms.', { status: 'live' }),
         ],
       },

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { get } from '@/shared/api/httpClient';
+import { API_BASE_URL, get } from '@/shared/api/httpClient';
 
-/** User Manual (docs/13 A-981 … A-983) — backend docs/03 §8. */
+/** User Manual (docs/13 A-981 … A-984) — backend docs/03 §5.6. */
 export const useManual = (slug) => useQuery({ queryKey: ['admin', 'manual', slug], queryFn: ({ signal }) => get(`admin/manual/${slug}`, undefined, signal), staleTime: 60_000 });
 export const useManualForm = (id) => useQuery({
   queryKey: ['admin', 'manual', 'form', id],
@@ -10,3 +10,6 @@ export const useManualForm = (id) => useQuery({
   retry: false,
   staleTime: 60_000,
 });
+
+/** The private picture of a real screen; only usable with a session cookie. */
+export const screenUrl = (id) => new URL(`${API_BASE_URL}/admin/manual/screens/${encodeURIComponent(id)}`, window.location.origin).href;
