@@ -6,14 +6,21 @@
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
 const pageOrigin = () => (typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
 
+const ACRONYMS = { bps: 'BPS', cnic: 'CNIC', url: 'URL', isbn: 'ISBN', cgpa: 'CGPA', ip: 'IP' };
+/** "bpsGrade" → "BPS grade", "seats.0.programId" → "Program": a person reads this, not the API's field name. */
+export function fieldLabel(path) {
+  const key = String(path ?? '').split('.').filter((part) => part && !/^\d+$/.test(part)).pop();
+  if (!key) return '';
+  const words = key.replace(/Ids?$/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_', ' ').toLowerCase().split(' ').map((word) => ACRONYMS[word] ?? word).join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export class ApiError extends Error {
   constructor({ status, code, message, errors = [], requestId }) {
     // A field-level 422 carries the useful text in errors[]; the envelope message is generic,
     // so surface the first field message to anything that only shows error.message.
-    const detail = code === 'VALIDATION_FAILED' && errors[0]?.message
-      ? `${errors[0].path ? `${errors[0].path}: ` : ''}${errors[0].message}`
-      : null;
-    super(detail ? `${message} — ${detail}` : message);
+    const label = fieldLabel(errors[0]?.path);
+    super(code === 'VALIDATION_FAILED' && errors[0]?.message ? `${label && `${label}: `}${errors[0].message}` : message);
     this.status = status;
     this.code = code;
     this.errors = errors;

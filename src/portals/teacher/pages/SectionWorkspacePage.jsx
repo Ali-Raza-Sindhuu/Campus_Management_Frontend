@@ -57,13 +57,13 @@ function Roster({ d }) {
         <Button variant="secondary" className="ml-auto" onClick={() => exportRoster(d)}><Download />Export</Button>
       </div>
       <div className="overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-ink-200">
-        <table><thead><tr><th scope="col">Student</th><th scope="col" className="w-[34%]">Attendance</th><th scope="col">Absent</th><th scope="col">Marks so far</th></tr></thead>
+        <table className="stack-rows"><thead><tr><th scope="col">Student</th><th scope="col" className="w-[34%]">Attendance</th><th scope="col">Absent</th><th scope="col">Marks so far</th></tr></thead>
           <tbody>{rows.map((row) => (
             <tr key={row.enrollmentId}>
               <td><span className="flex items-center gap-3"><PersonPhoto name={row.fullName} src={teacherPhotoUrl(row.studentId, row.photoVersion)} /><span><span className="block font-medium text-ink-900">{row.fullName}</span><span className="font-mono text-[12px] text-ink-500">{row.registrationNo}</span></span></span></td>
-              <td>{row.attendancePercent === null ? <span className="text-ink-500">No class yet</span> : <span className="flex items-center gap-3"><span className="relative h-2 min-w-24 flex-1 rounded-full bg-ink-100"><span className={cn('absolute inset-y-0 left-0 rounded-full', row.risk === 'ok' ? 'bg-success-700' : row.attendancePercent < d.minPercent ? 'bg-danger-700' : 'bg-gold-500')} style={{ width: `${row.attendancePercent}%` }} /><span className="absolute -inset-y-1 w-px bg-ink-400" style={{ left: `${d.minPercent}%` }} title={`${d.minPercent}% needed for the final`} /></span><span className="w-12 text-right font-medium tabular-nums text-ink-900">{row.attendancePercent}%</span></span>}</td>
-              <td className="tabular-nums">{row.absent} of {row.held}</td>
-              <td className="tabular-nums">{row.totalPercent === null ? '—' : `${row.totalPercent}%`}</td>
+              <td data-label="Attendance">{row.attendancePercent === null ? <span className="text-ink-500">No class yet</span> : <span className="flex items-center gap-3"><span className="relative h-2 min-w-24 flex-1 rounded-full bg-ink-100"><span className={cn('absolute inset-y-0 left-0 rounded-full', row.risk === 'ok' ? 'bg-success-700' : row.attendancePercent < d.minPercent ? 'bg-danger-700' : 'bg-gold-500')} style={{ width: `${row.attendancePercent}%` }} /><span className="absolute -inset-y-1 w-px bg-ink-400" style={{ left: `${d.minPercent}%` }} title={`${d.minPercent}% needed for the final`} /></span><span className="w-12 text-right font-medium tabular-nums text-ink-900">{row.attendancePercent}%</span></span>}</td>
+              <td data-label="Absent" className="tabular-nums">{row.absent} of {row.held}</td>
+              <td data-label="Marks so far" className="tabular-nums">{row.totalPercent === null ? '—' : `${row.totalPercent}%`}</td>
             </tr>
           ))}
           {!rows.length && <tr><td colSpan={4} className="py-10 text-center text-ink-500">{d.roster.length ? 'No student matches.' : 'No student is registered in this section.'}</td></tr>}</tbody></table>

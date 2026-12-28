@@ -1,3 +1,29 @@
+import { z } from 'zod';
+
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** The words under a field when its schema gives none: same sentences as the API (backend shared/errors/validationMessages.js). */
+export function plainMessage(issue, context) {
+  const empty = context.data === undefined || context.data === null || context.data === '';
+  const { code, type, minimum, maximum, inclusive } = issue;
+  if (code === 'invalid_type') return empty ? 'This is required' : { number: 'Enter a number', nan: 'Enter a number', integer: 'Enter a whole number', date: 'Enter a date' }[issue.expected] ?? 'This value is not valid';
+  if (code === 'too_small') {
+    if (type === 'string') return minimum <= 1 ? 'This is required' : `Write at least ${count(minimum, 'character')}`;
+    if (type === 'array') return `Choose at least ${minimum}`;
+    return inclusive ? `Must be ${minimum} or more` : `Must be more than ${minimum}`;
+  }
+  if (code === 'too_big') {
+    if (type === 'string') return `Use ${count(maximum, 'character')} or fewer`;
+    if (type === 'array') return `Choose ${maximum} or fewer`;
+    return inclusive ? `Must be ${maximum} or less` : `Must be less than ${maximum}`;
+  }
+  if (code === 'invalid_string') return empty ? 'This is required' : { email: 'Enter an email such as name@example.com', url: 'Enter a full link that starts with https://' }[issue.validation] ?? 'This is not in the right form';
+  if (code === 'invalid_enum_value' || code === 'invalid_literal') return empty ? 'Choose one' : 'Choose one from the list';
+  if (code === 'invalid_date') return 'Enter a date';
+  return context.defaultError;
+}
+z.setErrorMap((issue, context) => ({ message: plainMessage(issue, context) }));
+
 /** Minimal zod → react-hook-form resolver (keeps us free of extra dependencies). */
 export function zodResolver(schema) {
   return async (values) => {

@@ -127,3 +127,20 @@
 @keyframes route-progress { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(0.75); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes loader-orbit { to { transform: rotate(360deg); } }
 @keyframes loader-pulse { 0%, 100% { transform: scale(0.92); opacity: 0.55; } 50% { transform: scale(1); opacity: 1; } }
+
+/*
+ * Tables on a phone — docs/10 §5.4. A hand-written table with `stack-rows` turns each row into a small block below
+ * 640 px: the first cell is its heading, every cell with a `data-label` becomes "label … value". Not inside a layer,
+ * so it wins over the table's own padding and width utilities.
+ */
+@media screen and (max-width: 639px) {
+  .stack-rows { display: block; min-width: 0; }
+  .stack-rows > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack-rows > tbody { display: block; }
+  .stack-rows > tbody > tr { display: grid; gap: 6px; padding: 14px 16px; }
+  .stack-rows > tbody > tr > * { display: block; width: auto; border: 0; padding: 0; background: none; text-align: left; white-space: normal; }
+  .stack-rows > tbody > tr > :first-child { font-weight: 600; color: var(--color-ink-900); }
+  .stack-rows > tbody > tr > [data-label] { display: flex; align-items: center; justify-content: space-between; gap: 24px; text-align: right; }
+  .stack-rows > tbody > tr > [data-label]::before { content: attr(data-label); flex: none; font-weight: 400; color: var(--color-ink-500); }
+  .stack-rows > tbody > tr > [data-label]:empty { display: none; }
+}

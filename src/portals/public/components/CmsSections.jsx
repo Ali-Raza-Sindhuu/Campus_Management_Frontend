@@ -88,9 +88,9 @@ export function CmsSections({ sections }) {
               <section key={key}>
                 <h2 className="mb-6 text-[26px] font-medium leading-tight md:text-[32px]">{section.title}</h2>
                 <div className="overflow-x-auto rounded-xl border border-ink-200">
-                  <table className="w-full min-w-[480px] text-left text-[15px]">
+                  <table className="stack-rows w-full min-w-[480px] text-left text-[15px]">
                     <thead className="bg-ink-100 text-[13px] text-ink-500"><tr>{section.columns.map((column) => <th key={column} scope="col" className="px-5 py-3 font-medium">{column}</th>)}</tr></thead>
-                    <tbody className="divide-y divide-ink-100">{section.rows.map((row) => <tr key={row.join('|')} className="hover:bg-ink-25">{row.map((cell, cellIndex) => <td key={cellIndex} className="px-5 py-3.5 text-ink-700">{cell}</td>)}</tr>)}</tbody>
+                    <tbody className="divide-y divide-ink-100">{section.rows.map((row) => <tr key={row.join('|')} className="hover:bg-ink-25">{row.map((cell, cellIndex) => <td key={cellIndex} data-label={cellIndex ? section.columns[cellIndex] : undefined} className="px-5 py-3.5 text-ink-700">{cell}</td>)}</tr>)}</tbody>
                   </table>
                 </div>
               </section>

@@ -187,7 +187,7 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 - Every create/edit form is a **full-page form** (`Drawer`/`FormPage` in `shared/ui/Drawer.jsx`): it covers the list (sidebar stays), widths `form` 840 / `preview` 960 / `wide` 1120. Long forms use `FormSection` (title + hint in a 220 px left column, fields right on ≥ lg; stacked inside narrow wizards).
 - Two-column grid on ≥ md for short fields; full width for textareas, uploads, tables.
 - Sticky footer bar on full-page forms: `Cancel` (secondary) · `Save draft` (secondary, optional) · `Save` (primary).
-- Validation with **react-hook-form + zod**; server `422` errors mapped to fields; scroll to first error.
+- Validation with **react-hook-form + zod**; server `422` errors mapped to fields; scroll to first error. A message is always a plain sentence (`shared/lib/forms.js` holds the defaults); an empty required date stops the form like any other field, and a toast names the field in words, never the API's key.
 - Unsaved changes → confirm on navigate away.
 - `409 VERSION_CONFLICT` → dialog "This record was changed by {name} at {time}" with **Reload** (primary) and **Copy my changes** (secondary).
 
@@ -233,6 +233,8 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 - Empty, loading (skeleton), error states built in. "No results for filters" variant with **Clear filters**.
 - Column visibility persisted per user in localStorage (UI preference only — never domain data).
 - Mobile (< md): rows become stacked cards showing 3 priority columns.
+
+**Tables on a phone:** `DataTable` shows its rows as a list. A hand-written table takes the class `stack-rows` and a `data-label` on every cell but the first; below 640 px each row is then a small block. No page may scroll sideways, and only the permission matrix, the attendance register and printed documents may scroll inside their box.
 
 ### 5.5 Overlays & feedback
 

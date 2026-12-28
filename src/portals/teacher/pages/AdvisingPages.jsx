@@ -45,12 +45,12 @@ function Students() {
     <>
       <SearchInput value={search} onChange={setSearch} placeholder="Name or registration number" className="mb-4 w-full sm:w-72" />
       <div className="overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-ink-200">
-        <table><thead><tr><th scope="col">Student</th><th scope="col">Batch</th><th scope="col">Semester</th><th scope="col">CGPA</th><th scope="col">Credits earned</th><th scope="col">Needs attention</th></tr></thead>
+        <table className="stack-rows"><thead><tr><th scope="col">Student</th><th scope="col">Batch</th><th scope="col">Semester</th><th scope="col">CGPA</th><th scope="col">Credits earned</th><th scope="col">Needs attention</th></tr></thead>
           <tbody>{rows.map((row) => (
             <tr key={row.id} className="cursor-pointer" onClick={() => navigate(`/teacher/advisees/${row.id}`)}>
               <td><span className="flex items-center gap-3"><PersonPhoto name={row.fullName} src={teacherPhotoUrl(row.id, row.photoVersion)} /><span><Link to={`/teacher/advisees/${row.id}`} onClick={(event) => event.stopPropagation()} className="block font-medium text-ink-900 hover:text-brand-700">{row.fullName}</Link><span className="font-mono text-[12px] text-ink-500">{row.registrationNo}</span></span></span></td>
-              <td>{row.batchCode} {row.batchSection}</td><td>{row.currentSemester}</td><td className={cn('font-semibold tabular-nums', row.cgpa !== null && row.cgpa < 2 ? 'text-danger-700' : 'text-ink-900')}>{gpa(row.cgpa)}</td><td className="tabular-nums">{row.earnedCredits}</td>
-              <td>{concerns(row).length ? <span className="flex flex-wrap gap-1.5">{concerns(row).map((text) => <Badge key={text} intent="danger">{text}</Badge>)}</span> : row.academicStanding === 'deans_list' ? <StandingBadge standing="deans_list" /> : <span className="text-ink-500">None</span>}</td>
+              <td data-label="Batch">{row.batchCode} {row.batchSection}</td><td data-label="Semester">{row.currentSemester}</td><td data-label="CGPA" className={cn('font-semibold tabular-nums', row.cgpa !== null && row.cgpa < 2 ? 'text-danger-700' : 'text-ink-900')}>{gpa(row.cgpa)}</td><td data-label="Credits earned" className="tabular-nums">{row.earnedCredits}</td>
+              <td data-label="Needs attention">{concerns(row).length ? <span className="flex flex-wrap gap-1.5">{concerns(row).map((text) => <Badge key={text} intent="danger">{text}</Badge>)}</span> : row.academicStanding === 'deans_list' ? <StandingBadge standing="deans_list" /> : <span className="text-ink-500">None</span>}</td>
             </tr>
           ))}</tbody></table>
       </div>

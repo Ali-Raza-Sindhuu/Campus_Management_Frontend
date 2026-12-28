@@ -45,6 +45,14 @@ function toLocalDateTimeString(dateObj) {
 }
 
 /**
+ * Carries the picked value in the form. When the date is required and empty the browser stops the form here and says so;
+ * a `type="hidden"` input is never checked, so an empty date used to reach the page's own code.
+ */
+const FormValue = ({ name, value, required }) => (name || required ? (
+  <input type="text" name={name} value={value ?? ''} required={required} onChange={() => {}} tabIndex={-1} aria-hidden="true" className="pointer-events-none absolute bottom-0 left-6 size-px opacity-0" />
+) : null);
+
+/**
  * Standard Date & Time picker (docs/10 §5.2).
  * Accepts and emits `YYYY-MM-DDTHH:mm` strings via `value` / `onChange` so it drops into
  * existing forms identically to `<Input type="datetime-local" />`.
@@ -115,8 +123,8 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
   };
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
-      {name ? <input type="hidden" name={name} value={rawValue ?? ''} required={required} /> : null}
+    <div className={cn('relative flex flex-col gap-2', className)}>
+      <FormValue name={name} value={rawValue} required={required} />
       <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
@@ -229,8 +237,8 @@ export const DatePicker = forwardRef(function DatePicker(
   };
 
   return (
-    <div className={cn('w-full', className)}>
-      {name ? <input type="hidden" name={name} value={rawValue ?? ''} required={required} /> : null}
+    <div className={cn('relative w-full', className)}>
+      <FormValue name={name} value={rawValue} required={required} />
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button

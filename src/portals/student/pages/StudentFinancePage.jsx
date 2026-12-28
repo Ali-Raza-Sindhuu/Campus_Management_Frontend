@@ -61,9 +61,9 @@ function Account({ data }) {
       </div>
       <Section title="Statement of account" bodyClassName={data.statement.length ? 'p-0' : undefined}>
         {!data.statement.length ? <p className="text-sm text-ink-500">No charges or payments yet.</p> : <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-[13px]">
+          <table className="stack-rows w-full min-w-[640px] text-[13px]">
             <thead className="border-b border-ink-200 bg-ink-50 text-left text-ink-500"><tr><th className="px-5 py-2 font-medium">Date</th><th className="py-2 font-medium">Description</th><th className="py-2 text-right font-medium">Charged</th><th className="py-2 text-right font-medium">Paid</th><th className="px-5 py-2 text-right font-medium">Balance</th></tr></thead>
-            <tbody className="divide-y divide-ink-100">{data.statement.map((row, index) => <tr key={index}><td className="px-5 py-2">{formatDate(row.date)}</td><td className="py-2">{row.description} <span className="font-mono text-[11.5px] text-ink-500">{row.reference}</span></td><td className="py-2 text-right tabular-nums">{Number(row.debit) ? formatMoney(row.debit) : ''}</td><td className="py-2 text-right tabular-nums text-success-700">{Number(row.credit) ? formatMoney(row.credit) : ''}</td><td className="px-5 py-2 text-right font-semibold tabular-nums">{formatMoney(row.balance)}</td></tr>)}</tbody>
+            <tbody className="divide-y divide-ink-100">{data.statement.map((row, index) => <tr key={index}><td className="px-5 py-2">{formatDate(row.date)}</td><td className="py-2">{row.description} <span className="font-mono text-[11.5px] text-ink-500">{row.reference}</span></td><td data-label="Charged" className="py-2 text-right tabular-nums">{Number(row.debit) ? formatMoney(row.debit) : ''}</td><td data-label="Paid" className="py-2 text-right tabular-nums text-success-700">{Number(row.credit) ? formatMoney(row.credit) : ''}</td><td data-label="Balance" className="px-5 py-2 text-right font-semibold tabular-nums">{formatMoney(row.balance)}</td></tr>)}</tbody>
           </table>
         </div>}
       </Section>

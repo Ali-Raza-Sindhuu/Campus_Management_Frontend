@@ -35,8 +35,8 @@ export default function HrSetupPage() {
             ]} />
           </TableCard>
           <Section title="Leave types" action={<Button size="sm" variant="secondary" onClick={() => setDialog({ kind: 'leave' })}><Plus className="size-4" />Add leave type</Button>} bodyClassName="p-0">
-            <table className="w-full text-sm"><thead className="bg-ink-25 text-left text-[12.5px] text-ink-500"><tr><th className="px-5 py-2.5 font-medium">Code</th><th className="px-5 py-2.5 font-medium">Name</th><th className="px-5 py-2.5 text-right font-medium">Days / year</th><th className="px-5 py-2.5 font-medium">Carry forward</th></tr></thead>
-              <tbody className="divide-y divide-ink-100">{data.leaveTypes.map((row) => <tr key={row.id}><td className="px-5 py-2.5 font-mono text-[13px] font-semibold">{row.code}</td><td className="px-5 py-2.5">{row.name}</td><td className="px-5 py-2.5 text-right tabular-nums">{Number(row.annualDays)}</td><td className="px-5 py-2.5">{row.carryForward ? 'Yes' : 'No'}</td></tr>)}</tbody></table>
+            <table className="stack-rows w-full text-sm"><thead className="bg-ink-25 text-left text-[12.5px] text-ink-500"><tr><th className="px-5 py-2.5 font-medium">Code</th><th className="px-5 py-2.5 font-medium">Name</th><th className="px-5 py-2.5 text-right font-medium">Days / year</th><th className="px-5 py-2.5 font-medium">Carry forward</th></tr></thead>
+              <tbody className="divide-y divide-ink-100">{data.leaveTypes.map((row) => <tr key={row.id}><td className="px-5 py-2.5 font-mono text-[13px] font-semibold">{row.code}</td><td data-label="Name" className="px-5 py-2.5">{row.name}</td><td data-label="Days a year" className="px-5 py-2.5 text-right tabular-nums">{Number(row.annualDays)}</td><td data-label="Carry forward" className="px-5 py-2.5">{row.carryForward ? 'Yes' : 'No'}</td></tr>)}</tbody></table>
           </Section>
         </>
       )}</QueryState>

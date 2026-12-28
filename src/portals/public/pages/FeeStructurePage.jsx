@@ -31,7 +31,7 @@ export default function FeeStructurePage() {
         <QueryState query={all} loading={<Skeleton className="h-96" />}>
           {() => (
             <div className="overflow-x-auto rounded-xl border border-ink-200 bg-white">
-              <table className="w-full min-w-[760px] text-left">
+              <table className="stack-rows w-full min-w-[760px] text-left">
                 <caption className="sr-only">Fees by programme ({visible[0]?.academicYearLabel})</caption>
                 <thead className="sticky top-0 bg-ink-50 text-sm text-ink-600">
                   <tr>
@@ -49,11 +49,11 @@ export default function FeeStructurePage() {
                     return (
                       <tr key={structure.programCode} className="hover:bg-ink-25">
                         <th scope="row" className="px-5 py-4 text-left font-medium"><Link to={`/academics/programs/${structure.programCode}`} className="text-ink-900 hover:text-brand-700">{structure.programName}</Link><span className="block text-xs font-normal text-ink-500">{structure.levelName}, {structure.totalSemesters} semesters</span></th>
-                        <td className="px-5 py-4 text-right">{formatMoney(tuition)}</td>
-                        <td className="px-5 py-4 text-right">{formatMoney(structure.semesterTotal - tuition)}</td>
-                        <td className="px-5 py-4 text-right">{formatMoney(structure.oneTimeTotal)}</td>
-                        <td className="px-5 py-4 text-right font-semibold text-brand-700">{formatMoney(structure.firstSemesterTotal)}</td>
-                        <td className="px-5 py-4 text-right">{formatMoney(structure.programTotal)}</td>
+                        <td data-label="Tuition a semester" className="px-5 py-4 text-right">{formatMoney(tuition)}</td>
+                        <td data-label="Other fees a semester" className="px-5 py-4 text-right">{formatMoney(structure.semesterTotal - tuition)}</td>
+                        <td data-label="One-time" className="px-5 py-4 text-right">{formatMoney(structure.oneTimeTotal)}</td>
+                        <td data-label="First semester" className="px-5 py-4 text-right font-semibold text-brand-700">{formatMoney(structure.firstSemesterTotal)}</td>
+                        <td data-label="Full programme (est.)" className="px-5 py-4 text-right">{formatMoney(structure.programTotal)}</td>
                       </tr>
                     );
                   })}

@@ -91,11 +91,11 @@ export default function ProgramDetailPage() {
             <h2 className="text-3xl font-semibold">Eligibility</h2>
             {admission.eligibility ? (
               <div className="mt-6 overflow-hidden rounded-xl border border-ink-200">
-                <table className="w-full text-left">
+                <table className="stack-rows w-full text-left">
                   <thead className="bg-ink-50 text-sm text-ink-600"><tr><th scope="col" className="px-5 py-3 font-semibold">Qualification</th><th scope="col" className="px-5 py-3 font-semibold">Minimum</th><th scope="col" className="px-5 py-3 font-semibold">Details</th></tr></thead>
                   <tbody className="divide-y divide-ink-100">
                     {admission.eligibility.rules.map((rule) => (
-                      <tr key={rule.qualificationLevel}><td className="px-5 py-3.5 font-medium capitalize">{rule.qualificationLevel}</td><td className="px-5 py-3.5 tabular-nums">{rule.minPercent}%</td><td className="px-5 py-3.5 text-ink-600">{rule.note}</td></tr>
+                      <tr key={rule.qualificationLevel}><td className="px-5 py-3.5 font-medium capitalize">{rule.qualificationLevel}</td><td data-label="Minimum" className="px-5 py-3.5 tabular-nums">{rule.minPercent}%</td><td className="px-5 py-3.5 text-ink-600">{rule.note}</td></tr>
                     ))}
                   </tbody>
                 </table>
