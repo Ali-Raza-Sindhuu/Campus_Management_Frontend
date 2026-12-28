@@ -83,7 +83,7 @@ function Cell({ code, label, on, was, disabled, readOnly, onToggle }) {
   const changed = was !== undefined && was !== on;
   return (
     <button type="button" role="checkbox" aria-checked={on} aria-label={label} title={disabled ? 'You do not have this permission yourself' : code} disabled={disabled} onClick={() => onToggle([code], !on)}
-      className={cn('inline-flex size-6 items-center justify-center rounded-md border transition focus-visible:shadow-focus focus-visible:outline-none', on ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-300 bg-white hover:border-brand-400', changed && 'ring-2 ring-gold-300 ring-offset-1', disabled && 'cursor-not-allowed opacity-40')}>
+      className={cn('inline-flex size-6 items-center justify-center rounded-md border transition focus-visible:shadow-focus focus-visible:outline-none', on ? 'border-brand-600 bg-brand-600 text-night-0' : 'border-ink-300 bg-white hover:border-brand-400', changed && 'ring-2 ring-gold-300 ring-offset-1', disabled && 'cursor-not-allowed opacity-40')}>
       {on && <Check className="size-4" strokeWidth={2.8} aria-hidden="true" />}
     </button>
   );

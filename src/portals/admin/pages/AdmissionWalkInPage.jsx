@@ -112,7 +112,7 @@ function StepRail({ fee }) {
                     className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[13.5px] transition-colors', current ? 'bg-brand-50 font-medium text-brand-700' : 'text-ink-700 hover:bg-ink-50')}>
                     <span className={cn('w-4 text-right text-[12px] tabular-nums', current ? 'text-brand-600' : 'text-ink-400')}>{index + 1}</span>
                     <span className="flex-1">{step.label}</span>
-                    <span className={cn('flex size-[18px] items-center justify-center rounded-full border', done ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-300 bg-white')} aria-label={done ? 'Complete' : 'Not complete'}>
+                    <span className={cn('flex size-[18px] items-center justify-center rounded-full border', done ? 'border-brand-600 bg-brand-600 text-night-0' : 'border-ink-300 bg-white')} aria-label={done ? 'Complete' : 'Not complete'}>
                       {done && <Check className="size-3" strokeWidth={3} aria-hidden="true" />}
                     </span>
                   </button>

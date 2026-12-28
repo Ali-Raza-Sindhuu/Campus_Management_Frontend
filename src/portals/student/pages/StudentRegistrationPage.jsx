@@ -18,7 +18,7 @@ function OfferRow({ row, checked, open, onToggle, onAsk, asked }) {
         {open && <input type="checkbox" className="mt-1 size-4 accent-brand-600" disabled={!row.ok && !checked} checked={checked} onChange={() => onToggle(row.sectionId)} />}
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2"><span className="font-mono text-[13px] font-semibold">{row.courseCode}</span><span className="text-[13.5px] font-medium text-ink-900">{row.courseTitle}</span>{row.type !== 'regular' && <TypeBadge type={row.type} />}{row.provisional && <Badge intent="info">Prerequisite in progress</Badge>}</span>
-          <span className="block text-[12.5px] text-ink-500">{row.credits} credits · Sec {row.sectionCode} · {formatSchedule(row.schedule, clock)} · {row.instructorName ?? 'Instructor TBA'} · {row.seatsLeft} seats left</span>
+          <span className="block text-[12.5px] text-ink-500">{row.credits} credits · Sec {row.sectionCode} · {formatSchedule(row.schedule, clock)} · {row.instructorName ?? 'Teacher not named yet'} · {row.seatsLeft} seats left</span>
           {!row.ok && <div className="mt-1"><RuleChecks checks={row.checks.filter((item) => !item.ok)} compact forStudent /></div>}
         </span>
       </label>

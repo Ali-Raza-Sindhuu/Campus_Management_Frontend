@@ -60,7 +60,7 @@ export default function AdmissionsMeritPage() {
       key: 'position', header: 'Pos', align: 'right', className: 'font-semibold text-ink-900',
       cell: (entry) => (
         <span className="inline-flex items-center gap-2">
-          {entry.position === cutOff && <span className="rounded bg-brand-600 px-1.5 py-0.5 text-[10.5px] font-medium text-white">Cut-off</span>}
+          {entry.position === cutOff && <span className="rounded bg-brand-600 px-1.5 py-0.5 text-[10.5px] font-medium text-night-0">Cut-off</span>}
           {entry.position}
         </span>
       ),

@@ -61,7 +61,7 @@ export default function CampusModel({ buildings, heading, action }) {
           </div>
         </div>
         <div className="absolute bottom-0 right-0 flex">
-          {[['Turn left', RotateCw, 45], ['Turn right', RotateCcw, -45]].map(([label, Icon, step]) => <button key={label} type="button" aria-label={label} onClick={() => setTurn(turn + step)} className="flex size-11 items-center justify-center bg-side-800 text-white transition-colors hover:bg-brand-600"><Icon className="size-5" /></button>)}
+          {[['Turn left', RotateCw, 45], ['Turn right', RotateCcw, -45]].map(([label, Icon, step]) => <button key={label} type="button" aria-label={label} onClick={() => setTurn(turn + step)} className="flex size-11 items-center justify-center bg-side-800 text-night-0 transition-colors hover:bg-brand-600"><Icon className="size-5" /></button>)}
         </div>
       </div>
     </div>

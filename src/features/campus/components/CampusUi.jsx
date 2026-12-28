@@ -80,7 +80,7 @@ export const UseKey = () => (
 export function UseHeatmap({ heat, rooms }) {
   const hours = Array.from({ length: 10 }, (_, index) => index + 8);
   const days = Object.keys(heat).some((key) => key.startsWith('6-')) ? 6 : 5;
-  const shade = (count) => (!count ? 'bg-ink-50 text-ink-400' : count / rooms <= 0.25 ? 'bg-brand-100 text-brand-900' : count / rooms <= 0.6 ? 'bg-brand-300 text-brand-900' : 'bg-brand-600 text-white');
+  const shade = (count) => (!count ? 'bg-ink-50 text-ink-400' : count / rooms <= 0.25 ? 'bg-brand-100 text-brand-900' : count / rooms <= 0.6 ? 'bg-brand-300 text-brand-900' : 'bg-brand-600 text-night-0');
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[540px] table-fixed border-separate border-spacing-1 text-center text-[12.5px]">

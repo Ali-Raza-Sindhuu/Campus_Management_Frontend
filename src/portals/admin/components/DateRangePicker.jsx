@@ -120,7 +120,7 @@ function CalendarMonth({ year, month, draftFrom, draftTo, onSelectDay }) {
               <span
                 className={cn(
                   'flex size-8 items-center justify-center rounded-full',
-                  selected && 'bg-brand-600 font-semibold text-white',
+                  selected && 'bg-brand-600 font-semibold text-night-0',
                 )}
               >
                 {cell.date.getDate()}

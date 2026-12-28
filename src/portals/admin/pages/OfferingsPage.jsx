@@ -1,7 +1,10 @@
 import { defaultTerm } from '@/features/registration/components/RegistrationUi';
+import { LockNote } from '@/features/academic/components/LockNote';
+import { canPlanOfferings } from '@/features/academic/termStage';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Plus, WandSparkles } from 'lucide-react';
+import { Ban, DoorClosed, DoorOpen, Plus, Trash2, Users, WandSparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
 import {
@@ -16,7 +19,7 @@ import { DataTable, TableToolbar, SearchInput, FilterSelect, TablePagination } f
 import { Drawer } from '@/shared/ui/Drawer';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Field, Input, Select } from '@/shared/ui/Field';
-import { filterChipLabel, plural, pastTense } from '@/shared/lib/format';
+import { filterChipLabel, humanize, plural, pastTense, shortDepartment } from '@/shared/lib/format';
 
 function OfferingForm({ termId, onSave }) {
   const [courseId, setCourseId] = useState('');
@@ -149,7 +152,9 @@ export default function OfferingsPage() {
   });
   const { data: terms = [] } = useTermLookup();
   // Opens on the current term; picking another one is kept in the URL.
+  const navigate = useNavigate();
   const termId = params['filter[termId]'] || defaultTerm(terms);
+  const term = terms.find((item) => String(item.id) === String(termId));
   const offerings = useAdminOfferings({ ...params, 'filter[termId]': termId });
   const chipDisplays = { 'filter[termId]': terms.find((term) => String(term.id) === String(params['filter[termId]']))?.code };
   const { data: batchesData } = useAdminBatches({ page: 1, pageSize: 100, sort: 'code' });
@@ -175,43 +180,41 @@ export default function OfferingsPage() {
     }
   };
   const columns = [
-    { key: 'code', header: 'Course', sortKey: 'course', className: 'font-mono font-semibold', cell: (row) => row.courseCode },
-    { key: 'courseTitle', header: 'Title', sortKey: 'title', className: 'font-medium' },
-    { key: 'department', header: 'Department', sortKey: 'department', cell: (row) => row.departmentName },
+    { key: 'code', header: 'Course', sortKey: 'course', cell: (row) => <span className="block"><span className="font-medium text-ink-900">{row.courseTitle}</span><span className="block text-xs text-ink-500">{row.courseCode}</span></span> },
+    { key: 'department', header: 'Department', sortKey: 'department', cell: (row) => shortDepartment(row.departmentName) },
     { key: 'batch', header: 'For batch', sortKey: 'batch', cell: (row) => row.batchCode ?? 'All batches' },
     { key: 'sections', header: 'Sections', cell: (row) => (
-      <span className="whitespace-nowrap text-[13px]">{row.sectionCount}{row.sectionCount > 0 && (row.unstaffedCount || row.unscheduledCount)
-        ? <span className="ml-1.5 text-warning-700">{[row.unstaffedCount && `${row.unstaffedCount} no instructor`, row.unscheduledCount && `${row.unscheduledCount} not scheduled`].filter(Boolean).join(' · ')}</span> : null}</span>
+      <span className="block">{row.sectionCount}
+        {row.sectionCount > 0 && row.unstaffedCount > 0 && <span className="block text-xs text-warning-700">{row.unstaffedCount} without a teacher</span>}
+        {row.sectionCount > 0 && row.unscheduledCount > 0 && <span className="block text-xs text-warning-700">{row.unscheduledCount} not scheduled</span>}
+      </span>
     ) },
-    { key: 'seats', header: 'Seats (enrolled / max)', align: 'right', cell: (row) => `${row.enrolledCount} / ${row.maxSeats}` },
+    { key: 'seats', header: 'Seats', align: 'right', cell: (row) => `${row.enrolledCount} / ${row.maxSeats}` },
     { key: 'status', header: 'Status', sortKey: 'status', cell: (row) => <StatusBadge status={row.status} /> },
-    {
-      key: 'actions',
-      header: '',
-      cell: (row) => (
-        <div className="flex gap-1">
-          {['planned', 'closed'].includes(row.status) && (
-            <Button size="sm" variant="secondary" disabled={!row.sectionCount} title={!row.sectionCount ? 'Add a class section first' : undefined} onClick={() => transition(row, 'open')}>Open</Button>
-          )}
-          {row.status === 'open' && <Button size="sm" variant="secondary" onClick={() => transition(row, 'close')}>Close</Button>}
-          {row.status !== 'cancelled' && <Button size="sm" variant="ghost" onClick={() => setConfirmCancel(row)}>Cancel</Button>}
-          {row.status === 'planned' && !row.sectionCount && <Button size="sm" variant="ghost" aria-label={`Delete ${row.courseCode}`} onClick={async () => { try { await mutations.remove.mutateAsync(row.id); toast.success(`${row.courseCode} removed`); } catch (err) { toast.error(err.message); } }}>Delete</Button>}
-        </div>
-      ),
-    },
   ];
+  const remove = async (row) => {
+    try { await mutations.remove.mutateAsync(row.id); toast.success(`${row.courseCode} removed`); } catch (error) { toast.error(error.message); }
+  };
+  // S6: opening needs a section, so without one the way forward is to add it.
+  const rowActions = (row) => row.status !== 'cancelled' && [
+    row.status !== 'open' && row.sectionCount > 0 && { label: 'Open for registration', icon: DoorOpen, onSelect: () => transition(row, 'open') },
+    { label: 'See the sections', icon: Users, onSelect: () => navigate(`/admin/academic/sections?${new URLSearchParams({ 'filter[termId]': termId, search: row.courseCode })}`) },
+    row.status === 'open' && { label: 'Close registration', icon: DoorClosed, onSelect: () => transition(row, 'close') },
+    { label: 'Cancel the offering', icon: Ban, danger: true, onSelect: () => setConfirmCancel(row) },
+    row.status === 'planned' && !row.sectionCount && { label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(row) },
+  ].filter(Boolean);
   return (
     <div>
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Scheduling' }, { label: 'Course offerings' }]}
         title="Course offerings"
-        actions={
+        actions={!canPlanOfferings(term) ? <LockNote term={term} /> :
           <>
-            <Button variant="secondary" disabled={!termId} onClick={() => setDrawer({ kind: 'generate' })}>
+            <Button variant="secondary" onClick={() => setDrawer({ kind: 'generate' })}>
               <WandSparkles className="size-4" />
               Generate from curricula
             </Button>
-            <Button disabled={!termId} onClick={() => setDrawer({ kind: 'manual' })}>
+            <Button onClick={() => setDrawer({ kind: 'manual' })}>
               <Plus className="size-4" />
               Add offering
             </Button>
@@ -229,8 +232,8 @@ export default function OfferingsPage() {
             label="Term"
             value={termId}
             onChange={(value) => update({ 'filter[termId]': value, page: 1 })}
-            options={terms.map((term) => ({ value: String(term.id), label: `${term.code} · ${term.name}` }))}
-            allLabel="Select term"
+            options={terms.map((term) => ({ value: String(term.id), label: term.code }))}
+            required
           />
           <SearchInput
             value={params.search}
@@ -241,7 +244,7 @@ export default function OfferingsPage() {
             label="Status"
             value={params['filter[status]']}
             onChange={(value) => update({ 'filter[status]': value })}
-            options={['planned', 'open', 'closed', 'cancelled'].map((value) => ({ value, label: value }))}
+            options={['planned', 'open', 'closed', 'cancelled'].map((value) => ({ value, label: humanize(value) }))}
           />
         </TableToolbar>
         {!termId ? (
@@ -257,6 +260,7 @@ export default function OfferingsPage() {
               onRetry={offerings.refetch}
               sort={params.sort}
               onSort={(sort) => update({ sort })}
+              rowActions={rowActions}
             />
             <TablePagination
               meta={offerings.data?.meta}

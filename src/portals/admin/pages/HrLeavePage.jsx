@@ -8,7 +8,7 @@ import { hasPermission, useMe } from '@/features/identity/queries';
 import { Button, Drawer, EmptyState, Field, FilterSelect, Input, PageHeader, Select, Skeleton, StatusBadge, Tabs, Textarea } from '@/shared/ui';
 import { DataTable, TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, formatNumber, plural } from '@/shared/lib/format';
+import { formatDate, formatNumber, plural, shortDepartment } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const iso = (date) => date.toISOString().slice(0, 10);
@@ -26,10 +26,10 @@ export default function HrLeavePage() {
   const requests = useLeaveRequests({ ...(status ? { status } : {}), ...(departmentId ? { departmentId } : {}) });
   const columns = [
     { key: 'fullName', header: 'Employee', cell: (row) => <EmployeeCell id={row.employeeId} name={row.fullName} no={row.employeeNo} hint={row.isFaculty ? 'Faculty' : 'Staff'} /> },
-    { key: 'departmentName', header: 'Department', priority: 1 },
+    { key: 'departmentName', header: 'Department', priority: 1, cell: (row) => shortDepartment(row.departmentName) },
     { key: 'leaveType', header: 'Leave' },
     { key: 'dates', header: 'Dates', cell: (row) => `${formatDate(row.fromDate)} – ${formatDate(row.toDate)}` },
-    { key: 'days', header: 'Working days', align: 'right', cell: (row) => formatNumber(Number(row.days)) },
+    { key: 'days', header: 'Days', align: 'right', cell: (row) => formatNumber(Number(row.days)) },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
     { key: 'open', header: '', cell: (row) => <Button size="sm" variant={row.status === 'submitted' ? 'soft' : 'ghost'} onClick={(event) => { event.stopPropagation(); setReviewId(row.id); }}>{row.status === 'submitted' ? 'Review' : 'View'}</Button> },
   ];

@@ -17,7 +17,7 @@ export default function CampusFacilitiesPage() {
   const query = useBuildings({ type });
   const all = useBuildings();
   const totals = (all.data ?? []).reduce((sum, building) => ({ rooms: sum.rooms + building.roomCount, seats: sum.seats + building.teachingSeats }), { rooms: 0, seats: 0 });
-  const chip = (active) => cn('rounded-md px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus', active ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-800 hover:bg-ink-200');
+  const chip = (active) => cn('rounded-md px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus', active ? 'bg-brand-600 text-night-0' : 'bg-ink-100 text-ink-800 hover:bg-ink-200');
   return (
     <>
       <PageHero title="Campus & facilities" breadcrumbs={[{ label: 'Campus' }, { label: 'Facilities' }]} image="/media/site/campus-lawn.jpg">

@@ -59,7 +59,7 @@ export function RegisterStudentDrawer({ open, onOpenChange, termId, termCode, ca
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2 text-[13px]"><span className="font-mono font-semibold">{row.courseCode}</span><span className="text-ink-800">{row.courseTitle}</span>
                           <span className="text-ink-500">· {row.credits} cr · Sec {row.sectionCode} · {row.batchCode ?? 'Open to all'}</span>{registered && <Badge intent="success">Registered</Badge>}{checked && <TypeBadge type={checked.type} />}</span>
-                        <span className="block text-[12px] text-ink-500">{formatSchedule(row.schedule)} · {row.instructorName ?? 'Instructor TBA'} · {row.maxSeats - row.enrolledCount} seats left</span>
+                        <span className="block text-[12px] text-ink-500">{formatSchedule(row.schedule)} · {row.instructorName ?? 'No teacher yet'} · {row.maxSeats - row.enrolledCount} seats left</span>
                         {checked && <div className="mt-1.5"><RuleChecks checks={checked.checks} compact /></div>}
                       </span>
                     </label>

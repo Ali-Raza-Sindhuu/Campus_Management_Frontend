@@ -81,7 +81,7 @@ function ApplicationWizard({ options }) {
                 <button type="button" onClick={() => goTo(index)} aria-current={state === 'current' ? 'step' : undefined}
                   className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors', state === 'current' ? 'bg-brand-50' : 'hover:bg-ink-50')}>
                   <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold transition-colors',
-                    state === 'done' && 'bg-brand-600 text-white', state === 'current' && 'bg-white text-brand-700 ring-2 ring-brand-600', state === 'todo' && 'bg-ink-100 text-ink-500')}>
+                    state === 'done' && 'bg-brand-600 text-night-0', state === 'current' && 'bg-white text-brand-700 ring-2 ring-brand-600', state === 'todo' && 'bg-ink-100 text-ink-500')}>
                     {state === 'done' ? <Check className="size-4" aria-hidden="true" /> : index + 1}
                   </span>
                   <span className="hidden sm:block">

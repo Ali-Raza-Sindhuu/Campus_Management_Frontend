@@ -39,17 +39,13 @@ export default function AdmissionsApplicationsPage() {
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='admissions-applications.csv';a.click();URL.revokeObjectURL(url);
   };
   const columns=[
-    {key:'applicationNo',header:'Application no.',sortKey:'application',className:'font-mono text-[13px] text-ink-900'},
-    {key:'applicantName',header:'Applicant',sortKey:'applicant',priority:1,className:'font-medium text-ink-900'},
-    {key:'cnic',header:'CNIC',cell:(row)=>mask(row.cnic)},
-    {key:'firstProgramCode',header:'First preference',sortKey:'program',cell:(row)=>row.firstProgramCode?`${row.firstProgramCode} · ${row.firstProgramName}`:'Not selected'},
+    {key:'applicantName',header:'Applicant',sortKey:'applicant',priority:1,cell:(row)=><Link className="block" to={`/admin/admissions/applications/${row.id}`}><span className="font-medium text-ink-900">{row.applicantName}</span><span className="block text-xs text-ink-500">{row.applicationNo}</span></Link>},
+    {key:'firstProgramCode',header:'First choice',sortKey:'program',cell:(row)=>row.firstProgramName??'Not selected'},
     {key:'quotaName',header:'Quota'},
-    {key:'channel',header:'Channel',cell:(row)=>row.channel==='walk_in'?<span className="inline-flex items-center gap-1.5 text-ink-700"><Building2 className="size-3.5 text-brand-600" aria-hidden="true"/>Walk-in</span>:<span className="inline-flex items-center gap-1.5 text-ink-700"><Globe2 className="size-3.5 text-ink-400" aria-hidden="true"/>Online</span>},
-    {key:'submittedAt',header:'Submitted',sortKey:'submitted',cell:(row)=>row.submittedAt?formatDate(row.submittedAt):'Draft'},
+    {key:'submittedAt',header:'Submitted',sortKey:'submitted',cell:(row)=><span className="block">{row.submittedAt?formatDate(row.submittedAt):'Draft'}<span className="block text-xs text-ink-500">{row.channel==='walk_in'?'Walk-in':'Online'}</span></span>},
     {key:'feeStatus',header:'Fee',cell:(row)=><StatusBadge status={row.feeStatus}/>},
-    {key:'documents',header:'Docs',align:'right',cell:(row)=>`${row.verifiedDocuments}/${row.totalDocuments}`},
+    {key:'documents',header:'Documents',align:'right',cell:(row)=>`${row.verifiedDocuments} of ${row.totalDocuments}`},
     {key:'status',header:'Status',cell:(row)=><StatusBadge status={row.status}/>},
-    {key:'open',header:'',cell:(row)=><Link className="font-medium text-brand-700 hover:underline" to={`/admin/admissions/applications/${row.id}`}>Open</Link>},
   ];
   const filterChips=Object.keys(params).filter((key)=>key.startsWith('filter[')&&params[key]).map((key)=>({key,label:`${key.replace('filter[','').replace(']','')}: ${params[key]}`,onRemove:()=>update({[key]:''})}));
   const activeFilterCount=['filter[cycleId]','filter[program]','filter[status]','filter[feeStatus]','filter[international]','filter[channel]'].filter((key)=>Boolean(params[key])).length;

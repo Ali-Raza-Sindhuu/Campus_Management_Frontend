@@ -68,7 +68,7 @@ const readinessChecks = (data, term) => [
   { label: 'Next term is defined', done: data.terms.length > 0, detail: data.terms[0]?.name ?? 'Add the next term' },
   { label: 'Academic calendar has upcoming dates', done: data.upcomingDates.length > 0, detail: `${data.upcomingDates.length} dates ahead` },
   // The rest comes from the term itself (docs/13 §5.0), so this list and the term page always agree.
-  ...(term ? [['offerings', 'Course offerings created'], ['staffed', 'All sections have an instructor']].map(([key, label]) => { const item = term.readiness.find((row) => row.key === key); return { label, done: Boolean(item?.done), detail: item?.label }; }) : []),
+  ...(term ? [['offerings', 'Course offerings created'], ['staffed', 'All sections have a teacher']].map(([key, label]) => { const item = term.readiness.find((row) => row.key === key); return { label, done: Boolean(item?.done), detail: item?.label }; }) : []),
 ];
 
 /** A-200 Academics overview — docs/13 §2 (common module overview), §4. */

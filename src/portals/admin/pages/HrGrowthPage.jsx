@@ -75,7 +75,7 @@ function ReviewDialog({ cycle, onClose }) {
             <div role="radiogroup" aria-label={criterion} className="flex gap-1.5">
               {[1, 2, 3, 4, 5].map((value) => (
                 <button key={value} type="button" role="radio" aria-checked={Number(form[criterion]) === value} onClick={() => setForm({ ...form, [criterion]: value })}
-                  className={cn('size-8 rounded-lg border text-sm font-semibold transition', Number(form[criterion]) === value ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-200 text-ink-600 hover:border-ink-300')}>{value}</button>
+                  className={cn('size-8 rounded-lg border text-sm font-semibold transition', Number(form[criterion]) === value ? 'border-brand-600 bg-brand-600 text-night-0' : 'border-ink-200 text-ink-600 hover:border-ink-300')}>{value}</button>
               ))}
             </div>
           </div>

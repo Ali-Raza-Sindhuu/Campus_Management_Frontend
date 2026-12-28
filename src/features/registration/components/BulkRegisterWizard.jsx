@@ -38,7 +38,7 @@ export function BulkRegisterWizard({ open, onOpenChange, termId, termCode, batch
       <ol className="mb-5 flex gap-4 text-[12.5px]">
         {['Batch section', 'Sections', 'Preview & register'].map((label, index) => (
           <li key={label} className={cn('flex items-center gap-1.5', step === index + 1 ? 'font-semibold text-brand-700' : step > index + 1 ? 'text-ink-700' : 'text-ink-400')}>
-            <span className={cn('flex size-5 items-center justify-center rounded-full text-[11px]', step >= index + 1 ? 'bg-brand-600 text-white' : 'bg-ink-100')}>{index + 1}</span>{label}
+            <span className={cn('flex size-5 items-center justify-center rounded-full text-[11px]', step >= index + 1 ? 'bg-brand-600 text-night-0' : 'bg-ink-100')}>{index + 1}</span>{label}
           </li>
         ))}
       </ol>

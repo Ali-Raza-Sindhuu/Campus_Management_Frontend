@@ -131,7 +131,7 @@ export default function ProgramDetailPage() {
 
         <aside className="lg:sticky lg:top-36 lg:self-start">
           <Card className="overflow-hidden">
-            <div className={admission.isOpen ? 'bg-side-900 p-6 text-white' : 'bg-ink-50 p-6'}>
+            <div className={admission.isOpen ? 'bg-side-900 p-6 text-night-0' : 'bg-ink-50 p-6'}>
               {admission.isOpen ? (
                 <>
                   <p className="text-[14px] font-semibold text-white">Admissions open</p>

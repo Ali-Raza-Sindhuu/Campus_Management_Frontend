@@ -74,14 +74,14 @@ export default function RegistrationAttendancePage() {
                 { key: 'eligibility', header: 'Eligibility', cell: (row) => <span><EligibilityBadge value={row.eligibility} />{row.condoneNote && <span className="block max-w-56 truncate text-[11.5px] text-ink-500" title={row.condoneNote}>{row.condonedByUsername} · {formatDate(row.condonedAt)}</span>}</span> },
               ]}
               rowActions={(row) => row.eligibility === 'condonable' && hasPermission(me, 'registration.attendance.approve') && [{ label: 'Condone', icon: ShieldCheck, onSelect: () => askCondone(row) }]}
-              empty={<EmptyState icon={CalendarCheck2} title="No registered students" description="Attendance appears once sessions are submitted by instructors." />} />
+              empty={<EmptyState icon={CalendarCheck2} title="No registered students" description="Attendance appears once sessions are submitted by teachers." />} />
           </TableCard>
         ) : (
           <TableCard>
             <DataTable caption="Attendance by section" rows={sections.data ?? []} loading={sections.isLoading} error={sections.error} onRetry={sections.refetch} paginate defaultPageSize={25} rowKey="classSectionId" onRowClick={setDrill}
               columns={[
                 { key: 'courseCode', header: 'Section', cell: (row) => <span className="text-[12.5px]"><span className="font-mono font-semibold">{row.courseCode}</span> · Sec {row.sectionCode} <span className="text-ink-500">· {row.batchCode ?? 'Open'}</span><span className="block max-w-60 truncate text-ink-500">{row.courseTitle}</span></span> },
-                { key: 'instructorName', header: 'Instructor', priority: 1, cell: (row) => row.instructorName ?? '—' },
+                { key: 'instructorName', header: 'Teacher', priority: 1, cell: (row) => row.instructorName ?? '—' },
                 { key: 'sessionsHeld', header: 'Sessions held', align: 'right', cell: (row) => row.sessionsHeld },
                 { key: 'enrolledStudents', header: 'Students', align: 'right', cell: (row) => row.enrolledStudents },
                 { key: 'averageAttendance', header: 'Average', align: 'right', cell: (row) => pct(row.averageAttendance) },
@@ -92,7 +92,7 @@ export default function RegistrationAttendancePage() {
           </TableCard>
         )}
       </div>
-      <Dialog open={Boolean(drill)} onOpenChange={(open) => !open && setDrill(null)} title={drill ? `${drill.courseCode} · Section ${drill.sectionCode}` : ''} description={drill ? `${drill.sessionsHeld} sessions held · ${drill.instructorName ?? 'Instructor TBA'}` : ''} className="max-w-2xl">
+      <Dialog open={Boolean(drill)} onOpenChange={(open) => !open && setDrill(null)} title={drill ? `${drill.courseCode} · Section ${drill.sectionCode}` : ''} description={drill ? `${drill.sessionsHeld} sessions held · ${drill.instructorName ?? 'No teacher yet'}` : ''} className="max-w-2xl">
         <ul className="max-h-[60vh] divide-y divide-ink-100 overflow-y-auto">
           {(roster.data ?? []).map((row) => (
             <li key={row.enrollmentId} className="flex items-center justify-between gap-3 py-2 text-[13px]">

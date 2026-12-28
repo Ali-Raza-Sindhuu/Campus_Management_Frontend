@@ -59,7 +59,7 @@ function Group({ section, pathname }) {
           {section.items.map(({ to, label, icon: Icon, badge, ...item }) => (
             <DropdownMenu.Item key={to} asChild>
               <Link to={to} className={cn('flex h-10 items-center gap-3 rounded-lg px-2.5 text-[13.5px] outline-none data-[highlighted]:bg-ink-100', isOpenPage({ to, ...item }, pathname) ? 'font-semibold text-brand-700' : 'text-ink-800')}>
-                <Icon className="size-[17px] text-ink-500" strokeWidth={1.75} aria-hidden="true" />{label}{badge > 0 && <span className="ml-auto rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold leading-[18px] text-white">{badge}</span>}
+                <Icon className="size-[17px] text-ink-500" strokeWidth={1.75} aria-hidden="true" />{label}{badge > 0 && <span className="ml-auto rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold leading-[18px] text-night-0">{badge}</span>}
               </Link>
             </DropdownMenu.Item>
           ))}
@@ -80,7 +80,7 @@ function PhoneSheet({ sections, onClose }) {
             {section.title && <p className="mb-2 text-[13px] text-ink-500">{section.title}</p>}
             <div className="grid grid-cols-4 gap-2">
               {section.items.map(({ to, end, label, short, icon: Icon }) => (
-                <NavLink key={to} to={to} end={end} onClick={onClose} className={({ isActive }) => cn('flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 text-center text-[12px] leading-tight', isActive ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-800')}><Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />{short ?? label}</NavLink>
+                <NavLink key={to} to={to} end={end} onClick={onClose} className={({ isActive }) => cn('flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-xl px-1 text-center text-[12px] leading-tight', isActive ? 'bg-brand-600 text-night-0' : 'bg-ink-100 text-ink-800')}><Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />{short ?? label}</NavLink>
               ))}
             </div>
           </div>

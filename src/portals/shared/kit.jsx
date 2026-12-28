@@ -19,7 +19,7 @@ export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Sa
 
 /** One steady flat colour per course: solid crimson and graphite first, then greys told apart by their edge. */
 const SHADES = [
-  'bg-brand-600 text-white border-brand-600', 'bg-side-900 text-side-strong border-side-900', 'bg-ink-100 text-ink-900 border-brand-600', 'bg-ink-100 text-ink-900 border-ink-800',
+  'bg-brand-600 text-night-0 border-brand-600', 'bg-side-900 text-side-strong border-side-900', 'bg-ink-100 text-ink-900 border-brand-600', 'bg-ink-100 text-ink-900 border-ink-800',
   'bg-white text-ink-900 border-brand-600 ring-1 ring-inset ring-ink-200', 'bg-white text-ink-900 border-ink-800 ring-1 ring-inset ring-ink-200', 'bg-ink-200 text-ink-900 border-ink-500',
 ];
 export function useCourseShades(slots) {

@@ -58,7 +58,7 @@ export function Stepper({ steps, current, label = 'Progress' }) {
         return (
           <li key={step} className="flex items-center gap-2" aria-current={active ? 'step' : undefined}>
             <span className={cn('flex size-6 items-center justify-center rounded-full border text-[11.5px] font-semibold tabular-nums',
-              done ? 'border-brand-600 bg-brand-600 text-white' : active ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-ink-300 bg-white text-ink-400')}>
+              done ? 'border-brand-600 bg-brand-600 text-night-0' : active ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-ink-300 bg-white text-ink-400')}>
               {done ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : index + 1}
             </span>
             <span className={cn('text-[13px]', active ? 'font-semibold text-ink-900' : done ? 'text-ink-700' : 'text-ink-400')}>{step}</span>

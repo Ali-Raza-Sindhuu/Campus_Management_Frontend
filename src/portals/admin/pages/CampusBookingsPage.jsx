@@ -16,7 +16,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatTime } from '@/shared/lib/format';
 
 const shift = (date, days) => new Date(new Date(`${date}T00:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10);
-const KIND = { class: ['Class', 'border-ink-300 bg-ink-100 text-ink-800'], booking: ['Booking', 'border-brand-600 bg-brand-600 text-white'], exam: ['Exam or test', 'border-gold-500 bg-gold-100 text-ink-900'] };
+const KIND = { class: ['Class', 'border-ink-300 bg-ink-100 text-ink-800'], booking: ['Booking', 'border-brand-600 bg-brand-600 text-night-0'], exam: ['Exam or test', 'border-gold-500 bg-gold-100 text-ink-900'] };
 
 /** A-108 Room bookings — docs/13 §3.0. A day of all rooms on one timeline, the list, and what still sits in a closed room. */
 export default function CampusBookingsPage() {

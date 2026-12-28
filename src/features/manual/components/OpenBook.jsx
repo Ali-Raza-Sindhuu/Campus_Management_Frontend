@@ -35,7 +35,7 @@ export function OpenBook({ module, photo, features, feature, url, canFlows }) {
           {features.map((item) => (
             <li key={item.id} ref={item === feature ? current : null}>
               <Link to={url.href({ feature: item.id })} replace aria-current={item === feature ? 'page' : undefined}
-                className={cn('block rounded-md px-2 py-1.5 text-[13.5px] transition-colors focus-visible:shadow-focus focus-visible:outline-none', item === feature ? 'bg-brand-600 font-medium text-white' : 'text-ink-700 hover:bg-ink-100 hover:text-ink-900')}>{item.name}</Link>
+                className={cn('block rounded-md px-2 py-1.5 text-[13.5px] transition-colors focus-visible:shadow-focus focus-visible:outline-none', item === feature ? 'bg-brand-600 font-medium text-night-0' : 'text-ink-700 hover:bg-ink-100 hover:text-ink-900')}>{item.name}</Link>
             </li>
           ))}
         </ol>

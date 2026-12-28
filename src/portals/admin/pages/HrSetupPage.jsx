@@ -25,11 +25,10 @@ export default function HrSetupPage() {
           <TableCard>
             <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><h2 className="text-[15px] font-semibold text-ink-900">Designations</h2><Button size="sm" onClick={() => setDialog({ kind: 'designation', row: null })}><Plus className="size-4" />Add designation</Button></div>
             <DataTable caption="Designations" rows={data.designations} columns={[
-              { key: 'code', header: 'Code', cell: (row) => <span className="font-mono text-[13px] font-semibold text-ink-900">{row.code}</span> },
-              { key: 'title', header: 'Title' },
+              { key: 'title', header: 'Title', cell: (row) => <span className="block"><span className="font-medium text-ink-900">{row.title}</span><span className="block text-xs text-ink-500">{row.code}</span></span> },
               { key: 'category', header: 'Category', cell: (row) => typeLabel(row.category) },
               { key: 'bpsGrade', header: 'BPS', cell: (row) => row.bpsGrade ?? '—' },
-              { key: 'maxCreditHours', header: 'Credit hours a term', align: 'right', cell: (row) => row.maxCreditHours ?? '—' },
+              { key: 'maxCreditHours', header: 'Credit hours a term', align: 'right', cell: (row) => (row.maxCreditHours ? Number(row.maxCreditHours) : '—') },
               { key: 'minQualification', header: 'Minimum qualification', priority: 1, wrap: true },
               { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
               { key: 'edit', header: '', cell: (row) => <Button size="sm" variant="ghost" onClick={() => setDialog({ kind: 'designation', row })}>Edit</Button> },

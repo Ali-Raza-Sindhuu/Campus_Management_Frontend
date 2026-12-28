@@ -5,14 +5,14 @@ import { cn } from '@/shared/lib/cn';
 
 /** Button variants and sizes — docs/10-DESIGN_SYSTEM.md §5.1. */
 const variants = {
-  primary: 'bg-brand-600 text-white hover:bg-brand-700 active:translate-y-px',
+  primary: 'bg-brand-600 text-night-0 hover:bg-brand-700 active:translate-y-px',
   secondary: 'bg-white text-ink-800 border border-ink-300 hover:border-ink-500 hover:text-ink-900 active:bg-ink-100',
   soft: 'bg-ink-100 text-ink-900 hover:bg-ink-200 active:bg-ink-300',
   ghost: 'bg-transparent text-ink-700 hover:bg-ink-100 active:bg-ink-200',
   danger: 'bg-danger-700 text-white hover:brightness-90',
   link: 'bg-transparent text-brand-600 underline-offset-4 hover:underline hover:text-brand-700 px-0 h-auto',
   /* Public website only (docs/10 §13): square, one flat colour, never a shadow. */
-  'public-cta': 'bg-brand-600 text-white font-semibold hover:bg-ink-900 active:translate-y-px',
+  'public-cta': 'bg-brand-600 text-night-0 font-semibold hover:bg-ink-900 active:translate-y-px',
   'public-light': 'bg-night-0 text-brand-600 font-semibold hover:bg-night-950 hover:text-white active:translate-y-px',
   'public-outline': 'border border-ink-900 bg-white text-ink-900 font-semibold hover:bg-ink-900 hover:text-white',
   'public-outline-light': 'border border-white/60 text-white font-semibold hover:border-white hover:bg-white hover:text-ink-950',

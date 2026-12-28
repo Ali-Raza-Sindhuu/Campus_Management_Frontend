@@ -61,7 +61,7 @@ export function DaySchedule({ slots, todayNote, renderAction }) {
               <li key={`${slot.startTime}${slot.courseCode}`} className={cn('rounded-xl p-4 ring-1', state === 'now' ? 'ring-2 ring-brand-600' : 'ring-ink-200')}>
                 <div className="flex items-start gap-3">
                   <Link to={slot.to} className={cn('min-w-0 flex-1 text-[14.5px] font-semibold leading-snug hover:text-brand-700', state === 'past' ? 'text-ink-600' : 'text-ink-900')}>{slot.courseTitle}</Link>
-                  {state === 'now' && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[12px] font-semibold text-white">Now</span>}
+                  {state === 'now' && <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[12px] font-semibold text-night-0">Now</span>}
                   {state === 'past' && <span className="text-[12.5px] text-ink-500">Finished</span>}
                 </div>
                 <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-600"><span className="inline-flex items-center gap-1.5"><Clock className="size-3.5 text-ink-400" aria-hidden="true" />{clock(slot.startTime)} to {clock(slot.endTime)}</span><span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5 text-ink-400" aria-hidden="true" />{slot.roomCode ?? 'Room not set'}</span></p>

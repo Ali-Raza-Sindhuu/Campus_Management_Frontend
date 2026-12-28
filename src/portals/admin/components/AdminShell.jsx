@@ -106,7 +106,7 @@ function NotificationsMenu() {
   const { data } = useFeed('admin'); const navigate = useNavigate(); const unread = data?.unread ?? 0;
   return (
     <DropdownMenu.Root>
-      <DropdownMenu.Trigger className={cn(iconButton, 'relative')} aria-label={unread ? `Announcements, ${unread} new` : 'Announcements'}><Bell className="size-[18px]" aria-hidden="true" />{unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold tabular-nums text-white">{unread > 9 ? '9+' : unread}</span>}</DropdownMenu.Trigger>
+      <DropdownMenu.Trigger className={cn(iconButton, 'relative')} aria-label={unread ? `Announcements, ${unread} new` : 'Announcements'}><Bell className="size-[18px]" aria-hidden="true" />{unread > 0 && <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold tabular-nums text-night-0">{unread > 9 ? '9+' : unread}</span>}</DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align="end" sideOffset={8} className="z-50 w-[340px] max-w-[calc(100vw-24px)] rounded-lg border border-ink-200 bg-white p-1.5 shadow-overlay data-[state=open]:animate-[fade-in_120ms_ease-out]">
           <p className="px-2.5 py-2 text-sm font-semibold text-ink-900">Announcements</p>
@@ -172,7 +172,7 @@ export function AdminShell() {
   return (
     <Tooltip.Provider>
       <div className="min-h-screen bg-ink-50">
-        <a href="#admin-main" className="sr-only z-50 rounded-md bg-brand-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+        <a href="#admin-main" className="sr-only z-50 rounded-md bg-brand-600 px-4 py-2 text-night-0 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
         <aside className={cn('fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block print:!hidden', collapsed ? 'w-[72px]' : 'w-[232px]')}>
           <Sidebar sections={sections} collapsed={collapsed} />
         </aside>

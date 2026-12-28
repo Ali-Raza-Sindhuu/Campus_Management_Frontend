@@ -1,4 +1,4 @@
-import { Children, forwardRef, isValidElement, useCallback, useId, useRef, useState } from 'react';
+import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Select as SelectPrimitive } from 'radix-ui';
 import { AlertCircle, Check, ChevronDown, Upload } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
@@ -40,6 +40,9 @@ export const Textarea = forwardRef(function Textarea({ invalid, describedBy, cla
 });
 
 const EMPTY_OPTION_VALUE = '__radix_select_empty__';
+
+/** The words of an option, also when it is written as `{code} · {name}`. */
+const optionText = (label) => Children.toArray(label).join('');
 
 function extractSelectOptions(children) {
   const options = [];
@@ -97,8 +100,32 @@ export const Select = forwardRef(function Select(
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const visibleOptions = searchable && searchTerm.trim()
-    ? options.filter((option) => String(option.label).toLowerCase().includes(searchTerm.trim().toLowerCase()))
+    ? options.filter((option) => optionText(option.label).toLowerCase().includes(searchTerm.trim().toLowerCase()))
     : options;
+
+  // Radix puts the focus on the selected option when the list opens. The search box takes it back, so a name can be
+  // typed at once; on a touch screen it does not, because the keyboard would cover the list.
+  const searchRef = useRef(null);
+  useEffect(() => {
+    if (!open || !searchable || window.matchMedia?.('(pointer: coarse)').matches) return undefined;
+    const timer = setTimeout(() => searchRef.current?.focus({ preventScroll: true }), 40);
+    return () => clearTimeout(timer);
+  }, [open, searchable]);
+  /** Moving the pointer over an option gives it the focus: the next letter still belongs to the search box. */
+  const typeIntoSearch = (event) => {
+    if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.target === searchRef.current) return;
+    if (event.key === ' ' && !searchTerm) return; // the space bar still picks an option
+    searchRef.current?.focus({ preventScroll: true });
+    event.stopPropagation();
+  };
+  const onSearchKeyDown = (event) => {
+    if (['ArrowDown', 'ArrowUp', 'Escape', 'Tab'].includes(event.key)) return; // into the list, or close it
+    event.stopPropagation();
+    const first = visibleOptions.find((option) => !option.disabled);
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    if (searchTerm.trim() && first) { handleValueChange(first.value === '' ? EMPTY_OPTION_VALUE : first.value); setOpen(false); setSearchTerm(''); }
+  };
 
   // react-hook-form's register() gives no value prop: it writes the default / reset value to `ref.value`.
   // The ref is a hidden input whose value setter feeds the displayed selection, so edit forms show the saved value.
@@ -180,15 +207,16 @@ export const Select = forwardRef(function Select(
           sideOffset={4}
           avoidCollisions
           collisionPadding={{ top: 120, bottom: 12, left: 12, right: 12 }}
+          onKeyDownCapture={searchable ? typeIntoSearch : undefined}
           className="z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] max-w-[min(28rem,calc(100vw-24px))] overflow-y-auto rounded-md border border-ink-200 bg-white text-ink-900 shadow-overlay data-[state=open]:animate-[fade-in_120ms_ease-out]"
         >
           {searchable && (
             <div className="sticky top-0 z-10 border-b border-ink-100 bg-white p-2">
               <input
-                autoFocus
+                ref={searchRef}
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                onKeyDown={(event) => event.stopPropagation()}
+                onKeyDown={onSearchKeyDown}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
                 className="h-9 w-full rounded-lg border border-ink-300 bg-white px-3 text-sm text-ink-900 shadow-xs outline-none placeholder:text-ink-400 focus:border-brand-600 focus:shadow-focus"

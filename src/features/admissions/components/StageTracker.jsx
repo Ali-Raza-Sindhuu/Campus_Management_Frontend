@@ -49,7 +49,7 @@ export function StageTracker({ stages, since, compact = false, className }) {
               compact ? 'rounded-md px-2' : 'min-w-[118px] flex-auto shrink-0 px-5',
               !compact && !first && '-ml-2.5',
               stage.state === 'done' && 'bg-brand-50 text-brand-700',
-              stage.state === 'current' && 'bg-brand-600 text-white',
+              stage.state === 'current' && 'bg-brand-600 text-night-0',
               stage.state === 'upcoming' && 'bg-ink-100 text-ink-500',
               stage.state === 'stopped' && 'bg-warning-50 text-warning-700',
             )}

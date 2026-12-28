@@ -23,7 +23,7 @@ import { Button } from './Button';
  * Unsaved edits are detected automatically (any input inside the form) — or forced with `dirty`, cleared with `saved` — and leaving
  * then asks "Discard changes?" inline in the header instead of a blocking dialog.
  */
-export function Drawer({ open, onOpenChange, title, description, children, footer, dirty = false, saved, size = 'form', formTitle = 'Details', formHint }) {
+export function Drawer({ open, onOpenChange, title, description, children, footer, dirty = false, saved, size = 'form', formTitle, formHint }) {
   const [confirming, setConfirming] = useState(false);
   const [edited, setEdited] = useState(false);
   const actionsRef = useRef(null);
@@ -96,12 +96,14 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
               )}
             </header>
 
-            {/* The form box: its own heading over the fields. */}
+            {/* The form box. Its own heading only when it says more than the page title. */}
             <div className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
-              <div className="border-b border-ink-100 px-5 py-3.5 sm:px-7">
-                <h2 className="text-[15px] font-semibold text-ink-900">{formTitle}</h2>
-                {formHint && <p className="mt-0.5 text-[12.5px] text-ink-500">{formHint}</p>}
-              </div>
+              {formTitle && (
+                <div className="border-b border-ink-100 px-5 py-3.5 sm:px-7">
+                  <h2 className="text-[15px] font-semibold text-ink-900">{formTitle}</h2>
+                  {formHint && <p className="mt-0.5 text-[12.5px] text-ink-500">{formHint}</p>}
+                </div>
+              )}
               <div className="p-5 sm:p-7" onInput={() => setEdited(true)} onChange={() => setEdited(true)}>{children}</div>
             </div>
             <p className="mt-4 hidden text-center text-xs text-ink-400 sm:block">

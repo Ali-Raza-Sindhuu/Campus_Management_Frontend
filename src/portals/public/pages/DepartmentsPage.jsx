@@ -14,7 +14,7 @@ export default function DepartmentsPage() {
   const faculty = params.get('faculty') ?? undefined;
   const faculties = useFaculties();
   const departments = useDepartments({ faculty });
-  const chip = (active) => cn('rounded-md px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus', active ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-800 hover:bg-ink-200');
+  const chip = (active) => cn('rounded-md px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus', active ? 'bg-brand-600 text-night-0' : 'bg-ink-100 text-ink-800 hover:bg-ink-200');
   return (
     <>
       <PageHero title="Departments" breadcrumbs={[{ label: 'Academics', to: '/academics/programs' }, { label: 'Departments' }]} />

@@ -1,3 +1,5 @@
+import { LockNote } from '@/features/academic/components/LockNote';
+import { canEditSections } from '@/features/academic/termStage';
 import { defaultTerm } from '@/features/registration/components/RegistrationUi';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -72,9 +74,6 @@ function SectionForm({ termId, onSave }) {
           </Select>
         )}
       </Field>
-      <p className="text-xs text-ink-500">
-        Instructor, batch section and grading scheme can be assigned as their linked records are available.
-      </p>
     </form>
   );
 }
@@ -93,6 +92,8 @@ export default function ClassSectionsPage() {
   const { data: terms = [] } = useTermLookup();
   // Opens on the current term; picking another one is kept in the URL.
   const termId = params['filter[termId]'] || defaultTerm(terms);
+  const term = terms.find((item) => String(item.id) === String(termId));
+  const unlocked = canEditSections(term);
   const sections = useAdminClassSections({ ...params, 'filter[termId]': termId });
   const chipDisplays = { 'filter[termId]': terms.find((term) => String(term.id) === String(params['filter[termId]']))?.code };
   const { data: departments = [] } = useLookupDepartments();
@@ -147,7 +148,7 @@ export default function ClassSectionsPage() {
   ];
   // A planned section takes no registrations until its offering opens (docs/01 §6.2).
   const rowActions = (row) => row.status !== 'cancelled' && [
-    { label: row.instructorEmployeeId ? 'Change the teacher' : 'Choose a teacher', icon: UserRoundCog, onSelect: () => { setAssignSection(row); setInstructorId(row.instructorEmployeeId ? String(row.instructorEmployeeId) : ''); } },
+    unlocked && { label: row.instructorEmployeeId ? 'Change the teacher' : 'Choose a teacher', icon: UserRoundCog, onSelect: () => { setAssignSection(row); setInstructorId(row.instructorEmployeeId ? String(row.instructorEmployeeId) : ''); } },
     !row.enrolledCount && { label: 'Cancel the section', icon: Ban, danger: true, onSelect: () => setCancelling(row) },
     row.status === 'planned' && !row.slotCount && !row.enrolledCount && { label: 'Delete', icon: Trash2, danger: true, onSelect: () => removeSection(row) },
   ].filter(Boolean);
@@ -157,10 +158,7 @@ export default function ClassSectionsPage() {
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Scheduling' }, { label: 'Class sections' }]}
         title="Class sections"
         actions={
-          <Button disabled={!termId} onClick={() => setOpen(true)}>
-            <Plus className="size-4" />
-            Add class section
-          </Button>
+          unlocked ? <Button onClick={() => setOpen(true)}><Plus className="size-4" />Add class section</Button> : <LockNote term={term} />
         }
       />
       <section className="overflow-hidden rounded-2xl border border-ink-200 bg-white">
@@ -242,7 +240,8 @@ export default function ClassSectionsPage() {
         onOpenChange={(value) => {
           if (!value) setAssignSection(null);
         }}
-        title="Assign faculty to section"
+        title={assignSection?.instructorEmployeeId ? 'Change the teacher' : 'Choose a teacher'}
+        description={assignSection ? `${assignSection.courseCode} ${assignSection.courseTitle}, section ${assignSection.code}` : undefined}
         footer={({ requestClose }) => (
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={requestClose}>
@@ -256,27 +255,24 @@ export default function ClassSectionsPage() {
                     id: assignSection.id,
                     body: { version: assignSection.version, instructorEmployeeId: instructorId ? Number(instructorId) : null },
                   });
-                  toast.success('Instructor assignment saved');
+                  toast.success('Teacher saved');
                   setAssignSection(null);
                 } catch (error) {
                   toast.error(error.message);
                 }
               }}
             >
-              Save assignment
+              Save teacher
             </Button>
           </div>
         )}
       >
         {assignSection && (
           <div className="space-y-3">
-            <p className="text-sm text-ink-600">
-              {assignSection.courseCode} · {assignSection.courseTitle} · Section {assignSection.code}
-            </p>
-            <Field label="Faculty instructor" required>
+            <Field label="Teacher">
               {(props) => (
                 <Select {...props} value={instructorId} onChange={(event) => setInstructorId(event.target.value)}>
-                  <option value="">Unassigned</option>
+                  <option value="">No teacher yet</option>
                   {(instructors.data ?? []).map((person) => (
                     <option value={person.id} key={person.id}>
                       {person.employeeNo} · {person.fullName} · {person.designationTitle}
@@ -286,7 +282,7 @@ export default function ClassSectionsPage() {
               )}
             </Field>
             {instructors.isError && (
-              <p className="text-sm text-danger-700">Could not load active faculty: {instructors.error.message}</p>
+              <p className="text-sm text-danger-700">Could not load the teachers: {instructors.error.message}</p>
             )}
           </div>
         )}

@@ -61,7 +61,7 @@ export function PortalFrame({ portal, label, sections, primary, courses = [], as
   return (
     <Tooltip.Provider>
       <div className="min-h-screen overflow-x-clip bg-ink-50 print:bg-white">
-        <a href="#portal-main" className="sr-only z-50 rounded-md bg-brand-600 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+        <a href="#portal-main" className="sr-only z-50 rounded-md bg-brand-600 px-4 py-2 text-night-0 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
         {aside}
         {menuOpen && renderMenu({ close: () => setMenuOpen(false) })}
         <div className={cn('flex min-h-screen flex-col print:pl-0', className)}>

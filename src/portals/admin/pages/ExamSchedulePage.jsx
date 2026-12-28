@@ -74,7 +74,7 @@ export default function ExamSchedulePage() {
                 <li key={row.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-[13px]', row.status === 'cancelled' && 'opacity-60')}>
                   <span className="w-40 shrink-0 tabular-nums text-ink-700">{paperTime(row.startsAt, row.durationMin)}</span>
                   <span className="min-w-0 flex-1"><span className="font-mono font-semibold">{row.courseCode}</span> {row.courseTitle} <span className="text-ink-500">· Sec {row.sectionCode} · {row.batchCode ?? 'Open'} · {row.enrolled} students</span>
-                    <span className="block text-[12px] text-ink-500">{row.instructorName ?? 'Instructor TBA'} · {row.rooms ? `Rooms ${row.rooms} · ${row.assignedSeats} seated` : 'No room yet'}</span></span>
+                    <span className="block text-[12px] text-ink-500">{row.instructorName ?? 'No teacher yet'} · {row.rooms ? `Rooms ${row.rooms} · ${row.assignedSeats} seated` : 'No room yet'}</span></span>
                   <PaperStatusBadge status={row.status} />
                   {canPublish && row.status === 'scheduled' && <Button size="sm" variant="ghost" onClick={() => doTransition(row, 'published')}><Send className="size-4" />Publish</Button>}
                   {canPublish && row.status !== 'cancelled' && <Button size="sm" variant="ghost" onClick={() => doTransition(row, 'cancelled')}><XCircle className="size-4" />Cancel</Button>}

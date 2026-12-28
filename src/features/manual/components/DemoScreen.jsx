@@ -30,7 +30,7 @@ export function Specimen({ item, state = 'after', animate = false, target }) {
     const on = item.value === 'Yes' && filled;
     return (
       <div data-demo={target} className={cn('flex items-center gap-2 self-end rounded-md px-1 py-2', now && 'manual-now')}>
-        <span className={cn('flex size-4 items-center justify-center rounded border transition-colors delay-300', on ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-300 bg-white')}>{on && <Check className="size-3" aria-hidden="true" />}</span>
+        <span className={cn('flex size-4 items-center justify-center rounded border transition-colors delay-300', on ? 'border-brand-600 bg-brand-600 text-night-0' : 'border-ink-300 bg-white')}>{on && <Check className="size-3" aria-hidden="true" />}</span>
         <span className="text-ink-800">{label}<span className="sr-only">: {item.value}</span></span>
       </div>
     );
@@ -97,7 +97,7 @@ export function DemoScreen({ form, demo, index, animate }) {
             <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-ink-100 pt-3">
               {form.actions.map((action, i) => {
                 const main = i === form.actions.length - 1;
-                return <span key={action} data-demo={main ? 'action' : undefined} className={cn('rounded-md px-3 py-1.5 text-[13px] font-medium', main ? 'bg-brand-600 text-white' : 'border border-ink-300 bg-white text-ink-800', main && step.kind === 'press' && animate && 'manual-press')}>{action}</span>;
+                return <span key={action} data-demo={main ? 'action' : undefined} className={cn('rounded-md px-3 py-1.5 text-[13px] font-medium', main ? 'bg-brand-600 text-night-0' : 'border border-ink-300 bg-white text-ink-800', main && step.kind === 'press' && animate && 'manual-press')}>{action}</span>;
               })}
             </div>
           )}

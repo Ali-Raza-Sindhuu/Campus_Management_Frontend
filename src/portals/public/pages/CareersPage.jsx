@@ -20,7 +20,7 @@ export default function CareersPage() {
   const [params, setParams] = useSearchParams();
   const category = params.get('category') ?? undefined;
   const query = useVacancies({ category });
-  const tab = (active) => cn('rounded-md px-5 py-2 text-sm font-semibold transition', active ? 'bg-brand-600 text-white' : 'text-ink-600 hover:text-ink-900');
+  const tab = (active) => cn('rounded-md px-5 py-2 text-sm font-semibold transition', active ? 'bg-brand-600 text-night-0' : 'text-ink-600 hover:text-ink-900');
   return (
     <>
       <PageHero title="Work at Northbridge" breadcrumbs={[{ label: 'Careers' }]} image="/media/site/symposium.jpg" />

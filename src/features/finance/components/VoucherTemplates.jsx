@@ -23,7 +23,7 @@ const Header = ({ d, label, small }) => (
       <p className={cn('font-display font-bold leading-tight text-brand-800', small ? 'text-[11px]' : 'text-[13px]')}>{d.institution.name}</p>
       <p className="leading-tight text-ink-600">{d.institution.address}, {d.institution.city}</p>
     </div>
-    {label && <span className="shrink-0 rounded-sm bg-brand-700 px-1.5 py-0.5 font-semibold text-white">{label}</span>}
+    {label && <span className="shrink-0 rounded-sm bg-brand-700 px-1.5 py-0.5 font-semibold text-night-0">{label}</span>}
   </div>
 );
 

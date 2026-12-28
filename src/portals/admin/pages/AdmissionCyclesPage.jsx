@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CalendarDays, Plus, Settings2 } from 'lucide-react';
+import { Archive, CalendarDays, DoorClosed, DoorOpen, Plus, Settings2 } from 'lucide-react';
 import { useAdmissionsLookups, useCycleMutations, useCycles } from '@/features/admissions/queries';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -9,7 +9,7 @@ import { Button, DateTimePicker, EmptyState, PageHeader, Select, StatusBadge } f
 import { DataTable, FilterSelect, SearchInput, TableCard, TablePagination, TableToolbar } from '@/shared/ui/DataTable';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Field, Input } from '@/shared/ui/Field';
-import { formatDate, formatMoney, pastTense } from '@/shared/lib/format';
+import { formatDate, formatMoney, humanize, pastTense } from '@/shared/lib/format';
 
 function CycleForm({ lookups, onSave, busy }) {
   const [form, setForm] = useState({ code: '', name: '', intakeTermId: '', opensAt: '', closesAt: '', applicationFee: '0', admissionFee: '0' });
@@ -95,9 +95,12 @@ function CycleForm({ lookups, onSave, busy }) {
   );
 }
 
+const seatsOf = (row) => `/admin/admissions/cycles/${row.id}/seats`;
+
 /** A-302 Cycles & seats. Cycle dates and programme availability are sourced from Academic. */
 export default function AdmissionCyclesPage() {
   useDocumentTitle('Cycles & seats');
+  const navigate = useNavigate();
   const [params, update] = useListParams({ page: 1, pageSize: 10, search: '', sort: '-opens', 'filter[status]': '' });
   const cycles = useCycles(params);
   const lookups = useAdmissionsLookups();
@@ -121,60 +124,20 @@ export default function AdmissionCyclesPage() {
     }
   };
   const columns = [
-    { key: 'code', header: 'Code', sortKey: 'code', className: 'font-mono font-semibold' },
-    { key: 'name', header: 'Cycle', sortKey: 'name', className: 'font-medium' },
-    { key: 'intakeTermCode', header: 'Intake term' },
-    {
-      key: 'dates',
-      header: 'Application dates',
-      cell: (row) => (
-        <span>
-          {formatDate(row.opensAt)} – {formatDate(row.closesAt)}
-        </span>
-      ),
-    },
-    {
-      key: 'fees', header: 'Fees', align: 'right', className: 'whitespace-nowrap',
-      cell: (row) => (
-        <div>
-          <div className="text-ink-900">{formatMoney(row.applicationFee)}</div>
-          <div className="text-xs text-ink-500">+ {formatMoney(row.admissionFee)} on offer</div>
-        </div>
-      ),
-    },
+    { key: 'name', header: 'Cycle', sortKey: 'name', cell: (row) => <Link className="block" to={seatsOf(row)}><span className="font-medium text-ink-900">{row.name}</span><span className="block text-xs text-ink-500">{row.code}, intake {row.intakeTermCode}</span></Link> },
+    { key: 'dates', header: 'Applications', cell: (row) => `${formatDate(row.opensAt)} – ${formatDate(row.closesAt)}` },
+    { key: 'applicationFee', header: 'Application fee', align: 'right', cell: (row) => formatMoney(row.applicationFee) },
+    { key: 'admissionFee', header: 'Admission fee', align: 'right', cell: (row) => formatMoney(row.admissionFee) },
     { key: 'programCount', header: 'Programmes', align: 'right' },
     { key: 'totalSeats', header: 'Seats', align: 'right' },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
-    {
-      key: 'actions',
-      header: '',
-      cell: (row) => (
-        <div className="flex gap-1">
-          <Button size="sm" variant="secondary" asChild>
-            <Link to={`/admin/admissions/cycles/${row.id}/seats`}>
-              <Settings2 className="size-4" />
-              Seats
-            </Link>
-          </Button>
-          {row.status === 'draft' && (
-            <Button size="sm" onClick={() => setStatus(row, 'open')}>
-              Open
-            </Button>
-          )}
-          {row.status === 'open' && (
-            <Button size="sm" variant="secondary" onClick={() => setStatus(row, 'close')}>
-              Close
-            </Button>
-          )}
-          {row.status === 'closed' && (
-            <Button size="sm" variant="ghost" onClick={() => setStatus(row, 'archive')}>
-              Archive
-            </Button>
-          )}
-        </div>
-      ),
-    },
   ];
+  const rowActions = (row) => [
+    { label: 'Seats and merit weights', icon: Settings2, onSelect: () => navigate(seatsOf(row)) },
+    row.status === 'draft' && { label: 'Open for applications', icon: DoorOpen, onSelect: () => setStatus(row, 'open') },
+    row.status === 'open' && { label: 'Close applications', icon: DoorClosed, onSelect: () => setStatus(row, 'close') },
+    row.status === 'closed' && { label: 'Archive', icon: Archive, onSelect: () => setStatus(row, 'archive') },
+  ].filter(Boolean);
   return (
     <div>
       <PageHeader
@@ -193,7 +156,7 @@ export default function AdmissionCyclesPage() {
             label="Status"
             value={params['filter[status]']}
             onChange={(value) => update({ 'filter[status]': value })}
-            options={['draft', 'open', 'closed', 'archived'].map((value) => ({ value, label: value }))}
+            options={['draft', 'open', 'closed', 'archived'].map((value) => ({ value, label: humanize(value) }))}
           />
         </TableToolbar>
         <DataTable
@@ -205,6 +168,7 @@ export default function AdmissionCyclesPage() {
           onRetry={cycles.refetch}
           sort={params.sort}
           onSort={(sort) => update({ sort })}
+          rowActions={rowActions}
           empty={
             <EmptyState
               icon={CalendarDays}

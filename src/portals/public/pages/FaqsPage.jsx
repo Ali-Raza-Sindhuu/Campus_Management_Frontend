@@ -27,7 +27,7 @@ export default function FaqsPage() {
           <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Category">
             {['', ...categories].map((item) => (
               <button key={item || 'all'} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}
-                className={cn('rounded-md px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus', category === item ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-800 hover:bg-ink-200')}>{item || 'All'}</button>
+                className={cn('rounded-md px-4 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:shadow-focus', category === item ? 'bg-brand-600 text-night-0' : 'bg-ink-100 text-ink-800 hover:bg-ink-200')}>{item || 'All'}</button>
             ))}
           </div>
           <QueryState query={query}>

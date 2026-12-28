@@ -55,7 +55,7 @@ export default function LibraryPage() {
                 <ul className="divide-y divide-ink-100 rounded-xl border border-ink-200 bg-white">
                   {query.data.items.map((item) => (
                     <li key={`${item.callNumber}-${item.title}`} className="flex gap-5 p-5">
-                      <span className="hidden h-24 w-16 shrink-0 items-center justify-center rounded-md bg-brand-700 text-white shadow-raised sm:flex"><BookMarked className="size-6" aria-hidden="true" /></span>
+                      <span className="hidden h-24 w-16 shrink-0 items-center justify-center rounded-md bg-brand-700 text-night-0 shadow-raised sm:flex"><BookMarked className="size-6" aria-hidden="true" /></span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <h2 className="font-display text-lg font-semibold leading-snug">{item.title}</h2>

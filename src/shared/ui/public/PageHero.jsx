@@ -9,7 +9,7 @@ import { resolveMediaUrl } from '@/shared/lib/media';
  */
 export function PageHero({ title, description, breadcrumbs = [], image, children }) {
   return (
-    <header className="relative isolate overflow-hidden bg-brand-600 text-white">
+    <header className="relative isolate overflow-hidden bg-brand-600 text-night-0">
       {image && (
         <>
           <img src={resolveMediaUrl(image)} alt="" className="h-48 w-full object-cover object-[50%_22%] sm:h-64 lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:h-full lg:w-[54%]" />

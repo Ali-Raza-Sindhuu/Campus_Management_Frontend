@@ -76,7 +76,7 @@ export function ChipChoice({ options, value, onChange, label }) {
         const on = value.includes(option);
         return (
           <button key={option} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((item) => item !== option) : [...value, option])}
-            className={on ? 'rounded-full bg-brand-600 px-3 py-1 text-[12.5px] font-semibold text-white' : 'rounded-full bg-ink-100 px-3 py-1 text-[12.5px] font-medium text-ink-700 hover:bg-ink-200'}>
+            className={on ? 'rounded-full bg-brand-600 px-3 py-1 text-[12.5px] font-semibold text-night-0' : 'rounded-full bg-ink-100 px-3 py-1 text-[12.5px] font-medium text-ink-700 hover:bg-ink-200'}>
             {humanize(option)}
           </button>
         );

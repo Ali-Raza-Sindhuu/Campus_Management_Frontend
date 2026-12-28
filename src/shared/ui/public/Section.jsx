@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib/cn';
 
-const tones = { white: 'bg-white', subtle: 'bg-ink-50', brand: 'bg-brand-600 text-white', dark: 'bg-side-900 text-white' };
+const tones = { white: 'bg-white', subtle: 'bg-ink-50', brand: 'bg-brand-600 text-night-0', dark: 'bg-side-900 text-night-0' };
 
 /** Public section wrapper — one vertical rhythm for every page (docs/10 §13). */
 export function Section({ className, tone = 'white', children, id, ...props }) {

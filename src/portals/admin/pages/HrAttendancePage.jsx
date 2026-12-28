@@ -7,13 +7,13 @@ import { ActionDialog, Avatar, thisMonth, today } from '@/features/hr/components
 import { Button, Field, FilterSelect, Input, PageHeader, Select, Skeleton, Textarea } from '@/shared/ui';
 import { TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { formatDate, plural } from '@/shared/lib/format';
+import { formatDate, plural, shortDepartment } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 
 const CELL = {
   present: { label: 'P', className: 'text-ink-500' },
   late: { label: 'L', className: 'bg-ink-100 font-semibold text-warning-700' },
-  absent: { label: 'A', className: 'bg-brand-600 font-semibold text-white' },
+  absent: { label: 'A', className: 'bg-brand-600 font-semibold text-night-0' },
   on_leave: { label: 'Lv', className: 'bg-info-50 text-info-700' },
 };
 const shiftMonth = (month, by) => { const d = new Date(`${month}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + by); return d.toISOString().slice(0, 7); };
@@ -48,30 +48,30 @@ export default function HrAttendancePage() {
         </TableToolbar>
         {!data ? <Skeleton className="m-4 h-96 rounded-xl" /> : (
           <div className="overflow-x-auto">
-            <table className="w-full border-separate border-spacing-0 text-[12px]">
+            <table className="w-full min-w-[1010px] table-fixed border-separate border-spacing-0 text-[12px]">
               <thead>
                 <tr>
-                  <th className="sticky left-0 z-10 min-w-56 border-b border-ink-200 bg-white px-4 py-2 text-left text-[12.5px] font-medium text-ink-500">Employee</th>
+                  <th className="sticky left-0 z-10 w-[196px] border-b border-ink-200 bg-white py-2 pl-4 pr-2 text-left text-[12.5px] font-medium text-ink-500">Employee</th>
                   {data.days.map((day) => (
-                    <th key={day.date} title={day.holiday ?? undefined} className={cn('min-w-8 border-b border-ink-200 px-0.5 py-2 text-center font-medium', day.weekend || day.holiday ? 'bg-ink-50 text-ink-400' : 'text-ink-600', day.date === today() && 'text-brand-700')}>
+                    <th key={day.date} title={day.holiday ?? undefined} className={cn('border-b border-ink-200 py-2 text-center font-medium', day.weekend || day.holiday ? 'bg-ink-50 text-ink-400' : 'text-ink-600', day.date === today() && 'text-brand-700')}>
                       <span className="block text-[10px]">{day.weekday.slice(0, 2)}</span>{day.day}
                     </th>
                   ))}
-                  {['P', 'L', 'A', 'Lv'].map((label) => <th key={label} className="border-b border-ink-200 px-2 py-2 text-center font-semibold text-ink-600">{label}</th>)}
+                  {['P', 'L', 'A', 'Lv'].map((label) => <th key={label} className="w-7 border-b border-ink-200 py-2 text-center font-semibold text-ink-600">{label}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {data.employees.map((row) => (
                   <tr key={row.id}>
-                    <td className="sticky left-0 z-10 border-b border-ink-100 bg-white px-4 py-1.5">
-                      <span className="flex items-center gap-2"><Avatar name={row.fullName} size="sm" /><span className="min-w-0"><span className="block truncate text-[13px] font-medium text-ink-900">{row.fullName}</span><span className="block truncate text-[11px] text-ink-500">{row.departmentName}</span></span></span>
+                    <td className="sticky left-0 z-10 border-b border-ink-100 bg-white py-1.5 pl-4 pr-2">
+                      <span className="flex items-center gap-2"><Avatar name={row.fullName} size="sm" /><span className="min-w-0"><span className="block truncate text-[13px] font-medium text-ink-900">{row.fullName}</span><span className="block truncate text-[11px] text-ink-500">{shortDepartment(row.departmentName)}</span></span></span>
                     </td>
                     {data.days.map((day) => {
                       const cell = row.cells[day.date];
                       const style = cell ? CELL[cell.status] : null;
                       const closed = day.weekend || day.holiday || day.date > today() || day.date < row.joiningDate;
                       return (
-                        <td key={day.date} className={cn('border-b border-ink-100 p-0.5 text-center', (day.weekend || day.holiday) && 'bg-ink-50')}>
+                        <td key={day.date} className={cn('border-b border-ink-100 px-px py-0.5 text-center', (day.weekend || day.holiday) && 'bg-ink-50')}>
                           {closed && !cell ? <span className="block h-7" /> : (
                             <button type="button" onClick={() => setEditing({ employee: row, day, cell })} title={`${row.fullName} · ${formatDate(day.date)}${cell ? ` · ${cell.status.replace('_', ' ')}${cell.checkIn ? ` · in ${cell.checkIn.slice(0, 5)}` : ''}` : ' · not marked'}`}
                               className={cn('block h-7 w-full rounded-md text-[11px] font-semibold transition hover:ring-1 hover:ring-brand-300 focus-visible:shadow-focus focus-visible:outline-none', style?.className ?? 'text-ink-300 hover:bg-ink-50')}>
@@ -81,14 +81,14 @@ export default function HrAttendancePage() {
                         </td>
                       );
                     })}
-                    {['present', 'late', 'absent', 'onLeave'].map((key) => <td key={key} className={cn('border-b border-ink-100 px-2 text-center font-semibold tabular-nums', key === 'late' && row.summary.late >= 2 ? 'text-warning-700' : 'text-ink-800')}>{row.summary[key]}</td>)}
+                    {['present', 'late', 'absent', 'onLeave'].map((key) => <td key={key} className={cn('border-b border-ink-100 text-center font-semibold tabular-nums', key === 'late' && row.summary.late >= 2 ? 'text-warning-700' : 'text-ink-800')}>{row.summary[key]}</td>)}
                   </tr>
                 ))}
               </tbody>
             </table>
             <p className="flex flex-wrap gap-4 px-4 py-3 text-[11.5px] text-ink-500">
               {Object.entries(CELL).map(([key, value]) => <span key={key} className="flex items-center gap-1.5"><span className={cn('rounded px-1 font-semibold', value.className)}>{value.label}</span>{key.replace('_', ' ')}</span>)}
-              <span>Shaded columns are weekends and holidays from the Academic calendar.</span>
+              <span>Grey days are weekends and holidays.</span>
             </p>
           </div>
         )}

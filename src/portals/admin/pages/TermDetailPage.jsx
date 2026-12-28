@@ -79,7 +79,7 @@ export default function TermDetailPage() {
             {STEPS.map(([key, label], index) => (
               <li key={key} aria-current={index === stepIndex ? 'step' : undefined}
                 className={cn('rounded-xl border px-3 py-2.5 text-center text-[12.5px] font-medium',
-                  index === stepIndex ? 'border-brand-600 bg-brand-600 text-white' : index < stepIndex ? 'border-brand-100 bg-brand-50 text-brand-700' : 'border-ink-200 text-ink-500')}>
+                  index === stepIndex ? 'border-brand-600 bg-brand-600 text-night-0' : index < stepIndex ? 'border-brand-100 bg-brand-50 text-brand-700' : 'border-ink-200 text-ink-500')}>
                 {label}
               </li>
             ))}

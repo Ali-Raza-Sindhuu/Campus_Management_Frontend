@@ -170,7 +170,7 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 | `Field` wrapper | Label (caption 500, gray-700) + required `*` in brand-600 · control · helper (body-sm gray-500) or error (body-sm danger, with icon). Gap 6 px |
 | `Input` | h 36, radius-md, border gray-300, shadow-xs, px 12; hover border gray-400; focus ring; error border danger + soft danger ring; prefix/suffix slots (icons, "PKR", "%") |
 | `Textarea` | 4 rows default (min-h 80), auto-grow to 320, character counter when `maxLength` |
-| `Select` | Always use the shared Radix-based `Select` (or `FilterSelect` in toolbars) styled with `bg-white`, `border-ink-300`, `radius-md`, `shadow-overlay` menu, `ink-50` hover, and `brand-50` / `brand-700` active item (never raw native `<select>`). Every dropdown includes an inline search field that filters its options. |
+| `Select` | Always use the shared Radix-based `Select` (or `FilterSelect` in toolbars) styled with `bg-white`, `border-ink-300`, `radius-md`, `shadow-overlay` menu, `ink-50` hover, and `brand-50` / `brand-700` active item (never raw native `<select>`). Every dropdown includes an inline search field that filters its options. The field has the focus as soon as the list opens (not on touch screens): type, then Enter takes the first match, or the arrow keys go into the list. |
 | `Combobox` / `AsyncSelect` | Searches `/admin/lookups/*`, debounced 250 ms, shows code + label (`CS-101 · Programming Fundamentals`) |
 | `MultiSelect` | Chips inside, max 3 visible + "+n" |
 | `DatePicker` / `DateRangePicker` | Displays `13 Dec 2026`; sends ISO `2026-12-13` |
@@ -241,6 +241,7 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 | `Dialog` | max-w 480 (confirm) / 640 (form) / 880 (preview); radius-lg; shadow-lg; overlay gray-900 / 50 % + 2 px blur; title h3; close icon top-right; Esc closes unless dirty |
 | `ConfirmDialog` | Icon tile (danger/warning), title "Delete room ENG-1-104?", consequence text, for irreversible actions **type-to-confirm** the code; buttons Cancel / danger action |
 | `Drawer` (Sheet) | Right side, 560 px (form) / 720 px (detail preview) / 960 px (wide), floating with `12 px` viewport inset (`8 px` mobile) and smooth `rounded-2xl` top & bottom corners, blurred non-blocking backdrop, clean header (no divider line or top-right cross icon), and form action buttons placed directly below the form content |
+| Full-page form (`FormPage`) | The page title says what the form does, in the same words as the button or menu item that opened it. The box gets a heading of its own (`formTitle`) only when that says more than the title; never "Details" |
 | `Toast` (`MorphToaster`) | Top-center MorphIsland pill (`bg-black text-white rounded-full`), `motion/react` spring transition, circular status icon (`#3ecf6e` check for success, rose for error), 4 s auto-dismiss; mounted globally in `App.jsx` via `<MorphToaster />` |
 | `Tooltip` | gray-900 bg, white caption, 6 px radius, 300 ms delay |
 | `DropdownMenu` | shadow-md, radius-md, items h 36, icons 16, danger items last after separator |

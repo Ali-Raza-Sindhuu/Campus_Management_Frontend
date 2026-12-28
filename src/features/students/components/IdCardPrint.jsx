@@ -11,7 +11,7 @@ export function IdCardPrint({ d }) {
   return (
     <div className="mx-auto flex max-w-[900px] flex-wrap justify-center gap-8 px-6 print:gap-6 print:px-0">
       <article className="relative flex h-[54mm] w-[85.6mm] flex-col overflow-hidden rounded-[3mm] border border-ink-300 bg-white text-ink-900 shadow-sm print:shadow-none" aria-label="Card front">
-        <header className="flex items-center gap-2 bg-brand-700 px-3 py-2 text-white">
+        <header className="flex items-center gap-2 bg-brand-700 px-3 py-2 text-night-0">
           <img src="/favicon.svg" alt="" className="size-6 rounded-sm bg-white p-0.5" />
           <div className="min-w-0 leading-tight"><p className="truncate text-[9pt] font-semibold">{name}</p><p className="text-[6pt] text-white/80">Student identity card</p></div>
         </header>

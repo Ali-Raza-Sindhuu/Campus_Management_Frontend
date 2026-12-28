@@ -33,7 +33,7 @@ export function EditableStudentPhoto({ student, canEdit }) {
     <div className="group relative">
       <StudentAvatar student={student} className="size-20" />
       <button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} aria-label={student.hasPhoto ? 'Replace photo' : 'Upload photo'}
-        className="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full bg-brand-600 text-white shadow-xs ring-2 ring-white hover:bg-brand-700 disabled:opacity-60">
+        className="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full bg-brand-600 text-night-0 shadow-xs ring-2 ring-white hover:bg-brand-700 disabled:opacity-60">
         <Camera className="size-4" aria-hidden="true" />
       </button>
       {student.hasPhoto && (

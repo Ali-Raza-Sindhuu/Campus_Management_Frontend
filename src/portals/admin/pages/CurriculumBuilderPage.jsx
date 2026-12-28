@@ -246,7 +246,7 @@ export default function CurriculumBuilderPage() {
             {STEPS.map((step, index) => (
               <li key={step} className="flex items-center gap-2">
                 <span className={cn('rounded-full px-3 py-1 text-[12.5px] font-medium',
-                  index === stepIndex ? 'bg-brand-600 text-white' : index < stepIndex ? 'bg-brand-50 text-brand-700' : 'bg-ink-100 text-ink-500')}>{STEP_LABEL[step]}</span>
+                  index === stepIndex ? 'bg-brand-600 text-night-0' : index < stepIndex ? 'bg-brand-50 text-brand-700' : 'bg-ink-100 text-ink-500')}>{STEP_LABEL[step]}</span>
                 {index < STEPS.length - 1 && <span className="h-px w-5 bg-ink-200" aria-hidden="true" />}
               </li>
             ))}
@@ -317,7 +317,7 @@ export default function CurriculumBuilderPage() {
                   </div>
                   {editable && (
                     <button type="button" onClick={() => setTarget(number)}
-                      className={cn('mt-2 rounded-lg px-2 py-1.5 text-xs font-medium transition', target === number ? 'bg-brand-600 text-white' : 'text-ink-500 hover:bg-ink-100')}>
+                      className={cn('mt-2 rounded-lg px-2 py-1.5 text-xs font-medium transition', target === number ? 'bg-brand-600 text-night-0' : 'text-ink-500 hover:bg-ink-100')}>
                       {target === number ? 'Adding to this semester' : 'Add courses here'}
                     </button>
                   )}

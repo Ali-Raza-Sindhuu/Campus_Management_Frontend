@@ -26,7 +26,7 @@ function AcademicsMega({ onNavigate }) {
           {[['Departments', '/academics/departments'], ['Academic calendar', '/academics/calendar'], ['Library', '/library']].map(([label, to]) => <Link key={to} to={to} onClick={onNavigate} className="text-ink-700 hover:text-brand-600">{label}</Link>)}
         </div>
       </div>
-      <Link to="/academics/programs" onClick={onNavigate} className="group flex flex-col overflow-hidden rounded-md bg-brand-600 text-white">
+      <Link to="/academics/programs" onClick={onNavigate} className="group flex flex-col overflow-hidden rounded-md bg-brand-600 text-night-0">
         <span className="block h-28 overflow-hidden"><img src={resolveMediaUrl('/media/site/team-meeting.jpg')} alt="" className="size-full object-cover transition duration-500 group-hover:scale-105" /></span>
         <span className="mt-auto p-4 font-display text-[19px] font-medium leading-snug">Find the programme that fits you</span>
       </Link>
