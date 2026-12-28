@@ -11,7 +11,7 @@ export function Accordion({ items, type = 'single', defaultValue, className }) {
           <Primitive.Header>
             <Primitive.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-display text-base font-semibold text-ink-900 transition hover:bg-ink-25 sm:px-6">
               <span className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">{item.title}{item.meta && <span className="font-sans text-sm font-normal text-ink-500">{item.meta}</span>}</span>
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-600 transition group-hover:bg-brand-50 group-hover:text-brand-600 group-data-[state=open]:rotate-45 group-data-[state=open]:bg-brand-600 group-data-[state=open]:text-white">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-600 transition group-hover:bg-brand-50 group-hover:text-brand-600 group-data-[state=open]:rotate-45 group-data-[state=open]:bg-brand-600 group-data-[state=open]:text-night-0">
                 <Plus className="size-4" aria-hidden="true" />
               </span>
             </Primitive.Trigger>

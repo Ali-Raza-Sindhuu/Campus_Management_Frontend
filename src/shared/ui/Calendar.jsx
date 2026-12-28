@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DayPicker } from 'react-day-picker';
 import { addMonths, format, isValid, setMonth, setYear, subMonths } from 'date-fns';
 import { useMemo, useState } from 'react';
@@ -6,11 +6,12 @@ import { cn } from '@/shared/lib/cn';
 
 const MONTHS = Array.from({ length: 12 }, (_, month) => ({ value: month, label: format(new Date(2020, month, 1), 'MMMM') }));
 
-/** Calendar built on react-day-picker v10, styled with Northbridge Crimson tokens. */
-export function Calendar({ className, classNames, showOutsideDays = true, month: controlledMonth, defaultMonth, onMonthChange, ...props }) {
-  const initialMonth = controlledMonth ?? defaultMonth ?? new Date();
+/** Calendar built on react-day-picker v10, styled with Northbridge Crimson tokens. `aroundYear` opens it on the years near that one: for a date of birth. */
+export function Calendar({ className, classNames, showOutsideDays = true, month: controlledMonth, defaultMonth, onMonthChange, aroundYear, ...props }) {
+  const initialMonth = controlledMonth ?? defaultMonth ?? (aroundYear ? new Date(aroundYear, 0, 1) : new Date());
+  const yearsFirst = Boolean(aroundYear) && !controlledMonth && !defaultMonth;
   const [internalMonth, setInternalMonth] = useState(() => (isValid(initialMonth) ? initialMonth : new Date()));
-  const [pickerMode, setPickerMode] = useState('calendar');
+  const [pickerMode, setPickerMode] = useState(yearsFirst ? 'years' : 'calendar');
   const [yearStart, setYearStart] = useState(() => (isValid(initialMonth) ? initialMonth.getFullYear() - 5 : new Date().getFullYear() - 5));
   const displayMonth = controlledMonth ?? internalMonth;
   const years = useMemo(() => {
@@ -35,7 +36,7 @@ export function Calendar({ className, classNames, showOutsideDays = true, month:
         {pickerMode === 'calendar' ? (
           <>
             <button type="button" onClick={() => changeMonth(subMonths(displayMonth, 1))} className="inline-flex size-8 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Previous month"><ChevronLeft className="size-4" /></button>
-            <button type="button" onClick={() => { setYearStart(displayMonth.getFullYear() - 5); setPickerMode('years'); }} className="rounded-md px-2 text-sm font-semibold text-ink-900 transition hover:bg-ink-50 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Choose month and year">{format(displayMonth, 'MMMM yyyy')}</button>
+            <button type="button" onClick={() => { setYearStart(displayMonth.getFullYear() - 5); setPickerMode('years'); }} className="rounded-md px-2 text-sm font-semibold text-ink-900 transition hover:bg-ink-50 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Choose month and year"><span className="inline-flex h-8 items-center gap-1">{format(displayMonth, 'MMMM yyyy')}<ChevronDown className="size-4 text-ink-500" aria-hidden="true" /></span></button>
             <button type="button" onClick={() => changeMonth(addMonths(displayMonth, 1))} className="inline-flex size-8 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus" aria-label="Next month"><ChevronRight className="size-4" /></button>
           </>
         ) : (
@@ -91,7 +92,7 @@ export function Calendar({ className, classNames, showOutsideDays = true, month:
         day_button:
           'inline-flex size-9 cursor-pointer items-center justify-center rounded-md font-normal text-ink-800 transition hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:shadow-focus',
         selected:
-          '[&>button]:bg-brand-600 [&>button]:font-semibold [&>button]:text-white [&>button]:hover:bg-brand-700 [&>button]:hover:text-white',
+          '[&>button]:bg-brand-600 [&>button]:font-semibold [&>button]:text-night-0 [&>button]:hover:bg-brand-700 [&>button]:hover:text-night-0',
         today: '[&>button]:bg-brand-50 [&>button]:font-semibold [&>button]:text-brand-700',
         outside: '[&>button]:text-ink-400 [&>button]:opacity-60',
         disabled: '[&>button]:pointer-events-none [&>button]:text-ink-300 [&>button]:opacity-50',

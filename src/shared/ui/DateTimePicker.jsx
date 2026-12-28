@@ -216,7 +216,7 @@ export const DateTimePicker = forwardRef(function DateTimePicker(
 
 /** Calendar-only picker for date fields that do not need a time value. */
 export const DatePicker = forwardRef(function DatePicker(
-  { value, defaultValue, onChange, onValueChange, name, id, disabled, required, invalid, placeholder = 'Pick a date', className, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy },
+  { value, defaultValue, onChange, onValueChange, name, id, disabled, required, invalid, placeholder = 'Pick a date', aroundYear, className, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy },
   ref,
 ) {
   const isControlled = value !== undefined;
@@ -260,7 +260,7 @@ export const DatePicker = forwardRef(function DatePicker(
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-fit p-2" align="start">
-          <Calendar mode="single" selected={parsed} onSelect={(nextDate) => { emit(nextDate); setOpen(false); }} defaultMonth={parsed} />
+          <Calendar mode="single" selected={parsed} onSelect={(nextDate) => { emit(nextDate); setOpen(false); }} defaultMonth={parsed} aroundYear={aroundYear} />
         </PopoverContent>
       </Popover>
     </div>

@@ -45,7 +45,7 @@ export default function TermActivationPage() {
           <Section title={`Skipped (${skipped.length})`} bodyClassName="p-0">
             <DataTable caption="Skipped" rows={skipped.map((row) => ({ ...row, id: row.studentId }))} loading={preview.isLoading} paginate columns={[
               { key: 'fullName', header: 'Student', cell: (row) => <StudentCell id={row.studentId} name={row.fullName} registrationNo={row.registrationNo} hint={row.batchCode} /> },
-              { key: 'skip', header: 'Reason', cell: (row) => <span className="text-[12.5px] text-ink-600">{row.skip}</span> },
+              { key: 'skip', header: 'Reason', cell: (row) => <span className="whitespace-normal text-[12.5px] text-ink-600">{row.skip}</span> },
             ]} empty={<EmptyState icon={UserX} title="No one skipped" />} />
           </Section>
         </div>

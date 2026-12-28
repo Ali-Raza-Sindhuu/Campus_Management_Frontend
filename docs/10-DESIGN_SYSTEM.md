@@ -173,7 +173,7 @@ Button order: right-aligned in footers, **primary on the right**, Cancel left of
 | `Select` | Always use the shared Radix-based `Select` (or `FilterSelect` in toolbars) styled with `bg-white`, `border-ink-300`, `radius-md`, `shadow-overlay` menu, `ink-50` hover, and `brand-50` / `brand-700` active item (never raw native `<select>`). Every dropdown includes an inline search field that filters its options. The field has the focus as soon as the list opens (not on touch screens): type, then Enter takes the first match, or the arrow keys go into the list. |
 | `Combobox` / `AsyncSelect` | Searches `/admin/lookups/*`, debounced 250 ms, shows code + label (`CS-101 · Programming Fundamentals`) |
 | `MultiSelect` | Chips inside, max 3 visible + "+n" |
-| `DatePicker` / `DateRangePicker` | Displays `13 Dec 2026`; sends ISO `2026-12-13` |
+| `DatePicker` / `DateRangePicker` | Displays `13 Dec 2026`; sends ISO `2026-12-13`. A date of birth takes `aroundYear`, so it opens on the years, then the month, then the day |
 | `DateTimePicker` / `DatePicker` | Always use the shared pickers (`src/shared/ui/DateTimePicker.jsx`) built on `Popover` + `Calendar` (`react-day-picker`) instead of raw date/datetime inputs. `DateTimePicker` adds 12-hour `Select` time controls (`Hour`, `Minute` in 15-min steps, `AM`/`PM`). Clicking the calendar caption opens a year-first picker, then a month picker, with the same crimson/slate calendar styling throughout the project. |
 | `TimePicker` | 15-min steps, shows `09:30 AM` |
 | `Checkbox` / `Radio` | 16 px, radius-sm, checked brand-600 |

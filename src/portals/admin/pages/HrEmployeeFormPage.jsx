@@ -174,7 +174,7 @@ function PersonalSection({ editing }) {
         <TextField name="fullName" label="Full name" required autoComplete="off" helper="With title, e.g. Dr. Hina Javed" />
         <TextField name="fatherName" label="Father’s name" required />
         {!editing && <TextField name="cnic" label="CNIC" required placeholder="35202-1234567-1" inputMode="numeric" transform={formatCnic} />}
-        <TextField name="dob" label="Date of birth" required type="date" />
+        <TextField name="dob" label="Date of birth" required type="date" aroundYear={new Date().getFullYear() - 35} />
         <SelectField name="gender" label="Gender" required options={[{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }, { value: 'other', label: 'Other' }]} placeholder="Choose" />
         <SelectField name="maritalStatus" label="Marital status" options={['single', 'married', 'widowed', 'divorced'].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} placeholder="Not recorded" />
         <TextField name="phone" label="Mobile" required placeholder="0300-1234567" />

@@ -36,7 +36,6 @@ export function FilterSelect({ label, value, onChange, options, allLabel = 'All'
       <span className="whitespace-nowrap text-ink-500">{label}</span>
       <Select
         aria-label={label}
-        align="end"
         value={value ?? ''}
         onChange={(event) => onChange(event.target.value)}
         className="h-7 w-auto min-w-20 border-0 bg-transparent px-2 text-sm font-medium text-ink-900 shadow-none focus:border-0 focus:shadow-none"

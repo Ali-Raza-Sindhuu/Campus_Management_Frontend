@@ -69,7 +69,7 @@ export function PersonalSection() {
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="personal.fullName" label="Full name" required autoComplete="name" className="sm:col-span-2" />
         <TextField name="personal.cnic" label="CNIC / B-form" required inputMode="numeric" placeholder="00000-0000000-0" transform={formatCnic} />
-        <TextField name="personal.dateOfBirth" label="Date of birth" required type="date" max={new Date().toISOString().slice(0, 10)} />
+        <TextField name="personal.dateOfBirth" label="Date of birth" required type="date" aroundYear={new Date().getFullYear() - 18} />
         <SelectField name="personal.gender" label="Gender" required options={GENDERS} placeholder="Choose" />
         <TextField name="personal.city" label="City" required autoComplete="address-level2" />
         <TextField name="personal.email" label="Email" required type="email" autoComplete="email" />
