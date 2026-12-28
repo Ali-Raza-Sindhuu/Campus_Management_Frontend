@@ -51,17 +51,17 @@ function Structures() {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<Button onClick={() => setEditing({})}><Plus className="size-4" />New structure</Button>}>
+      <TableToolbar actions={<Button can="finance.fee-setup.create" onClick={() => setEditing({})}><Plus className="size-4" />New structure</Button>}>
         <FilterSelect label="Programme" value={programId} onChange={setProgramId} options={(lookups.data?.programs ?? []).map((row) => ({ value: String(row.id), label: row.code }))} />
         <FilterSelect label="Status" value={status} onChange={setStatus} options={['draft', 'approved', 'retired'].map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }))} />
       </TableToolbar>
       <DataTable caption="Fee structures" columns={columns} rows={structures.data ?? []} loading={structures.isLoading} error={structures.error} onRetry={structures.refetch} paginate defaultPageSize={15}
         onRowClick={(row) => setEditing(row)}
         rowActions={(row) => [
-          row.status === 'draft' && { label: 'Edit', icon: Pencil, onSelect: () => setEditing(row) },
-          row.status === 'draft' && { label: 'Approve', icon: CheckCheck, onSelect: () => setConfirm({ kind: 'approve', row }) },
-          row.status !== 'draft' && { label: 'New version', icon: Copy, onSelect: () => copy.mutate(row.id, { onSuccess: (created) => { toast.success('Draft copy created — edit and send for approval'); setEditing(created); }, onError: (error) => toast.error(error.message) }) },
-          row.status === 'draft' && { label: 'Delete draft', icon: Trash2, danger: true, onSelect: () => setConfirm({ kind: 'delete', row }) },
+          row.status === 'draft' && { can: 'finance.fee-setup.update', label: 'Edit', icon: Pencil, onSelect: () => setEditing(row) },
+          row.status === 'draft' && { can: 'finance.fee-setup.approve', label: 'Approve', icon: CheckCheck, onSelect: () => setConfirm({ kind: 'approve', row }) },
+          row.status !== 'draft' && { can: 'finance.fee-setup.create', label: 'New version', icon: Copy, onSelect: () => copy.mutate(row.id, { onSuccess: (created) => { toast.success('Draft copy created — edit and send for approval'); setEditing(created); }, onError: (error) => toast.error(error.message) }) },
+          row.status === 'draft' && { can: 'finance.fee-setup.delete', label: 'Delete draft', icon: Trash2, danger: true, onSelect: () => setConfirm({ kind: 'delete', row }) },
         ].filter(Boolean)}
         empty={<EmptyState icon={Layers} title="No fee structures" description="Create one per programme and academic year." />} />
       <StructureDrawer structure={editing} onClose={() => setEditing(null)} />
@@ -159,7 +159,7 @@ function Heads() {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<Button onClick={() => setEditing({})}><Plus className="size-4" />New fee head</Button>}><span /></TableToolbar>
+      <TableToolbar actions={<Button can="finance.fee-setup.create" onClick={() => setEditing({})}><Plus className="size-4" />New fee head</Button>}><span /></TableToolbar>
       <DataTable caption="Fee heads" columns={columns} rows={heads.data ?? []} loading={heads.isLoading} error={heads.error} onRetry={heads.refetch} onRowClick={setEditing} />
       <HeadDialog head={editing} accounts={(lookups.data?.accounts ?? []).filter((row) => row.isPostable)} onClose={() => setEditing(null)} />
     </TableCard>

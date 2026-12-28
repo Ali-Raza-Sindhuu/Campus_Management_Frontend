@@ -2,6 +2,7 @@ import { forwardRef } from 'react';
 import { Slot } from 'radix-ui';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
+import { usePermission } from '../lib/permission';
 
 /** Button variants and sizes — docs/10-DESIGN_SYSTEM.md §5.1. */
 const variants = {
@@ -31,9 +32,12 @@ const sizes = {
 const off = (variant) => (['primary', 'danger', 'soft', 'public-cta'].includes(variant) ? 'disabled:bg-ink-200 disabled:text-ink-500' : 'disabled:border-ink-200 disabled:text-ink-400');
 
 /**
- * @param {{ variant?: keyof variants, size?: keyof sizes, loading?: boolean, asChild?: boolean }} props
+ * `can`: the permission this button needs; without it the button is not shown.
+ * @param {{ variant?: keyof variants, size?: keyof sizes, loading?: boolean, asChild?: boolean, can?: string }} props
  */
-export const Button = forwardRef(function Button({ variant = 'primary', size = 'md', loading = false, asChild = false, className, children, disabled, ...props }, ref) {
+export const Button = forwardRef(function Button({ variant = 'primary', size = 'md', loading = false, asChild = false, can, className, children, disabled, ...props }, ref) {
+  const allowed = usePermission();
+  if (can && !allowed(can)) return null;
   const Component = asChild ? Slot.Root : 'button';
   return (
     <Component

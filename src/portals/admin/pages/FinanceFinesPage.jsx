@@ -27,10 +27,10 @@ export default function FinanceFinesPage() {
   return (
     <div>
       <PageHeader title="Fines"
-        actions={<Button onClick={() => setAdding(true)}><Gavel className="size-4" />Record fine</Button>} />
+        actions={<Button can="finance.fines.create" onClick={() => setAdding(true)}><Gavel className="size-4" />Record fine</Button>} />
       <TableCard>
         <DataTable caption="Fines" columns={columns} rows={fines.data ?? []} loading={fines.isLoading} error={fines.error} onRetry={fines.refetch} paginate
-          rowActions={(row) => row.status === 'pending' && [{ label: 'Issue voucher', icon: FilePlus2, onSelect: () => setActing({ row, action: 'invoice' }) }, { label: 'Waive', icon: ShieldOff, danger: true, onSelect: () => setActing({ row, action: 'waive' }) }]}
+          rowActions={(row) => row.status === 'pending' && [{ can: 'finance.fines.update', label: 'Issue voucher', icon: FilePlus2, onSelect: () => setActing({ row, action: 'invoice' }) }, { can: 'finance.fines.update', label: 'Waive', icon: ShieldOff, danger: true, onSelect: () => setActing({ row, action: 'waive' }) }]}
           empty={<EmptyState icon={Gavel} title="No fines" description="Fines recorded by the library, hostel or discipline office appear here." />} />
       </TableCard>
       <AddFineDialog open={adding} onOpenChange={setAdding} />

@@ -34,7 +34,7 @@ export default function FinanceVouchersPage() {
   return (
     <div>
       <PageHeader title="Vouchers & invoices"
-        actions={<><Button variant="secondary" onClick={() => setAdhoc(true)}><FilePlus2 className="size-4" />New invoice</Button><Button onClick={() => setFilter('bill')('1')}><FileStack className="size-4" />Bill a term</Button></>} />
+        actions={<><Button can="finance.invoices.create" variant="secondary" onClick={() => setAdhoc(true)}><FilePlus2 className="size-4" />New invoice</Button><Button can="finance.invoices.create" onClick={() => setFilter('bill')('1')}><FileStack className="size-4" />Bill a term</Button></>} />
       <TableCard>
         <TableToolbar chips={chips.map((key) => ({ key, label: {
           q: `“${filters.search}”`, payer: filters.payerType === 'student' ? 'Students' : 'Applicants', status: filters.status?.replace('_', ' '),

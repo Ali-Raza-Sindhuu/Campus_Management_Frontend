@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { Check } from 'lucide-react';
 import { Card, Dialog } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
@@ -28,7 +28,7 @@ export function EmployeeCell({ id, name, no, hint }) {
       </span>
     </span>
   );
-  return id ? <Link to={`/admin/hr/employees/${id}`} className="block rounded-md hover:[&_span.font-medium]:text-brand-700 focus-visible:shadow-focus focus-visible:outline-none">{body}</Link> : body;
+  return id ? <PageLink can="hr.employees.view" plainClassName="block" to={`/admin/hr/employees/${id}`} className="block rounded-md hover:[&_span.font-medium]:text-brand-700 focus-visible:shadow-focus focus-visible:outline-none">{body}</PageLink> : body;
 }
 
 export const rupees = (value) => (value === null || value === undefined || value === '' ? '—' : formatMoney(Math.round(Number(value))));

@@ -108,17 +108,17 @@ export default function CurriculaPage() {
   ];
   const actions = (row) => [
     { label: 'Open builder', icon: Eye, onSelect: () => navigate(`/admin/academic/curricula/${row.id}`) },
-    ...(row.status === 'draft' ? [{ label: 'Delete draft', icon: Trash2, danger: true, onSelect: () => setDeleting(row) }] : []),
+    ...(row.status === 'draft' ? [{ can: 'academic.curricula.delete', label: 'Delete draft', icon: Trash2, danger: true, onSelect: () => setDeleting(row) }] : []),
   ];
   return <div>
-    <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Curricula' }]} title="Curricula" actions={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />
+    <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Curricula' }]} title="Curricula" actions={<Button can="academic.curricula.create" onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />
     <TableCard>
       <TableToolbar chips={activeFilters.map((key) => ({ key, label: key === 'search' ? `“${params.search}”` : `${key.match(/\[(.+)\]/)?.[1]}: ${params[key]}`, onRemove: () => update({ [key]: '' }) }))} onClearAll={() => update({ search: '', 'filter[status]': '', 'filter[program]': '' })}>
         <SearchInput value={params.search} onChange={(value) => update({ search: value })} placeholder="Search curriculum, programme…" />
         <FilterSelect label="Programme" value={params['filter[program]']} onChange={(value) => update({ 'filter[program]': value })} options={programs.map((p) => ({ value: p.code, label: p.code }))} />
         <FilterSelect label="Status" value={params['filter[status]']} onChange={(value) => update({ 'filter[status]': value })} options={['draft','submitted','approved','active','retired'].map((status) => ({ value: status, label: status }))} />
       </TableToolbar>
-      <DataTable caption="Curricula" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch} sort={params.sort} onSort={(sort) => update({ sort })} rowActions={actions} filtered={activeFilters.length > 0} empty={<EmptyState icon={ClipboardList} title="No curricula yet" description="Create the first programme scheme of study." action={<Button onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />} />
+      <DataTable caption="Curricula" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch} sort={params.sort} onSort={(sort) => update({ sort })} rowActions={actions} filtered={activeFilters.length > 0} empty={<EmptyState icon={ClipboardList} title="No curricula yet" description="Create the first programme scheme of study." action={<Button can="academic.curricula.create" onClick={() => setDrawer(true)}><Plus className="size-4" />New curriculum</Button>} />} />
       <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
     </TableCard>
     <Drawer open={drawer} onOpenChange={setDrawer} title="New curriculum" description="A scheme of studies: which courses a batch takes in each semester." formTitle="Scheme of studies" footer={({ requestClose }) => <div className="flex justify-end gap-2"><Button variant="secondary" onClick={requestClose}>Cancel</Button><Button type="submit" form="curriculum-form" loading={mutations.create.isPending}>Create curriculum</Button></div>}>

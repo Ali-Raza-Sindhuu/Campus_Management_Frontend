@@ -211,7 +211,7 @@ export default function ProgrammeDetailPage() {
         actions={
           <div className="flex gap-2">
             {(program.nextStatuses ?? []).map((status) => (
-              <Button key={status} variant={status === 'active' ? 'primary' : 'secondary'} onClick={() => handleStatus(status)}>{ACTION_LABEL[status]}</Button>
+              <Button can="academic.programs.update" key={status} variant={status === 'active' ? 'primary' : 'secondary'} onClick={() => handleStatus(status)}>{ACTION_LABEL[status]}</Button>
             ))}
           </div>
         }

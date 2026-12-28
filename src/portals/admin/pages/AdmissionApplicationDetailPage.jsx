@@ -198,8 +198,8 @@ export default function AdmissionApplicationDetailPage() {
                 </div>
                 <StatusBadge status={doc.status} />
                 <div className="flex gap-1.5">
-                  <Button size="sm" variant="ghost" onClick={() => reviewDoc(doc, 'rejected')} disabled={mutations.verifyDocument.isPending || app.status === 'enrolled'}><CircleX aria-hidden="true" />Reject</Button>
-                  <Button size="sm" variant={doc.status === 'verified' ? 'secondary' : 'soft'} onClick={() => reviewDoc(doc, 'verified')} disabled={doc.status === 'verified' || mutations.verifyDocument.isPending}><Check aria-hidden="true" />{doc.status === 'verified' ? 'Verified' : 'Verify'}</Button>
+                  <Button can="admissions.scrutiny.update" size="sm" variant="ghost" onClick={() => reviewDoc(doc, 'rejected')} disabled={mutations.verifyDocument.isPending || app.status === 'enrolled'}><CircleX aria-hidden="true" />Reject</Button>
+                  <Button can="admissions.scrutiny.update" size="sm" variant={doc.status === 'verified' ? 'secondary' : 'soft'} onClick={() => reviewDoc(doc, 'verified')} disabled={doc.status === 'verified' || mutations.verifyDocument.isPending}><Check aria-hidden="true" />{doc.status === 'verified' ? 'Verified' : 'Verify'}</Button>
                 </div>
               </li>
             ))}
@@ -295,13 +295,13 @@ export default function AdmissionApplicationDetailPage() {
         badge={<StatusBadge status={app.status} />}
         actions={
           <div className="flex flex-wrap gap-2">
-            {app.status === 'submitted' && <Button variant="secondary" disabled={busy} onClick={() => run('start-scrutiny', {}, 'Scrutiny started')}>Start scrutiny</Button>}
-            {app.status === 'correction_requested' && <Button variant="secondary" disabled={busy} onClick={() => withNote('resubmit', { title: 'Record resubmission', description: 'The applicant brought the corrected information. It goes back to the scrutiny queue.', label: 'What was corrected', submitLabel: 'Resubmit', message: 'Application resubmitted' })}>Resubmit</Button>}
+            {app.status === 'submitted' && <Button can="admissions.scrutiny.update" variant="secondary" disabled={busy} onClick={() => run('start-scrutiny', {}, 'Scrutiny started')}>Start scrutiny</Button>}
+            {app.status === 'correction_requested' && <Button can="admissions.applications.update" variant="secondary" disabled={busy} onClick={() => withNote('resubmit', { title: 'Record resubmission', description: 'The applicant brought the corrected information. It goes back to the scrutiny queue.', label: 'What was corrected', submitLabel: 'Resubmit', message: 'Application resubmitted' })}>Resubmit</Button>}
             {canDecide && <Button variant="secondary" disabled={busy} onClick={() => withNote('request-correction', { title: 'Request a correction', description: 'The applicant sees this note on the tracker.', label: 'What should the applicant correct?', submitLabel: 'Send request', message: 'Correction requested' })}>Request correction</Button>}
             {canDecide && <Button variant="secondary" disabled={busy} onClick={() => withNote('mark-ineligible', { title: 'Mark not eligible', description: 'The applicant sees this reason on the tracker.', label: 'Reason', defaultValue: 'Does not meet the published eligibility criteria.', submitLabel: 'Mark ineligible', danger: true, message: 'Marked not eligible' })}>Mark ineligible</Button>}
             {canDecide && <Button disabled={busy || app.feeStatus !== 'paid'} title={app.feeStatus !== 'paid' ? 'Record the processing-fee payment first' : undefined} onClick={() => run('mark-eligible', {}, 'Marked eligible')}>Mark eligible</Button>}
             {!['enrolled', 'withdrawn', 'ineligible', 'offer_declined', 'offer_expired'].includes(app.status) && (
-              <Button variant="ghost" disabled={busy} onClick={() => withNote('withdraw', { title: 'Withdraw application', description: 'Any live offer is revoked and its seat goes back to the merit list. This cannot be undone.', label: 'Reason', submitLabel: 'Withdraw', danger: true, message: 'Application withdrawn' })}>Withdraw</Button>
+              <Button can="admissions.applications.update" variant="ghost" disabled={busy} onClick={() => withNote('withdraw', { title: 'Withdraw application', description: 'Any live offer is revoked and its seat goes back to the merit list. This cannot be undone.', label: 'Reason', submitLabel: 'Withdraw', danger: true, message: 'Application withdrawn' })}>Withdraw</Button>
             )}
           </div>
         }

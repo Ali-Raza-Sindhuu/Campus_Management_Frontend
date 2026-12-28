@@ -150,7 +150,7 @@ export default function AdmissionsLeadsPage() {
       <PageHeader
         title="Admissions leads"
         actions={
-          <Button onClick={() => setOpen(true)}>
+          <Button can="admissions.leads.create" onClick={() => setOpen(true)}>
             <Plus className="size-4" />
             Add lead
           </Button>

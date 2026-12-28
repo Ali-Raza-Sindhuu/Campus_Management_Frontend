@@ -248,7 +248,7 @@ export default function AdmissionsInterviewsPage() {
       <PageHeader
         title="Interviews"
         actions={
-          <Button onClick={() => setOpen(true)}>
+          <Button can="admissions.interviews.create" onClick={() => setOpen(true)}>
             <Plus className="size-4" />
             Schedule interview
           </Button>

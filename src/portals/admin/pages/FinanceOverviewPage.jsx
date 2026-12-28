@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CalendarClock, FileStack, HandCoins, Landmark, ReceiptText, Wallet } from 'lucide-react';
 import { useFinanceLookups, useFinanceOverview } from '@/features/finance/queries';
 import { Section, rupees, methodLabel } from '@/features/finance/components/FinanceUi';
+import { hasPermission, useMe } from '@/features/identity/queries';
 import { Button, EmptyState, QueryState, Skeleton } from '@/shared/ui';
 import { FilterSelect } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -23,7 +24,7 @@ export default function FinanceOverviewPage() {
         actions={<>
           <FilterSelect label="Term" value={termId ?? String(overview.data?.term?.id ?? '')} onChange={(value) => setParams(value ? { term: value } : {})} required
             options={(lookups.data?.terms ?? []).map((term) => ({ value: String(term.id), label: `${term.code}, ${term.name}` }))} />
-          <Button asChild><Link to="/admin/finance/invoices?bill=1"><FileStack className="size-4" />Bill a term</Link></Button>
+          <Button can="finance.invoices.create" asChild><Link to="/admin/finance/invoices?bill=1"><FileStack className="size-4" />Bill a term</Link></Button>
         </>} />
       <QueryState query={overview} loading={<Skeleton className="h-[640px] rounded-xl" />}>{(data) => <Overview data={data} />}</QueryState>
     </div>
@@ -31,10 +32,11 @@ export default function FinanceOverviewPage() {
 }
 
 function Overview({ data }) {
+  const { data: me } = useMe();
   const maxWeek = Math.max(1, ...data.weekly.map((row) => Number(row.amount)));
   const maxProgramme = Math.max(1, ...data.programmes.map((row) => Number(row.billed)));
   const agingTotal = data.aging.reduce((sum, row) => sum + Number(row.amount), 0) || 1;
-  const attention = data.attention;
+  const attention = { ...data.attention, drafts: hasPermission(me, 'finance.journals.view') ? data.attention.drafts : [] };
   const attentionCount = attention.payments.length + attention.refunds.length + attention.drafts.length + (data.expiringVouchers ? 1 : 0);
   return (
     <>

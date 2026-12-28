@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { Building2 } from 'lucide-react';
 import { get } from '@/shared/api/httpClient';
@@ -52,11 +52,11 @@ export function BuildingSection({ building, onAddRooms }) {
                     const Icon = roomIcon(room.roomType); const off = room.status !== 'active';
                     return (
                       <li key={room.id} style={{ flex: `${Math.max(10, Math.min(120, room.capacity))} 1 ${Math.max(92, Math.min(190, 72 + room.capacity))}px`, maxWidth: 320 }}>
-                        <Link to={`/admin/campus/rooms/${room.id}`} title={`${room.code}, ${humanize(room.roomType)}, ${room.capacity} seats${room.use === null ? '' : `, ${room.use}% used`}${off ? `, ${humanize(room.status)}` : ''}`}
+                        <PageLink can="campus.rooms.view" to={`/admin/campus/rooms/${room.id}`} title={`${room.code}, ${humanize(room.roomType)}, ${room.capacity} seats${room.use === null ? '' : `, ${room.use}% used`}${off ? `, ${humanize(room.status)}` : ''}`}
                           className={cn('flex h-[68px] flex-col justify-between rounded-md border px-2.5 py-2 transition hover:shadow-raised focus-visible:shadow-focus focus-visible:outline-none', off ? 'border-warning-200 bg-warning-50 text-warning-700' : shadeOfUse(room.use))}>
                           <span className="flex items-center justify-between gap-1"><span className="font-mono text-[12.5px] font-semibold">{room.number}</span><Icon className="size-3.5 shrink-0 opacity-70" aria-hidden="true" /></span>
                           <span className="truncate text-[11.5px] leading-tight">{off ? 'Not available' : room.name ?? humanize(room.roomType)}<span className="block tabular-nums opacity-80">{room.capacity} seats</span></span>
-                        </Link>
+                        </PageLink>
                       </li>
                     );
                   })}

@@ -28,13 +28,13 @@ export default function FinanceRefundsPage() {
   return (
     <div>
       <PageHeader title="Refunds"
-        actions={<Button onClick={() => setRequesting(true)}><Undo2 className="size-4" />Request refund</Button>} />
+        actions={<Button can="finance.refunds.create" onClick={() => setRequesting(true)}><Undo2 className="size-4" />Request refund</Button>} />
       <TableCard>
         <DataTable caption="Refunds" columns={columns} rows={refunds.data ?? []} loading={refunds.isLoading} error={refunds.error} onRetry={refunds.refetch} paginate
           rowActions={(row) => [
-            row.status === 'requested' && { label: 'Approve', icon: CheckCheck, onSelect: () => setActing({ row, action: 'approve' }) },
-            row.status === 'approved' && { label: 'Mark paid', icon: Banknote, onSelect: () => setActing({ row, action: 'pay' }) },
-            row.status === 'requested' && { label: 'Reject', icon: X, danger: true, onSelect: () => setActing({ row, action: 'reject' }) },
+            row.status === 'requested' && { can: 'finance.refunds.approve', label: 'Approve', icon: CheckCheck, onSelect: () => setActing({ row, action: 'approve' }) },
+            row.status === 'approved' && { can: 'finance.refunds.approve', label: 'Mark paid', icon: Banknote, onSelect: () => setActing({ row, action: 'pay' }) },
+            row.status === 'requested' && { can: 'finance.refunds.approve', label: 'Reject', icon: X, danger: true, onSelect: () => setActing({ row, action: 'reject' }) },
           ].filter(Boolean)}
           empty={<EmptyState icon={Undo2} title="No refunds" description="Request one from a paid invoice when a student withdraws." />} />
       </TableCard>

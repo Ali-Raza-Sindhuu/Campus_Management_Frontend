@@ -197,11 +197,11 @@ export default function OfferingsPage() {
   };
   // S6: opening needs a section, so without one the way forward is to add it.
   const rowActions = (row) => row.status !== 'cancelled' && [
-    row.status !== 'open' && row.sectionCount > 0 && { label: 'Open for registration', icon: DoorOpen, onSelect: () => transition(row, 'open') },
+    row.status !== 'open' && row.sectionCount > 0 && { can: 'academic.course-offerings.update', label: 'Open for registration', icon: DoorOpen, onSelect: () => transition(row, 'open') },
     { label: 'See the sections', icon: Users, onSelect: () => navigate(`/admin/academic/sections?${new URLSearchParams({ 'filter[termId]': termId, search: row.courseCode })}`) },
-    row.status === 'open' && { label: 'Close registration', icon: DoorClosed, onSelect: () => transition(row, 'close') },
-    { label: 'Cancel the offering', icon: Ban, danger: true, onSelect: () => setConfirmCancel(row) },
-    row.status === 'planned' && !row.sectionCount && { label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(row) },
+    row.status === 'open' && { can: 'academic.course-offerings.update', label: 'Close registration', icon: DoorClosed, onSelect: () => transition(row, 'close') },
+    { can: 'academic.course-offerings.update', label: 'Cancel the offering', icon: Ban, danger: true, onSelect: () => setConfirmCancel(row) },
+    row.status === 'planned' && !row.sectionCount && { can: 'academic.course-offerings.delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(row) },
   ].filter(Boolean);
   return (
     <div>

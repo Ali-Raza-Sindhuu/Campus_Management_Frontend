@@ -38,7 +38,7 @@ function List() {
   return (
     <div>
       <PageHeader title="Separations"
-        actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />Start separation</Button>} />
+        actions={<Button can="hr.separations.create" onClick={() => setCreating(true)}><Plus className="size-4" />Start separation</Button>} />
       <TableCard>
         <DataTable caption="Separations" columns={columns} rows={separations.data ?? []} loading={separations.isLoading} error={separations.error} onRetry={separations.refetch} onRowClick={(row) => navigate(`/admin/hr/separations/${row.id}`)}
           empty={<EmptyState icon={DoorOpen} title="No separations" description="Start one from here or from an employee profile." />} />
@@ -93,8 +93,8 @@ function SeparationDetail({ data }) {
     <div className="space-y-5">
       <PageHeader title={data.fullName} description={`${data.employeeNo} · ${data.departmentName} · ${humanize(data.separationType)}, last working day ${formatDate(data.lastWorkingDay)}`} breadcrumbs={[{ label: 'Separations', to: '/admin/hr/separations' }]}
         actions={<>
-          {data.status === 'requested' && <><Button variant="ghost" loading={review.isPending} onClick={() => review.mutate('reject', { onSuccess: () => toast.success('Request rejected'), onError: fail })}>Reject</Button><Button loading={review.isPending} onClick={() => review.mutate('approve', { onSuccess: () => toast.success('Approved — clearance started'), onError: fail })}>Approve</Button></>}
-          {['clearing', 'cleared'].includes(data.status) && <Button disabled={!allCleared || hardBlocked} onClick={() => setConfirm(true)} title={!allCleared ? 'Every office must clear first' : hardBlocked ? 'Resolve the open items first' : undefined}>Complete separation</Button>}
+          {data.status === 'requested' && <><Button can="hr.separations.approve" variant="ghost" loading={review.isPending} onClick={() => review.mutate('reject', { onSuccess: () => toast.success('Request rejected'), onError: fail })}>Reject</Button><Button can="hr.separations.approve" loading={review.isPending} onClick={() => review.mutate('approve', { onSuccess: () => toast.success('Approved — clearance started'), onError: fail })}>Approve</Button></>}
+          {['clearing', 'cleared'].includes(data.status) && <Button can="hr.separations.approve" disabled={!allCleared || hardBlocked} onClick={() => setConfirm(true)} title={!allCleared ? 'Every office must clear first' : hardBlocked ? 'Resolve the open items first' : undefined}>Complete separation</Button>}
         </>} />
       <Section><Stepper steps={STEPS} current={STEP[data.status] ?? 0} label="Separation progress" />{data.status === 'rejected' && <p className="mt-3 text-sm text-danger-700">This request was rejected.</p>}</Section>
       <p className="rounded-xl bg-ink-50 px-4 py-3 text-[13.5px] text-ink-700">“{data.reason}”</p>
@@ -106,7 +106,7 @@ function SeparationDetail({ data }) {
               <li key={row.id} className="flex flex-wrap items-center gap-3 py-3">
                 <Icon className={cn('size-5', row.status === 'cleared' ? 'text-success-700' : row.status === 'blocked' ? 'text-danger-700' : 'text-ink-300')} aria-hidden="true" />
                 <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-ink-900">{row.officeName}</span><span className="block text-[12px] text-ink-500">{row.status === 'cleared' ? `Cleared ${formatDate(row.clearedAt)}` : row.status === 'blocked' ? `Blocked${row.note ? ` — ${row.note}` : ''}` : 'Pending'}</span></span>
-                {['approved', 'clearing'].includes(data.status) && row.status !== 'cleared' && <span className="flex gap-1">{row.status !== 'blocked' && <Button size="sm" variant="ghost" onClick={() => clear.mutate({ clearance: row, status: 'blocked' }, { onError: fail })}>Block</Button>}<Button size="sm" variant="soft" onClick={() => clear.mutate({ clearance: row, status: 'cleared' }, { onSuccess: () => toast.success(`${row.officeName} cleared`), onError: fail })}>Clear</Button></span>}
+                {['approved', 'clearing'].includes(data.status) && row.status !== 'cleared' && <span className="flex gap-1">{row.status !== 'blocked' && <Button can="hr.separations.update" size="sm" variant="ghost" onClick={() => clear.mutate({ clearance: row, status: 'blocked' }, { onError: fail })}>Block</Button>}<Button can="hr.separations.update" size="sm" variant="soft" onClick={() => clear.mutate({ clearance: row, status: 'cleared' }, { onSuccess: () => toast.success(`${row.officeName} cleared`), onError: fail })}>Clear</Button></span>}
               </li>
             );
           })}</ul>

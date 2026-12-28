@@ -57,12 +57,12 @@ export default function FinanceReconciliationPage() {
     { key: 'amount', header: 'Amount', align: 'right', cell: (row) => <Money value={row.amount} /> },
     { key: 'matchStatus', header: 'Result', cell: (row) => <span><StatusBadge status={{ matched: 'verified', suggested: 'pending', unmatched: 'rejected', duplicate: 'void' }[row.matchStatus]} label={row.matchStatus[0].toUpperCase() + row.matchStatus.slice(1)} />{row.receiptNo && <span className="mt-0.5 block font-mono text-[11.5px] text-ink-500">{row.receiptNo}</span>}</span> },
     { key: 'fileName', header: 'File', cell: (row) => <span className="text-[12.5px] text-ink-600">{row.fileName}<span className="block text-ink-500">{row.importedByName}</span></span> },
-    { key: 'act', header: <span className="sr-only">Match</span>, cell: (row) => ['unmatched', 'suggested'].includes(row.matchStatus) && <Button size="sm" variant="secondary" onClick={(event) => { event.stopPropagation(); setMatching(row); }}><Link2 />Match</Button> },
+    { key: 'act', header: <span className="sr-only">Match</span>, cell: (row) => ['unmatched', 'suggested'].includes(row.matchStatus) && <Button can="finance.reconciliation.approve" size="sm" variant="secondary" onClick={(event) => { event.stopPropagation(); setMatching(row); }}><Link2 />Match</Button> },
   ];
   return (
     <div className="space-y-5">
       <PageHeader title="Reconciliation"
-        actions={<Button onClick={() => setImporting(true)}><FileUp className="size-4" />Import settlement file</Button>} />
+        actions={<Button can="finance.reconciliation.create" onClick={() => setImporting(true)}><FileUp className="size-4" />Import settlement file</Button>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Tile label="Matched" value={count('matched')} foot="Paid and posted" />
         <Tile label="Suggested" value={count('suggested')} foot="Recorded by you — someone else confirms" tone={count('suggested') ? 'warn' : 'default'} />

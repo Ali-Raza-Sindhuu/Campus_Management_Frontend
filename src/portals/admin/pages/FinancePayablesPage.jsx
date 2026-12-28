@@ -40,10 +40,10 @@ function Budgets({ title }) {
   ];
   return (
     <>
-    <PageHeader title={title} actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" />New budget</Button>} />
+    <PageHeader title={title} actions={<Button can="finance.budgets.create" onClick={() => setAdding(true)}><Plus className="size-4" />New budget</Button>} />
     <TableCard>
       <DataTable caption="Budgets" columns={columns} rows={budgets.data ?? []} loading={budgets.isLoading} error={budgets.error} onRetry={budgets.refetch}
-        rowActions={(row) => row.status === 'draft' && [{ label: 'Approve', icon: CheckCheck, onSelect: () => approve.mutate({ id: row.id, version: row.version }, { onSuccess: () => toast.success('Budget approved'), onError: (error) => toast.error(error.message) }) }]}
+        rowActions={(row) => row.status === 'draft' && [{ can: 'finance.budgets.approve', label: 'Approve', icon: CheckCheck, onSelect: () => approve.mutate({ id: row.id, version: row.version }, { onSuccess: () => toast.success('Budget approved'), onError: (error) => toast.error(error.message) }) }]}
         empty={<EmptyState icon={PiggyBank} title="No budgets" description="Create the fiscal-year budget lines." />} />
       <ActionDialog open={adding} onOpenChange={setAdding} title="New budget"
         footer={<><Button variant="secondary" onClick={() => setAdding(false)}>Cancel</Button><Button loading={save.isPending} disabled={!form.fiscalYearId || !form.expenseAccountId || !form.name || !(Number(form.amount) > 0)} onClick={() => save.mutate({ fiscalYearId: Number(form.fiscalYearId), expenseAccountId: Number(form.expenseAccountId), name: form.name, amount: Number(form.amount) }, { onSuccess: () => { toast.success('Budget saved as draft'); setAdding(false); setForm({ fiscalYearId: '', name: '', amount: '' }); }, onError: (error) => toast.error(error.message) })}>Save draft</Button></>}>
@@ -75,7 +75,7 @@ function Vendors({ title }) {
   ];
   return (
     <>
-    <PageHeader title={title} actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" />New vendor</Button>} />
+    <PageHeader title={title} actions={<Button can="finance.vendors.create" onClick={() => setAdding(true)}><Plus className="size-4" />New vendor</Button>} />
     <TableCard>
       <DataTable caption="Vendors" columns={columns} rows={vendors.data ?? []} loading={vendors.isLoading} error={vendors.error} onRetry={vendors.refetch} empty={<EmptyState icon={Store} title="No vendors" description="Add suppliers before entering their bills." />} />
       <ActionDialog open={adding} onOpenChange={setAdding} title="New vendor"
@@ -109,10 +109,10 @@ function Bills({ title }) {
   ];
   return (
     <>
-    <PageHeader title={title} actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" />New bill</Button>} />
+    <PageHeader title={title} actions={<Button can="finance.vendors.create" onClick={() => setAdding(true)}><Plus className="size-4" />New bill</Button>} />
     <TableCard>
       <DataTable caption="Vendor bills" columns={columns} rows={bills.data ?? []} loading={bills.isLoading} error={bills.error} onRetry={bills.refetch} paginate onRowClick={(row) => openBill(row.id)}
-        rowActions={(row) => [{ label: 'Open', icon: Eye, onSelect: () => openBill(row.id) }, row.status === 'draft' && { label: 'Approve and book', icon: CheckCheck, onSelect: () => approve.mutate(row.id, { onSuccess: () => toast.success('Bill approved and booked'), onError: (error) => toast.error(error.message) }) }].filter(Boolean)}
+        rowActions={(row) => [{ label: 'Open', icon: Eye, onSelect: () => openBill(row.id) }, row.status === 'draft' && { can: 'finance.vendors.update', label: 'Approve and book', icon: CheckCheck, onSelect: () => approve.mutate(row.id, { onSuccess: () => toast.success('Bill approved and booked'), onError: (error) => toast.error(error.message) }) }].filter(Boolean)}
         empty={<EmptyState icon={ReceiptText} title="No bills" description="Enter supplier invoices to track what the university owes." />} />
       <BillDialog open={adding} onOpenChange={setAdding} />
       <FinanceBillDrawer id={params.get('bill')} onClose={() => openBill(null)} />

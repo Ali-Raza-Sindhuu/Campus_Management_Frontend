@@ -179,7 +179,7 @@ function PolicyPanel({ policies, letters, onSave, saving }) {
       <FormSection title="Effective from">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <Field label="Effective from" required>{(props) => <Input {...props} type="date" className="w-48" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} />}</Field>
-          <Button onClick={save} loading={saving} disabled={live.length > 0}><Save className="size-4" aria-hidden="true" />Save policies</Button>
+          <Button can="academic.policies.update" onClick={save} loading={saving} disabled={live.length > 0}><Save className="size-4" aria-hidden="true" />Save policies</Button>
         </div>
       </FormSection>
     </section>
@@ -209,7 +209,7 @@ export default function GradingPoliciesPage() {
 
   const schemePanel = (
     <div className="space-y-4">
-      <div className="flex justify-end"><Button onClick={() => setScheme({ code: '', name: '', isDefault: schemes.length === 0, bands: [] })}><Plus className="size-4" aria-hidden="true" />Add scheme</Button></div>
+      <div className="flex justify-end"><Button can="academic.policies.create" onClick={() => setScheme({ code: '', name: '', isDefault: schemes.length === 0, bands: [] })}><Plus className="size-4" aria-hidden="true" />Add scheme</Button></div>
       {schemesQuery.isLoading && <p className="text-sm text-ink-500">Loading grading schemes…</p>}
       {!schemesQuery.isLoading && !schemes.length && <p className="rounded-2xl border border-dashed border-ink-300 p-8 text-center text-sm text-ink-500">No grading scheme yet. Add one — results cannot be graded without it.</p>}
       {schemes.map((item) => (
@@ -219,7 +219,7 @@ export default function GradingPoliciesPage() {
               <div className="flex items-center gap-2"><h2 className="text-[15px] font-semibold text-ink-900">{item.name}</h2>{item.isDefault && <StatusBadge status="active" label="Default" />}</div>
               <p className="text-xs text-ink-500">{item.code} · {item.bands.length} bands · pass from {Math.min(...item.bands.filter((band) => band.isPassing).map((band) => band.minPercent))} %</p>
             </div>
-            <Button variant="secondary" size="sm" onClick={() => setScheme({ ...item, wasDefault: item.isDefault, bands: item.bands.map((band) => ({ ...band })) })}>Edit</Button>
+            <Button can="academic.policies.update" variant="secondary" size="sm" onClick={() => setScheme({ ...item, wasDefault: item.isDefault, bands: item.bands.map((band) => ({ ...band })) })}>Edit</Button>
           </div>
           <div className="mt-4"><ScaleBar bands={item.bands} /></div>
           <div className="mt-3 flex flex-wrap gap-1.5">

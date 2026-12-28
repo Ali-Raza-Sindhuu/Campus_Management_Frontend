@@ -134,16 +134,16 @@ export default function AdmissionCyclesPage() {
   ];
   const rowActions = (row) => [
     { label: 'Seats and merit weights', icon: Settings2, onSelect: () => navigate(seatsOf(row)) },
-    row.status === 'draft' && { label: 'Open for applications', icon: DoorOpen, onSelect: () => setStatus(row, 'open') },
-    row.status === 'open' && { label: 'Close applications', icon: DoorClosed, onSelect: () => setStatus(row, 'close') },
-    row.status === 'closed' && { label: 'Archive', icon: Archive, onSelect: () => setStatus(row, 'archive') },
+    row.status === 'draft' && { can: 'admissions.cycles.update', label: 'Open for applications', icon: DoorOpen, onSelect: () => setStatus(row, 'open') },
+    row.status === 'open' && { can: 'admissions.cycles.update', label: 'Close applications', icon: DoorClosed, onSelect: () => setStatus(row, 'close') },
+    row.status === 'closed' && { can: 'admissions.cycles.update', label: 'Archive', icon: Archive, onSelect: () => setStatus(row, 'archive') },
   ].filter(Boolean);
   return (
     <div>
       <PageHeader
         title="Cycles & seats"
         actions={
-          <Button onClick={() => setCreateOpen(true)}>
+          <Button can="admissions.cycles.create" onClick={() => setCreateOpen(true)}>
             <Plus className="size-4" />
             Create cycle
           </Button>
@@ -175,7 +175,7 @@ export default function AdmissionCyclesPage() {
               title="No admission cycles"
               description="Create an intake cycle to begin admissions."
               action={
-                <Button onClick={() => setCreateOpen(true)}>
+                <Button can="admissions.cycles.create" onClick={() => setCreateOpen(true)}>
                   <Plus className="size-4" />
                   Create cycle
                 </Button>

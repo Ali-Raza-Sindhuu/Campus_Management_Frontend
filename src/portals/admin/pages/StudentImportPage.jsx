@@ -1,6 +1,6 @@
 import { plural } from '@/shared/lib/format';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { CheckCircle2, Download, FileUp, KeyRound, TriangleAlert } from 'lucide-react';
 import { runImport, validateImport } from '@/features/students/api';
@@ -53,7 +53,7 @@ export default function StudentImportPage() {
         <Section className="mt-6" title="Download the template" bodyClassName="space-y-3 p-5 text-[13.5px] text-ink-700">
           <p>Fill one row for each student. An empty registration number is given automatically.</p>
           <details><summary className="cursor-pointer font-medium text-ink-900">Columns you must fill</summary><p className="mt-2 font-mono text-[12.5px] leading-6 text-ink-600">{REQUIRED_COLUMNS.join(', ')}</p></details>
-          <div className="flex gap-2"><Button onClick={template}><Download className="size-4" />Download template</Button><Button variant="secondary" onClick={() => setStep(1)}>I have a file</Button></div>
+          <div className="flex gap-2"><Button onClick={template}><Download className="size-4" />Download template</Button><Button can="students.imports.create" variant="secondary" onClick={() => setStep(1)}>I have a file</Button></div>
         </Section>
       )}
 
@@ -62,7 +62,7 @@ export default function StudentImportPage() {
           <FileInput accept=".csv,text/csv" onChange={(event) => readFile(event.target.files?.[0])} />
           <Textarea aria-label="CSV text" rows={10} className="font-mono text-[12.5px]" value={text} onChange={(event) => setText(event.target.value)} placeholder={IMPORT_COLUMNS.join(',')} />
           {parsed?.unknown?.length > 0 && <p className="text-[13px] text-warning-700">Ignored columns: {parsed.unknown.join(', ')}</p>}
-          <div className="flex justify-end"><Button loading={validate.isPending} disabled={!text.trim()} onClick={check1}><FileUp className="size-4" />Check rows</Button></div>
+          <div className="flex justify-end"><Button can="students.imports.create" loading={validate.isPending} disabled={!text.trim()} onClick={check1}><FileUp className="size-4" />Check rows</Button></div>
         </Section>
       )}
 
@@ -71,7 +71,7 @@ export default function StudentImportPage() {
           {check.valid ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-[13.5px] text-success-700">
               <span className="flex items-center gap-2"><CheckCircle2 className="size-4" />All {check.count} rows are ready to import.</span>
-              <span className="flex gap-2"><Button variant="secondary" onClick={reset}>Start again</Button><Button loading={commit.isPending} onClick={run}>Import {check.count} students</Button></span>
+              <span className="flex gap-2"><Button variant="secondary" onClick={reset}>Start again</Button><Button can="students.imports.create" loading={commit.isPending} onClick={run}>Import {check.count} students</Button></span>
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-200 bg-danger-50 px-4 py-3 text-[13.5px] text-danger-700">
@@ -106,7 +106,7 @@ export default function StudentImportPage() {
           </div>
           <TableCard>
             <DataTable caption="Imported students" rows={result.students} paginate defaultPageSize={15} columns={[
-              { key: 'registrationNo', header: 'Reg no', cell: (row) => <Link className="font-mono text-[12.5px] text-brand-700 hover:underline" to={`/admin/students/${row.id}`}>{row.registrationNo}</Link> },
+              { key: 'registrationNo', header: 'Reg no', cell: (row) => <PageLink can="students.students.view" className="font-mono text-[12.5px] text-brand-700 hover:underline" to={`/admin/students/${row.id}`}>{row.registrationNo}</PageLink> },
               { key: 'fullName', header: 'Student' }, { key: 'email', header: 'Email' },
               { key: 'initialPassword', header: 'One-time password', cell: (row) => <span className="font-mono text-[12.5px]">{row.initialPassword}</span> },
             ]} />

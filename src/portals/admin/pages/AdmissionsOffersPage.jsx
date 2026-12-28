@@ -85,7 +85,7 @@ export default function AdmissionsOffersPage() {
           <div className="font-mono text-[12px] text-ink-900">{o.challanNo}</div>
           <div className="text-xs text-ink-500">{formatMoney(o.challanAmount)}{o.challanStatus === 'unpaid' ? ` · due ${formatDate(o.challanDueOn)}` : ''}</div>
           {o.challanStatus === 'unpaid' && ['issued', 'accepted'].includes(o.status) ? (
-            <Button size="sm" variant="soft" onClick={() => pay({ id: o.challanId, challanNo: o.challanNo, kind: 'admission', amount: o.challanAmount })}>Mark paid</Button>
+            <Button can="admissions.applications.update" size="sm" variant="soft" onClick={() => pay({ id: o.challanId, challanNo: o.challanNo, kind: 'admission', amount: o.challanAmount })}>Mark paid</Button>
           ) : <StatusBadge status={o.challanStatus} />}
         </div>
       ) : <StatusBadge status={o.feeStatus} />),
@@ -107,7 +107,7 @@ export default function AdmissionsOffersPage() {
         ['issued', 'accepted', 'fee_paid'].includes(o.status) ? (
           <div className="flex justify-end gap-1">
             {o.status !== 'fee_paid' && (
-            <Button
+            <Button can="admissions.offers.update"
               size="sm"
               variant="secondary"
               title="Extend expiry"
@@ -123,7 +123,7 @@ export default function AdmissionsOffersPage() {
             </Button>
             )}
             {o.status === 'issued' && (
-              <Button
+              <Button can="admissions.offers.update"
                 size="sm"
                 variant="secondary"
                 title="Record acceptance at the counter"
@@ -140,7 +140,7 @@ export default function AdmissionsOffersPage() {
                 <ThumbsUp className="size-4" />
               </Button>
             )}
-            <Button
+            <Button can="admissions.offers.update"
               size="sm"
               variant="secondary"
               title={o.status === 'issued' ? 'Record the acceptance first' : o.status !== 'fee_paid' ? 'Admission fee is not paid yet' : !o.intakeBatchCode ? 'No intake batch — create it in Academics first' : 'Confirm enrollment'}
@@ -149,7 +149,7 @@ export default function AdmissionsOffersPage() {
             >
               <Check className="size-4" />
             </Button>
-            <Button
+            <Button can="admissions.offers.update"
               size="sm"
               variant="ghost"
               title="Revoke offer"
@@ -205,7 +205,7 @@ export default function AdmissionsOffersPage() {
               ))}
           </Select>
           <DateTimePicker aria-label="Offer expiry" value={expiry} onChange={(e) => setExpiry(e.target.value)} />
-          <Button onClick={issue} disabled={!runId || !expiry} loading={ops.issue.isPending}>
+          <Button can="admissions.offers.issue" onClick={issue} disabled={!runId || !expiry} loading={ops.issue.isPending}>
             <Send className="size-4" />
             Issue offers
           </Button>

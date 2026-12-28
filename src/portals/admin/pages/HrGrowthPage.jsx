@@ -35,13 +35,13 @@ function Appraisals({ data }) {
     { key: 'totalRating', header: 'Overall', align: 'right', cell: (row) => <span className="inline-flex items-center gap-1 font-semibold text-ink-900"><Star className="size-3.5 text-gold-500" aria-hidden="true" />{Number(row.totalRating).toFixed(2)}</span> },
     { key: 'reviewerName', header: 'Reviewer', priority: 1 },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
-    { key: 'actions', header: '', cell: (row) => row.status === 'submitted' && <Button size="sm" variant="soft" loading={approve.isPending && approve.variables?.id === row.id} onClick={() => approve.mutate({ id: row.id, version: row.version }, { onSuccess: () => toast.success('Appraisal approved'), onError: fail })}>Approve</Button> },
+    { key: 'actions', header: '', cell: (row) => row.status === 'submitted' && <Button can="hr.appraisals.approve" size="sm" variant="soft" loading={approve.isPending && approve.variables?.id === row.id} onClick={() => approve.mutate({ id: row.id, version: row.version }, { onSuccess: () => toast.success('Appraisal approved'), onError: fail })}>Approve</Button> },
   ];
   const cycle = data.cycles.find((row) => String(row.id) === cycleId);
   return (
     <div>
       <PageHeader title="Appraisals"
-        actions={<>{cycle?.status === 'open' && <Button variant="secondary" loading={close.isPending} onClick={() => close.mutate(cycle.id, { onSuccess: () => toast.success('Cycle closed'), onError: fail })}>Close cycle</Button>}<Button variant="secondary" onClick={() => setDialog('cycle')}>New cycle</Button><Button onClick={() => setDialog('review')} disabled={!cycle || cycle.status !== 'open'}><Plus className="size-4" />New review</Button></>} />
+        actions={<>{cycle?.status === 'open' && <Button can="hr.appraisals.approve" variant="secondary" loading={close.isPending} onClick={() => close.mutate(cycle.id, { onSuccess: () => toast.success('Cycle closed'), onError: fail })}>Close cycle</Button>}<Button can="hr.appraisals.create" variant="secondary" onClick={() => setDialog('cycle')}>New cycle</Button><Button can="hr.appraisals.create" onClick={() => setDialog('review')} disabled={!cycle || cycle.status !== 'open'}><Plus className="size-4" />New review</Button></>} />
       <TableCard>
         <TableToolbar actions={<FilterSelect label="Cycle" value={cycleId} onChange={setCycleId} options={data.cycles.map((row) => ({ value: String(row.id), label: `${row.code} · ${row.status}` }))} allLabel="All cycles" />}>
           {cycle ? <p className="text-[13px] text-ink-600">{cycle.name} · {formatDate(cycle.startsOn)} – {formatDate(cycle.endsOn)}</p> : <span />}
@@ -126,15 +126,15 @@ function Training({ data }) {
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
     { key: 'actions', header: '', cell: (row) => (
       <span className="flex justify-end gap-1">
-        {row.status === 'nominated' && <><Button size="sm" variant="ghost" onClick={() => move(row, 'rejected')}>Reject</Button><Button size="sm" variant="soft" onClick={() => move(row, 'approved')}>Approve</Button></>}
-        {row.status === 'approved' && <Button size="sm" variant="soft" onClick={() => move(row, 'completed')}>Mark completed</Button>}
+        {row.status === 'nominated' && <><Button can="hr.training.update" size="sm" variant="ghost" onClick={() => move(row, 'rejected')}>Reject</Button><Button can="hr.training.update" size="sm" variant="soft" onClick={() => move(row, 'approved')}>Approve</Button></>}
+        {row.status === 'approved' && <Button can="hr.training.update" size="sm" variant="soft" onClick={() => move(row, 'completed')}>Mark completed</Button>}
       </span>
     ) },
   ];
   return (
     <div className="space-y-6">
       <PageHeader title="Training"
-        actions={<><Button variant="secondary" onClick={() => setDialog('nominate')} disabled={!data.programs.some((row) => row.status === 'open')}>Nominate</Button><Button onClick={() => setDialog('program')}><Plus className="size-4" />New programme</Button></>} />
+        actions={<><Button can="hr.training.create" variant="secondary" onClick={() => setDialog('nominate')} disabled={!data.programs.some((row) => row.status === 'open')}>Nominate</Button><Button can="hr.training.create" onClick={() => setDialog('program')}><Plus className="size-4" />New programme</Button></>} />
       {data.programs.length ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {data.programs.map((program) => {

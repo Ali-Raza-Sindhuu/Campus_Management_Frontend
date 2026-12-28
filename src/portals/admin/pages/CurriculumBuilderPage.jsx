@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AlertTriangle, ArrowLeft, CheckCircle2, CircleAlert, Copy, GitCompare, GripVertical, MessageSquareWarning, Plus, Save, Trash2 } from 'lucide-react';
+import { usePermission } from '@/shared/lib/permission';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useAdminCurriculum, useCurriculumCompare, useCurriculumMutations, useCurriculumVersions, useCourseLookup } from '@/features/academic/queries';
 import { AsyncSelect, Button, Dialog, PageHeader, Select, StatusBadge, usePrompt } from '@/shared/ui';
@@ -26,11 +27,11 @@ const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map((item) => [item.value, 
 const STEPS = ['draft', 'submitted', 'approved', 'active', 'retired'];
 const STEP_LABEL = { draft: 'Draft', submitted: 'Submitted', approved: 'Approved', active: 'Active', retired: 'Retired' };
 const ACTION = {
-  submit: { label: 'Submit for approval', variant: 'primary' },
-  approve: { label: 'Approve', variant: 'primary' },
-  return: { label: 'Return to draft', variant: 'secondary' },
-  activate: { label: 'Activate', variant: 'primary' },
-  retire: { label: 'Retire', variant: 'secondary' },
+  submit: { label: 'Submit for approval', variant: 'primary', can: 'academic.curricula.update' },
+  approve: { label: 'Approve', variant: 'primary', can: 'academic.curricula.approve' },
+  return: { label: 'Return to draft', variant: 'secondary', can: 'academic.curricula.approve' },
+  activate: { label: 'Activate', variant: 'primary', can: 'academic.curricula.update' },
+  retire: { label: 'Retire', variant: 'secondary', can: 'academic.curricula.update' },
 };
 const DONE = { submit: 'submitted for approval', approve: 'approved', return: 'returned to draft', activate: 'activated', retire: 'retired' };
 
@@ -127,7 +128,8 @@ export default function CurriculumBuilderPage() {
   useEffect(() => { if (curriculum) { setPlan(fromServer(curriculum)); setDirty(false); } }, [curriculum]);
 
   const change = (updater) => { setPlan(updater); setDirty(true); };
-  const editable = curriculum?.status === 'draft';
+  const allowed = usePermission();
+  const editable = curriculum?.status === 'draft' && allowed('academic.curricula.update');
   const groupOf = (course) => plan.groups.find((group) => group.key === course.groupKey);
   const required = plan.courses.filter((course) => !course.groupKey);
   const planned = required.reduce((sum, course) => sum + course.creditHours, 0) + plan.groups.reduce((sum, group) => sum + Number(group.minCredits || 0), 0);
@@ -227,7 +229,7 @@ export default function CurriculumBuilderPage() {
           <>
             <Link to="/admin/academic/curricula"><Button variant="secondary"><ArrowLeft className="size-4" aria-hidden="true" />All curricula</Button></Link>
             <Button variant="secondary" onClick={() => setComparing(true)}><GitCompare className="size-4" aria-hidden="true" />Compare</Button>
-            <Button variant="secondary" onClick={clone}><Copy className="size-4" aria-hidden="true" />New version</Button>
+            <Button can="academic.curricula.create" variant="secondary" onClick={clone}><Copy className="size-4" aria-hidden="true" />New version</Button>
             {editable && <Button onClick={save} disabled={!dirty} loading={mutations.savePlan.isPending}><Save className="size-4" aria-hidden="true" />{dirty ? 'Save plan' : 'Saved'}</Button>}
           </>
         )}
@@ -259,7 +261,7 @@ export default function CurriculumBuilderPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
           {curriculum.nextActions.map((action) => (
-            <Button key={action} variant={ACTION[action].variant} onClick={() => run(action)} loading={mutations.transition.isPending}
+            <Button key={action} can={ACTION[action].can} variant={ACTION[action].variant} onClick={() => run(action)} loading={mutations.transition.isPending}
               disabled={action === 'submit' && (!curriculum.canSubmit && !dirty)} title={action === 'submit' && !curriculum.canSubmit ? 'Fix the errors in Checks first' : undefined}>
               {ACTION[action].label}
             </Button>

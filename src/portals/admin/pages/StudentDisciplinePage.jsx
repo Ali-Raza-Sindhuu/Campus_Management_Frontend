@@ -43,9 +43,9 @@ export default function StudentDisciplinePage() {
             { key: 'status', header: 'Status', cell: (row) => <span><StatusBadge status={row.status === 'decided' ? 'approved' : row.status} label={humanize(row.status)} /><span className="block text-[11.5px] text-ink-500">Opened by {row.openedByName ?? '—'}</span></span> },
           ]}
           rowActions={(row) => {
-            if (row.status === 'open' && canDecide) return [{ label: 'Record decision', icon: Scale, disabled: row.openedByUsername === me?.user?.username, onSelect: () => setDeciding(row) }];
-            if (row.status === 'decided' && row.penaltyType === 'suspension' && canDecide) return [{ label: 'Reinstate student', icon: Undo2, onSelect: () => reinstate.mutate({ id: row.id }, { onSuccess: () => toast.success('Student reinstated and hold released'), onError: fail }) }];
-            if (row.status === 'decided' && canClose) return [{ label: 'Close case', icon: CheckCircle2, onSelect: () => close.mutate({ id: row.id }, { onSuccess: () => toast.success('Case closed'), onError: fail }) }];
+            if (row.status === 'open' && canDecide) return [{ can: 'students.discipline-cases.approve', label: 'Record decision', icon: Scale, disabled: row.openedByUsername === me?.user?.username, onSelect: () => setDeciding(row) }];
+            if (row.status === 'decided' && row.penaltyType === 'suspension' && canDecide) return [{ can: 'students.discipline-cases.approve', label: 'Reinstate student', icon: Undo2, onSelect: () => reinstate.mutate({ id: row.id }, { onSuccess: () => toast.success('Student reinstated and hold released'), onError: fail }) }];
+            if (row.status === 'decided' && canClose) return [{ can: 'students.discipline-cases.update', label: 'Close case', icon: CheckCircle2, onSelect: () => close.mutate({ id: row.id }, { onSuccess: () => toast.success('Case closed'), onError: fail }) }];
             return null;
           }}
           empty={<EmptyState icon={Gavel} title="No discipline cases" description="Open a case when an incident is reported." />} />

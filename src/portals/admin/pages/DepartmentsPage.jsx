@@ -158,9 +158,9 @@ export default function DepartmentsPage() {
   ];
 
   const rowActions = (row) => [
-    { label: 'Edit', icon: Pencil, onSelect: () => openEdit(row) },
-    { label: row.status === 'active' ? 'Deactivate' : 'Activate', icon: row.status === 'active' ? PowerOff : Power, onSelect: () => handleToggleStatus(row) },
-    { label: 'Delete', icon: Trash2, danger: true, onSelect: () => setConfirm({ open: true, dept: row }) },
+    { can: 'academic.departments.update', label: 'Edit', icon: Pencil, onSelect: () => openEdit(row) },
+    { can: 'academic.departments.update', label: row.status === 'active' ? 'Deactivate' : 'Activate', icon: row.status === 'active' ? PowerOff : Power, onSelect: () => handleToggleStatus(row) },
+    { can: 'academic.departments.delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setConfirm({ open: true, dept: row }) },
   ];
 
   const chips = activeFilters.map((key) => ({
@@ -174,7 +174,7 @@ export default function DepartmentsPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Departments' }]}
         title="Departments"
-        actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add department</Button>}
+        actions={<Button can="academic.departments.create" onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add department</Button>}
       />
 
       <TableCard>
@@ -188,7 +188,7 @@ export default function DepartmentsPage() {
           sort={params.sort} onSort={(sort) => update({ sort })} rowActions={rowActions} filtered={activeFilters.length > 0}
           onClearFilters={() => update({ search: '', 'filter[status]': '', 'filter[faculty]': '' })}
           onRowClick={(row) => navigate(`/admin/academic/departments/${row.code}`)}
-          empty={<EmptyState icon={GraduationCap} title="No departments yet" description="Create a faculty first, then add departments." action={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add department</Button>} />}
+          empty={<EmptyState icon={GraduationCap} title="No departments yet" description="Create a faculty first, then add departments." action={<Button can="academic.departments.create" onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add department</Button>} />}
         />
         <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
       </TableCard>

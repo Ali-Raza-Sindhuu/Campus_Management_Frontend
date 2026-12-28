@@ -48,7 +48,7 @@ export default function HrEmployeesPage() {
   return (
     <div>
       <PageHeader title="Employees"
-        actions={<><Button variant="secondary" onClick={download} disabled={!rows.length}><Download className="size-4" />Export CSV</Button><Button asChild><Link to="/admin/hr/employees/new"><Plus className="size-4" />New employee</Link></Button></>} />
+        actions={<><Button variant="secondary" onClick={download} disabled={!rows.length}><Download className="size-4" />Export CSV</Button><Button can="hr.employees.create" asChild><Link to="/admin/hr/employees/new"><Plus className="size-4" />New employee</Link></Button></>} />
       <TableCard>
         <TableToolbar chips={chips} onClearAll={() => set({ departmentId: '', designationId: '', employmentType: '', status: '' })}>
             <SearchInput value={filters.q} onChange={(q) => set({ q })} placeholder="Search…" className="lg:mr-0 lg:max-w-40" />

@@ -38,7 +38,7 @@ function RunList() {
   return (
     <div>
       <PageHeader title="Payroll"
-        actions={<><Button asChild variant="secondary"><Link to="/admin/hr/payroll/setup"><Settings2 className="size-4" />Pay setup</Link></Button><Button onClick={() => setCreating(true)}><Plus className="size-4" />New run</Button></>} />
+        actions={<><Button asChild variant="secondary"><Link to="/admin/hr/payroll/setup"><Settings2 className="size-4" />Pay setup</Link></Button><Button can="hr.payroll-runs.create" onClick={() => setCreating(true)}><Plus className="size-4" />New run</Button></>} />
       <TableCard>
         <DataTable caption="Payroll runs" columns={columns} rows={runs.data ?? []} loading={runs.isLoading} error={runs.error} onRetry={runs.refetch} onRowClick={(row) => navigate(`/admin/hr/payroll/runs/${row.id}`)}
           empty={<EmptyState icon={Wallet} title="No payroll runs yet" description="Create the first monthly run." />} />
@@ -87,9 +87,9 @@ function Run({ run }) {
     <div className="space-y-5">
       <PageHeader title={`Payroll · ${monthName(run.month)}`} description={`Fiscal year ${run.fiscalYear}`} breadcrumbs={[{ label: 'Payroll', to: '/admin/hr/payroll' }]}
         actions={<>
-          {['draft', 'calculated'].includes(run.status) && <Button variant={run.status === 'draft' ? 'primary' : 'secondary'} loading={action.isPending && action.variables?.name === 'calculate'} onClick={() => go('calculate', 'Payroll calculated')}><Calculator className="size-4" />{run.status === 'draft' ? 'Calculate' : 'Recalculate'}</Button>}
-          {run.status === 'calculated' && <Button onClick={() => setConfirm('approve')}><CheckCheck className="size-4" />Approve</Button>}
-          {run.status === 'approved' && <Button onClick={() => setConfirm('post')}><Landmark className="size-4" />Post to Finance</Button>}
+          {['draft', 'calculated'].includes(run.status) && <Button can="hr.payroll-runs.calculate" variant={run.status === 'draft' ? 'primary' : 'secondary'} loading={action.isPending && action.variables?.name === 'calculate'} onClick={() => go('calculate', 'Payroll calculated')}><Calculator className="size-4" />{run.status === 'draft' ? 'Calculate' : 'Recalculate'}</Button>}
+          {run.status === 'calculated' && <Button can="hr.payroll-runs.approve" onClick={() => setConfirm('approve')}><CheckCheck className="size-4" />Approve</Button>}
+          {run.status === 'approved' && <Button can="hr.payroll-runs.post" onClick={() => setConfirm('post')}><Landmark className="size-4" />Post to Finance</Button>}
         </>} />
       <Section bodyClassName="p-5">
         <Stepper steps={STEPS} current={run.status === 'posted' ? 4 : STEP_INDEX[run.status]} label="Payroll run progress" />

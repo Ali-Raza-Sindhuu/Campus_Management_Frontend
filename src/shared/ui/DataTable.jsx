@@ -6,6 +6,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { Button } from './Button';
 import { Select } from './Field';
 import { ErrorState } from './States';
+import { usePermission } from '../lib/permission';
 
 /* DataTable — docs/10 §5.4. Server-side sort/filter/pagination; state lives in the URL (useListParams). */
 
@@ -93,7 +94,8 @@ function SortButton({ column, sort, onSort }) {
 
 /** ⋯ menu for a row. `items`: [{ label, icon, onSelect, danger, disabled, hidden }] — danger items go last after a separator. */
 export function RowActions({ items, label = 'Row actions' }) {
-  const visible = (Array.isArray(items) ? items : []).filter((item) => item && !item.hidden);
+  const allowed = usePermission();
+  const visible = (Array.isArray(items) ? items : []).filter((item) => item && !item.hidden && (!item.can || allowed(item.can)));
   if (!visible.length) return null;
   const normal = visible.filter((item) => !item.danger);
   const danger = visible.filter((item) => item.danger);

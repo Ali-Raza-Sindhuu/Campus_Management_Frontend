@@ -20,7 +20,7 @@ export default function HrOnboardingPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Onboarding"
-        actions={<><SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'open', label: 'In progress' }, { value: 'all', label: 'All' }]} /><Button asChild><Link to="/admin/hr/employees/new"><UserPlus className="size-4" />New employee</Link></Button></>} />
+        actions={<><SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'open', label: 'In progress' }, { value: 'all', label: 'All' }]} /><Button can="hr.employees.create" asChild><Link to="/admin/hr/employees/new"><UserPlus className="size-4" />New employee</Link></Button></>} />
       {board.isLoading ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((key) => <Skeleton key={key} className="h-52 rounded-2xl" />)}</div>
         : rows.length ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -78,8 +78,8 @@ function ChecklistDrawer({ employeeId, summary, onClose }) {
                   <span className="block text-[12px] text-ink-500">{task.status === 'completed' && task.completedAt ? `Done ${formatDate(task.completedAt)}` : task.status === 'skipped' ? 'Skipped' : 'Pending'}</span></span>
                 {required && <Badge intent="warning">Required to activate</Badge>}
                 {task.status === 'pending' ? (
-                  <span className="flex gap-1">{!required && <Button size="sm" variant="ghost" onClick={() => setTask(task, 'skipped')}>Skip</Button>}<Button size="sm" variant="soft" onClick={() => setTask(task, 'completed')}>Mark done</Button></span>
-                ) : <Button size="sm" variant="ghost" onClick={() => setTask(task, 'pending')}>Undo</Button>}
+                  <span className="flex gap-1">{!required && <Button can="hr.onboarding.update" size="sm" variant="ghost" onClick={() => setTask(task, 'skipped')}>Skip</Button>}<Button can="hr.onboarding.update" size="sm" variant="soft" onClick={() => setTask(task, 'completed')}>Mark done</Button></span>
+                ) : <Button can="hr.onboarding.update" size="sm" variant="ghost" onClick={() => setTask(task, 'pending')}>Undo</Button>}
               </li>
             );
           })}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { BedDouble, Receipt } from 'lucide-react';
 import { endStay, refuseApplication, useApplications, useHostels, useResidents, useServiceMutation } from '@/features/services/api';
@@ -12,7 +12,7 @@ import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useListParams } from '@/shared/hooks/useListParams';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 
-const Student = ({ row }) => <span><Link to={`/admin/students/${row.studentId}`} className="font-medium text-ink-900 hover:text-brand-700 hover:underline">{row.fullName}</Link><span className="block text-[12.5px] text-ink-500">{row.registrationNo}, {row.programCode}</span></span>;
+const Student = ({ row }) => <span><PageLink can="students.students.view" to={`/admin/students/${row.studentId}`} className="font-medium text-ink-900 hover:text-brand-700 hover:underline">{row.fullName}</PageLink><span className="block text-[12.5px] text-ink-500">{row.registrationNo}, {row.programCode}</span></span>;
 /** A-812 Applications and residents — docs/13 §12.2, HS1–HS6. */
 export default function HostelApplicationsPage() {
   useDocumentTitle('Hostel residents'); const { data: me } = useMe(); const [params, setParams] = useListParams({ tab: 'applications', status: 'submitted', q: '', buildingId: '', termId: '', page: 1, pageSize: 20 });

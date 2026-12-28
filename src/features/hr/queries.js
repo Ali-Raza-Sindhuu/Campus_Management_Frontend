@@ -11,7 +11,7 @@ const HR = ['admin', 'hr'];
 const q = (name, fn, options = {}) => useQuery({ queryKey: [...HR, ...name], queryFn: ({ signal }) => fn(signal), ...options });
 
 export const useHrDashboard = () => q(['dashboard'], api.fetchDashboard);
-export const useHrLookups = () => q(['lookups'], api.fetchLookups, { staleTime: 60_000 });
+export const useHrLookups = (enabled = true) => q(['lookups'], api.fetchLookups, { staleTime: 60_000, enabled });
 export const useEmployees = (params = {}) => q(['employees', params], (signal) => api.listEmployees(params, signal), { placeholderData: keepPreviousData });
 export const useEmployee = (id) => q(['employee', String(id)], (signal) => api.getEmployee(id, signal), { enabled: Boolean(id) });
 export const useOnboarding = () => q(['onboarding'], api.fetchOnboarding);

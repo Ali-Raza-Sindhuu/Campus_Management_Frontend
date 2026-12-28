@@ -38,8 +38,8 @@ export default function HrRecruitmentPage() {
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
     { key: 'actions', header: '', cell: (row) => (
       <span className="flex justify-end gap-1" onClick={(event) => event.stopPropagation()}>
-        <Button size="sm" variant="ghost" onClick={() => setEditing(row)}>Edit</Button>
-        {row.status === 'draft' && <Button size="sm" variant="soft" onClick={() => changeStatus(row, 'published')}>Publish</Button>}
+        <Button can="hr.recruitment.update" size="sm" variant="ghost" onClick={() => setEditing(row)}>Edit</Button>
+        {row.status === 'draft' && <Button can="hr.recruitment.publish" size="sm" variant="soft" onClick={() => changeStatus(row, 'published')}>Publish</Button>}
         {row.status === 'published' && <Button size="sm" variant="ghost" onClick={() => changeStatus(row, 'closed')}>Close</Button>}
       </span>
     ) },
@@ -48,7 +48,7 @@ export default function HrRecruitmentPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Recruitment"
-        actions={<><Button asChild variant="secondary"><Link to="/careers" target="_blank"><ExternalLink className="size-4" />Careers page</Link></Button><Button onClick={() => setEditing({})}><Plus className="size-4" />New vacancy</Button></>} />
+        actions={<><Button asChild variant="secondary"><Link to="/careers" target="_blank"><ExternalLink className="size-4" />Careers page</Link></Button><Button can="hr.recruitment.create" onClick={() => setEditing({})}><Plus className="size-4" />New vacancy</Button></>} />
       <TableCard>
         <DataTable caption="Vacancies" columns={columns} rows={rows} loading={vacancies.isLoading} error={vacancies.error} onRetry={vacancies.refetch} onRowClick={(row) => select(row.id)}
           empty={<EmptyState icon={BriefcaseBusiness} title="No vacancies yet" description="Create a vacancy to advertise a post on the careers page." />} />
@@ -152,8 +152,8 @@ function CandidateDrawer({ application, vacancy, onClose }) {
               </>}
             </div>
             <div className="mt-4 flex flex-wrap justify-between gap-2">
-              <Button variant="ghost" onClick={() => setRejecting(true)}>Reject</Button>
-              <Button loading={move.isPending} onClick={() => send({ stage: next, ...(next === 'interview' ? { interviewAt: form.interviewAt } : {}), ...(next === 'selected' ? { panelScore: form.panelScore, panelRemarks: form.panelRemarks || undefined } : {}), ...(next === 'offered' ? { offeredSalary: form.offeredSalary, offeredJoiningDate: form.offeredJoiningDate } : {}) }, `Moved to ${next}`)}>
+              <Button can="hr.recruitment.update" variant="ghost" onClick={() => setRejecting(true)}>Reject</Button>
+              <Button can="hr.recruitment.update" loading={move.isPending} onClick={() => send({ stage: next, ...(next === 'interview' ? { interviewAt: form.interviewAt } : {}), ...(next === 'selected' ? { panelScore: form.panelScore, panelRemarks: form.panelRemarks || undefined } : {}), ...(next === 'offered' ? { offeredSalary: form.offeredSalary, offeredJoiningDate: form.offeredJoiningDate } : {}) }, `Moved to ${next}`)}>
                 <CalendarClock className="size-4" />Move to {next}
               </Button>
             </div>
@@ -165,8 +165,8 @@ function CandidateDrawer({ application, vacancy, onClose }) {
             <div className="mt-3 flex justify-end gap-2"><Button variant="secondary" onClick={() => setRejecting(false)}>Cancel</Button><Button variant="danger" loading={move.isPending} onClick={() => send({ stage: 'rejected', reason: form.reason }, 'Candidate rejected')}>Reject candidate</Button></div>
           </div>
         )}
-        {application.stage === 'offered' && <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-50 px-4 py-3"><p className="text-[13.5px] text-brand-800">Offer accepted? Hire creates the employee record in onboarding.</p><Button onClick={() => setHiring(true)}><UserPlus className="size-4" />Hire</Button></div>}
-        {application.stage === 'hired' && application.employeeId && <Button asChild variant="secondary"><Link to={`/admin/hr/employees/${application.employeeId}`}>Open employee record</Link></Button>}
+        {application.stage === 'offered' && <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-50 px-4 py-3"><p className="text-[13.5px] text-brand-800">Offer accepted? Hire creates the employee record in onboarding.</p><Button can="hr.employees.create" onClick={() => setHiring(true)}><UserPlus className="size-4" />Hire</Button></div>}
+        {application.stage === 'hired' && application.employeeId && <Button can="hr.employees.view" asChild variant="secondary"><Link to={`/admin/hr/employees/${application.employeeId}`}>Open employee record</Link></Button>}
       </div>
       <HireDialog application={application} open={hiring} onOpenChange={setHiring} />
     </Drawer>

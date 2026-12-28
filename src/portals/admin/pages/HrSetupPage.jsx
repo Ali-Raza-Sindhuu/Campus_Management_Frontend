@@ -23,7 +23,7 @@ export default function HrSetupPage() {
       <QueryState query={lookups} loading={<Skeleton className="h-96 rounded-xl" />}>{(data) => (
         <>
           <TableCard>
-            <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><h2 className="text-[15px] font-semibold text-ink-900">Designations</h2><Button size="sm" onClick={() => setDialog({ kind: 'designation', row: null })}><Plus className="size-4" />Add designation</Button></div>
+            <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><h2 className="text-[15px] font-semibold text-ink-900">Designations</h2><Button can="hr.setup.create" size="sm" onClick={() => setDialog({ kind: 'designation', row: null })}><Plus className="size-4" />Add designation</Button></div>
             <DataTable caption="Designations" rows={data.designations} columns={[
               { key: 'title', header: 'Title', cell: (row) => <span className="block"><span className="font-medium text-ink-900">{row.title}</span><span className="block text-xs text-ink-500">{row.code}</span></span> },
               { key: 'category', header: 'Category', cell: (row) => typeLabel(row.category) },
@@ -31,10 +31,10 @@ export default function HrSetupPage() {
               { key: 'maxCreditHours', header: 'Credit hours a term', align: 'right', cell: (row) => (row.maxCreditHours ? Number(row.maxCreditHours) : '—') },
               { key: 'minQualification', header: 'Minimum qualification', priority: 1, wrap: true },
               { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
-              { key: 'edit', header: '', cell: (row) => <Button size="sm" variant="ghost" onClick={() => setDialog({ kind: 'designation', row })}>Edit</Button> },
+              { key: 'edit', header: '', cell: (row) => <Button can="hr.setup.update" size="sm" variant="ghost" onClick={() => setDialog({ kind: 'designation', row })}>Edit</Button> },
             ]} />
           </TableCard>
-          <Section title="Leave types" action={<Button size="sm" variant="secondary" onClick={() => setDialog({ kind: 'leave' })}><Plus className="size-4" />Add leave type</Button>} bodyClassName="p-0">
+          <Section title="Leave types" action={<Button can="hr.setup.create" size="sm" variant="secondary" onClick={() => setDialog({ kind: 'leave' })}><Plus className="size-4" />Add leave type</Button>} bodyClassName="p-0">
             <table className="stack-rows w-full text-sm"><thead className="bg-ink-25 text-left text-[12.5px] text-ink-500"><tr><th className="px-5 py-2.5 font-medium">Code</th><th className="px-5 py-2.5 font-medium">Name</th><th className="px-5 py-2.5 text-right font-medium">Days / year</th><th className="px-5 py-2.5 font-medium">Carry forward</th></tr></thead>
               <tbody className="divide-y divide-ink-100">{data.leaveTypes.map((row) => <tr key={row.id}><td className="px-5 py-2.5 font-mono text-[13px] font-semibold">{row.code}</td><td data-label="Name" className="px-5 py-2.5">{row.name}</td><td data-label="Days a year" className="px-5 py-2.5 text-right tabular-nums">{Number(row.annualDays)}</td><td data-label="Carry forward" className="px-5 py-2.5">{row.carryForward ? 'Yes' : 'No'}</td></tr>)}</tbody></table>
           </Section>

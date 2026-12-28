@@ -136,7 +136,7 @@ export default function BatchesPage() {
   ];
   const rowActions = (row) => [
     { label: 'Open batch', icon: Eye, onSelect: () => navigate(`/admin/academic/batches/${row.id}`) },
-    { label: 'Delete batch', icon: Trash2, danger: true, onSelect: () => setDeleting(row) },
+    { can: 'academic.batches.delete', label: 'Delete batch', icon: Trash2, danger: true, onSelect: () => setDeleting(row) },
   ];
   return (
     <div>
@@ -144,7 +144,7 @@ export default function BatchesPage() {
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Term planning' }, { label: 'Batches' }]}
         title="Batches"
         actions={
-          <Button onClick={() => setOpen(true)}>
+          <Button can="academic.batches.create" onClick={() => setOpen(true)}>
             <Plus className="size-4" />
             Add batch
           </Button>

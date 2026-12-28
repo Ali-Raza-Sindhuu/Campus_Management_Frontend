@@ -121,7 +121,7 @@ export default function DepartmentDetailPage() {
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Departments', to: '/admin/academic/departments' }, { label: dept.code }]}
         title={dept.name}
         badge={<StatusBadge status={dept.status} />}
-        actions={<Link to={`/admin/academic/departments?search=${dept.code}`}><Button variant="secondary"><Pencil className="size-4" aria-hidden="true" />Edit</Button></Link>}
+        actions={<Link to={`/admin/academic/departments?search=${dept.code}`}><Button can="academic.departments.update" variant="secondary"><Pencil className="size-4" aria-hidden="true" />Edit</Button></Link>}
       />
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatMini label="Programmes" value={dept.programs?.length ?? 0} />

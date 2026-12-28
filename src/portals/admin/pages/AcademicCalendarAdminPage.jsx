@@ -144,11 +144,11 @@ export default function AcademicCalendarAdminPage() {
           <Button size="sm" variant="ghost" onClick={() => openEvent(row)}>Open term</Button>
         ) : (
         <div className="flex gap-1">
-          <Button size="sm" variant="secondary" onClick={() => setDrawer(row)}>
+          <Button can="academic.calendar.update" size="sm" variant="secondary" onClick={() => setDrawer(row)}>
             Edit
           </Button>
           {!row.isPublic && (
-            <Button
+            <Button can="academic.calendar.publish"
               size="sm"
               variant="soft"
               loading={mutations.publish.isPending}
@@ -164,7 +164,7 @@ export default function AcademicCalendarAdminPage() {
               Publish
             </Button>
           )}
-          <Button size="sm" variant="ghost" aria-label={`Delete ${row.title}`} onClick={() => setDeleting(row)}>
+          <Button can="academic.calendar.delete" size="sm" variant="ghost" aria-label={`Delete ${row.title}`} onClick={() => setDeleting(row)}>
             <Trash2 className="size-4 text-danger-700" />
           </Button>
         </div>
@@ -178,7 +178,7 @@ export default function AcademicCalendarAdminPage() {
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Term planning' }, { label: 'Academic calendar' }]}
         title="Academic calendar"
         actions={
-          <Button onClick={() => setDrawer({})}>
+          <Button can="academic.calendar.create" onClick={() => setDrawer({})}>
             <Plus className="size-4" />
             Add event
           </Button>

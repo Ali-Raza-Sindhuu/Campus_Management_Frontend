@@ -4,6 +4,7 @@ import { CalendarCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAttendance, useHrLookups, useHrMutation } from '@/features/hr/queries';
 import { markDayPresent, recordAttendance } from '@/features/hr/api';
 import { ActionDialog, Avatar, thisMonth, today } from '@/features/hr/components/HrUi';
+import { usePermission } from '@/shared/lib/permission';
 import { Button, Field, FilterSelect, Input, PageHeader, Select, Skeleton, Textarea } from '@/shared/ui';
 import { TableCard, TableToolbar } from '@/shared/ui/DataTable';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -26,6 +27,7 @@ export default function HrAttendancePage() {
   const [editing, setEditing] = useState(null);
   const [markDate, setMarkDate] = useState(today());
   const lookups = useHrLookups();
+  const allowed = usePermission();
   const register = useAttendance({ month, ...(departmentId ? { departmentId } : {}) });
   const mark = useHrMutation(markDayPresent);
   const data = register.data;
@@ -37,7 +39,7 @@ export default function HrAttendancePage() {
   return (
     <div>
       <PageHeader title="Attendance"
-        actions={<div className="flex items-center gap-2"><Input type="date" aria-label="Day to mark" value={markDate} max={today()} onChange={(event) => setMarkDate(event.target.value)} className="w-40" /><Button onClick={markAll} loading={mark.isPending}><CalendarCheck className="size-4" />Mark unmarked present</Button></div>} />
+        actions={<div className="flex items-center gap-2"><Input type="date" aria-label="Day to mark" value={markDate} max={today()} onChange={(event) => setMarkDate(event.target.value)} className="w-40" /><Button can="hr.attendance.create" onClick={markAll} loading={mark.isPending}><CalendarCheck className="size-4" />Mark unmarked present</Button></div>} />
       <TableCard>
         <TableToolbar actions={<FilterSelect label="Department" value={departmentId} onChange={setDepartmentId} options={(lookups.data?.departments ?? []).map((row) => ({ value: String(row.id), label: row.code }))} allLabel="All" />}>
           <div className="flex items-center gap-1">
@@ -73,7 +75,7 @@ export default function HrAttendancePage() {
                       return (
                         <td key={day.date} className={cn('border-b border-ink-100 px-px py-0.5 text-center', (day.weekend || day.holiday) && 'bg-ink-50')}>
                           {closed && !cell ? <span className="block h-7" /> : (
-                            <button type="button" onClick={() => setEditing({ employee: row, day, cell })} title={`${row.fullName} · ${formatDate(day.date)}${cell ? ` · ${cell.status.replace('_', ' ')}${cell.checkIn ? ` · in ${cell.checkIn.slice(0, 5)}` : ''}` : ' · not marked'}`}
+                            <button type="button" disabled={!allowed('hr.attendance.create')} onClick={() => setEditing({ employee: row, day, cell })} title={`${row.fullName} · ${formatDate(day.date)}${cell ? ` · ${cell.status.replace('_', ' ')}${cell.checkIn ? ` · in ${cell.checkIn.slice(0, 5)}` : ''}` : ' · not marked'}`}
                               className={cn('block h-7 w-full rounded-md text-[11px] font-semibold transition hover:ring-1 hover:ring-brand-300 focus-visible:shadow-focus focus-visible:outline-none', style?.className ?? 'text-ink-300 hover:bg-ink-50')}>
                               {style?.label ?? '·'}
                             </button>

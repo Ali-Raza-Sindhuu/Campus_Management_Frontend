@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { Ban, Plus, UserRound } from 'lucide-react';
 import { addBeds, addIncident, closeIncident, endStay, saveCharges, setBed, useHostel, useServiceMutation } from '@/features/services/api';
@@ -36,7 +37,7 @@ function Beds({ hostel, onOpen }) {
       <div className="space-y-6">{hostel.floors.map((floor) => (
         <section key={floor.id} className="rounded-2xl border border-ink-200 bg-white p-5"><h2 className="mb-4 text-[15px] font-semibold text-ink-900">{floor.name}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{floor.rooms.map((room) => (
-            <li key={room.id} className={cn('rounded-xl border p-3', room.status === 'active' ? 'border-ink-200' : 'border-dashed border-ink-300 bg-ink-50')}><Link to={`/admin/campus/rooms/${room.id}`} className="font-mono text-[14px] font-semibold text-ink-900 hover:text-brand-700 hover:underline">{room.code}</Link><p className="text-[12.5px] text-ink-500">{room.status === 'active' ? sharingWord(room.capacity) : 'Room closed'}</p>
+            <li key={room.id} className={cn('rounded-xl border p-3', room.status === 'active' ? 'border-ink-200' : 'border-dashed border-ink-300 bg-ink-50')}><PageLink can="campus.rooms.view" to={`/admin/campus/rooms/${room.id}`} className="font-mono text-[14px] font-semibold text-ink-900 hover:text-brand-700 hover:underline">{room.code}</PageLink><p className="text-[12.5px] text-ink-500">{room.status === 'active' ? sharingWord(room.capacity) : 'Room closed'}</p>
               <div className="mt-2.5 flex flex-wrap gap-1.5">{room.beds.map((bed) => { const closed = !bed.studentId && (bed.status !== 'available' || room.status !== 'active'); const words = bed.studentId ? bed.fullName : closed ? 'closed' : 'free'; return <button key={bed.id} type="button" onClick={() => onOpen(bed.id)} title={bed.studentId ? `${bed.fullName}, ${bed.registrationNo}` : `Bed ${bed.bedNo}: ${words}`} aria-label={`Room ${room.code}, bed ${bed.bedNo}: ${words}`} className={cn('flex size-10 items-center justify-center rounded-lg text-[13px] font-semibold transition focus-visible:shadow-focus focus-visible:outline-none', bed.studentId ? 'bg-brand-600 text-night-0 hover:bg-brand-700' : closed ? 'bg-ink-100 text-ink-500' : 'border border-ink-300 bg-white text-ink-700 hover:border-brand-600')}>{closed ? <Ban className="size-4" /> : bed.bedNo}</button>; })}{!room.beds.length && <span className="text-[12.5px] text-ink-500">No beds</span>}</div></li>
           ))}</ul></section>
       ))}</div>
@@ -51,7 +52,7 @@ function BedCard({ bed, me, onClose }) {
   return (
     <>
       <Dialog open onOpenChange={(open) => !open && onClose()} title={`Room ${bed.room.code}, bed ${bed.bedNo}`} className="max-w-md">
-        {bed.studentId ? <div><Link to={`/admin/students/${bed.studentId}`} className="text-[17px] font-semibold text-ink-900 hover:text-brand-700 hover:underline">{bed.fullName}</Link><p className="text-[14px] text-ink-600">{bed.registrationNo}, {bed.programCode}</p><p className="mt-1 text-[14px] text-ink-600">Here since {formatDate(bed.fromDate)}</p>{canUpdate && <div className="mt-6 flex justify-end gap-2"><Button variant="secondary" onClick={leave}>End stay</Button><Button onClick={() => setMoving(true)}>Move to another bed</Button></div>}</div>
+        {bed.studentId ? <div><PageLink can="students.students.view" to={`/admin/students/${bed.studentId}`} className="text-[17px] font-semibold text-ink-900 hover:text-brand-700 hover:underline">{bed.fullName}</PageLink><p className="text-[14px] text-ink-600">{bed.registrationNo}, {bed.programCode}</p><p className="mt-1 text-[14px] text-ink-600">Here since {formatDate(bed.fromDate)}</p>{canUpdate && <div className="mt-6 flex justify-end gap-2"><Button variant="secondary" onClick={leave}>End stay</Button><Button onClick={() => setMoving(true)}>Move to another bed</Button></div>}</div>
           : <div><p className="text-[14px] leading-6 text-ink-700">{bed.status === 'available' ? 'This bed is free. Give it to a student from the applications, or from Residents.' : 'This bed is closed and is not offered to students.'}</p><div className="mt-6 flex justify-end gap-2">{hasPermission(me, 'hostel.hostels.update') && <Button variant="secondary" loading={change.isPending} onClick={() => change.mutate({ id: bed.id, status: bed.status === 'available' ? 'out_of_service' : 'available' }, { onSuccess: () => { toast.success('Saved'); onClose(); }, onError: fail })}>{bed.status === 'available' ? 'Close this bed' : 'Open this bed'}</Button>}<Button asChild><Link to="/admin/hostel/applications">Applications</Link></Button></div></div>}
       </Dialog>
       {prompt}

@@ -163,10 +163,10 @@ export default function FacultiesPage() {
   ];
 
   const rowActions = (row) => [
-    { label: 'Edit', icon: Pencil, onSelect: () => openEdit(row) },
+    { can: 'academic.faculties.update', label: 'Edit', icon: Pencil, onSelect: () => openEdit(row) },
     { label: 'View departments', icon: Eye, onSelect: () => navigate(`/admin/academic/departments?faculty=${row.code}`) },
-    { label: row.status === 'active' ? 'Deactivate' : 'Activate', icon: row.status === 'active' ? PowerOff : Power, onSelect: () => handleToggleStatus(row) },
-    { label: 'Delete', icon: Trash2, danger: true, onSelect: () => setConfirm({ open: true, faculty: row }) },
+    { can: 'academic.faculties.update', label: row.status === 'active' ? 'Deactivate' : 'Activate', icon: row.status === 'active' ? PowerOff : Power, onSelect: () => handleToggleStatus(row) },
+    { can: 'academic.faculties.delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setConfirm({ open: true, faculty: row }) },
   ];
 
   const chips = activeFilters.map((key) => ({
@@ -180,7 +180,7 @@ export default function FacultiesPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Faculties' }]}
         title="Faculties"
-        actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>}
+        actions={<Button can="academic.faculties.create" onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>}
       />
 
       <TableCard>
@@ -192,7 +192,7 @@ export default function FacultiesPage() {
           caption="Faculties" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch}
           sort={params.sort} onSort={(sort) => update({ sort })} rowActions={rowActions} filtered={activeFilters.length > 0}
           onClearFilters={() => update({ search: '', 'filter[status]': '' })}
-          empty={<EmptyState icon={Building2} title="No faculties yet" description="Create your first faculty to organise departments and programmes." action={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>} />}
+          empty={<EmptyState icon={Building2} title="No faculties yet" description="Create your first faculty to organise departments and programmes." action={<Button can="academic.faculties.create" onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add faculty</Button>} />}
         />
         <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
       </TableCard>

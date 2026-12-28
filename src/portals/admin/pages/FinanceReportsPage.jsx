@@ -114,7 +114,7 @@ function Defaulters() {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<><Button variant="secondary" size="sm" disabled={!eligible.length} onClick={() => setPicked(eligible.map((row) => row.studentId))}>Select {eligible.length} past {grace} days</Button><Button size="sm" disabled={!picked.length} onClick={() => setConfirming(true)}><ShieldAlert />Place hold on {picked.length}</Button></>}>
+      <TableToolbar actions={<><Button can="students.holds.create" variant="secondary" size="sm" disabled={!eligible.length} onClick={() => setPicked(eligible.map((row) => row.studentId))}>Select {eligible.length} past {grace} days</Button><Button can="students.holds.create" size="sm" disabled={!picked.length} onClick={() => setConfirming(true)}><ShieldAlert />Place hold on {picked.length}</Button></>}>
         <p className="text-[13px] text-ink-500">A Finance hold blocks course registration, result cards and transcripts. It lifts automatically when the overdue balance is paid.</p>
       </TableToolbar>
       <DataTable caption="Defaulters" columns={columns} rows={rows} rowKey="studentId" loading={defaulters.isLoading} error={defaulters.error} onRetry={defaulters.refetch} empty={<EmptyState title="No defaulters" description="No student has a past-due balance." />} />

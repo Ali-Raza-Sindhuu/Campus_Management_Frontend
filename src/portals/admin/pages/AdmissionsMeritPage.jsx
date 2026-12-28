@@ -130,7 +130,7 @@ export default function AdmissionsMeritPage() {
               </option>
             ))}
           </Select>
-          <Button onClick={run} loading={operations.runMerit.isPending} disabled={!cycleProgramId || !quotaTypeId}>
+          <Button can="admissions.merit-runs.create" onClick={run} loading={operations.runMerit.isPending} disabled={!cycleProgramId || !quotaTypeId}>
             <Play className="size-4" />
             Calculate
           </Button>
@@ -171,7 +171,7 @@ export default function AdmissionsMeritPage() {
                     Review
                   </Button>
                   {item.status === 'draft' && (
-                    <Button size="sm" onClick={() => publish(item.id)} loading={operations.publishMerit.isPending}>
+                    <Button can="admissions.merit-runs.publish" size="sm" onClick={() => publish(item.id)} loading={operations.publishMerit.isPending}>
                       <CheckCircle2 className="size-4" />
                       Publish
                     </Button>

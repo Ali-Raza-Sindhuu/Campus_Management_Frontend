@@ -51,11 +51,11 @@ function Scales({ data, onEdit }) {
     { key: 'stages', header: 'Stages', align: 'right', cell: (row) => (Number(row.annualIncrement) ? Math.round((Number(row.maxSalary) - Number(row.minSalary)) / Number(row.annualIncrement)) : '—') },
     { key: 'effectiveFrom', header: 'Effective', cell: (row) => formatDate(row.effectiveFrom) },
     { key: 'employees', header: 'Employees', align: 'right' },
-    { key: 'edit', header: '', cell: (row) => <Button size="sm" variant="ghost" onClick={() => onEdit(row)}>Edit</Button> },
+    { key: 'edit', header: '', cell: (row) => <Button can="hr.setup.update" size="sm" variant="ghost" onClick={() => onEdit(row)}>Edit</Button> },
   ];
   return (
     <TableCard>
-      <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><p className="text-[13px] text-ink-500">Federal Basic Pay Scales 2026</p><Button size="sm" onClick={() => onEdit(null)}><Plus className="size-4" />Add scale</Button></div>
+      <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><p className="text-[13px] text-ink-500">Federal Basic Pay Scales 2026</p><Button can="hr.setup.create" size="sm" onClick={() => onEdit(null)}><Plus className="size-4" />Add scale</Button></div>
       <DataTable caption="Pay scales" columns={columns} rows={data.scales} />
     </TableCard>
   );
@@ -69,7 +69,7 @@ function Structures({ data, onApply, onParts }) {
     { key: 'basicPay', header: 'Basic pay', align: 'right', cell: (row) => rupees(row.basicPay) },
     { key: 'components', header: 'Salary parts', align: 'right', cell: (row) => (Number(row.components) ? <Button size="sm" variant="ghost" aria-label={`Salary parts of ${row.fullName}`} onClick={() => onParts(row)}>{row.components} parts</Button> : <Badge intent="warning">None</Badge>) },
     { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
-    { key: 'apply', header: '', cell: (row) => <Button size="sm" variant={Number(row.components) ? 'ghost' : 'soft'} onClick={() => onApply(row)}>Apply package</Button> },
+    { key: 'apply', header: '', cell: (row) => <Button can="hr.salary-structures.create" size="sm" variant={Number(row.components) ? 'ghost' : 'soft'} onClick={() => onApply(row)}>Apply package</Button> },
   ];
   return <TableCard><DataTable caption="Employee pay" columns={columns} rows={data.employees} paginate defaultPageSize={15} /></TableCard>;
 }
@@ -79,12 +79,12 @@ function TaxSlabs({ data, onAdd }) {
   return (
     <div className="space-y-5">
       {years.map((year) => (
-        <Section key={year} title={`Salaried income tax · ${year}`} action={<Button size="sm" variant="secondary" onClick={onAdd}><Plus className="size-4" />Add slab</Button>} bodyClassName="p-0">
+        <Section key={year} title={`Salaried income tax · ${year}`} action={<Button can="hr.setup.create" size="sm" variant="secondary" onClick={onAdd}><Plus className="size-4" />Add slab</Button>} bodyClassName="p-0">
           <table className="w-full text-sm"><thead className="bg-ink-25 text-left text-[12.5px] text-ink-500"><tr><th className="px-5 py-2.5 font-medium">Annual income from</th><th className="px-5 py-2.5 font-medium">to</th><th className="px-5 py-2.5 text-right font-medium">Fixed</th><th className="px-5 py-2.5 text-right font-medium">Rate above start</th></tr></thead>
             <tbody className="divide-y divide-ink-100">{data.taxSlabs.filter((row) => row.fiscalYear === year).map((row) => <tr key={row.id}><td className="px-5 py-2.5 tabular-nums">{rupees(row.minAmount)}</td><td className="px-5 py-2.5 tabular-nums">{row.maxAmount ? rupees(row.maxAmount) : 'and above'}</td><td className="px-5 py-2.5 text-right tabular-nums">{rupees(row.fixedAmount)}</td><td className="px-5 py-2.5 text-right tabular-nums">{pct(row.rate)}</td></tr>)}</tbody></table>
         </Section>
       ))}
-      {!years.length && <EmptyState title="No tax slabs" description="Add the salaried slabs for the fiscal year." action={<Button onClick={onAdd}>Add slab</Button>} />}
+      {!years.length && <EmptyState title="No tax slabs" description="Add the salaried slabs for the fiscal year." action={<Button can="hr.setup.create" onClick={onAdd}>Add slab</Button>} />}
     </div>
   );
 }
@@ -101,7 +101,7 @@ function Loans({ data, onAdd }) {
   ];
   return (
     <TableCard>
-      <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><p className="text-[13px] text-ink-500">Advances recovered in monthly installments by payroll.</p><Button size="sm" onClick={onAdd}><Plus className="size-4" />New loan</Button></div>
+      <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-5 py-3"><p className="text-[13px] text-ink-500">Advances recovered in monthly installments by payroll.</p><Button can="hr.loans.create" size="sm" onClick={onAdd}><Plus className="size-4" />New loan</Button></div>
       <DataTable caption="Loans" columns={columns} rows={data.loans} empty={<EmptyState title="No loans" description="Staff advances appear here." />} />
     </TableCard>
   );

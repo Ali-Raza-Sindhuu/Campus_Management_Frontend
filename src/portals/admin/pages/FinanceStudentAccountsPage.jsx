@@ -67,7 +67,7 @@ function AccountBody({ data }) {
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" asChild><a href={`/print/statement/${student.id}`} target="_blank" rel="noreferrer"><Printer className="size-4" />Print statement</a></Button>
-          {data.vouchers.length > 0 && <Button onClick={() => setPaying(true)}><HandCoins className="size-4" />Record payment</Button>}
+          {data.vouchers.length > 0 && <Button can="finance.payments.create" onClick={() => setPaying(true)}><HandCoins className="size-4" />Record payment</Button>}
         </div>
       </header>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

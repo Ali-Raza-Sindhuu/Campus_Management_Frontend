@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { BookOpenCheck, CalendarRange, Landmark, Lock, LockOpen, Plus, Trash2, Undo2 } from 'lucide-react';
 import { useAccounts, useFinanceMutation, useFiscalYears, useJournal, useJournals } from '@/features/finance/queries';
@@ -40,7 +41,7 @@ function Journals({ openId, setOpen }) {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />Manual journal</Button>}>
+      <TableToolbar actions={<Button can="finance.journals.create" onClick={() => setCreating(true)}><Plus className="size-4" />Manual journal</Button>}>
         <SegmentedControl label="Journal status" size="sm" value={status} onChange={setStatus} items={[{ value: '', label: 'All' }, { value: 'draft', label: 'Drafts' }, { value: 'posted', label: 'Posted' }, { value: 'reversed', label: 'Reversed' }]} />
       </TableToolbar>
       <DataTable caption="Journals" columns={columns} rows={journals.data ?? []} loading={journals.isLoading} error={journals.error} onRetry={journals.refetch} paginate defaultPageSize={20} onRowClick={(row) => setOpen(String(row.id))}
@@ -71,7 +72,7 @@ function JournalDrawer({ id, onClose }) {
       {data && (
         <div className="space-y-5">
           <p className="text-[14px] text-ink-800">{data.narration}</p>
-          <Facts items={[['Created by', data.createdByName ?? 'System'], ['Posted by', data.postedByName ? `${data.postedByName} · ${formatDate(data.postedAt)}` : '—'], data.sourceType === 'payroll_run' && ['Source', <Link to={`/admin/hr/payroll/runs/${data.sourceId}`} className="text-brand-700 hover:underline">Payroll run #{data.sourceId}</Link>], data.sourceType === 'payment' && ['Source', <Link to={`/admin/finance/payments?open=${data.sourceId}`} className="text-brand-700 hover:underline">Receipt</Link>], ['invoice', 'invoice_cancel'].includes(data.sourceType) && ['Source', <Link to={`/admin/finance/invoices/${data.sourceId}`} className="text-brand-700 hover:underline">Invoice</Link>]]} />
+          <Facts items={[['Created by', data.createdByName ?? 'System'], ['Posted by', data.postedByName ? `${data.postedByName} · ${formatDate(data.postedAt)}` : '—'], data.sourceType === 'payroll_run' && ['Source', <PageLink can="hr.payroll-runs.view" to={`/admin/hr/payroll/runs/${data.sourceId}`} className="text-brand-700 hover:underline">Payroll run #{data.sourceId}</PageLink>], data.sourceType === 'payment' && ['Source', <Link to={`/admin/finance/payments?open=${data.sourceId}`} className="text-brand-700 hover:underline">Receipt</Link>], ['invoice', 'invoice_cancel'].includes(data.sourceType) && ['Source', <Link to={`/admin/finance/invoices/${data.sourceId}`} className="text-brand-700 hover:underline">Invoice</Link>]]} />
           {data.status === 'draft' && <p className="rounded-lg bg-warning-50 px-3 py-2 text-[13px] text-warning-700">Posting needs someone other than {data.createdByName ?? 'its creator'}. Check the amounts against the source before posting.</p>}
           <table className="w-full text-[13px]">
             <thead className="border-b border-ink-200 text-left text-ink-500"><tr><th className="py-2 font-medium">Account</th><th className="py-2 font-medium">Memo</th><th className="py-2 text-right font-medium">Debit</th><th className="py-2 text-right font-medium">Credit</th></tr></thead>
@@ -135,7 +136,7 @@ function Accounts() {
   const groups = useMemo(() => TYPE_ORDER.map((type) => ({ type, rows: (accounts.data ?? []).filter((row) => row.accountType === type) })), [accounts.data]);
   return (
     <div className="space-y-4">
-      <div className="flex justify-end"><Button onClick={() => setAdding(true)}><Plus className="size-4" />New account</Button></div>
+      <div className="flex justify-end"><Button can="finance.accounts.create" onClick={() => setAdding(true)}><Plus className="size-4" />New account</Button></div>
       <div className="grid gap-4 xl:grid-cols-2">
         {groups.map(({ type, rows }) => (
           <Section key={type} title={humanize(type)} description={`${plural(rows.filter((row) => row.isPostable).length, 'posting account')}`} bodyClassName="p-0">
@@ -173,7 +174,7 @@ function Periods() {
   const [opening, setOpening] = useState(false);
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3"><p className="text-[13px] text-ink-500">Pakistani fiscal year: 1 July – 30 June. Close a month once it is reconciled — nothing can post into a closed period, and a month with draft journals cannot close.</p><Button onClick={() => setOpening(true)}><CalendarRange className="size-4" />Open fiscal year</Button></div>
+      <div className="flex items-center justify-between gap-3"><p className="text-[13px] text-ink-500">Pakistani fiscal year: 1 July – 30 June. Close a month once it is reconciled — nothing can post into a closed period, and a month with draft journals cannot close.</p><Button can="finance.accounts.create" onClick={() => setOpening(true)}><CalendarRange className="size-4" />Open fiscal year</Button></div>
       {(years.data ?? []).map((year) => (
         <Section key={year.id} title={year.code} description={`${formatDate(year.startsOn)} – ${formatDate(year.endsOn)}`} action={<StatusBadge status={year.status} />}>
           <ul className="grid gap-2 sm:grid-cols-3 xl:grid-cols-6">
@@ -181,7 +182,7 @@ function Periods() {
               <li key={row.id} className={cn('rounded-lg border p-3 text-[13px]', row.status === 'closed' ? 'border-ink-200 bg-ink-50' : 'border-ink-200')}>
                 <p className="flex items-center justify-between font-semibold text-ink-900">{new Date(`${row.startsOn}T00:00:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}{row.status === 'closed' ? <Lock className="size-3.5 text-ink-500" aria-label="Closed" /> : null}</p>
                 <p className="mt-0.5 text-ink-500">{plural(row.journals, 'journal')}{row.drafts ? <span className="text-warning-700"> · {row.drafts} draft</span> : ''}</p>
-                <Button variant="ghost" size="sm" className="-ml-2 mt-1" disabled={period.isPending || (row.status === 'open' && row.drafts > 0)} onClick={() => period.mutate({ id: row.id, action: row.status === 'open' ? 'close' : 'open' }, { onSuccess: () => toast.success(row.status === 'open' ? 'Period closed' : 'Period reopened'), onError: (error) => toast.error(error.message) })}>
+                <Button can="finance.accounts.update" variant="ghost" size="sm" className="-ml-2 mt-1" disabled={period.isPending || (row.status === 'open' && row.drafts > 0)} onClick={() => period.mutate({ id: row.id, action: row.status === 'open' ? 'close' : 'open' }, { onSuccess: () => toast.success(row.status === 'open' ? 'Period closed' : 'Period reopened'), onError: (error) => toast.error(error.message) })}>
                   {row.status === 'open' ? <><Lock />Close</> : <><LockOpen />Reopen</>}</Button>
               </li>
             ))}

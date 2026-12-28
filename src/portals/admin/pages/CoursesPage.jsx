@@ -174,9 +174,9 @@ export default function CoursesPage() {
     { key: 'status', header: 'Status', sortKey: 'status', cell: (row) => <StatusBadge status={row.status} /> },
   ];
   const rowActions = (row) => [
-    { label: 'Edit', icon: Pencil, onSelect: () => setDrawer({ open: true, id: row.id }) },
-    ...(row.status !== 'active' ? [{ label: 'Activate', icon: Power, onSelect: async () => { try { await mutations.activate.mutateAsync(row.id); toast.success(`${row.code} activated`); } catch (e) { toast.error(e.message); } } }] : [{ label: 'Deactivate', icon: PowerOff, onSelect: async () => { try { await mutations.deactivate.mutateAsync(row.id); toast.success(`${row.code} deactivated`); } catch (e) { toast.error(e.message); } } }]),
-    { label: 'Delete', icon: Trash2, danger: true, onSelect: () => setDeleting(row) },
+    { can: 'academic.courses.update', label: 'Edit', icon: Pencil, onSelect: () => setDrawer({ open: true, id: row.id }) },
+    ...(row.status !== 'active' ? [{ can: 'academic.courses.update', label: 'Activate', icon: Power, onSelect: async () => { try { await mutations.activate.mutateAsync(row.id); toast.success(`${row.code} activated`); } catch (e) { toast.error(e.message); } } }] : [{ can: 'academic.courses.update', label: 'Deactivate', icon: PowerOff, onSelect: async () => { try { await mutations.deactivate.mutateAsync(row.id); toast.success(`${row.code} deactivated`); } catch (e) { toast.error(e.message); } } }]),
+    { can: 'academic.courses.delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setDeleting(row) },
   ];
   return <div>
     <PageHeader breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Curriculum' }, { label: 'Course catalogue' }]} title="Course catalogue"
@@ -189,7 +189,7 @@ export default function CoursesPage() {
             </button>
           ))}
         </div>
-        <Button onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>
+        <Button can="academic.courses.create" onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>
       </>} />
     {view === 'map' ? (
       <div key="map" className="mt-5 animate-[page-in_240ms_var(--ease-out-soft)]"><PrerequisiteMap onEdit={(id) => setDrawer({ open: true, id })} /></div>
@@ -201,7 +201,7 @@ export default function CoursesPage() {
         <FilterSelect label="Type" value={params['filter[type]']} onChange={(value) => update({ 'filter[type]': value })} options={TYPES.map((type) => ({ value: type, label: type }))} />
         <FilterSelect label="Status" value={params['filter[status]']} onChange={(value) => update({ 'filter[status]': value })} options={[{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} />
       </TableToolbar>
-      <DataTable caption="Courses" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch} sort={params.sort} onSort={(sort) => update({ sort })} rowActions={rowActions} filtered={activeFilters.length > 0} empty={<EmptyState icon={BookOpen} title="No courses yet" description="Add a course to the academic catalogue." action={<Button onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>} />} />
+      <DataTable caption="Courses" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch} sort={params.sort} onSort={(sort) => update({ sort })} rowActions={rowActions} filtered={activeFilters.length > 0} empty={<EmptyState icon={BookOpen} title="No courses yet" description="Add a course to the academic catalogue." action={<Button can="academic.courses.create" onClick={() => setDrawer({ open: true, id: null })}><Plus className="size-4" />Add course</Button>} />} />
       <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
     </div>
     )}

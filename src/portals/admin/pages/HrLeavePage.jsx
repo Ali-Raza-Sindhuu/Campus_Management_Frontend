@@ -22,7 +22,8 @@ export default function HrLeavePage() {
   const [reviewId, setReviewId] = useState(null);
   const [creating, setCreating] = useState(false);
   const { data: me } = useMe();
-  const lookups = useHrLookups();
+  // A HOD or Dean sees one department only: no department filter, so no list to load.
+  const lookups = useHrLookups(hasPermission(me, 'hr.employees.view'));
   const requests = useLeaveRequests({ ...(status ? { status } : {}), ...(departmentId ? { departmentId } : {}) });
   const columns = [
     { key: 'fullName', header: 'Employee', cell: (row) => <EmployeeCell id={row.employeeId} name={row.fullName} no={row.employeeNo} hint={row.isFaculty ? 'Faculty' : 'Staff'} /> },
@@ -147,7 +148,7 @@ function BalancesGrid() {
 }
 
 function NewLeaveDialog({ open, onOpenChange }) {
-  const lookups = useHrLookups();
+  const lookups = useHrLookups(open);
   const [form, setForm] = useState({ employeeId: '', leaveTypeId: '', fromDate: '', toDate: '', reason: '' });
   const create = useHrMutation(createLeaveRequest);
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });

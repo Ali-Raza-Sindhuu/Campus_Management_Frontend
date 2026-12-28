@@ -85,8 +85,8 @@ function LevelCard({ level, onEdit, onDelete }) {
           <p className="text-[13px] text-ink-500">{level.code}, {level.hecLevel ? `HEC level ${level.hecLevel}` : 'no HEC level set'}</p>
         </div>
         <RowActions label={`Actions for ${level.code}`} items={[
-          { label: 'Edit', icon: Pencil, onSelect: onEdit },
-          { label: 'Delete', icon: Trash2, danger: true, onSelect: onDelete },
+          { can: 'academic.programs.update', label: 'Edit', icon: Pencil, onSelect: onEdit },
+          { can: 'academic.programs.delete', label: 'Delete', icon: Trash2, danger: true, onSelect: onDelete },
         ]} />
       </header>
       <dl className="mt-4 grid grid-cols-3 gap-3">
@@ -152,7 +152,7 @@ export default function DegreeLevelsPage() {
     <div>
       <PageHeader
         title="Degree levels"
-        actions={<Button onClick={() => setForm({ open: true, level: null })}><Plus aria-hidden="true" />Add degree level</Button>}
+        actions={<Button can="academic.programs.create" onClick={() => setForm({ open: true, level: null })}><Plus aria-hidden="true" />Add degree level</Button>}
       />
       <QueryState query={query} loading={<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((key) => <Skeleton key={key} className="h-64 rounded-xl" />)}</div>}>
         {(levels) =>
@@ -165,7 +165,7 @@ export default function DegreeLevelsPage() {
               </div>
             </>
           ) : (
-            <EmptyState icon={GraduationCap} title="No degree levels" description="Add BS, MS and PhD before creating programmes." action={<Button onClick={() => setForm({ open: true, level: null })}><Plus aria-hidden="true" />Add degree level</Button>} />
+            <EmptyState icon={GraduationCap} title="No degree levels" description="Add BS, MS and PhD before creating programmes." action={<Button can="academic.programs.create" onClick={() => setForm({ open: true, level: null })}><Plus aria-hidden="true" />Add degree level</Button>} />
           )
         }
       </QueryState>

@@ -148,9 +148,9 @@ export default function ClassSectionsPage() {
   ];
   // A planned section takes no registrations until its offering opens (docs/01 §6.2).
   const rowActions = (row) => row.status !== 'cancelled' && [
-    unlocked && { label: row.instructorEmployeeId ? 'Change the teacher' : 'Choose a teacher', icon: UserRoundCog, onSelect: () => { setAssignSection(row); setInstructorId(row.instructorEmployeeId ? String(row.instructorEmployeeId) : ''); } },
-    !row.enrolledCount && { label: 'Cancel the section', icon: Ban, danger: true, onSelect: () => setCancelling(row) },
-    row.status === 'planned' && !row.slotCount && !row.enrolledCount && { label: 'Delete', icon: Trash2, danger: true, onSelect: () => removeSection(row) },
+    unlocked && { can: 'academic.class-sections.update', label: row.instructorEmployeeId ? 'Change the teacher' : 'Choose a teacher', icon: UserRoundCog, onSelect: () => { setAssignSection(row); setInstructorId(row.instructorEmployeeId ? String(row.instructorEmployeeId) : ''); } },
+    !row.enrolledCount && { can: 'academic.class-sections.update', label: 'Cancel the section', icon: Ban, danger: true, onSelect: () => setCancelling(row) },
+    row.status === 'planned' && !row.slotCount && !row.enrolledCount && { can: 'academic.class-sections.delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => removeSection(row) },
   ].filter(Boolean);
   return (
     <div>
@@ -158,7 +158,7 @@ export default function ClassSectionsPage() {
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Scheduling' }, { label: 'Class sections' }]}
         title="Class sections"
         actions={
-          unlocked ? <Button onClick={() => setOpen(true)}><Plus className="size-4" />Add class section</Button> : <LockNote term={term} />
+          unlocked ? <Button can="academic.class-sections.create" onClick={() => setOpen(true)}><Plus className="size-4" />Add class section</Button> : <LockNote term={term} />
         }
       />
       <section className="overflow-hidden rounded-2xl border border-ink-200 bg-white">

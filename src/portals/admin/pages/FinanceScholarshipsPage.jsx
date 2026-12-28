@@ -44,9 +44,9 @@ function Awards() {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" />Award scholarship</Button>}><span /></TableToolbar>
+      <TableToolbar actions={<Button can="finance.scholarships.approve" onClick={() => setAdding(true)}><Plus className="size-4" />Award scholarship</Button>}><span /></TableToolbar>
       <DataTable caption="Awards" columns={columns} rows={awards.data ?? []} loading={awards.isLoading} error={awards.error} onRetry={awards.refetch} paginate
-        rowActions={(row) => row.status === 'active' && [{ label: 'End award', icon: Square, danger: true, onSelect: () => setEnding(row) }]}
+        rowActions={(row) => row.status === 'active' && [{ can: 'finance.scholarships.approve', label: 'End award', icon: Square, danger: true, onSelect: () => setEnding(row) }]}
         empty={<EmptyState icon={Award} title="No awards yet" description="Award from an application or directly." />} />
       <AwardDialog open={adding} onOpenChange={setAdding} />
       <ActionDialog open={Boolean(ending)} onOpenChange={(open) => !open && setEnding(null)} title={`End ${ending?.schemeName}?`} description={`${ending?.fullName} · vouchers already issued keep their concession.`}
@@ -106,7 +106,7 @@ function Applications({ query }) {
   return (
     <TableCard>
       <DataTable caption="Scholarship applications" columns={columns} rows={query.data ?? []} loading={query.isLoading} error={query.error} onRetry={query.refetch} paginate
-        rowActions={(row) => row.status === 'submitted' && [{ label: 'Approve and award', icon: CheckCheck, onSelect: () => setAwarding(row) }, { label: 'Reject', icon: X, danger: true, onSelect: () => setRejecting(row) }]}
+        rowActions={(row) => row.status === 'submitted' && [{ can: 'finance.scholarships.approve', label: 'Approve and award', icon: CheckCheck, onSelect: () => setAwarding(row) }, { can: 'finance.scholarships.approve', label: 'Reject', icon: X, danger: true, onSelect: () => setRejecting(row) }]}
         empty={<EmptyState icon={GraduationCap} title="No applications" description="Students apply from the student portal (Fees & scholarships)." />} />
       <AwardDialog open={Boolean(awarding)} onOpenChange={(open) => !open && setAwarding(null)} application={awarding} />
       <ActionDialog open={Boolean(rejecting)} onOpenChange={(open) => !open && setRejecting(null)} title="Reject application?" description={`${rejecting?.fullName} · ${rejecting?.schemeName}`}
@@ -128,9 +128,9 @@ function Schemes() {
   ];
   return (
     <TableCard>
-      <TableToolbar actions={<Button onClick={() => setEditing({})}><Plus className="size-4" />New scheme</Button>}><span /></TableToolbar>
+      <TableToolbar actions={<Button can="finance.scholarships.create" onClick={() => setEditing({})}><Plus className="size-4" />New scheme</Button>}><span /></TableToolbar>
       <DataTable caption="Schemes" columns={columns} rows={schemes.data ?? []} loading={schemes.isLoading} error={schemes.error} onRetry={schemes.refetch} onRowClick={setEditing}
-        rowActions={(row) => [{ label: 'Edit', icon: Pencil, onSelect: () => setEditing(row) }]} />
+        rowActions={(row) => [{ can: 'finance.scholarships.update', label: 'Edit', icon: Pencil, onSelect: () => setEditing(row) }]} />
       <SchemeDialog scheme={editing} onClose={() => setEditing(null)} />
     </TableCard>
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { hasPermission, useMe } from '@/features/identity/queries';
 import { Link, useSearchParams } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { CheckCheck, HandCoins, Printer, Undo2, X } from 'lucide-react';
 import { useFinanceMutation, usePayment, usePayments } from '@/features/finance/queries';
@@ -35,7 +36,7 @@ export default function FinancePaymentsPage() {
   return (
     <div>
       <PageHeader title="Payments"
-        actions={<Button onClick={() => setRecording(true)}><HandCoins className="size-4" />Record payment</Button>} />
+        actions={<Button can="finance.payments.create" onClick={() => setRecording(true)}><HandCoins className="size-4" />Record payment</Button>} />
       <TableCard>
         <TableToolbar actions={<SegmentedControl label="Payment status" size="sm" items={STATUSES} value={status} onChange={(value) => set('status', value)} />}>
           <SearchInput value={search} onChange={(value) => set('q', value)} placeholder="Receipt, reference, name" label="Search payments" />
@@ -84,7 +85,7 @@ function PaymentDrawer({ id, onClose }) {
             <h3 className="mb-2 text-[13px] font-semibold text-ink-900">Applied to</h3>
             <ul className="divide-y divide-ink-100 rounded-lg border border-ink-200 text-[13px]">{data.allocations.map((row, index) => <li key={index} className="flex justify-between gap-3 px-3 py-2"><Link to={`/admin/finance/invoices/${row.invoiceId}`} className="text-brand-700 hover:underline"><span className="font-mono">{row.challanNo}</span> · {row.invoiceNo}{row.installments > 1 ? ` · ${row.sequence}/${row.installments}` : ''} · {row.termCode ?? 'Admissions'}</Link><span className="tabular-nums">{rupees(row.amount)}</span></li>)}</ul>
           </div>
-          {data.journals.length > 0 && <p className="text-[13px] text-ink-600">Ledger: {data.journals.map((row) => <Link key={row.id} to={`/admin/finance/accounting?journal=${row.id}`} className="mr-2 font-mono text-brand-700 hover:underline">{row.entryNo}</Link>)}</p>}
+          {data.journals.length > 0 && <p className="text-[13px] text-ink-600">Ledger: {data.journals.map((row) => <PageLink can="finance.journals.view" key={row.id} to={`/admin/finance/accounting?journal=${row.id}`} className="mr-2 font-mono text-brand-700 hover:underline">{row.entryNo}</PageLink>)}</p>}
         </div>
       )}
       <ActionDialog open={dialog === 'reject'} onOpenChange={(value) => !value && setDialog(null)} title="Reject payment?" description="Use when the bank has no record of it or the stamp is not genuine. Vouchers stay unpaid."

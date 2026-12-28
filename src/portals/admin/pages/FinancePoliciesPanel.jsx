@@ -88,10 +88,10 @@ function Policies({ data }) {
       </div>
       <div className="flex justify-end gap-2">
         {dirty && <Button variant="secondary" onClick={() => setForm(data)}>Discard changes</Button>}
-        <Button loading={save.isPending} disabled={!dirty} onClick={submit}>Save policies</Button>
+        <Button can="finance.fee-setup.update" loading={save.isPending} disabled={!dirty} onClick={submit}>Save policies</Button>
       </div>
 
-      <Section title="Collection bank accounts" action={<Button size="sm" onClick={() => setBank({})}><Plus />Add bank</Button>}>
+      <Section title="Collection bank accounts" action={<Button can="finance.fee-setup.update" size="sm" onClick={() => setBank({})}><Plus />Add bank</Button>}>
         {data.bankAccounts.length === 0 ? <p className="text-sm text-ink-500">No bank accounts yet — vouchers need at least one.</p> : (
           <ul className="grid gap-3 md:grid-cols-2">
             {data.bankAccounts.map((row) => (
@@ -103,7 +103,7 @@ function Policies({ data }) {
                   <p className="mt-1 font-mono text-[12px] text-ink-700">{row.accountNo} · {row.iban}</p>
                   <p className="text-ink-500">{row.accountTitle} · GL {row.accountCode}</p>
                 </div>
-                <Button variant="ghost" size="icon-sm" aria-label={`Edit ${row.bankName}`} onClick={() => setBank(row)}><Pencil /></Button>
+                <Button can="finance.fee-setup.update" variant="ghost" size="icon-sm" aria-label={`Edit ${row.bankName}`} onClick={() => setBank(row)}><Pencil /></Button>
               </li>
             ))}
           </ul>

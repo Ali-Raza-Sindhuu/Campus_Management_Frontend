@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { Check, KeyRound, LogOut, Pencil, Plus, ShieldCheck, Trash2, Unlock, X } from 'lucide-react';
 import { endSession, endUserSessions, resetPassword, setUserRoles, setUserStatus, unlockUser, updateUser, useAccessMutation, useRoleScopes, useRoles, useUser } from '@/features/access/api';
@@ -72,8 +73,8 @@ function Account({ user }) {
             <dl className="divide-y divide-ink-100 py-1">
               <Line label="Email">{user.email}</Line>
               <Line label="Phone">{user.phone || '—'}</Line>
-              {user.employeeId && <Line label="Employee"><Link to={`/admin/hr/employees/${user.employeeId}`} className="font-medium text-brand-700">{user.employeeNo}</Link><span className="block text-[12.5px] text-ink-500">{[user.designation, user.departmentName].filter(Boolean).join(', ')}</span></Line>}
-              {user.studentId && <Line label="Student"><Link to={`/admin/students/${user.studentId}`} className="font-medium text-brand-700">{user.registrationNo}</Link></Line>}
+              {user.employeeId && <Line label="Employee"><PageLink can="hr.employees.view" to={`/admin/hr/employees/${user.employeeId}`} className="font-medium text-brand-700">{user.employeeNo}</PageLink><span className="block text-[12.5px] text-ink-500">{[user.designation, user.departmentName].filter(Boolean).join(', ')}</span></Line>}
+              {user.studentId && <Line label="Student"><PageLink can="students.students.view" to={`/admin/students/${user.studentId}`} className="font-medium text-brand-700">{user.registrationNo}</PageLink></Line>}
               <Line label="Can open">{user.status !== 'active' ? 'Nothing while disabled' : user.portals.length ? user.portals.map((portal) => PORTAL[portal]).join(', ') : 'No portal yet'}</Line>
               <Line label="Last sign-in">{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Never'}</Line>
               <Line label="Created">{formatDate(user.createdAt)}{user.createdByName && <span className="block text-[12.5px] text-ink-500">by {user.createdByName}</span>}</Line>

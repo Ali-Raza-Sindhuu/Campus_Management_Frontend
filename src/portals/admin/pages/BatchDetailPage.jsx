@@ -77,7 +77,7 @@ export default function BatchDetailPage() {
   const sections = (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setOpen(true)}>
+        <Button can="academic.batches.update" onClick={() => setOpen(true)}>
           <Plus className="size-4" />
           Add section
         </Button>
@@ -92,8 +92,8 @@ export default function BatchDetailPage() {
           { key: 'advisor', header: 'Advisor', cell: (row) => row.advisorEmployeeId ?? <span className="text-ink-400">Arrives with HR</span> },
           { key: 'actions', header: '', cell: (row) => (
             <div className="flex justify-end gap-1">
-              <Button size="sm" variant="secondary" onClick={() => setOpen(row)}>Edit</Button>
-              <Button size="sm" variant="ghost" aria-label={`Delete section ${row.code}`} disabled={row.studentCount > 0} title={row.studentCount ? 'Has students' : undefined} onClick={() => setDeleting(row)}><Trash2 className="size-4 text-danger-700" /></Button>
+              <Button can="academic.batches.update" size="sm" variant="secondary" onClick={() => setOpen(row)}>Edit</Button>
+              <Button can="academic.batches.update" size="sm" variant="ghost" aria-label={`Delete section ${row.code}`} disabled={row.studentCount > 0} title={row.studentCount ? 'Has students' : undefined} onClick={() => setDeleting(row)}><Trash2 className="size-4 text-danger-700" /></Button>
             </div>
           ) },
         ]}
@@ -104,7 +104,7 @@ export default function BatchDetailPage() {
             title="No sections yet"
             description="Add a section for this intake batch."
             action={
-              <Button onClick={() => setOpen(true)}>
+              <Button can="academic.batches.update" onClick={() => setOpen(true)}>
                 <Plus className="size-4" />
                 Add section
               </Button>

@@ -47,13 +47,13 @@ function Profile({ record }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="secondary"><Link to={`/admin/hr/employees/${record.id}/edit`}><Pencil className="size-4" />Edit</Link></Button>
+            <Button can="hr.employees.update" asChild variant="secondary"><Link to={`/admin/hr/employees/${record.id}/edit`}><Pencil className="size-4" />Edit</Link></Button>
             {record.status === 'onboarding' && !record.userId && (
-              <Button onClick={() => setDialog('activate')} disabled={!record.activationReady} title={record.activationReady ? undefined : 'Complete the joining report, appointment letter and medical first'}><KeyRound className="size-4" />Activate account</Button>
+              <Button can="hr.employees.update" onClick={() => setDialog('activate')} disabled={!record.activationReady} title={record.activationReady ? undefined : 'Complete the joining report, appointment letter and medical first'}><KeyRound className="size-4" />Activate account</Button>
             )}
-            {record.isFaculty && ['active', 'on_leave'].includes(record.status) && <Button variant="secondary" onClick={() => setDialog('appoint')}><Crown className="size-4" />Appoint as head</Button>}
-            {record.status === 'active' && <Button variant="ghost" onClick={() => setDialog('suspend')}>Suspend</Button>}
-            {record.status === 'suspended' && <Button variant="ghost" onClick={() => setDialog('reinstate')}>Reinstate</Button>}
+            {record.isFaculty && ['active', 'on_leave'].includes(record.status) && <Button can="hr.employees.update" variant="secondary" onClick={() => setDialog('appoint')}><Crown className="size-4" />Appoint as head</Button>}
+            {record.status === 'active' && <Button can="hr.employees.update" variant="ghost" onClick={() => setDialog('suspend')}>Suspend</Button>}
+            {record.status === 'suspended' && <Button can="hr.employees.update" variant="ghost" onClick={() => setDialog('reinstate')}>Reinstate</Button>}
             {['active', 'on_leave', 'suspended'].includes(record.status) && <Button asChild variant="ghost"><Link to={`/admin/hr/separations?employeeId=${record.id}`}>Start separation</Link></Button>}
           </div>
         </div>
@@ -205,7 +205,7 @@ function PayTab({ record, onApply }) {
   const amountOf = (row) => (row.calculation === 'percent' ? (basic * Number(row.amount)) / 100 : Number(row.amount));
   return (
     <div className="grid gap-5 xl:grid-cols-2">
-      <Section title="Salary structure" description={record.payScaleCode ? `${record.payScaleCode} stage ${record.payStage} · basic ${rupees(record.basicPay)}` : 'No pay scale set'} action={<Button size="sm" variant="secondary" onClick={onApply}>Apply BPS package</Button>}>
+      <Section title="Salary structure" description={record.payScaleCode ? `${record.payScaleCode} stage ${record.payStage} · basic ${rupees(record.basicPay)}` : 'No pay scale set'} action={<Button can="hr.salary-structures.create" size="sm" variant="secondary" onClick={onApply}>Apply BPS package</Button>}>
         {record.salary.length ? <ul className="divide-y divide-ink-100">{record.salary.map((row) => (
           <li key={row.id} className="flex justify-between gap-3 py-2 text-sm"><span className="text-ink-800">{row.name}{row.calculation === 'percent' && <span className="text-ink-500"> · {Number(row.amount)}%</span>}</span>
             <span className={cn('tabular-nums', row.componentType === 'deduction' ? 'text-danger-700' : 'text-ink-900')}>{row.componentType === 'deduction' ? '−' : ''}{rupees(amountOf(row))}</span></li>))}</ul> : <p className="text-sm text-ink-500">No salary structure yet — apply the BPS package.</p>}

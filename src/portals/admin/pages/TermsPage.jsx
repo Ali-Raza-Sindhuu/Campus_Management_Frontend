@@ -118,8 +118,8 @@ export default function TermsPage() {
         title="Years & terms"
         actions={(
           <>
-            <Button variant="secondary" onClick={() => setForm({ kind: 'year' })}><Plus className="size-4" aria-hidden="true" />Add year</Button>
-            <Button onClick={() => setForm({ kind: 'term' })} disabled={!years.some((year) => year.status !== 'closed')}><Plus className="size-4" aria-hidden="true" />Add term</Button>
+            <Button can="academic.terms.create" variant="secondary" onClick={() => setForm({ kind: 'year' })}><Plus className="size-4" aria-hidden="true" />Add year</Button>
+            <Button can="academic.terms.create" onClick={() => setForm({ kind: 'term' })} disabled={!years.some((year) => year.status !== 'closed')}><Plus className="size-4" aria-hidden="true" />Add term</Button>
           </>
         )}
       />
@@ -133,7 +133,7 @@ export default function TermsPage() {
 
       <div className="mt-4 space-y-5">
         {isLoading && <Skeleton className="h-64 rounded-2xl" />}
-        {!isLoading && !years.length && <EmptyState icon={CalendarRange} title="No academic years yet" description="Add the first year, then its fall and spring terms." action={<Button onClick={() => setForm({ kind: 'year' })}><Plus className="size-4" aria-hidden="true" />Add year</Button>} />}
+        {!isLoading && !years.length && <EmptyState icon={CalendarRange} title="No academic years yet" description="Add the first year, then its fall and spring terms." action={<Button can="academic.terms.create" onClick={() => setForm({ kind: 'year' })}><Plus className="size-4" aria-hidden="true" />Add year</Button>} />}
         {years.map((year) => (
           <section key={year.id} className="rounded-2xl border border-ink-200 bg-white p-5" aria-label={`Academic year ${year.code}`}>
             <header className="flex flex-wrap items-center gap-3">
@@ -141,10 +141,10 @@ export default function TermsPage() {
               <StatusBadge status={year.status} />
               <span className="text-[13px] text-ink-500">{formatDate(year.startsOn)} – {formatDate(year.endsOn)} · {year.terms.length} term{year.terms.length === 1 ? '' : 's'}</span>
               <div className="ml-auto flex flex-wrap gap-2">
-                {year.status === 'planned' && <Button size="sm" variant="secondary" onClick={() => yearAction(year, 'make-current')}>Make current</Button>}
+                {year.status === 'planned' && <Button can="academic.terms.update" size="sm" variant="secondary" onClick={() => yearAction(year, 'make-current')}>Make current</Button>}
                 {year.status === 'current' && <Button size="sm" variant="secondary" onClick={() => setConfirm({ kind: 'close', year })}>Close year</Button>}
-                {year.status !== 'closed' && <Button size="sm" variant="ghost" aria-label={`Edit ${year.code}`} onClick={() => setForm({ kind: 'year', record: year })}><Pencil className="size-4" aria-hidden="true" /></Button>}
-                {year.status === 'planned' && <Button size="sm" variant="ghost" aria-label={`Delete ${year.code}`} onClick={() => setConfirm({ kind: 'delete', year })}><Trash2 className="size-4" aria-hidden="true" /></Button>}
+                {year.status !== 'closed' && <Button can="academic.terms.update" size="sm" variant="ghost" aria-label={`Edit ${year.code}`} onClick={() => setForm({ kind: 'year', record: year })}><Pencil className="size-4" aria-hidden="true" /></Button>}
+                {year.status === 'planned' && <Button can="academic.terms.delete" size="sm" variant="ghost" aria-label={`Delete ${year.code}`} onClick={() => setConfirm({ kind: 'delete', year })}><Trash2 className="size-4" aria-hidden="true" /></Button>}
               </div>
             </header>
             <div className="mt-4"><YearTimeline year={year} /></div>

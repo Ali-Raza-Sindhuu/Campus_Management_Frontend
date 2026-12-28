@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { Plus, Trash2 } from 'lucide-react';
 import { useAdmissionsLookups, useCycle, useCycleMutations } from '@/features/admissions/queries';
@@ -60,7 +61,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
           <span className="rounded-md border border-ink-200 bg-ink-25 px-2.5 py-1 text-xs font-medium text-ink-700">
             {rows.length} {rows.length === 1 ? 'programme' : 'programmes'} · {totalSeatsSum} seats
           </span>
-          <Button
+          <Button can="admissions.cycles.update"
             size="sm"
             variant="secondary"
             onClick={() =>
@@ -129,7 +130,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
                       if (!saved) return null;
                       return saved.intakeBatch
                         ? <span className="rounded-md bg-ink-100 px-2.5 py-1 font-mono text-xs text-ink-700" title="Enrolled students join this Academic batch">{saved.intakeBatch.code}</span>
-                        : <Link to="/admin/academic/batches" className="rounded-md bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-900 underline" title="Enrollment is blocked until the intake batch exists">No intake batch</Link>;
+                        : <PageLink can="academic.batches.view" to="/admin/academic/batches" className="rounded-md bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-900 underline" title="Enrollment is blocked until the intake batch exists">No intake batch</PageLink>;
                     })()}
                     <span
                       className={`rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums ${
@@ -142,7 +143,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
                     >
                       Allocated: {allocatedSeats} / {totalSeats}
                     </span>
-                    <Button
+                    <Button can="admissions.cycles.update"
                       variant="ghost"
                       size="sm"
                       className="text-ink-500 hover:bg-danger-50 hover:text-danger-700"
@@ -256,7 +257,7 @@ function SeatEditor({ cycle, lookups, onSave, busy }) {
         <Button variant="secondary" asChild>
           <Link to="/admin/admissions/cycles">Back to cycles</Link>
         </Button>
-        <Button onClick={submit} loading={busy} disabled={rows.some((r) => !r.programId)}>
+        <Button can="admissions.cycles.update" onClick={submit} loading={busy} disabled={rows.some((r) => !r.programId)}>
           Save programme seats
         </Button>
       </div>

@@ -305,12 +305,12 @@ function ResourcePanel({ resource }) {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
-                    <Button size="sm" variant="secondary" onClick={() => edit(row)}>
+                    <Button can="admissions.setup.update" size="sm" variant="secondary" onClick={() => edit(row)}>
                       <Pencil className="size-3.5" />
                       Edit
                     </Button>
                     {resource === 'quota-types' && (
-                      <Button
+                      <Button can="admissions.setup.delete"
                         size="sm"
                         variant="ghost"
                         className="text-ink-500 hover:bg-danger-50 hover:text-danger-700"
@@ -597,7 +597,7 @@ function ResourcePanel({ resource }) {
           <Button type="button" variant="secondary" onClick={reset}>
             {form.id ? 'Cancel edit' : 'Clear'}
           </Button>
-          <Button type="submit" loading={mutations.save.isPending}>
+          <Button can={form.id ? 'admissions.setup.update' : 'admissions.setup.create'} type="submit" loading={mutations.save.isPending}>
             {form.id ? 'Update' : 'Save'}
           </Button>
         </div>

@@ -25,7 +25,8 @@ export default function StudentRequestsPage() {
   const tab = location.pathname.endsWith('/transfers') ? 'transfers' : 'status';
   const [filter, setFilter] = useState('pending');
   const requests = useStatusRequests(filter);
-  const transfers = useTransfers(filter);
+  const seesTransfers = useCanReview('students.transfers.view');
+  const transfers = useTransfers(filter, seesTransfers);
   const [acting, setActing] = useState(null);
   const pendingCount = (rows) => (filter === 'pending' ? rows?.length : undefined);
 
@@ -35,8 +36,8 @@ export default function StudentRequestsPage() {
         actions={<SegmentedControl label="Show" size="sm" value={filter} onChange={setFilter} items={[{ value: 'pending', label: 'Pending' }, { value: '', label: 'All' }]} />} />
       <Tabs label="Request type" value={tab} onValueChange={(value) => navigate(value === 'transfers' ? '/admin/students/transfers' : '/admin/students/status-requests')} tabs={[
         { value: 'status', label: 'Status requests', count: pendingCount(requests.data), content: <StatusTable query={requests} onAct={(row, decision) => setActing({ kind: 'status', row, decision })} /> },
-        { value: 'transfers', label: 'Transfers', count: pendingCount(transfers.data), content: <TransferTable query={transfers} onAct={(row, decision) => setActing({ kind: 'transfer', row, decision })} /> },
-      ]} />
+        seesTransfers && { value: 'transfers', label: 'Transfers', count: pendingCount(transfers.data), content: <TransferTable query={transfers} onAct={(row, decision) => setActing({ kind: 'transfer', row, decision })} /> },
+      ].filter(Boolean)} />
       {acting?.kind === 'status' && <StatusReview acting={acting} onClose={() => setActing(null)} />}
       {acting?.kind === 'transfer' && <TransferReview acting={acting} onClose={() => setActing(null)} />}
     </div>

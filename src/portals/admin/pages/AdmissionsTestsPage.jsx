@@ -281,14 +281,14 @@ function SessionDetail({ id, operations, onSaved }) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button
+        <Button can="admissions.tests.update"
           size="sm"
           onClick={() => run(operations.allocate, 'Candidates allocated')}
           disabled={!['scheduled', 'draft'].includes(session.status)}
         >
           Allocate candidates
         </Button>
-        <Button
+        <Button can="admissions.tests.publish"
           size="sm"
           variant="secondary"
           onClick={() => run(operations.rollSlips, 'Roll slips published')}
@@ -305,7 +305,7 @@ function SessionDetail({ id, operations, onSaved }) {
         <Button data-save size="sm" variant="secondary" onClick={save} loading={operations.marks.isPending}>
           Save marks
         </Button>
-        <Button
+        <Button can="admissions.tests.update"
           size="sm"
           variant="secondary"
           onClick={() => run(operations.verifyMarks, 'Marks verified')}
@@ -313,7 +313,7 @@ function SessionDetail({ id, operations, onSaved }) {
         >
           Verify marks
         </Button>
-        <Button
+        <Button can="admissions.tests.publish"
           size="sm"
           onClick={() => run(operations.publishResults, 'Results published')}
           disabled={session.status !== 'marks_verified'}
@@ -393,7 +393,7 @@ export default function AdmissionsTestsPage() {
       <PageHeader
         title="Admission tests"
         actions={
-          <Button onClick={() => setOpen(true)}>
+          <Button can="admissions.tests.create" onClick={() => setOpen(true)}>
             <Plus className="size-4" />
             Create session
           </Button>
@@ -427,7 +427,7 @@ export default function AdmissionsTestsPage() {
               title="No test sessions"
               description="Create a session to schedule a test and assign rooms."
               action={
-                <Button onClick={() => setOpen(true)}>
+                <Button can="admissions.tests.create" onClick={() => setOpen(true)}>
                   <Plus className="size-4" />
                   Create session
                 </Button>

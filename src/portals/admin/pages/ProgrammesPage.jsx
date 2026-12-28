@@ -139,9 +139,9 @@ export default function ProgrammesPage() {
 
   const rowActions = (row) => [
     { label: 'View', icon: Eye, onSelect: () => navigate(`/admin/academic/programs/${row.id}`) },
-    { label: 'Edit', icon: Pencil, onSelect: () => openEdit(row) },
+    { can: 'academic.programs.update', label: 'Edit', icon: Pencil, onSelect: () => openEdit(row) },
     ...(PROGRAM_TRANSITIONS[row.status] ?? []).map((action) => ({ ...ACTION_META[action], onSelect: () => handleStatus(row, action) })),
-    ...(row.status === 'draft' ? [{ label: 'Delete', icon: Trash2, danger: true, onSelect: () => setConfirm({ open: true, program: row }) }] : []),
+    ...(row.status === 'draft' ? [{ can: 'academic.programs.delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setConfirm({ open: true, program: row }) }] : []),
   ];
 
   const filterLabel = (key) => {
@@ -156,7 +156,7 @@ export default function ProgrammesPage() {
       <PageHeader
         breadcrumbs={[{ label: 'Academic', to: '/admin/academic' }, { label: 'Programmes' }]}
         title="Programmes"
-        actions={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>}
+        actions={<Button can="academic.programs.create" onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>}
       />
 
       <nav aria-label="Degree level" className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ink-200 [scrollbar-width:none]">
@@ -189,7 +189,7 @@ export default function ProgrammesPage() {
           caption="Programmes" columns={columns} rows={data?.items} loading={isLoading} error={error} onRetry={refetch}
           sort={params.sort} onSort={(sort) => update({ sort })} rowActions={rowActions} filtered={activeFilters.length > 0}
           onClearFilters={() => update({ search: '', 'filter[status]': '', 'filter[faculty]': '', 'filter[department]': '', 'filter[level]': '' })}
-          empty={<EmptyState icon={GraduationCap} title="No programmes yet" description="Create your first degree programme." action={<Button onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>} />}
+          empty={<EmptyState icon={GraduationCap} title="No programmes yet" description="Create your first degree programme." action={<Button can="academic.programs.create" onClick={openCreate}><Plus className="size-4" aria-hidden="true" />Add programme</Button>} />}
         />
         <TablePagination meta={data?.meta} onPageChange={(page) => update({ page })} onPageSizeChange={(pageSize) => update({ pageSize, page: 1 })} />
       </TableCard>

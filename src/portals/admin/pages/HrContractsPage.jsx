@@ -41,11 +41,11 @@ export default function HrContractsPage() {
   return (
     <div>
       <PageHeader title="Contracts"
-        actions={<Button onClick={() => setDraft({ employeeId: '', contractType: 'fixed_term', startsOn: '', endsOn: '' })}><Plus className="size-4" />New contract</Button>} />
+        actions={<Button can="hr.contracts.create" onClick={() => setDraft({ employeeId: '', contractType: 'fixed_term', startsOn: '', endsOn: '' })}><Plus className="size-4" />New contract</Button>} />
       <TableCard>
         <TableToolbar actions={<SegmentedControl label="Show" size="sm" value={view} onChange={setView} items={[{ value: 'active', label: 'Active' }, { value: 'expiring', label: 'Ending in 60 days' }, { value: 'all', label: 'All' }]} />}><span /></TableToolbar>
         <DataTable caption="Contracts" columns={columns} rows={rows} loading={contracts.isLoading} error={contracts.error} onRetry={contracts.refetch} paginate defaultPageSize={15}
-          rowActions={(row) => row.status === 'active' && [row.endsOn && { label: 'Renew', icon: RefreshCw, onSelect: () => renew(row) }, { label: over(row) ? 'Mark as ended' : 'End early', icon: Ban, danger: true, onSelect: () => setClosing(row) }].filter(Boolean)}
+          rowActions={(row) => row.status === 'active' && [row.endsOn && { can: 'hr.contracts.create', label: 'Renew', icon: RefreshCw, onSelect: () => renew(row) }, { can: 'hr.contracts.update', label: over(row) ? 'Mark as ended' : 'End early', icon: Ban, danger: true, onSelect: () => setClosing(row) }].filter(Boolean)}
           empty={<EmptyState icon={FileSignature} title="No contracts" description={view === 'expiring' ? 'No active contract ends in the next 60 days.' : 'Record a contract to start the register.'} />} />
       </TableCard>
       <ContractDialog draft={draft} onClose={() => setDraft(null)} />

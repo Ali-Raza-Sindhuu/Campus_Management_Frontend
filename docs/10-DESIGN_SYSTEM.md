@@ -138,6 +138,8 @@ Numbers in tables use `font-variant-numeric: tabular-nums`.
 
 ### 5.1 Button — the single source for every clickable action
 
+A button or row action that changes something names the permission it needs: `<Button can="finance.fines.create">`, `{ can: 'finance.fines.update', label: 'Waive', … }`. Without that permission it is not shown. A link to a page with its own permission is a `PageLink` (plain text for someone who may not open it); a page of the menu opened by its address shows "Your role cannot open this page".
+
 | Variant | Rest | Hover | Pressed | Use |
 |---|---|---|---|---|
 | `primary` | bg brand-600, text white, shadow-xs | bg brand-700 | bg brand-800, translateY(1px) | Main action per view (max **one** per area): Save, Submit, Create |

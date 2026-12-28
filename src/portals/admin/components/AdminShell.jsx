@@ -1,14 +1,16 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { DropdownMenu, Tooltip } from 'radix-ui';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Bell, KeyRound, LogOut, Menu, Moon, PanelLeft, Search, Sun, UserRound } from 'lucide-react';
+import { Bell, KeyRound, Lock, LogOut, Menu, Moon, PanelLeft, Search, Sun, UserRound } from 'lucide-react';
 import { hasPermission, useLogout, useMe } from '@/features/identity/queries';
 import { useFeed } from '@/features/comms/api';
 import { formatDateTime } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
+import { PermissionContext } from '@/shared/lib/permission';
 import { useTheme } from '@/shared/lib/theme';
 import { findNavItem, groupsOf, isModule, navFor } from '../nav';
+import { Button, EmptyState } from '@/shared/ui';
 import { PageGroup } from '@/shared/ui/PageGroup';
 import { PageSkeleton, RouteProgress } from '@/shared/ui/Loader';
 import { SidebarNav } from '@/shared/ui/SidebarNav';
@@ -120,6 +122,7 @@ function NotificationsMenu() {
 }
 
 const PageLoader = () => <PageSkeleton />;
+const NotForThisRole = () => <EmptyState icon={Lock} title="Your role cannot open this page" description="Ask the system administrator if you need it for your work." action={<Button asChild variant="secondary"><Link to="/admin">Back to dashboard</Link></Button>} />;
 
 /** Admin portal shell — docs/10 §7.1 (shared sidebar 232/72 px, top bar 56 px, Ctrl+K palette). */
 export function AdminShell() {
@@ -131,8 +134,11 @@ export function AdminShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   const sections = useMemo(() => navFor(me, hasPermission), [me]);
+  const allowed = useCallback((code) => hasPermission(me, code), [me]);
   const workspace = useWorkspace(sections);
   const grouped = workspace?.exact && workspace.tabs.length > 1;
+  // A page of the menu that this role may not open: say so, instead of asking the API and showing its refusal.
+  const refused = Boolean(me) && !hasPermission(me, findNavItem(location.pathname)?.permission);
   const paletteItems = useMemo(() => sections.flatMap((section) => section.items.flatMap((entry) => (isModule(entry)
     ? entry.children.map((child) => ({ ...child, icon: child.icon ?? entry.icon, group: `${entry.label}${child.section ? ` · ${child.section}` : ''}` }))
     : [{ ...entry, group: section.title }]))), [sections]);
@@ -202,9 +208,9 @@ export function AdminShell() {
           <div className="flex flex-1 flex-col">
             <main id="admin-main" className="portal-main flex-1 px-4 pb-10 pt-5 text-sm short:pt-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-[1400px]">
-                <PageGroup title={workspace?.group.label} items={grouped ? workspace.tabs : null}>
+                <PageGroup title={workspace?.group?.label} items={grouped ? workspace.tabs : null}>
                   <div key={location.pathname} className="animate-[page-in_240ms_var(--ease-out-soft)]">
-                    <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
+                    {refused ? <NotForThisRole /> : <PermissionContext.Provider value={allowed}><Suspense fallback={<PageLoader />}><Outlet /></Suspense></PermissionContext.Provider>}
                   </div>
                 </PageGroup>
               </div>

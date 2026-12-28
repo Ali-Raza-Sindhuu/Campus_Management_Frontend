@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { Ban, CalendarClock, HandCoins, Split, Undo2 } from 'lucide-react';
 import { useFinanceMutation, useInvoice } from '@/features/finance/queries';
@@ -50,7 +51,7 @@ function Invoice({ invoice }) {
         description={`${sourceLabel(invoice.sourceType)}${invoice.termName ? ` · ${invoice.termName}` : ''} · issued ${formatDate(invoice.issueDate)}, due ${formatDate(invoice.dueDate)}`}
         actions={<>
           {open && <PrintVoucherMenu voucherNo={open.challanNo} />}
-          {open && <Button variant="secondary" onClick={() => setDialog('pay')}><HandCoins className="size-4" />Record payment</Button>}
+          {open && <Button can="finance.payments.create" variant="secondary" onClick={() => setDialog('pay')}><HandCoins className="size-4" />Record payment</Button>}
           {(canSplit || open || canCancel || canRefund) && <RowActions label="More invoice actions" items={[
             canSplit && { label: 'Split into instalments', icon: Split, onSelect: () => setDialog('split') },
             open && { label: 'Reissue voucher (new due date)', icon: CalendarClock, onSelect: () => setDialog('reissue') },
@@ -88,7 +89,7 @@ function Invoice({ invoice }) {
       <TableCard><div className="border-b border-ink-200 px-5 py-3.5"><h3 className="text-[14.5px] font-semibold text-ink-900">Payments</h3></div><DataTable caption="Payments" columns={paymentColumns} rows={invoice.payments} empty={<p className="p-5 text-sm text-ink-500">No payments yet.</p>} /></TableCard>
       <div className="grid gap-5 lg:grid-cols-2">
         <Section title="Ledger">
-          <ul className="divide-y divide-ink-100 text-[13px]">{invoice.journals.map((row) => <li key={row.id} className="flex items-center justify-between gap-3 py-2"><Link to={`/admin/finance/accounting?journal=${row.id}`} className="min-w-0 truncate text-brand-700 hover:underline"><span className="font-mono">{row.entryNo}</span> · {row.narration}</Link><StatusBadge status={row.status} /></li>)}</ul>
+          <ul className="divide-y divide-ink-100 text-[13px]">{invoice.journals.map((row) => <li key={row.id} className="flex items-center justify-between gap-3 py-2"><PageLink can="finance.journals.view" to={`/admin/finance/accounting?journal=${row.id}`} className="min-w-0 truncate text-brand-700 hover:underline"><span className="font-mono">{row.entryNo}</span> · {row.narration}</PageLink><StatusBadge status={row.status} /></li>)}</ul>
           {invoice.refunds.length > 0 && <ul className="mt-3 border-t border-ink-100 pt-3 text-[13px]">{invoice.refunds.map((row) => <li key={row.id}>Refund {rupees(row.amount)} · <StatusBadge status={row.status} /></li>)}</ul>}
         </Section>
         <Section title="Activity">

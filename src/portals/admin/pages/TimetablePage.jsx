@@ -86,7 +86,7 @@ export default function TimetablePage() {
             {check.unstaffed > 0 && <Link to={noTeacher} className={linkClass}>{plural(check.unstaffed, 'section')} without a teacher</Link>}
             {check.unscheduled.length > 0 && (
               <span className="flex flex-wrap items-center gap-2">Still to place
-                {check.unscheduled.map((item) => <Button key={item.id} size="sm" variant="secondary" disabled={!canPlace} onClick={() => setPlacing({ sectionId: item.id })}>{item.courseCode} {item.code}</Button>)}
+                {check.unscheduled.map((item) => <Button can="academic.timetable.update" key={item.id} size="sm" variant="secondary" disabled={!canPlace} onClick={() => setPlacing({ sectionId: item.id })}>{item.courseCode} {item.code}</Button>)}
               </span>
             )}
           </div>

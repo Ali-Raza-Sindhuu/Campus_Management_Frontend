@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { toast } from 'sonner';
 import { DoorClosed, Plus, UserRound, Wrench } from 'lucide-react';
 import { updateTicket, useCampusLookups, useCampusMutation, useMaintenance } from '@/features/campus/admin';
@@ -74,7 +74,7 @@ function Ticket({ ticket, people, can, onClose }) {
   const done = ticket.status === 'resolved';
   const changed = form.priority !== ticket.priority || form.assigned !== String(ticket.assignedEmployeeId ?? '');
   const send = (change, message) => update.mutate({ id: ticket.id, version: ticket.version, priority: form.priority, assignedEmployeeId: form.assigned ? Number(form.assigned) : null, ...change }, { onSuccess: () => { toast.success(message); if (change.status) onClose(); }, onError: (error) => toast.error(error.errors?.[0]?.message ?? error.message) });
-  const facts = [['Place', ticket.roomId ? <Link key="r" to={`/admin/campus/rooms/${ticket.roomId}`} className="text-brand-700 hover:underline">{ticket.roomCode}, {ticket.buildingName}</Link> : ticket.buildingName], ...(ticket.assetId ? [['Item', `${ticket.assetTag}, ${ticket.assetName}`]] : []), ['Kind of work', TICKET_CATEGORY[ticket.category][0]], ['Reported', `${formatDate(ticket.createdAt)} by ${ticket.reportedByName}`], ...(done ? [['Resolved', formatDate(ticket.resolvedAt)]] : [])];
+  const facts = [['Place', ticket.roomId ? <PageLink can="campus.rooms.view" key="r" to={`/admin/campus/rooms/${ticket.roomId}`} className="text-brand-700 hover:underline">{ticket.roomCode}, {ticket.buildingName}</PageLink> : ticket.buildingName], ...(ticket.assetId ? [['Item', `${ticket.assetTag}, ${ticket.assetName}`]] : []), ['Kind of work', TICKET_CATEGORY[ticket.category][0]], ['Reported', `${formatDate(ticket.createdAt)} by ${ticket.reportedByName}`], ...(done ? [['Resolved', formatDate(ticket.resolvedAt)]] : [])];
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()} title={ticket.title} description={`${ticket.ticketNo}, ${TICKET_STATUS[ticket.status][0].toLowerCase()}`} className="max-w-xl">
       {ticket.description && <p className="mb-4 whitespace-pre-line text-[14px] text-ink-700">{ticket.description}</p>}

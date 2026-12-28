@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { PageLink } from '@/shared/ui/PageLink';
 import { Plus } from 'lucide-react';
 import { Button, Popover, PopoverContent, PopoverTrigger, SegmentedControl } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
@@ -13,7 +13,7 @@ function ClassTile({ slot, from, lit, dim, onLight, onRemove }) {
   const start = hhmm(slot.startTime);
   const facts = [
     ['Time', `${DAYS[slot.dayOfWeek - 1]}, ${start} to ${hhmm(slot.endTime)}`],
-    ['Room', <Link key="room" to={`/admin/campus/rooms/${slot.roomId}`} className="font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">{slot.roomCode}</Link>],
+    ['Room', <PageLink can="campus.rooms.view" key="room" to={`/admin/campus/rooms/${slot.roomId}`} className="font-medium text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">{slot.roomCode}</PageLink>],
     ['Teacher', slot.instructorName ?? 'Not chosen'],
     ['Batch', batchOf(slot)],
     ['Seats', `${slot.enrolledCount ?? 0} of ${slot.maxSeats} taken`],

@@ -66,8 +66,8 @@ export default function TermDetailPage() {
         actions={(
           <>
             <Link to="/admin/academic/terms"><Button variant="secondary"><ArrowLeft className="size-4" aria-hidden="true" />Years & terms</Button></Link>
-            {term.editable.length > 0 && <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="size-4" aria-hidden="true" />Edit dates</Button>}
-            {term.status === 'planned' && <Button variant="ghost" aria-label={`Delete ${term.code}`} onClick={() => setConfirm('delete')}><Trash2 className="size-4" aria-hidden="true" /></Button>}
+            {term.editable.length > 0 && <Button can="academic.terms.update" variant="secondary" onClick={() => setEditing(true)}><Pencil className="size-4" aria-hidden="true" />Edit dates</Button>}
+            {term.status === 'planned' && <Button can="academic.terms.delete" variant="ghost" aria-label={`Delete ${term.code}`} onClick={() => setConfirm('delete')}><Trash2 className="size-4" aria-hidden="true" /></Button>}
           </>
         )}
       />
@@ -87,7 +87,7 @@ export default function TermDetailPage() {
           {next ? (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ink-50 px-4 py-3">
               <p className="text-[13.5px] text-ink-700"><b>Next:</b> {next.label}. {next.note}</p>
-              <Button onClick={() => (term.nextAction === 'close' ? setConfirm('close') : advance())} disabled={blockers.length > 0} title={blockers.length ? blockers.join('; ') : undefined} loading={mutations.transition.isPending}>{next.label}</Button>
+              <Button can="academic.terms.update" onClick={() => (term.nextAction === 'close' ? setConfirm('close') : advance())} disabled={blockers.length > 0} title={blockers.length ? blockers.join('; ') : undefined} loading={mutations.transition.isPending}>{next.label}</Button>
             </div>
           ) : <p className="mt-5 text-[13.5px] text-ink-500">This term is closed. Its marks and attendance are locked.</p>}
         </div>

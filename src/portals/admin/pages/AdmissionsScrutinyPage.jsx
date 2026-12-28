@@ -80,8 +80,8 @@ export default function AdmissionsScrutinyPage() {
               <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => setIndex((value) => Math.max(0, value - 1))}><ChevronUp className="size-4" />Previous (K)</Button><Button variant="secondary" onClick={() => setIndex((value) => Math.min(rows.length - 1, value + 1))}>Next (J)<ChevronDown className="size-4" /></Button></div>
               <div className="flex flex-wrap gap-2">
                 <Link to={`/admin/admissions/applications/${current.id}`}><Button variant="secondary">Open full review</Button></Link>
-                <Button variant="secondary" onClick={() => run('request-correction')} loading={mutation.action.isPending}><CornerUpLeft className="size-4" />Request correction (R)</Button>
-                <Button onClick={() => run('mark-eligible')} loading={mutation.action.isPending}><Check className="size-4" />Mark eligible (V)</Button>
+                <Button can="admissions.applications.update" variant="secondary" onClick={() => run('request-correction')} loading={mutation.action.isPending}><CornerUpLeft className="size-4" />Request correction (R)</Button>
+                <Button can="admissions.applications.approve" onClick={() => run('mark-eligible')} loading={mutation.action.isPending}><Check className="size-4" />Mark eligible (V)</Button>
               </div>
             </div>
           </section>

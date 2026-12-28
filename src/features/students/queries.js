@@ -13,7 +13,7 @@ export const useProjectSupervisors = (enabled) => useQuery({ queryKey: [...key, 
 export const useOwnProject = () => useQuery({ queryKey: ['student', 'project'], queryFn: ({ signal }) => api.fetchOwnProject(signal) });
 export const useHolds = (active) => useQuery({ queryKey: [...key, 'holds', active], queryFn: ({ signal }) => api.listHolds(active ? { active: 1 } : undefined, signal) });
 export const useStatusRequests = (status) => useQuery({ queryKey: [...key, 'status-requests', status], queryFn: ({ signal }) => api.listStatusRequests(status ? { status } : undefined, signal) });
-export const useTransfers = (status) => useQuery({ queryKey: [...key, 'transfers', status], queryFn: ({ signal }) => api.listTransfers(status ? { status } : undefined, signal) });
+export const useTransfers = (status, enabled = true) => useQuery({ enabled, queryKey: [...key, 'transfers', status], queryFn: ({ signal }) => api.listTransfers(status ? { status } : undefined, signal) });
 export const useActivationPreview = (params) => useQuery({ queryKey: [...key, 'activation', params], queryFn: ({ signal }) => api.previewActivation(params, signal), enabled: Boolean(params?.termId) });
 export const useDiscipline = () => useQuery({ queryKey: [...key, 'discipline'], queryFn: ({ signal }) => api.listDiscipline(signal) });
 export const useCards = () => useQuery({ queryKey: [...key, 'cards'], queryFn: ({ signal }) => api.listCards(signal) });
