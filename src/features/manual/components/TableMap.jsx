@@ -9,6 +9,7 @@ import { Board } from './Board';
 import { TableView } from './TableView';
 
 const EDGE = { left: 44, right: 0, bottom: 52 }; const OPEN = { left: 46, right: 0, bottom: 0 };
+const besideList = (width) => (width >= 896 ? 284 : 0); // the list of matches stands at the right of a wide stage
 const cut = (row) => { const room = 32 - row.column.length; return row.to.length > room ? `${row.to.slice(0, Math.max(3, room - 1))}…` : row.to; };
 
 /** One table: its name and the columns that point somewhere else. */
@@ -75,12 +76,12 @@ export function TableMap({ data, needle, group, table: tableId, onGroup, onTable
   return (
     <>
       <section className="manual-scene manual-database manual-screen-only" aria-label="Database relationships">
-        <Board width={sheet.width} height={sheet.height} focus={focus} edge={group ? OPEN : EDGE} far={0.42} least={0.8} most={1.1} phone={0.19} label="All tables of the database, a plot for each module" overlay={overlay}>
+        <Board width={sheet.width} height={sheet.height} focus={focus} inset={found && !table ? besideList : undefined} edge={group ? OPEN : EDGE} far={0.42} least={0.8} most={1.1} phone={0.19} label="All tables of the database, a plot for each module" overlay={overlay}>
           <Sheet sheet={sheet} group={group} found={found} onOpen={open} onGroup={onGroup} onPoint={setPointed} />
           {roads.map(({ other, count }) => <path key={other} className="erd-road" strokeWidth={14 + Math.min(count, 30) * 2.4} d={bend(spot(pointed), spot(other))} />)}
         </Board>
         {group && !table && <button type="button" className="manual-back" onClick={() => onGroup(null)}><ArrowLeft className="size-4" aria-hidden="true" />All modules</button>}
-        {!group && !table && (
+        {!group && !table && !found && (
           <div className="manual-tours">
             <h2>{plural(tables.length, 'table')}, {plural(links.length, 'link')}. Most used:</h2>
             {busy.map(([id, count]) => <button key={id} type="button" onClick={() => open(id)}>{id}<span>{count}</span></button>)}

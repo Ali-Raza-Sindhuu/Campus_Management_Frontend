@@ -363,7 +363,7 @@ svg.is-far .erd-line { stroke-width: 3; }
   .manual-plan .manual-tours { max-width: 24rem; }
   .manual-plan .manual-tours h2 { width: 100%; }
   .manual-tale { position: absolute; left: 0.5rem; top: 0.5rem; width: 14.5rem; }
-  .manual-found { position: absolute; left: 0.75rem; top: 7.75rem; bottom: 0.75rem; width: 17rem; align-content: start; overflow-y: auto; border-radius: 0.5rem; }
+  .manual-found { position: absolute; right: 0.75rem; top: 0.75rem; bottom: 0.75rem; width: 17rem; align-content: start; overflow-y: auto; border-radius: 0.5rem; }
   .manual-database > .erd-view { position: absolute; inset: 0; }
   .erd-area { grid-template-columns: 11.5rem minmax(0, 19rem) minmax(0, 1fr); column-gap: 4rem; }
   .erd-side:first-of-type { position: sticky; top: 0; }
