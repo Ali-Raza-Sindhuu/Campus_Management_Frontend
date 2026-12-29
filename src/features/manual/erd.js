@@ -73,10 +73,17 @@ function arrange(ids, links, sizes) {
  * Answers boxes with their key rows, lines between tables of the module, and the size.
  */
 export function drawModule(tables, links, shape = 2.2) {
+  tables = Array.isArray(tables) ? tables : [];
+  links = Array.isArray(links) ? links : [];
   const inside = new Set(tables.map((table) => table.id));
   const outgoing = (id) => links.filter((link) => link.from === id);
   const boxes = new Map(tables.map((table) => {
-    const rows = outgoing(table.id).map((link) => ({ ...link, away: !inside.has(link.to) || link.to === link.from }));
+    // Keep every information_schema column in the card. Links are an annotation on a column,
+    // not the condition for whether the column is rendered.
+    const rows = (Array.isArray(table.columns) ? table.columns : []).map((column) => {
+      const link = outgoing(table.id).find((item) => item.column === column.name);
+      return { ...column, ...(link ?? {}), column: column.name, away: Boolean(link && (!inside.has(link.to) || link.to === table.id)) };
+    });
     return [table.id, { ...table, rows, h: heightOf(rows.length) }];
   }));
   const inner = links.filter((link) => inside.has(link.from) && inside.has(link.to));
@@ -127,6 +134,10 @@ export function drawModule(tables, links, shape = 2.2) {
 /** Every module drawing on one sheet, in rows, in the shape of a wide screen. Answers plots with their place on the sheet. */
 export const PLOT = { pad: 44, title: 190, gap: 56 };
 export function drawAll({ groups, tables, links }, shape = 2.7) {
+  groups = Array.isArray(groups) ? groups : [];
+  tables = Array.isArray(tables) ? tables : [];
+  links = Array.isArray(links) ? links : [];
+  if (!groups.length || !tables.length) return { width: 960, height: 420, plots: [], at: new Map() };
   const plots = groups.map((group) => {
     const drawing = drawModule(tables.filter((table) => table.group === group), links);
     return { group, ...drawing, w: Math.max(drawing.width + PLOT.pad * 2, (group.length + 4) * 62), h: drawing.height + PLOT.pad + PLOT.title };

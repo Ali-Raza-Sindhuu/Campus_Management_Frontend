@@ -35,22 +35,23 @@ function PresentBar({ slug, onLeave }) {
 }
 
 /** What the five chapters share: title, tools, print, presentation, "Show me" (`?form=`) and the printed footer. */
-export function ManualShell({ slug, tools, children }) {
+export function ManualShell({ slug, tools, children, showShellActions = true, description, pageClassName }) {
   const query = useManual(slug);
   const { params, go } = useManualUrl();
   const [presenting, togglePresent] = usePresent();
   const { title } = CHAPTERS.find((chapter) => chapter.slug === slug);
   useEffect(() => { document.title = `${title} · User manual · Northbridge University`; }, [title]);
   return (
-    <div className={cn('user-manual', presenting && 'is-presenting')}>
+    <div className={cn('user-manual', pageClassName, presenting && 'is-presenting')}>
       <PageHeader
         title={title}
-        className="mb-4"
+        description={description}
+        className={cn('mb-4', pageClassName === 'manual-features-page' && 'manual-feature-page-header')}
         actions={(
           <div className="manual-screen-only flex items-center gap-2">
             {query.data && tools?.(query.data)}
-            <Button variant="secondary" size="icon-md" aria-label="Print or save as PDF" title="Print or save as PDF" disabled={!query.data} onClick={() => window.print()}><Printer aria-hidden="true" /></Button>
-            {!presenting && document.fullscreenEnabled !== false && <Button disabled={!query.data} onClick={togglePresent}><Presentation aria-hidden="true" />Present</Button>}
+            {showShellActions && <Button variant="secondary" size="icon-md" aria-label="Print or save as PDF" title="Print or save as PDF" disabled={!query.data} onClick={() => window.print()}><Printer aria-hidden="true" /></Button>}
+            {showShellActions && !presenting && document.fullscreenEnabled !== false && <Button disabled={!query.data} onClick={togglePresent}><Presentation aria-hidden="true" />Present</Button>}
           </div>
         )}
       />

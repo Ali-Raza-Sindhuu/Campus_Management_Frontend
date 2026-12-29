@@ -140,6 +140,7 @@ const ManualMapPage = lazy(() => import('./pages/ManualMapPage'));
 const ManualProductionPage = lazy(() => import('./pages/ManualProductionPage'));
 const ManualFlowsPage = lazy(() => import('./pages/ManualFlowsPage'));
 const ManualDatabasePage = lazy(() => import('./pages/ManualDatabasePage'));
+const ManualDetailsPage = lazy(() => import('./pages/ManualDetailsPage'));
 
 const Loader = () => <BrandLoader className="min-h-screen bg-ink-50" label="Opening admin portal" />;
 
@@ -292,6 +293,7 @@ export default function AdminPortal() {
         { path: 'manual/system-flow', element: <ManualMapPage /> }, // A-982
         { path: 'manual/production-flow', element: <ManualProductionPage /> }, // A-984
         { path: 'manual/modules-flows', element: <ManualFlowsPage /> }, // A-983
+        { path: 'manual/system-features-details', element: <ManualDetailsPage /> }, // A-984
         { path: 'manual/database', element: <ManualDatabasePage /> }, // A-985
         { path: '*', element: <ModulePreviewPage /> },
       ],

@@ -1,19 +1,24 @@
 import { useState } from 'react';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileDown, FileSpreadsheet, Printer } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
-import { SearchInput } from '@/shared/ui/DataTable';
-import { hasPermission, useMe } from '@/features/identity/queries';
 import { ManualShell } from '@/features/manual/components/ManualShell';
 import { PrintedFeatures } from '@/features/manual/components/PrintedFeatures';
-import { Street } from '@/features/manual/components/Street';
+import { FeaturesTable } from '@/features/manual/components/FeaturesTable';
 import { useManualUrl } from '@/features/manual/useManualUrl';
 import { downloadXlsx } from '@/shared/lib/xlsx';
+import { buildManualPdf } from '@/features/manual/manualPdf';
+
+function downloadPdf(data) {
+  const url = URL.createObjectURL(buildManualPdf(data));
+  const link = document.createElement('a'); link.href = url; link.download = 'campus-management-software-features.pdf'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /** A-981 Software features — docs/13 §15: a street at night. A building is a module, a lit window is a feature. */
 export default function ManualFeaturesPage() {
   const url = useManualUrl();
-  const { data: me } = useMe();
   const [search, setSearch] = useState('');
+  const [feature, setFeature] = useState('');
   const needle = search.trim().toLowerCase();
   const wanted = url.params.get('module');
 
@@ -24,18 +29,17 @@ export default function ManualFeaturesPage() {
     rows.map((feature) => [feature.group, feature.name, feature.description, feature.steps.map((step, i) => `${i + 1}. ${step}`).join('\n'), feature.note]), [20, 26, 60, 90, 60]);
 
   return (
-    <ManualShell slug="software-features" tools={(data) => (
+    <ManualShell slug="software-features" showShellActions={false} pageClassName="manual-features-page" description="Campus Management System · Live feature catalogue" tools={(data) => (
       <>
-        <SearchInput value={search} onChange={look} placeholder={`Search ${data.features.length} features`} className="sm:w-64" />
-        <Button variant="secondary" size="icon-md" aria-label="Excel" title="Excel" onClick={() => excel(shown(data))} disabled={!shown(data).length}><FileSpreadsheet aria-hidden="true" /></Button>
+        <Button variant="secondary" onClick={() => window.print()}><Printer aria-hidden="true" />Print</Button>
+        <Button variant="primary" className="manual-export-excel" onClick={() => excel(shown(data))} disabled={!shown(data).length}><FileSpreadsheet aria-hidden="true" />Excel</Button>
+        <Button variant="secondary" className="manual-export-pdf" onClick={() => downloadPdf({ ...data, modules: data.modules.filter((name) => shown(data).some((item) => item.group === name)), features: shown(data) })} disabled={!shown(data).length}><FileDown aria-hidden="true" />PDF</Button>
       </>
     )}>
       {(data) => {
-        const module = data.modules.find((name) => name === wanted);
-        const own = data.features.filter((feature) => feature.group === module);
         return (
           <>
-            <Street data={data} found={module ? null : matches(data)} module={module} feature={own.find((item) => item.id === url.params.get('feature')) ?? own[0]} url={url} canFlows={hasPermission(me, 'manual.modules-flows.view')} />
+            <FeaturesTable data={data} search={search} onSearch={look} module={wanted ?? ''} onModule={(value) => { setFeature(''); url.go({ module: value || null, feature: null }); }} feature={feature} onFeature={(value) => { setFeature(value); setSearch(''); }} />
             <PrintedFeatures modules={data.modules} features={shown(data)} />
           </>
         );
