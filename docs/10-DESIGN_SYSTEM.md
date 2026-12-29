@@ -354,10 +354,11 @@ Contrast ≥ 4.5:1 text / 3:1 UI · all interactive elements reachable by Tab in
 
 ## 11. User manual
 
-`src/styles/manual.css` holds the drawings and the A4 print layout, with colour tokens only. Dark graphite (`side-900`) is the stage for the map, the turntable and the production line; crimson marks the one thing that is active; everything else is quiet.
+`src/styles/manual.css` holds the drawings and the A4 print layout, with colour tokens only. One idea carries all five chapters: the university is a city. Its stage is flat graphite (`side-900`) in both themes; white is a lit window, a step or a table; crimson marks the one thing that is active.
 
-- **3D** is used once, on the shelf: a cover turns on its left edge. Everything else is flat.
-- **Motion** always shows something moving in the real process: the file, the marker, the pointer. Nothing moves under `prefers-reduced-motion`.
+- **Depth** is used once, in the campus from above: three flat faces per block (`block-roof`, `block-left`, `block-right`, and `block-key-*` in crimson). No gradients, no shadows.
+- **Large drawings** sit on `Board`: drag, wheel, buttons, and a camera that flies to what was chosen. Small text disappears when the drawing is far away and short names take its place.
+- **Motion** always shows something moving in the real process: the student's file, the walker, the pointer. Nothing moves under `prefers-reduced-motion`.
 - **Words**: one sentence beside a picture. Lists of steps open on request.
 
 ## v4.0 — one sidebar, one title, one sign-in (2026-12-26)

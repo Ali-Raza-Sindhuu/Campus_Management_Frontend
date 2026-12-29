@@ -95,6 +95,13 @@
   --color-side-text: #d6d6da;
   --color-side-strong: #ffffff;
   --color-side-active: #94142f;
+  /* Three flat faces of a block in the drawings of the user manual: roof, left, right (docs/10 §11). */
+  --color-block-roof: #54555e;
+  --color-block-left: #3b3c43;
+  --color-block-right: #2f3036;
+  --color-block-key-roof: #b3223f;
+  --color-block-key-left: #94142f;
+  --color-block-key-right: #7d0f27;
   --color-side-accent: #ffffff;
 
   /* Fills that carry white text keep it in both themes; .dark re-points the fills (docs/10 §12.1). */

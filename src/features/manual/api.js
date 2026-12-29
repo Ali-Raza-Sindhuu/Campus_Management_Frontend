@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { API_BASE_URL, get } from '@/shared/api/httpClient';
 
-/** User Manual (docs/13 A-981 … A-984) — backend docs/03 §5.6. */
+/** User Manual (docs/13 A-981 … A-985) — backend docs/03 §5.6. */
 export const useManual = (slug) => useQuery({ queryKey: ['admin', 'manual', slug], queryFn: ({ signal }) => get(`admin/manual/${slug}`, undefined, signal), staleTime: 60_000 });
 export const useManualForm = (id) => useQuery({
   queryKey: ['admin', 'manual', 'form', id],
