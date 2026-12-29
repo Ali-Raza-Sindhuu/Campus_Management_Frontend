@@ -10,7 +10,7 @@ import { Button } from './Button';
  *
  * Create / edit forms open over the page content only — the portal top bar, the module tabs and the sidebar all stay
  * where they are (the panel starts at `--app-chrome-h`), so the user never loses their place. The page heading and
- * the form box are SEPARATE: the heading sits on the grey surface with the actions aligned to it, outside the box,
+ * the form box are SEPARATE: the heading sits on the white page with the actions aligned to it, outside the box,
  * and the box carries its own heading over the fields.
  *   [←] Title                                 ● Unsaved  [Cancel] [Save]   ← page heading, no box
  *       description
@@ -60,13 +60,13 @@ export function Drawer({ open, onOpenChange, title, description, children, foote
           }}
           style={{ top: 'var(--app-chrome-h, 0px)' }}
           className={cn(
-            'fixed inset-x-0 bottom-0 z-30 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-ink-50 focus:outline-none lg:left-[var(--app-sidebar-w,0px)]',
+            'fixed inset-x-0 bottom-0 z-30 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-white focus:outline-none lg:left-[var(--app-sidebar-w,0px)]',
             'data-[state=open]:animate-[form-in_280ms_var(--ease-out-soft)] data-[state=closed]:animate-[form-out_180ms_ease-in]',
           )}
         >
           <div className={cn('mx-auto w-full px-4 py-6 short:py-4 sm:px-6 lg:px-8', width)}>
             {/* Page heading — on the surface, not in the box. The actions align to it on the right. */}
-            <header className="sticky top-0 z-10 -mx-4 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 bg-ink-50 px-4 py-2 sm:-mx-6 sm:flex-nowrap sm:px-6 lg:-mx-8 lg:px-8">
+            <header className="sticky top-0 z-10 -mx-4 mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 bg-white px-4 py-2 sm:-mx-6 sm:flex-nowrap sm:px-6 lg:-mx-8 lg:px-8">
               <button type="button" onClick={() => requestClose(false)} aria-label="Back to list"
                 className="-ml-2 flex size-9 shrink-0 items-center justify-center rounded-lg border border-ink-300 bg-white text-ink-700 transition hover:border-ink-500 hover:text-ink-900 focus-visible:shadow-focus focus-visible:outline-none">
                 <ArrowLeft className="size-[18px]" aria-hidden="true" />
@@ -127,7 +127,7 @@ export const FormPage = Drawer;
  */
 export function FormBar({ title, description, backTo, backLabel = 'Back', unsaved = false, children, className }) {
   return (
-    <div className={cn('sticky top-[var(--app-chrome-h,56px)] z-10 -mx-4 mb-5 bg-ink-50 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8', className)}>
+    <div data-form-page className={cn('sticky top-[var(--app-chrome-h,56px)] z-10 -mx-4 mb-5 bg-white px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8', className)}>
       <div className="flex min-h-16 items-center gap-3 py-2">
         {backTo && (
           <Link to={backTo} aria-label={backLabel}

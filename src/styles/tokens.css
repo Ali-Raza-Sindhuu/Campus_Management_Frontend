@@ -96,9 +96,9 @@
   --color-side-strong: #ffffff;
   --color-side-active: #94142f;
   /* Three flat faces of a block in the drawings of the user manual: roof, left, right (docs/10 §11). */
-  --color-block-roof: #54555e;
-  --color-block-left: #3b3c43;
-  --color-block-right: #2f3036;
+  --color-block-roof: #cbccd1;
+  --color-block-left: #9b9ca5;
+  --color-block-right: #7f818b;
   --color-block-key-roof: #b3223f;
   --color-block-key-left: #94142f;
   --color-block-key-right: #7d0f27;
@@ -194,6 +194,9 @@
   --background-color-success-700: #1a7f54;
   --background-color-ink-900: #3a3b42;
   --color-side-900: #17181b;
+  --color-block-roof: #54555e;
+  --color-block-left: #3b3c43;
+  --color-block-right: #2f3036;
 
   /* Semantic tints on dark surfaces. */
   --color-success-50: #26272c;
@@ -221,6 +224,64 @@
  * Portal identity (docs/10 §12.6) — <html data-portal>. Admin keeps the values above: graphite and crimson.
  * Students get crimson as their surface; teachers get navy as surface and accent.
  */
+/* The white menu of the admin portal (docs/10 §12.4): the same names inside the menu only, so mastheads and the manual stay graphite. */
+.menu-light {
+  --color-side-900: #ffffff;
+  --color-side-line: #e2e2e5;
+  --color-side-hover: #f3f3f4;
+  --color-side-muted: #696b75;
+  --color-side-text: #36373e;
+  --color-side-strong: #17181b;
+  --color-side-accent: #94142f;
+}
+.dark .menu-light {
+  --color-side-900: #1b1c20;
+  --color-side-line: #303137;
+  --color-side-hover: #28292e;
+  --color-side-muted: #a2a4ae;
+  --color-side-text: #d5d6da;
+  --color-side-strong: #f4f4f5;
+  --color-side-accent: #f08599;
+}
+
+/* The stage of the user manual (docs/10 §11): the city by day; with the dark theme it is night. */
+.user-manual, .manual-dialog {
+  --color-side-900: #ffffff;
+  --color-side-800: #f5f5f6;
+  --color-side-line: #e4e4e7;
+  --color-side-muted: #696b75;
+  --color-side-text: #36373e;
+  --color-side-strong: #17181b;
+  --city-wall: #7f818b;
+  --city-hover: #94142f;
+  --city-off: #696b75;
+  --city-window: #ffffff;
+  --city-light: #d4a017;
+  --stage-lit: #94142f;
+  --stage-edge: #9b9ca5;
+  --stage-end: #cbccd1;
+  --stage-head: #696b75;
+  --stage-plot: #f0f0f2;
+}
+.dark .user-manual, .dark .manual-dialog {
+  --color-side-900: #17181b;
+  --color-side-800: #26272c;
+  --color-side-line: #303137;
+  --color-side-muted: #9fa0a9;
+  --color-side-text: #d6d6da;
+  --color-side-strong: #ffffff;
+  --city-wall: #3b3c43;
+  --city-hover: #54555e;
+  --city-off: #17181b;
+  --city-window: #d6d6da;
+  --city-light: #d6d6da;
+  --stage-lit: #ffffff;
+  --stage-edge: #ffffff;
+  --stage-end: #9fa0a9;
+  --stage-head: #61626a;
+  --stage-plot: #303137;
+}
+
 [data-portal='student'] {
   --color-side-900: #94142f;
   --color-side-800: #7d0f27;

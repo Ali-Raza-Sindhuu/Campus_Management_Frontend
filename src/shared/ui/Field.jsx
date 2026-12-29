@@ -286,7 +286,7 @@ export const FileInput = forwardRef(function FileInput({ invalid, describedBy: _
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
       className={cn('flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-7 text-center transition focus-within:shadow-focus',
-        dragging ? 'border-brand-500 bg-brand-50' : 'bg-ink-25 hover:border-ink-400 hover:bg-ink-50',
+        dragging ? 'border-brand-500 bg-brand-50' : 'bg-white hover:border-ink-400 hover:bg-ink-25',
         invalid ? 'border-danger-700' : !dragging && 'border-ink-300', className)}>
       <span className="flex size-10 items-center justify-center rounded-full bg-white text-brand-600 shadow-xs"><Upload className="size-5" aria-hidden="true" /></span>
       <span className="text-sm font-medium text-ink-800">{dragging ? 'Drop the file to upload' : fileName ?? <><span className="text-brand-600">Choose a file</span> or drag it here</>}</span>

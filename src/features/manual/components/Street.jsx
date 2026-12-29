@@ -55,7 +55,7 @@ function Sky({ pointed, found, url }) {
     return (
       <ul className="manual-sky manual-sky-found" aria-label="Matching screens">
         {found.slice(0, 5).map((feature) => <li key={feature.id}><Link to={url.href({ module: feature.group, feature: feature.id })}><ScreenPicture feature={feature} /><b>{feature.name}</b></Link></li>)}
-        {found.length > 5 && <li className="manual-sky-more">and {found.length - 5} more lit windows</li>}
+        {found.length > 5 && <li className="manual-sky-more">and {found.length - 5} more white windows</li>}
         {!found.length && <li className="manual-sky-more">No window matches. Try another word.</li>}
       </ul>
     );
@@ -64,7 +64,7 @@ function Sky({ pointed, found, url }) {
   return <div className="manual-sky" aria-hidden="true"><ScreenPicture key={pointed.id} feature={pointed} eager /><p><b>{pointed.name}</b>{pointed.description}</p></div>;
 }
 
-/** A-981: the university as a street at night. A building is a module, a lit window is a feature. */
+/** A-981: the university as a street, by day or (dark theme) at night. A building is a module, a window is a feature. */
 export function Street({ data, found, module, feature, url, canFlows }) {
   const [pointed, setPointed] = useState(null);
   const byModule = useMemo(() => Object.fromEntries(data.modules.map((name) => [name, data.features.filter((item) => item.group === name)])), [data]);
@@ -90,7 +90,7 @@ export function Street({ data, found, module, feature, url, canFlows }) {
           </>
         )}>
         <g transform={`translate(0 ${street.height})`}>
-          <circle className="city-moon" cx={street.width - 70} cy={-street.height - 105} r="22" />
+          <circle className="city-sun" cx={street.width - 70} cy={-street.height - 105} r="22" />
           <rect className="city-ground" x="-3000" width={street.width + 6000} height="900" />
           {street.sites.map((item) => {
             const name = item.module;
@@ -107,7 +107,7 @@ export function Street({ data, found, module, feature, url, canFlows }) {
           })}
         </g>
       </Board>
-      {!module && !found && !pointed && <p className="manual-caption"><b>{plural(data.features.length, 'screen')}</b> in {data.modules.length} buildings. Point at a lit window.</p>}
+      {!module && !found && !pointed && <p className="manual-caption"><b>{plural(data.features.length, 'screen')}</b> in {data.modules.length} buildings. Point at a window.</p>}
       {module && <Lobby key={module} module={module} features={byModule[module]} feature={feature} url={url} canFlows={canFlows} turn={turn} />}
     </section>
   );

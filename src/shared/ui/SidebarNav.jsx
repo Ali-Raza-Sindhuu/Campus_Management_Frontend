@@ -8,10 +8,11 @@ import { cn } from '@/shared/lib/cn';
 /**
  * The one sidebar of the admin, student and teacher portals — docs/10 §7.1b and §12.4.
  * `groups`: [{ title?, foldable?, items: [{ key, label, to, icon, active, badge?, children?: [{ key, label, to, active }] }] }].
+ * `light` = the white menu of the admin portal.
  * An item with several `children` lists them underneath while it is active (and as a flyout when collapsed).
  * On a short screen the rows tighten and the group headings become hairlines, so every module stays in view.
  */
-export function SidebarNav({ brand, label, home, groups, collapsed = false, folded = [], onFold, onClose, onNavigate }) {
+export function SidebarNav({ brand, label, home, groups, light = false, collapsed = false, folded = [], onFold, onClose, onNavigate }) {
   const pill = useId();
   const reduce = useReducedMotion();
   const nav = useRef(null);
@@ -29,7 +30,7 @@ export function SidebarNav({ brand, label, home, groups, collapsed = false, fold
   }, [activeKey, collapsed]);
 
   return (
-    <div className="flex h-full flex-col border-r border-side-line bg-side-900 text-side-text">
+    <div className={cn('flex h-full flex-col border-r border-side-line bg-side-900 text-side-text', light && 'menu-light')}>
       <div className={cn('flex h-14 shrink-0 items-center gap-3 border-b border-side-line', collapsed ? 'justify-center px-0' : 'px-4')}>
         <Link to={home} onClick={close} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-side-accent" aria-label={`Northbridge, ${label}`}>
           <span className={cn(collapsed && 'mx-auto')}>{brand}</span>
@@ -63,9 +64,9 @@ function Item({ item, collapsed, pill, reduce, onNavigate }) {
   const several = item.children?.length > 1;
   const link = (
     <Link to={item.to} onClick={onNavigate} aria-current={item.active ? 'page' : undefined}
-      className={cn(row, collapsed ? 'justify-center' : 'px-2.5', item.active ? 'text-side-strong' : 'text-side-text hover:bg-side-hover hover:text-side-strong')}>
+      className={cn(row, collapsed ? 'justify-center' : 'px-2.5', item.active ? 'text-night-0' : 'text-side-text hover:bg-side-hover hover:text-side-strong')}>
       {item.active && <motion.span layoutId={pill} transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 460, damping: 40 }} className="absolute inset-0 -z-10 rounded-lg bg-side-active" aria-hidden="true" />}
-      <Icon className={cn('size-[17px] shrink-0', item.active ? 'text-side-strong' : 'text-side-muted group-hover:text-side-strong')} strokeWidth={1.75} aria-hidden="true" />
+      <Icon className={cn('size-[17px] shrink-0', item.active ? 'text-night-0' : 'text-side-muted group-hover:text-side-strong')} strokeWidth={1.75} aria-hidden="true" />
       <span className={collapsed ? 'sr-only' : 'flex-1 truncate'}>{item.label}</span>
       {item.badge > 0 && (collapsed
         ? <span className="absolute right-2 top-1.5 size-2 rounded-full bg-side-accent" aria-label={`${item.badge} new`} />
@@ -76,7 +77,7 @@ function Item({ item, collapsed, pill, reduce, onNavigate }) {
   if (collapsed && several) {
     return (
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger className={cn(row, 'justify-center', item.active ? 'bg-side-active text-side-strong' : 'text-side-muted hover:bg-side-hover hover:text-side-strong')} aria-label={item.label}>
+        <DropdownMenu.Trigger className={cn(row, 'justify-center', item.active ? 'bg-side-active text-night-0' : 'text-side-muted hover:bg-side-hover hover:text-side-strong')} aria-label={item.label}>
           <Icon className="size-[17px]" strokeWidth={1.75} aria-hidden="true" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>

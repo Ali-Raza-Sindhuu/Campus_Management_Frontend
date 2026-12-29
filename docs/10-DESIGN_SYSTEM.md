@@ -354,7 +354,7 @@ Contrast ≥ 4.5:1 text / 3:1 UI · all interactive elements reachable by Tab in
 
 ## 11. User manual
 
-`src/styles/manual.css` holds the drawings and the A4 print layout, with colour tokens only. One idea carries all five chapters: the university is a city. Its stage is flat graphite (`side-900`) in both themes; white is a lit window, a step or a table; crimson marks the one thing that is active.
+`src/styles/manual.css` holds the drawings and the A4 print layout, with colour tokens only. One idea carries all five chapters: the university is a city. Its stage is **white: the city by day**, with grey buildings, white windows and a sun (product owner, 2026-12-29: no black background). The dark theme shows the same city at night. The values are in `tokens.css` under `.user-manual`. White is a window, a step or a table; crimson marks the one thing that is active.
 
 - **Depth** is used once, in the campus from above: three flat faces per block (`block-roof`, `block-left`, `block-right`, and `block-key-*` in crimson). No gradients, no shadows.
 - **Large drawings** sit on `Board`: drag, wheel, buttons, and a camera that flies to what was chosen. Small text disappears when the drawing is far away and short names take its place.
@@ -377,7 +377,8 @@ The product owner asked for simple colours, dark where it helps, and an elegant 
 |---|---|---|---|
 | Page | `ink-50` | `#f5f5f6` | `#121316` |
 | Card | `white` | `#ffffff` | `#1b1c20` |
-| Graphite: sidebar, masthead, tooltip | `side-900` | `#1b1c20` | `#17181b` |
+| Menu of the admin portal | `side-900` inside `.menu-light` | `#ffffff` | `#1b1c20` |
+| Graphite: masthead, sign-in, tooltip | `side-900` | `#1b1c20` | `#17181b` |
 | Accent: primary button, open menu item, one key mark in a chart | `brand-600` | `#94142f` | fill `#b3223f`, text `#f08599` |
 
 - **No gradients, glows, dot grids, tinted cards or coloured shadows.** A surface has one colour from edge to edge. Text over a photograph sits on a graphite panel, or on a photo darkened evenly by one flat layer (`bg-night-950/60`).
@@ -398,6 +399,8 @@ The product owner asked for simple colours, dark where it helps, and an elegant 
 
 ### 12.4 Shell
 
+- The admin sidebar is **white** with one hairline at its edge, dark text and a crimson open item (product owner, 2026-12-29; `SidebarNav light`).
+- **Forms stand on white**, not on the grey page: `FormPage` and pages with a `FormBar`.
 - Sidebar 232 px (72 px collapsed). Rows are 36 px. On a screen shorter than 780 px (`short:` variant) rows are 28 px and group headings become a hairline, so all modules stay in view on a 1366 × 768 laptop. The open item is scrolled into view.
 - Header 56 px in all three portals.
 - Table rows are 46 px, headings 38 px.

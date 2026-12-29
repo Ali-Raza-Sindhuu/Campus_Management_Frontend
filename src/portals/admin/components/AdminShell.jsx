@@ -53,7 +53,7 @@ function Sidebar({ sections, collapsed, onClose }) {
       };
     }),
   }));
-  return <SidebarNav brand={<BrandMark />} label="Admin portal" home="/admin" groups={groups} collapsed={collapsed} onClose={onClose} />;
+  return <SidebarNav light brand={<BrandMark />} label="Admin portal" home="/admin" groups={groups} collapsed={collapsed} onClose={onClose} />;
 }
 
 function UserMenu({ me }) {
@@ -178,7 +178,7 @@ export function AdminShell() {
 
   return (
     <Tooltip.Provider>
-      <div className="min-h-screen bg-ink-50">
+      <div className="min-h-screen bg-ink-50 has-[[data-form-page]]:bg-white">
         <a href="#admin-main" className="sr-only z-50 rounded-md bg-brand-600 px-4 py-2 text-night-0 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
         <aside className={cn('fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block print:!hidden', collapsed ? 'w-[72px]' : 'w-[232px]')}>
           <Sidebar sections={sections} collapsed={collapsed} />
