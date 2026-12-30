@@ -10,6 +10,13 @@ vi.mock('@/features/manual/pdf/fonts', async () => {
   return { loadFonts: async () => ['Regular', 'SemiBold'].map((name) => read(`src/features/manual/pdf/fonts/Geist-${name}.ttf`).toString('base64')) };
 });
 
+// Remembers which words are written on which page.
+const { written } = vi.hoisted(() => ({ written: [] }));
+vi.mock('jspdf', async (load) => {
+  const real = await load();
+  return { ...real, jsPDF: function Recorder(options) { const doc = new real.jsPDF(options); const write = doc.text; doc.text = (...args) => { written.push([doc.getCurrentPageInfo().pageNumber, args[0]]); return write.apply(doc, args); }; return doc; } };
+});
+
 const modules = ['Finance', 'Students'];
 const features = [['fees', 'Finance'], ['refunds', 'Finance'], ['records', 'Students']].map(([id, group]) => ({ id, group, name: `The ${id}`, description: 'What it does → and why, ≤ 5.', actions: id === 'refunds' ? [] : ['Save'], steps: ['Do it.'], note: '', picture: false, sample: { columns: ['Code'], rows: [['A1']] } }));
 const stages = (links = []) => [{ title: 'First', note: 'one' }, { title: 'Second', note: 'two' }, { title: 'Third', note: 'three', links }];
@@ -42,6 +49,12 @@ describe('The PDFs of the manual', () => {
     expect(made['modules-flows']).toMatchObject({ pages: 4, size: [842, 595] }); // list and three sheets
     expect(made['system-features-details']).toMatchObject({ pages: guidePages(3), size: [842, 595] });
     expect(made.database).toMatchObject({ pages: 5, size: [1191, 842] }); // A3: links, then diagram and columns of two modules
+  });
+  it('names the company once at the head of every page, covers included', async () => {
+    for (const [slug, data] of [['software-features', manual], ['system-flow', manual], ['modules-flows', manual], ['system-features-details', manual], ['database', database]]) {
+      written.length = 0; const { pages } = await buildPdf(slug, data, {});
+      expect(written.filter(([, words]) => words === 'Infinity Bytes').map(([page]) => page), slug).toEqual(Array.from({ length: pages }, (_, n) => n + 1));
+    }
   });
   it('makes only the part that was chosen', async () => {
     expect((await buildPdf('modules-flows', manual, { features: [features[0]] })).pages).toBe(1);

@@ -33,6 +33,6 @@ export default async function featuresPdf(data, { features = data.features } = {
   }
   paper.doc.setPage(1);
   starts.forEach((box, n) => { paper.text(`p. ${pages[n]}`, box.page, box.line, { size: 8.5, bold: true, colour: INK.red, align: 'right' }); paper.link(box.x, box.y, box.w, box.h, pages[n]); });
-  paper.foot('Software features', data.revision, { margin: M });
+  paper.foot('Software features', data.revision, { margin: M, cover: INK.paper });
   return paper.doc;
 }

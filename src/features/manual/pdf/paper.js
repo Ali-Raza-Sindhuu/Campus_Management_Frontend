@@ -5,6 +5,8 @@ import { loadFonts } from './fonts';
 /** Paper is always white, so a PDF uses the light colours in both themes. */
 export const INK = { ...COLOURS, text: '#36373e', soft: '#696b75', line: '#e2e2e5', wash: '#f5f5f6' };
 const clean = (value) => String(value ?? '').replaceAll('→', '›').replace(/≤\s*/g, 'max. ').replace(/[^\u0020-\u017f–—‘’“”•…‹›−\n]/g, ' ');
+/** The company that made the system: at the head of every page of every PDF. */
+export const COMPANY = 'Infinity Bytes';
 const BASE = 0.76; // the baseline inside a line of text
 
 /** A thin layer over jsPDF: points from the top left, text that wraps and tells its height, and the drawings of the modules. */
@@ -69,10 +71,12 @@ export async function openPaper({ title, format = 'a4', orientation = 'portrait'
     pale(work, opacity = 0.28) { doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity, 'stroke-opacity': opacity })); work(); doc.restoreGraphicsState(); },
     /** The N mark and the name of the university. */
     brand(x, y, colour = INK.ink) { paper.rect(x, y, 20, 20, { fill: INK.red, radius: 5 }); paper.text('N', x + 10, y + 3.6, { size: 10, bold: true, colour: INK.paper, align: 'center', lead: 1.2 }); paper.text('Northbridge University', x + 28, y + 3, { size: 10, bold: true, colour }); },
-    /** The line at the foot of every page but the skipped ones, written last because it needs the number of pages. */
-    foot(name, revision, { skip = 1, margin = 40 } = {}) {
-      for (let page = skip + 1; page <= paper.pages; page += 1) {
+    /** The company at the head of every page, and the line at the foot of all but the skipped ones. Written last because it needs the number of pages. `cover`: the colour of the company on page 1. */
+    foot(name, revision, { skip = 1, margin = 40, cover = INK.ink } = {}) {
+      for (let page = 1; page <= paper.pages; page += 1) {
         doc.setPage(page); const { w, h } = size();
+        paper.text(COMPANY, margin, 11, { size: 8.5, bold: true, colour: page === 1 ? cover : INK.ink, lead: 1 }); // the pages start at 24
+        if (page <= skip) continue;
         paper.path([[margin, h - 30], [w - margin, h - 30]], { line: INK.line, width: 0.75 });
         paper.text(`Northbridge University   |   ${name}   |   Edition ${revision}`, margin, h - 24, { size: 7.5, colour: INK.soft });
         paper.text(`${page} / ${paper.pages}`, w - margin, h - 24, { size: 7.5, colour: INK.soft, align: 'right' });
