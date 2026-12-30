@@ -1,49 +1,26 @@
 import { useState } from 'react';
-import { FileDown, FileSpreadsheet, Printer } from 'lucide-react';
+import { FileSpreadsheet } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
+import { hasPermission, useMe } from '@/features/identity/queries';
+import { FeaturesTable, findFeatures } from '@/features/manual/components/FeaturesTable';
 import { ManualShell } from '@/features/manual/components/ManualShell';
-import { PrintedFeatures } from '@/features/manual/components/PrintedFeatures';
-import { FeaturesTable } from '@/features/manual/components/FeaturesTable';
 import { useManualUrl } from '@/features/manual/useManualUrl';
 import { downloadXlsx } from '@/shared/lib/xlsx';
-import { buildManualPdf } from '@/features/manual/manualPdf';
 
-function downloadPdf(data) {
-  const url = URL.createObjectURL(buildManualPdf(data));
-  const link = document.createElement('a'); link.href = url; link.download = 'campus-management-software-features.pdf'; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** A-981 Software features — docs/13 §15: a street at night. A building is a module, a lit window is a feature. */
+/** A-981 Software features — docs/13 §15: every function of the system, by module, with its screen beside it. */
 export default function ManualFeaturesPage() {
-  const url = useManualUrl();
-  const [search, setSearch] = useState('');
-  const [feature, setFeature] = useState('');
-  const needle = search.trim().toLowerCase();
-  const wanted = url.params.get('module');
-
-  const matches = (data) => (needle ? data.features.filter((feature) => `${feature.name} ${feature.group} ${feature.description} ${feature.steps.join(' ')}`.toLowerCase().includes(needle)) : null);
-  const shown = (data) => matches(data) ?? data.features.filter((feature) => !data.modules.includes(wanted) || feature.group === wanted);
-  const look = (value) => { setSearch(value); if (value.trim() && wanted) url.go({ module: null, feature: null }, { replace: true }); };
-  const excel = (rows) => downloadXlsx('northbridge-software-features.xlsx', 'Software Features', ['Module', 'Feature', 'What it does', 'Steps', 'Note'],
-    rows.map((feature) => [feature.group, feature.name, feature.description, feature.steps.map((step, i) => `${i + 1}. ${step}`).join('\n'), feature.note]), [20, 26, 60, 90, 60]);
-
+  const { params, go } = useManualUrl(); const { data: me } = useMe(); const [search, setSearch] = useState('');
+  const rowsOf = (data) => findFeatures(data, { module: data.modules.includes(params.get('module')) ? params.get('module') : '', search });
+  const excel = (rows) => downloadXlsx('northbridge-software-features.xlsx', 'Software Features', ['Module', 'Function', 'What it does', 'What you can do', 'Steps', 'Note'],
+    rows.map((item) => [item.group, item.name, item.description, (item.actions ?? []).join(', '), item.steps.map((step, i) => `${i + 1}. ${step}`).join('\n'), item.note]), [20, 26, 60, 34, 90, 60]);
   return (
-    <ManualShell slug="software-features" showShellActions={false} pageClassName="manual-features-page" description="Campus Management System · Live feature catalogue" tools={(data) => (
-      <>
-        <Button variant="secondary" onClick={() => window.print()}><Printer aria-hidden="true" />Print</Button>
-        <Button variant="primary" className="manual-export-excel" onClick={() => excel(shown(data))} disabled={!shown(data).length}><FileSpreadsheet aria-hidden="true" />Excel</Button>
-        <Button variant="secondary" className="manual-export-pdf" onClick={() => downloadPdf({ ...data, modules: data.modules.filter((name) => shown(data).some((item) => item.group === name)), features: shown(data) })} disabled={!shown(data).length}><FileDown aria-hidden="true" />PDF</Button>
-      </>
-    )}>
-      {(data) => {
-        return (
-          <>
-            <FeaturesTable data={data} search={search} onSearch={look} module={wanted ?? ''} onModule={(value) => { setFeature(''); url.go({ module: value || null, feature: null }); }} feature={feature} onFeature={(value) => { setFeature(value); setSearch(''); }} />
-            <PrintedFeatures modules={data.modules} features={shown(data)} />
-          </>
-        );
-      }}
+    <ManualShell slug="software-features"
+      tools={(data) => <Button variant="secondary" disabled={!rowsOf(data).length} onClick={() => excel(rowsOf(data))}><FileSpreadsheet aria-hidden="true" />Excel</Button>}
+      pdf={(data) => { const features = rowsOf(data); return features.length ? [{ label: 'Software features', name: 'software-features', options: { features } }] : []; }}>
+      {(data) => (
+        <FeaturesTable data={data} rows={rowsOf(data)} search={search} onSearch={setSearch} module={params.get('module') ?? ''} onModule={(module) => go({ module: module || null }, { replace: true })}
+          canRead={hasPermission(me, 'manual.system-features-details.view')} onShow={hasPermission(me, 'manual.modules-flows.view') ? (form) => go({ form }) : undefined} />
+      )}
     </ManualShell>
   );
 }

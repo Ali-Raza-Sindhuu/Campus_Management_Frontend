@@ -12,4 +12,5 @@ export function useManualUrl() {
 }
 
 export const flowsHref = (feature) => `/admin/manual/modules-flows?${new URLSearchParams({ module: feature.group, feature: feature.id })}`;
+export const guideHref = (feature, part) => `/admin/manual/system-features-details?${new URLSearchParams({ feature: feature.id, ...(part && { part }) })}`;
 export const calm = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);

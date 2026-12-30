@@ -262,6 +262,14 @@
   --stage-end: #cbccd1;
   --stage-head: #696b75;
   --stage-plot: #f0f0f2;
+  /* The drawings of the modules (features/manual/art.js holds the same colours for paper). */
+  --art-ink: #232429;
+  --art-red: #94142f;
+  --art-rose: #c45a6e;
+  --art-gold: #d4a017;
+  --art-steel: #9b9ca5;
+  --art-mist: #e2e2e5;
+  --art-paper: #ffffff;
 }
 .dark .user-manual, .dark .manual-dialog {
   --color-side-900: #17181b;
@@ -280,6 +288,13 @@
   --stage-end: #9fa0a9;
   --stage-head: #61626a;
   --stage-plot: #303137;
+  --art-ink: #d6d6da;
+  --art-red: #b3223f;
+  --art-rose: #c45a6e;
+  --art-gold: #d4a017;
+  --art-steel: #7f818b;
+  --art-mist: #3b3c43;
+  --art-paper: #1b1c20;
 }
 
 [data-portal='student'] {

@@ -1,77 +1,73 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, Folder, Search, X } from 'lucide-react';
-import { FilterSelect } from '@/shared/ui/DataTable';
+import { Link } from 'react-router-dom';
+import { BookOpen, ChevronDown, ChevronsDownUp, ChevronsUpDown, Play } from 'lucide-react';
+import { Button } from '@/shared/ui/Button';
+import { FilterSelect, SearchInput } from '@/shared/ui/DataTable';
+import { cn } from '@/shared/lib/cn';
+import { plural } from '@/shared/lib/format';
+import { guideHref } from '../useManualUrl';
+import { Art } from './Art';
+import { ScreenPicture } from './ScreenPicture';
 
-/** Reference-style software-features index. It uses the existing portal tokens and manual data. */
-export function FeaturesTable({ data, search, onSearch, module, onModule, feature, onFeature }) {
-  const [closed, setClosed] = useState(() => new Set());
-  const needle = search.trim().toLowerCase();
-
-  const visible = useMemo(() => data.features.filter((item) => {
-    const matchesModule = !module || item.group === module;
-    const matchesFeature = !feature || item.id === feature;
-    const text = `${item.name} ${item.group} ${item.description} ${(item.steps ?? []).join(' ')}`.toLowerCase();
-    return matchesModule && matchesFeature && (!needle || text.includes(needle));
-  }), [data.features, feature, module, needle]);
-
-  const groups = data.modules.map((name) => ({
-    name,
-    rows: visible.filter((item) => item.group === name),
-    total: data.features.filter((item) => item.group === name).length,
-  })).filter((group) => group.rows.length > 0);
-
-  const toggle = (name) => setClosed((old) => {
-    const next = new Set(old);
-    if (next.has(name)) next.delete(name); else next.add(name);
-    return next;
+/** The rows that fit the module and the words of the search. Also what Excel and the PDF get. */
+export function findFeatures(data, { module, search }) {
+  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return data.features.filter((item) => {
+    const text = `${item.name} ${item.group} ${item.description} ${(item.actions ?? []).join(' ')}`.toLowerCase();
+    return (!module || item.group === module) && words.every((word) => text.includes(word));
   });
-
-  return (
-    <section className="manual-reference-card" aria-label="Software features index">
-      <div className="manual-reference-toolbar">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <FilterSelect label="Module" value={module} onChange={onModule} options={data.modules.map((name) => ({ value: name, label: name }))} allLabel="All modules" />
-          <FilterSelect label="Functionality" value={feature} onChange={onFeature} options={data.features.map((item) => ({ value: item.id, label: item.name }))} allLabel="All functionalities" />
-          <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
-            <input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search name or description" aria-label="Search name or description"
-              className="h-9 w-full rounded-lg border border-ink-300 bg-white pl-9 pr-9 text-sm text-ink-900 shadow-xs transition placeholder:text-ink-400 hover:border-ink-400 focus:border-brand-600 focus:shadow-focus focus:outline-none" />
-            {search && <button type="button" onClick={() => onSearch('')} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-ink-400 hover:bg-ink-100 hover:text-ink-700" aria-label="Clear search"><X className="size-3.5" /></button>}
-          </div>
-        </div>
-        <p className="manual-reference-count">{visible.length} functionalities</p>
-      </div>
-
-      <div className="manual-reference-table-wrap">
-        <table className="manual-table manual-reference-table">
-          <thead><tr><th>Menu / sub menu / functionality</th><th>Description</th></tr></thead>
-          <tbody>
-            {groups.map((group) => {
-              const isClosed = closed.has(group.name) && !needle;
-              return (
-                <FragmentGroup key={group.name} group={group} closed={isClosed} onToggle={() => toggle(group.name)} />
-              );
-            })}
-            {!groups.length && <tr><td colSpan="2" className="py-12 text-center text-ink-500">No functionalities match your filters.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
 }
 
-function FragmentGroup({ group, closed, onToggle }) {
+/** A-981: every function by module; the screen of the row under the pointer stands beside the list. */
+export function FeaturesTable({ data, rows, search, onSearch, module, onModule, canRead, onShow }) {
+  const [closed, setClosed] = useState(() => new Set()); const [pointed, setPointed] = useState(null);
+  const groups = useMemo(() => data.modules.map((name) => ({ name, rows: rows.filter((item) => item.group === name) })).filter((group) => group.rows.length), [data.modules, rows]);
+  const seen = rows.find((item) => item.id === pointed) ?? rows[0]; const all = groups.every((group) => closed.has(group.name));
+  const toggle = (name) => setClosed((old) => { const next = new Set(old); if (!next.delete(name)) next.add(name); return next; });
   return (
-    <>
-      <tr className="manual-reference-group">
-        <td colSpan="2"><button type="button" onClick={onToggle} aria-expanded={!closed}><span className="inline-flex items-center gap-2">{closed ? <ChevronRight className="size-4" /> : <ChevronDown className="size-4" />}<Folder className="size-4" /> <strong>{group.name}</strong> <span>({group.total})</span></span></button></td>
-      </tr>
-      {!closed && group.rows.map((item) => (
-        <tr key={item.id} className="manual-reference-feature">
-          <td><span className="manual-reference-bullet">•</span><span className="font-medium text-brand-700">{item.name}</span></td>
-          <td><p>{item.description || '—'}</p>{item.steps?.length > 0 && <small>Actions&nbsp;&nbsp; {item.steps.join(' · ')}</small>}</td>
-        </tr>
-      ))}
-    </>
+    <section className="feature-index" aria-label="Software features">
+      <div className="feature-tools">
+        <SearchInput value={search} onChange={onSearch} placeholder="Search functions and actions" className="sm:w-72 lg:mr-0" />
+        <FilterSelect label="Module" value={module} onChange={onModule} options={data.modules.map((name) => ({ value: name, label: name }))} allLabel="All modules" />
+        <Button variant="ghost" onClick={() => setClosed(all ? new Set() : new Set(data.modules))}>{all ? <ChevronsUpDown aria-hidden="true" /> : <ChevronsDownUp aria-hidden="true" />}{all ? 'Open all' : 'Close all'}</Button>
+        <p aria-live="polite">{plural(rows.length, 'function')}</p>
+      </div>
+      <div className="feature-body">
+        <div className="feature-list">
+          {groups.map((group) => {
+            const shut = closed.has(group.name) && !search.trim();
+            return (
+              <section key={group.name}>
+                <h3><button type="button" aria-expanded={!shut} onClick={() => toggle(group.name)}><Art name={group.name} className="feature-art" /><b>{group.name}</b><span>{group.rows.length}</span><ChevronDown className={cn('size-4', shut && '-rotate-90')} aria-hidden="true" /></button></h3>
+                {!shut && (
+                  <ul>
+                    {group.rows.map((item) => (
+                      <li key={item.id} className={cn(item.id === seen?.id && 'is-here')} onPointerEnter={() => setPointed(item.id)} onFocus={() => setPointed(item.id)}>
+                        {canRead ? <Link to={guideHref(item)}>{item.name}</Link> : <b>{item.name}</b>}
+                        <p>{item.description}</p>
+                        <span>{item.actions?.length ? item.actions.map((action) => <i key={action}>{action}</i>) : <em>View and search</em>}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+          {!groups.length && <p className="feature-none">No function matches. Try another word or another module.</p>}
+        </div>
+        {seen && (
+          <aside className="feature-look" aria-label={`The screen of ${seen.name}`}>
+            <ScreenPicture key={seen.id} feature={seen} eager />
+            <div>
+              <h3>{seen.name}</h3>
+              <div className="flex flex-wrap gap-2">
+                {canRead && <Button asChild size="sm"><Link to={guideHref(seen)}><BookOpen aria-hidden="true" />Read the guide</Link></Button>}
+                {onShow && <Button size="sm" variant="secondary" onClick={() => onShow(seen.id)}><Play aria-hidden="true" />Show me</Button>}
+              </div>
+            </div>
+          </aside>
+        )}
+      </div>
+    </section>
   );
 }

@@ -8,6 +8,6 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { port: 5173 },
   // Pages are lazy-loaded; pre-bundle their deps so dev never hits "Outdated Optimize Dep" mid-session.
-  optimizeDeps: { include: ['react-hook-form', 'zod', 'motion/react', 'radix-ui', 'sonner', 'lucide-react', 'recharts'] },
+  optimizeDeps: { include: ['react-hook-form', 'zod', 'motion/react', 'radix-ui', 'sonner', 'lucide-react', 'recharts', 'jspdf'] },
   test: { environment: 'jsdom', globals: false },
 });

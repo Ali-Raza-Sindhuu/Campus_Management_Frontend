@@ -354,12 +354,13 @@ Contrast ≥ 4.5:1 text / 3:1 UI · all interactive elements reachable by Tab in
 
 ## 11. User manual
 
-`src/styles/manual.css` holds the drawings and the A4 print layout, with colour tokens only. One idea carries all five chapters: the university is a city. Its stage is **white: the city by day**, with grey buildings, white windows and a sun (product owner, 2026-12-29: no black background). The dark theme shows the same city at night. The values are in `tokens.css` under `.user-manual`. White is a window, a step or a table; crimson marks the one thing that is active.
+One idea carries all chapters: **every module has one flat drawing**. `features/manual/art.js` holds it as plain shapes; `Art.jsx` draws it on the screen with the `--art-*` tokens and `pdf/paper.js` draws the same shapes on paper. Styles: `manual-pages.css` for the five chapters, `manual.css` for the board, Show me, the production flow and print. Token colours only.
 
-- **Depth** is used once, in the campus from above: three flat faces per block (`block-roof`, `block-left`, `block-right`, and `block-key-*` in crimson). No gradients, no shadows.
-- **Large drawings** sit on `Board`: drag, wheel, buttons, and a camera that flies to what was chosen. Small text disappears when the drawing is far away and short names take its place.
-- **Motion** always shows something moving in the real process: the student's file, the walker, the pointer. Nothing moves under `prefers-reduced-motion`.
-- **Words**: one sentence beside a picture. Lists of steps open on request.
+- **Colour**: graphite, crimson, a little gold and greys. Crimson is the one active thing: the work step, the lit road, the chosen table. No gradients, no shadows.
+- **Five PDFs, five layouts.** Each chapter has its own file in `features/manual/pdf/`: catalogue (A4 upright), map (A4 wide), flow sheets (A4 wide), illustrated guide (A4 wide), atlas (A3 wide). They share only `paper.js`: Geist, text that wraps, tables, the footer. The library (jsPDF) loads when the first PDF is made.
+- **Paper is always white**, also from the dark theme. Geist for PDFs has no "→" and "≤"; `paper.js` replaces them.
+- **Large drawings** sit on `Board`: drag, wheel, buttons, and a camera that flies to what was chosen. Small text disappears when the drawing is far away and the names of the modules take its place.
+- **Words**: one sentence beside a picture. Nothing moves under `prefers-reduced-motion`.
 
 ## v4.0 — one sidebar, one title, one sign-in (2026-12-26)
 

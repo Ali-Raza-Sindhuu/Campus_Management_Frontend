@@ -132,7 +132,7 @@ export function drawModule(tables, links, shape = 2.2) {
 }
 
 /** Every module drawing on one sheet, in rows, in the shape of a wide screen. Answers plots with their place on the sheet. */
-export const PLOT = { pad: 44, title: 190, gap: 56 };
+export const PLOT = { pad: 44, title: 130, gap: 56 };
 export function drawAll({ groups, tables, links }, shape = 2.7) {
   groups = Array.isArray(groups) ? groups : [];
   tables = Array.isArray(tables) ? tables : [];

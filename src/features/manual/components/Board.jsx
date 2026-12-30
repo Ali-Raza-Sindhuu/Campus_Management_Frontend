@@ -10,7 +10,7 @@ const clamp = (value, [low, high]) => Math.min(high, Math.max(low, value));
 
 /**
  * A large drawing behind a window: drag to move, wheel to zoom, and the camera flies to `focus` ({ x, y, w, h }, null = all).
- * `inset(width)` is the part at the right that a panel covers; `edge` keeps room for controls; `stand` puts the drawing on the bottom; `least` is the smallest zoom for a focus, `phone` for everything on a phone. `overlay(view)` draws on top in screen units. Below `far` the drawing gets `is-far`.
+ * `inset(width)` is the part at the right that a panel covers; `edge` keeps room for controls; `stand` puts the drawing on the bottom; `least` is the smallest zoom for a focus, `phone` for everything on a phone. `overlay(view, size, move)` draws on top in screen units; `move(x, y)` puts a point of the drawing in the middle. Below `far` the drawing gets `is-far`.
  */
 export function Board({ width, height, focus = null, inset = none, edge = NO_EDGE, stand = false, far = 0.55, most = 1.15, least = 0, phone = 0, label, className, children, overlay }) {
   const box = useRef(null); const flight = useRef(0); const drag = useRef(null); const now = useRef({ x: 0, y: 0, k: 0.3 });
@@ -63,6 +63,8 @@ export function Board({ width, height, focus = null, inset = none, edge = NO_EDG
     show({ k: next, x: px - ((px - x) / k) * next, y: py - ((py - y) / k) * next });
   }, [show, size]);
 
+  const move = useCallback((x, y) => { cancelAnimationFrame(flight.current); const { k } = now.current; show({ k, x: (size.w - inset(size.w)) / 2 - x * k, y: size.h / 2 - y * k }); }, [show, size, inset]);
+
   useEffect(() => {
     const node = box.current;
     const wheel = (event) => { event.preventDefault(); const at = node.getBoundingClientRect(); zoom(Math.exp(-event.deltaY * 0.0014), [event.clientX - at.left, event.clientY - at.top]); };
@@ -88,11 +90,12 @@ export function Board({ width, height, focus = null, inset = none, edge = NO_EDG
         <svg width="100%" height="100%" role="group" aria-label={label} className={cn(view.k < far && 'is-far')}>
           <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>{children}</g>
         </svg>
-        {overlay?.(view, size)}
-      </div>
+        </div>
+      {overlay?.(view, size, move)}
       <div className="manual-zoom manual-screen-only">
         <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(1.3)}><Plus className="size-4" aria-hidden="true" /></button>
         <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1 / 1.3)}><Minus className="size-4" aria-hidden="true" /></button>
+        <output aria-label="Zoom">{Math.round(view.k * 100)} %</output>
         <button type="button" aria-label="Show all" title="Show all" onClick={() => fly(target(null))}><Maximize className="size-4" aria-hidden="true" /></button>
       </div>
     </div>

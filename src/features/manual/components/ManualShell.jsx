@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Minimize, Presentation, Printer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Minimize, Presentation } from 'lucide-react';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Button } from '@/shared/ui/Button';
 import { QueryState, Skeleton } from '@/shared/ui/States';
@@ -10,8 +10,10 @@ import { useManual } from '../api';
 import { CHAPTERS } from '../chapters';
 import { usePresent } from '../usePresent';
 import { useManualUrl } from '../useManualUrl';
+import { PdfButton } from './PdfButton';
 import { ShowMe } from './ShowMe';
 import '@/styles/manual.css';
+import '@/styles/manual-pages.css';
 
 /** The bar under a presentation: every chapter the person may open, previous and next. Page Up and Page Down work too. */
 function PresentBar({ slug, onLeave }) {
@@ -34,24 +36,23 @@ function PresentBar({ slug, onLeave }) {
   );
 }
 
-/** What the five chapters share: title, tools, print, presentation, "Show me" (`?form=`) and the printed footer. */
-export function ManualShell({ slug, tools, children, showShellActions = true, description, pageClassName }) {
+/** What the chapters share: title, tools, their own PDF (`pdf(data)` answers its choices), presentation and "Show me" (`?form=`). */
+export function ManualShell({ slug, title: ownTitle, tools, pdf, children }) {
   const query = useManual(slug);
   const { params, go } = useManualUrl();
   const [presenting, togglePresent] = usePresent();
-  const { title } = CHAPTERS.find((chapter) => chapter.slug === slug);
+  const title = ownTitle ?? CHAPTERS.find((chapter) => chapter.slug === slug).title;
   useEffect(() => { document.title = `${title} · User manual · Northbridge University`; }, [title]);
   return (
-    <div className={cn('user-manual', pageClassName, presenting && 'is-presenting')}>
+    <div className={cn('user-manual', presenting && 'is-presenting')}>
       <PageHeader
         title={title}
-        description={description}
-        className={cn('mb-4', pageClassName === 'manual-features-page' && 'manual-feature-page-header')}
+        className="mb-4"
         actions={(
-          <div className="manual-screen-only flex items-center gap-2">
+          <div className="manual-screen-only flex flex-wrap items-center gap-2">
             {query.data && tools?.(query.data)}
-            {showShellActions && <Button variant="secondary" size="icon-md" aria-label="Print or save as PDF" title="Print or save as PDF" disabled={!query.data} onClick={() => window.print()}><Printer aria-hidden="true" /></Button>}
-            {showShellActions && !presenting && document.fullscreenEnabled !== false && <Button disabled={!query.data} onClick={togglePresent}><Presentation aria-hidden="true" />Present</Button>}
+            {!presenting && document.fullscreenEnabled !== false && <Button variant="secondary" size="icon-md" aria-label="Present on the full screen" title="Present on the full screen" disabled={!query.data} onClick={togglePresent}><Presentation aria-hidden="true" /></Button>}
+            {query.data && pdf && <PdfButton slug={slug} title={title} data={query.data} choices={pdf(query.data)} />}
           </div>
         )}
       />

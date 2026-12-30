@@ -291,7 +291,7 @@ export default function AdminPortal() {
         { path: 'manual', element: <Navigate to="/admin/manual/software-features" replace /> },
         { path: 'manual/software-features', element: <ManualFeaturesPage /> }, // A-981
         { path: 'manual/system-flow', element: <ManualMapPage /> }, // A-982
-        { path: 'manual/production-flow', element: <ManualProductionPage /> }, // A-984
+        { path: 'manual/production-flow', element: <ManualProductionPage /> }, // A-986
         { path: 'manual/modules-flows', element: <ManualFlowsPage /> }, // A-983
         { path: 'manual/system-features-details', element: <ManualDetailsPage /> }, // A-984
         { path: 'manual/database', element: <ManualDatabasePage /> }, // A-985

@@ -137,4 +137,4 @@ src/
 | F8 | Delete `apps/`, `admin/`, `modules/`, `pages/`, `components/`, `layouts/`, `store/`, `data/`, `services/`, old CSS | `src/` matches §2 exactly |
 | F9 | Lint rules: import boundaries, no raw colours (stylelint/ESLint rule banning hex outside tokens.css) | CI guards the structure |
 
-`features/manual/` holds the User Manual: API hooks, the system map, flow diagram and example form components, and a small `.xlsx` writer (no spreadsheet dependency).
+`features/manual/` holds the User Manual: API hooks, the module drawings (`art.js`), the pages' components, and `pdf/` with one document per chapter (jsPDF, loaded on demand; `pdf/fonts/` is Geist as TrueType, SIL Open Font License). What a screen and its PDF both need is derived once, in `guide.js`, `systemPlan.js` and `erd.js`.

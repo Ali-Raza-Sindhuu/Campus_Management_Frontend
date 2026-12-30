@@ -1,31 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Download, Layers3, Printer, X } from 'lucide-react';
-import { Button } from '@/shared/ui/Button';
+import { hasPermission, useMe } from '@/features/identity/queries';
+import { GuideCover, GuideReader } from '@/features/manual/components/GuideReader';
 import { ManualShell } from '@/features/manual/components/ManualShell';
+import { guidePages, PARTS } from '@/features/manual/guide';
 import { useManualUrl } from '@/features/manual/useManualUrl';
-import { buildManualPdf } from '@/features/manual/manualPdf';
+import { plural } from '@/shared/lib/format';
 
-function CoverIllustration() {
-  return <div className="manual-details-cover" aria-hidden="true"><div className="manual-details-cover-brand"><BookOpen className="size-4" />NORTHBRIDGE UNIVERSITY</div><div className="manual-details-cover-lines"><span /><span /><span /></div><div className="manual-details-cover-title">System<br />Features<br />Details</div><div className="manual-details-cover-grid"><i /><i /><i /><i /><i /><i /></div><small>ILLUSTRATED USER MANUAL</small></div>;
-}
-
+/** A-984 System features details — docs/13 §15: the illustrated guide, on the page and as a PDF. */
 export default function ManualDetailsPage() {
-  const { go } = useManualUrl();
-  const [pdfUrl, setPdfUrl] = useState(''); const currentUrl = useRef('');
-  useEffect(() => () => { if (currentUrl.current) URL.revokeObjectURL(currentUrl.current); }, []);
-  return <ManualShell slug="system-features-details" tools={() => <Button variant="primary" onClick={() => window.print()}><Printer aria-hidden="true" />Print guide</Button>}>
-    {(data) => {
-      const overview = data.overview ?? {};
-      const openPdf = (download = false) => { if (currentUrl.current) URL.revokeObjectURL(currentUrl.current); const url = URL.createObjectURL(buildManualPdf(data)); currentUrl.current = url; setPdfUrl(url); if (download) { const link = document.createElement('a'); link.href = url; link.download = 'campus-management-system-features.pdf'; link.click(); } };
-      return <div className="manual-details-page">
-        <section className="manual-reference-card manual-details-hero">
-          <CoverIllustration />
-          <div className="manual-details-copy"><p className="manual-overline">CAMPUS MANAGEMENT / USER GUIDE</p><h2>Explore the campus management system</h2><p>{overview.description}</p><div className="manual-details-meta"><div><span>Edition</span><b>{overview.edition ?? data.revision}</b></div><div><span>Modules</span><b>{overview.modules ?? data.modules?.length ?? 0}</b></div><div><span>Features</span><b>{overview.features ?? 0}</b></div><div><span>Screenshots</span><b>{overview.screenshots ?? 0}</b></div></div><Button variant="secondary" onClick={() => openPdf()}><BookOpen aria-hidden="true" />Preview PDF</Button></div>
-        </section>
-        <section className="manual-details-section"><div><h2>Contents</h2><p>Browse the main workspaces and open a module to read its detailed workflows.</p></div><div className="manual-details-modules">{(data.modules ?? []).map((module) => <button type="button" key={module} onClick={() => go({ module })}><span className="manual-details-module-icon"><Layers3 className="size-5" /></span><span><b>{module}</b><small>Open module guide</small></span><ArrowRight className="ml-auto size-4" /></button>)}</div></section>
-        <section className="manual-details-actions"><div><h2>Illustrated guide</h2><p>Use the manual to understand each workspace, follow common tasks, and connect related records across the system.</p></div><div><Button variant="secondary" onClick={() => openPdf(true)}><Download aria-hidden="true" />Download PDF</Button><Button onClick={() => go({ module: data.modules?.[0] })}>Start exploring <ArrowRight aria-hidden="true" /></Button></div></section>
-        {pdfUrl && <section className="manual-pdf-preview" aria-label="PDF preview"><div className="manual-pdf-preview-head"><div><strong>Campus Management System Features</strong><span>Preview of the downloadable PDF</span></div><button type="button" onClick={() => setPdfUrl('')} aria-label="Close PDF preview"><X className="size-4" /></button></div><iframe title="Campus Management System features PDF" src={pdfUrl} /></section>}
-      </div>;
-    }}
-  </ManualShell>;
+  const { params, go } = useManualUrl(); const { data: me } = useMe();
+  const part = PARTS.some((item) => item.id === params.get('part')) ? params.get('part') : 'screen';
+  const hrefOf = ({ feature }) => `?${new URLSearchParams({ feature, ...(part !== 'screen' && { part }) })}`;
+  const chosen = (data) => data.features.find((item) => item.id === params.get('feature'));
+  const choices = (data) => {
+    const feature = chosen(data); const mine = data.features.filter((item) => item.group === feature?.group);
+    return [
+      { label: 'The whole guide', note: `${plural(guidePages(data.features.length), 'page')}, with all pictures`, name: 'system-features-details', options: {} },
+      ...(mine.length > 1 ? [{ label: `Only ${feature.group}`, note: plural(guidePages(mine.length), 'page'), name: `guide-${feature.group}`, options: { features: mine } }] : []),
+      ...(feature ? [{ label: `Only ${feature.name}`, note: plural(guidePages(1), 'page'), name: `guide-${feature.name}`, options: { features: [feature] } }] : []),
+    ];
+  };
+  return (
+    <ManualShell slug="system-features-details" pdf={choices}>
+      {(data) => {
+        const feature = chosen(data);
+        if (!feature) return <GuideCover data={data} pages={guidePages(data.features.length)} hrefOf={hrefOf} />;
+        return (
+          <GuideReader data={data} feature={feature} part={part} hrefOf={hrefOf} onOpen={(id) => go({ feature: id })} onPart={(value) => go({ part: value === 'screen' ? null : value }, { replace: true })}
+            can={{ live: Boolean(feature.path) && hasPermission(me, feature.permission), show: hasPermission(me, 'manual.modules-flows.view') ? () => go({ form: feature.id }) : null }} />
+        );
+      }}
+    </ManualShell>
+  );
 }
