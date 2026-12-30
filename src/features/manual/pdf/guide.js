@@ -21,7 +21,7 @@ async function pictures(features, urlOf, report) {
 
 function cover(paper, data, features, modules, total) {
   const half = paper.w * 0.56;
-  paper.rect(half, 0, paper.w - half, paper.h, { fill: INK.ink }); paper.brand(M, 44);
+  paper.rect(half, 0, paper.w - half, paper.h, { fill: INK.ink }); paper.company(M, 40, { size: 34 }); paper.brand(M, 108);
   paper.text('Illustrated user manual', M, 190, { size: 11, bold: true, colour: INK.red }); paper.text('System features', M, 210, { size: 38, bold: true, colour: INK.ink, lead: 1.15 }); paper.text('details', M, 254, { size: 38, bold: true, colour: INK.ink, lead: 1.15 });
   paper.text('Every screen of the campus management system: what it shows, its controls, its workflow and a worked example.', M, 312, { size: 12, colour: INK.soft, width: half - M * 2 - 20 });
   paper.path([[M, 452], [half - M, 452]], { line: INK.line });
@@ -105,7 +105,7 @@ export default async function guidePdf(data, { features = data.features, urlOf }
   const modules = data.modules.filter((name) => features.some((item) => item.group === name)); const lists = Math.ceil(features.length / PER); const first = 2 + lists;
   const pageOf = Object.fromEntries(features.map((item, n) => [item.id, first + n * 4])); const all = { ...data, byId: Object.fromEntries(data.features.map((item) => [item.id, item])) };
   const shots = await pictures(features, urlOf, (part) => report?.(part * 0.7));
-  const paper = await openPaper({ title: 'System features details', orientation: 'landscape' }); cover(paper, data, features, modules, first - 1 + features.length * 4); const wide = paper.w - M * 2;
+  const paper = await openPaper({ title: 'System features details', orientation: 'landscape', cover: true }); cover(paper, data, features, modules, first - 1 + features.length * 4); const wide = paper.w - M * 2;
   for (let n = 0; n < lists; n += 1) {
     paper.add(); if (!n) paper.mark('Contents'); paper.text('Contents', M, 32, { size: 20, bold: true, colour: INK.ink, lead: 1.2 }); paper.text(`${n + 1} of ${lists}`, paper.w - M, 40, { size: 9.5, colour: INK.soft, align: 'right' });
     const from = 64; const step = 19.6; const cols = [0, wide * 0.36, ...[0.64, 0.75, 0.87, 0.98].map((share) => wide * share)];
